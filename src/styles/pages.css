@@ -213,52 +213,6 @@
 .roadmap-stat-meta strong { font-size: 0.92rem; color: var(--text-primary); }
 .roadmap-quick-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; }
 
-.cyber-posture-strip {
-  padding: 0.72rem 1.1rem;
-  border-radius: var(--radius-lg);
-  background: rgba(5, 11, 24, 0.92);
-  border: 1px solid color-mix(in srgb, var(--posture-color, #00f0ff) 35%, transparent);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-}
-
-.cyber-posture-strip__info { display: flex; align-items: center; gap: 0.55rem; }
-.cyber-posture-code { font-weight: 800; color: var(--posture-color, #00f0ff); }
-.cyber-posture-leds { display: grid; grid-template-columns: repeat(15, minmax(0, 1fr)); gap: 0.25rem; flex: 1 1 200px; max-width: 440px; min-width: 0; }
-.cyber-posture-led { height: 11px; border-radius: 3px; background: rgba(51, 65, 85, 0.45); border: 1px solid rgba(148, 163, 184, 0.16); transition: transform var(--transition-fast); }
-.cyber-posture-led:hover { transform: scaleY(1.35); border-color: #ffffff; }
-.cyber-posture-led--open { background: rgba(0, 240, 255, 0.48); border-color: #00f0ff; }
-.cyber-posture-led--done { background: #10e88a; border-color: #34d399; }
-
-.cyber-infra-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.65rem; }
-.cyber-sector-card {
-  min-width: 0;
-  max-width: 100%;
-  padding: 0.82rem 0.9rem;
-  border-radius: var(--radius-md);
-  background: rgba(8, 15, 32, 0.9);
-  border: 1px solid color-mix(in srgb, var(--sec-color, #00f0ff) 30%, transparent);
-  border-top: 2.5px solid var(--sec-color, #00f0ff);
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 0.45rem;
-  text-align: start;
-  transition: transform var(--transition-fast), border-color var(--transition-fast);
-}
-.cyber-sector-card:hover { transform: translateY(-2px); border-color: var(--sec-color, #00f0ff); }
-.cyber-sector-card--done { background: linear-gradient(160deg, color-mix(in srgb, var(--sec-color) 12%, #081226), #050a18); border-color: var(--sec-color, #10e88a); }
-.cyber-sector-card__top { display: flex; align-items: center; gap: 0.42rem; }
-.cyber-sector-card__icon { color: var(--sec-color, #00f0ff); display: grid; place-items: center; }
-.cyber-sector-card__icon .cyber-icon { width: 15px; height: 15px; }
-.cyber-sector-card__code { flex: 1; min-width: 0; font-size: 0.68rem; font-weight: 700; color: var(--sec-color, #00f0ff); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.cyber-sector-card__count { font-size: 0.72rem; font-weight: 800; color: var(--text-primary); }
-.cyber-sector-card__title { font-size: 0.88rem; font-weight: 800; color: var(--text-primary); }
-.cyber-sector-card .layer-progress-bar { border: 1px solid rgba(148, 163, 184, 0.14); }
-
 /* لوح الخريطة الموحد */
 .roadmap-unified-board {
   border-radius: var(--radius-xl);
@@ -285,6 +239,7 @@
   padding: 0.78rem 1.05rem;
   margin-top: 0.25rem;
   margin-bottom: 1.05rem;
+  scroll-margin-top: 86px;
   border-radius: var(--radius-md);
   background: linear-gradient(90deg, color-mix(in srgb, var(--phase-color) 16%, #071022), rgba(7, 13, 28, 0.94));
   border: 1px solid color-mix(in srgb, var(--phase-color) 42%, transparent);
@@ -444,6 +399,7 @@
 .roadmap-v-card {
   position: relative;
   width: 100%;
+  scroll-margin-top: 86px;
   border-radius: var(--radius-lg);
   background: linear-gradient(155deg, rgba(14, 26, 52, 0.96) 0%, rgba(6, 11, 24, 0.99) 100%);
   border: 1.5px solid color-mix(in srgb, var(--node-accent, #38bdf8) 42%, transparent);
@@ -845,7 +801,6 @@
    Responsive Breakpoints (1024px -> 320px)
    ========================================================================== */
 @media (max-width: 1024px) {
-  .cyber-infra-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .p2-chmod-grid { grid-template-columns: 1fr; }
 }
 
@@ -884,23 +839,6 @@
 @media (max-width: 640px) {
   .hub-steps-row { grid-template-columns: 1fr; gap: 0.45rem; }
   .hub-cta-bar .cyber-btn { width: 100%; }
-  .cyber-posture-strip { padding: 0.6rem 0.78rem; gap: 0.5rem; }
-  .cyber-posture-leds { width: 100%; flex-basis: 100%; }
-  .cyber-infra-grid {
-    display: flex;
-    overflow-x: auto;
-    scrollbar-width: none;
-    gap: 0.48rem;
-    padding-bottom: 0.15rem;
-  }
-  .cyber-infra-grid::-webkit-scrollbar { display: none; }
-  .cyber-infra-grid .cyber-sector-card {
-    flex: 0 0 auto;
-    min-width: 138px;
-    padding: 0.58rem 0.72rem;
-    gap: 0.3rem;
-  }
-  .cyber-infra-grid .cyber-sector-card:last-child { grid-column: auto; }
   .hub-welcome-panel, .roadmap-top-bar, .roadmap-v-board--curved, .unit-trail-board, .lesson-reading-card { padding: 0.85rem; }
   .roadmap-top-bar { gap: 0.65rem; }
   .roadmap-top-emblem { display: none; }
@@ -924,6 +862,7 @@
   .unit-hero-title-wrap { flex-direction: column; align-items: flex-start; }
   .hub-cta-primary { width: 100%; padding: 0.85rem 1.25rem; }
 }
+
 @media (max-width: 420px) {
   .roadmap-v-card__trigger { padding: 0.72rem; gap: 0.55rem; }
   .holo-stage-3d, .holo-3d-wrap, .holo-3d-svg { width: 54px; height: 46px; }

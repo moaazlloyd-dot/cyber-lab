@@ -304,7 +304,6 @@ function renderPathsPage(lang, onNavigate) {
   let activeBodyModal = null;
 
   const unitElMap = new Map();
-  const phaseElMap = new Map();
   const root = el('div', { className: 'app-workspace portal-enter-view', dir: isRtl ? 'rtl' : 'ltr' });
 
   const clearBodyModal = () => {
@@ -359,10 +358,6 @@ function renderPathsPage(lang, onNavigate) {
       unitElMap.get(unitNum)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       window.setTimeout(() => { if (focusedUnitNum === unitNum) focusedUnitNum = null; }, 1500);
     });
-  };
-
-  const scrollToPhase = (phaseId) => {
-    phaseElMap.get(phaseId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   const onModalEsc = (e) => {
@@ -710,75 +705,10 @@ function renderPathsPage(lang, onNavigate) {
   const draw = () => {
     clearElement(root);
     unitElMap.clear();
-    phaseElMap.clear();
     const jState = loadJourneyState();
     const completedCount = jState.completedUnits.length;
     const totalPct = Math.round((completedCount / JOURNEY_UNITS.length) * 100);
     const activeUnit = JOURNEY_UNITS.find((u) => u.num === jState.activeUnitNum) || JOURNEY_UNITS[0];
-
-    const stagesNav = el(
-      'section',
-      { className: 'roadmap-stages-nav', 'aria-label': isRtl ? 'مراحل المسار الثلاث' : 'Learning Path Stages' },
-      ROADMAP_PHASES_V2.map((phase) => {
-        const phaseUnits = JOURNEY_UNITS.filter((u) => u.num >= phase.range[0] && u.num <= phase.range[1]);
-        const phaseDone = phaseUnits.filter((u) => jState.completedUnits.includes(u.num)).length;
-        const phasePct = Math.round((phaseDone / phaseUnits.length) * 100);
-        const bossCleared = (jState.completedBosses || []).includes(phase.bossId);
-        const hasActive = phaseUnits.some((u) => u.num === jState.activeUnitNum);
-
-        const cardCls = ['roadmap-stage-pill-card'];
-        if (bossCleared && phaseDone === phaseUnits.length) cardCls.push('roadmap-stage-pill-card--done');
-        else if (hasActive) cardCls.push('roadmap-stage-pill-card--active');
-
-        return el(
-          'article',
-          { className: cardCls.join(' '), style: { '--stage-color': phase.color } },
-          el(
-            'button',
-            {
-              type: 'button',
-              className: 'roadmap-stage-pill-card__head',
-              onClick: () => scrollToPhase(phase.id)
-            },
-            el('span', { className: 'roadmap-stage-pill-card__num text-mono', dir: 'ltr' }, phase.num),
-            el(
-              'div',
-              { className: 'roadmap-stage-pill-card__titles' },
-              el('strong', { className: 'roadmap-stage-pill-card__title' }, isRtl ? phase.ar : phase.en),
-              el('span', { className: 'roadmap-stage-pill-card__range' }, isRtl ? `الوحدات ${phase.range[0]} – ${phase.range[1]}` : `Units ${phase.range[0]}–${phase.range[1]}`)
-            ),
-            el('span', { className: 'roadmap-stage-pill-card__count text-mono', dir: 'ltr' }, `${phaseDone}/${phaseUnits.length}`)
-          ),
-          el(
-            'div',
-            { className: 'roadmap-stage-unit-dots', role: 'group', 'aria-label': isRtl ? phase.ar : phase.en },
-            phaseUnits.map((u) => {
-              const done = jState.completedUnits.includes(u.num);
-              const open = jState.unlockedUnits.includes(u.num);
-              const isCur = u.num === jState.activeUnitNum;
-              const dotCls = ['roadmap-unit-dot', 'text-mono'];
-              if (done) dotCls.push('roadmap-unit-dot--done');
-              else if (isCur) dotCls.push('roadmap-unit-dot--current');
-              else if (open) dotCls.push('roadmap-unit-dot--open');
-
-              return el(
-                'button',
-                {
-                  type: 'button',
-                  className: dotCls.join(' '),
-                  dir: 'ltr',
-                  title: `${u.num}. ${u[lang].title}`,
-                  'aria-label': `${u.num}. ${u[lang].title}`,
-                  onClick: () => scrollToUnit(u.num)
-                },
-                String(u.num)
-              );
-            })
-          ),
-          el('div', { className: 'layer-progress-bar' }, el('div', { className: 'layer-progress-bar__fill', style: { width: `${phasePct}%`, background: phase.color } }))
-        );
-      })
-    );
 
     const colX = (isSideA) => (isRtl ? (isSideA ? 750 : 250) : (isSideA ? 250 : 750));
 
@@ -805,15 +735,15 @@ function renderPathsPage(lang, onNavigate) {
         );
       }
 
-      const stageDivider = el(
-        'div',
-        { className: 'roadmap-stage-divider', style: { '--phase-color': phase.color } },
-        el('span', { className: 'roadmap-stage-divider__badge text-mono', dir: 'ltr' }, phase.num),
-        el('strong', { className: 'roadmap-stage-divider__title' }, isRtl ? phase.ar : phase.en),
-        el('span', { className: 'roadmap-stage-divider__count text-mono', dir: 'ltr' }, `${doneInPhase}/${phaseUnits.length}`)
+      unifiedStream.push(
+        el(
+          'div',
+          { className: 'roadmap-stage-divider', style: { '--phase-color': phase.color } },
+          el('span', { className: 'roadmap-stage-divider__badge text-mono', dir: 'ltr' }, phase.num),
+          el('strong', { className: 'roadmap-stage-divider__title' }, isRtl ? phase.ar : phase.en),
+          el('span', { className: 'roadmap-stage-divider__count text-mono', dir: 'ltr' }, `${doneInPhase}/${phaseUnits.length}`)
+        )
       );
-      phaseElMap.set(phase.id, stageDivider);
-      unifiedStream.push(stageDivider);
 
       phaseUnits.forEach((u, idx) => {
         unifiedStream.push(renderUnitNode(u, jState, u.num - 1));
@@ -884,7 +814,6 @@ function renderPathsPage(lang, onNavigate) {
           )
         )
       ),
-      stagesNav,
       el('section', { className: 'roadmap-unified-board roadmap-v-board--curved' }, unifiedStream)
     );
 
