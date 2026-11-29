@@ -670,7 +670,11 @@
 .landing-hud-status {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.45rem;
+  padding: 0.24rem 0.68rem;
+  border-radius: var(--radius-full);
+  background: rgba(16, 232, 138, 0.1);
+  border: 1px solid rgba(16, 232, 138, 0.3);
 }
 
 .landing-status-dot {
@@ -2310,21 +2314,56 @@
     transform: translateY(-2px);
   }
 
+  /* Clean Balanced HUD Card on Mobile */
   .landing-hud-panel {
-    padding: 0.65rem 0.78rem;
-    justify-content: center;
-    text-align: center;
-    gap: 0.55rem;
+    padding: 0.78rem 0.85rem;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.68rem;
   }
 
-  .landing-hud-panel__top,
-  .landing-hud-counters {
+  .landing-hud-panel__top {
     width: 100%;
-    justify-content: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding-bottom: 0.58rem;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+  }
+
+  .landing-hud-status {
+    padding: 0.22rem 0.58rem;
+    font-size: 0.74rem;
+  }
+
+  .hud-bar__title {
+    font-size: 0.88rem;
   }
 
   .hud-bar__desc {
     display: none;
+  }
+
+  .landing-hud-counters {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.48rem;
+  }
+
+  .hud-counter-chip {
+    width: 100%;
+    justify-content: center;
+    padding: 0.42rem 0.55rem;
+    font-size: 0.76rem;
+  }
+
+  .hud-counter-chip--btn {
+    order: 3;
+    grid-column: 1 / -1;
+    min-height: 38px;
+    background: linear-gradient(135deg, rgba(0, 240, 255, 0.15), rgba(16, 232, 138, 0.1));
+    border-color: rgba(0, 240, 255, 0.42);
+    font-weight: 700;
   }
 
   .landing-console__tabs {
@@ -2372,8 +2411,8 @@
 
 @media (max-width: 640px) {
   .landing-sections-wrap {
-    margin: 1.75rem auto 2rem;
-    gap: 2.5rem;
+    margin: 1.4rem auto 2rem;
+    gap: 2.35rem;
   }
 
   .offer-bento {
@@ -2419,6 +2458,11 @@
     font-size: 0.72rem;
   }
 
+  .landing-section-title {
+    font-size: 1.24rem;
+    line-height: 1.4;
+  }
+
   .landing-console__tabs {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -2456,6 +2500,15 @@
   .globe-callout__icon {
     width: 23px;
     height: 23px;
+  }
+
+  .landing-hud-panel__top {
+    justify-content: center;
+  }
+
+  .hud-counter-chip {
+    font-size: 0.72rem;
+    padding: 0.38rem 0.4rem;
   }
 }
 
