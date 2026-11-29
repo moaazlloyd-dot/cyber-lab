@@ -18,7 +18,7 @@ export const TRANSLATIONS = {
         'انطلق في تجربة تفاعلية مصممة للطلاب والأفراد: افهم أشهر الهجمات ببساطة، استخدم ملخصات الأوامر السريعة، تتبّع الشبكات، وحل تحديات الـ CTF لتبني خبرتك خطوة بخطوة.',
       ctaStart: 'ابدأ التدريب الآن',
       ctaExplore: 'استكشف المختبرات',
-      heroHint: 'حرّك الكرة أو اختر مختبرًا للبدء',
+      heroHint: 'حرّك الكرة أو اختر قسمًا للاستكشاف',
       shieldStatus: 'درع الحماية نشط',
       hudStatusLabel: 'النشاط الحالي:',
       hudStatusValue: 'نشط',
@@ -56,6 +56,36 @@ export const TRANSLATIONS = {
       toggleSearch: 'بحث'
     },
     routes: {
+      paths: {
+        title: 'خريطة التعلّم (15 وحدة)',
+        short: 'المسار',
+        globeLabel: 'خريطة التعلّم',
+        desc: 'مسار تدريبي متدرج من 15 وحدة و3 اختبارات مرحلية من الصفر حتى الاحتراف.'
+      },
+      arsenal: {
+        title: 'الميدان التطبيقي',
+        short: 'التطبيق',
+        globeLabel: 'الميدان التطبيقي',
+        desc: 'شروحات أشهر الهجمات، فاحص الروابط والتصيد وكلمات المرور، الأوامر، وتحديات CTF.'
+      },
+      terminal: {
+        title: 'محاكي الطرفية الآمن',
+        short: 'الطرفية',
+        globeLabel: 'محاكي الطرفية',
+        desc: 'بيئة Linux معزولة للتدريب العملي على الأوامر وفحص السجلات وNmap بأمان.'
+      },
+      progress: {
+        title: 'تقدّمي والشهادة',
+        short: 'تقدّمي',
+        globeLabel: 'تقدّمي والشهادة',
+        desc: 'تابع نقاطك ومستواك وسلسلة أيامك والأوسمة وتحدي اليوم والشهادة.'
+      },
+      careers: {
+        title: 'المسارات الوظيفية',
+        short: 'الوظائف',
+        globeLabel: 'المسارات الوظيفية',
+        desc: 'تعرّف على وظائف الأمن السيبراني (SOC، الاختراق الأخلاقي، السحابة) وجاهزيتك لها.'
+      },
       dashboard: {
         title: 'بوابة البداية',
         short: 'البداية',
@@ -125,7 +155,7 @@ export const TRANSLATIONS = {
         'Step inside a virtual cyber range built for students and individuals: understand top attacks simply, use instant cheat sheets, trace packets, and solve mini CTF challenges.',
       ctaStart: 'Start Training Now',
       ctaExplore: 'Browse All Labs',
-      heroHint: 'Drag the globe or pick any lab node to inspect',
+      heroHint: 'Drag the globe or pick any section to inspect',
       shieldStatus: 'Defense Shield Active',
       hudStatusLabel: 'Current Status:',
       hudStatusValue: 'ACTIVE',
@@ -134,7 +164,7 @@ export const TRANSLATIONS = {
       hudChipAudience: 'Explore Features ↓',
       hudChipUnits: '15 Units',
       hudChipLabs: 'Attacks & CTF',
-      modalStartBtn: 'Launch Lab Experience',
+      modalStartBtn: 'Open Section Now',
       modalCloseBtn: 'Close',
       modalTargetLabel: 'Global Node Coordinates',
       launcherTitle: 'Interactive Lab Matrix',
@@ -163,6 +193,36 @@ export const TRANSLATIONS = {
       toggleSearch: 'Search'
     },
     routes: {
+      paths: {
+        title: '15-Unit Learning Path',
+        short: 'Roadmap',
+        globeLabel: 'Learning Path',
+        desc: 'A progressive 15-unit path with 3 stage checkpoints from basics to mastery.'
+      },
+      arsenal: {
+        title: 'Practice Lab & CTF',
+        short: 'Practice',
+        globeLabel: 'Practice & CTF',
+        desc: 'Attack simulations, phishing/URL/password inspectors, cheat sheets & mini CTFs.'
+      },
+      terminal: {
+        title: 'Terminal Sandbox',
+        short: 'Terminal',
+        globeLabel: 'Terminal Lab',
+        desc: 'Isolated browser shell to practice Linux commands, logs, and Nmap safely.'
+      },
+      progress: {
+        title: 'Progress & Certificate',
+        short: 'Progress',
+        globeLabel: 'My Progress',
+        desc: 'Track your XP, daily streak, badges, daily challenge, and certificate.'
+      },
+      careers: {
+        title: 'Career Roadmaps',
+        short: 'Careers',
+        globeLabel: 'Career Tracks',
+        desc: 'Explore SOC Analyst, Pentester, and Cloud Security roles and your readiness.'
+      },
       dashboard: {
         title: 'Welcome Gate',
         short: 'Welcome',

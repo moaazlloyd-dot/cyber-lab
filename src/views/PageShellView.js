@@ -62,14 +62,6 @@ const UNIT_GLOSSARY_MAP = {
   15: ['cia', 'phishing', 'sqli', 'soc', 'hashing']
 };
 
-const INFRA_SECTORS = [
-  { id: 'core', code: 'Core & OS', icon: 'lock', color: '#10e88a', units: [1, 3, 4], ar: 'النواة والنظام', en: 'Core & OS' },
-  { id: 'network', code: 'Networking', icon: 'network', color: '#3b82f6', units: [2, 5, 11], ar: 'الشبكة والمحيط', en: 'Network Edge' },
-  { id: 'web', code: 'Web & TLS', icon: 'globe', color: '#00f0ff', units: [6, 7], ar: 'الويب والتشفير', en: 'Web & Crypto' },
-  { id: 'dfir', code: 'Forensics', icon: 'search', color: '#a855f7', units: [8, 9, 10], ar: 'التحليل والجنايات', en: 'DFIR & Intel' },
-  { id: 'soc', code: 'SOC Ops', icon: 'shield-check', color: '#fbbf24', units: [12, 13, 14, 15], ar: 'مركز العمليات', en: 'SOC & Defense' }
-];
-
 function syncSha256Hex(str) {
   const bytes = new TextEncoder().encode(str || '');
   const K = [
@@ -115,12 +107,6 @@ function syncSha256Hex(str) {
     H[4] = (H[4] + e) >>> 0; H[5] = (H[5] + f) >>> 0; H[6] = (H[6] + g) >>> 0; H[7] = (H[7] + h) >>> 0;
   }
   return H.map((v) => v.toString(16).padStart(8, '0')).join('');
-}
-
-function getDefensePosture(completedCount, lang) {
-  if (completedCount >= 12) return { label: lang === 'ar' ? 'جاهزية الشبكة: ممتازة' : 'Network Ready', color: '#10e88a' };
-  if (completedCount >= 5) return { label: lang === 'ar' ? 'جاهزية الشبكة: متقدمة' : 'Defense Active', color: '#00f0ff' };
-  return { label: lang === 'ar' ? 'جاهزية الشبكة: قيد البناء' : 'Building Defense', color: '#ffb800' };
 }
 
 function getPillarById(id) {
@@ -318,6 +304,7 @@ function renderPathsPage(lang, onNavigate) {
   let activeBodyModal = null;
 
   const unitElMap = new Map();
+  const phaseElMap = new Map();
   const root = el('div', { className: 'app-workspace portal-enter-view', dir: isRtl ? 'rtl' : 'ltr' });
 
   const clearBodyModal = () => {
@@ -325,12 +312,14 @@ function renderPathsPage(lang, onNavigate) {
       activeBodyModal.remove();
       activeBodyModal = null;
     }
+    document.body.classList.remove('modal-open-lock');
   };
 
   const syncBodyModal = (modalEl) => {
     clearBodyModal();
     if (modalEl) {
       activeBodyModal = modalEl;
+      document.body.classList.add('modal-open-lock');
       document.body.append(modalEl);
       refreshIcons();
     }
@@ -370,6 +359,10 @@ function renderPathsPage(lang, onNavigate) {
       unitElMap.get(unitNum)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       window.setTimeout(() => { if (focusedUnitNum === unitNum) focusedUnitNum = null; }, 1500);
     });
+  };
+
+  const scrollToPhase = (phaseId) => {
+    phaseElMap.get(phaseId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   const onModalEsc = (e) => {
@@ -717,49 +710,74 @@ function renderPathsPage(lang, onNavigate) {
   const draw = () => {
     clearElement(root);
     unitElMap.clear();
+    phaseElMap.clear();
     const jState = loadJourneyState();
     const completedCount = jState.completedUnits.length;
     const totalPct = Math.round((completedCount / JOURNEY_UNITS.length) * 100);
     const activeUnit = JOURNEY_UNITS.find((u) => u.num === jState.activeUnitNum) || JOURNEY_UNITS[0];
-    const posture = getDefensePosture(completedCount, lang);
 
-    const infraGrid = el(
+    const stagesNav = el(
       'section',
-      { className: 'cyber-infra-grid', 'aria-label': isRtl ? 'مجالات التعلّم' : 'Learning Sectors' },
-      INFRA_SECTORS.map((sec) => {
-        const secDone = sec.units.filter((u) => jState.completedUnits.includes(u)).length;
-        const secPct = Math.round((secDone / sec.units.length) * 100);
-        const secSecured = secDone === sec.units.length;
-        const targetUnit = sec.units.find((u) => !jState.completedUnits.includes(u)) || sec.units[0];
+      { className: 'roadmap-stages-nav', 'aria-label': isRtl ? 'مراحل المسار الثلاث' : 'Learning Path Stages' },
+      ROADMAP_PHASES_V2.map((phase) => {
+        const phaseUnits = JOURNEY_UNITS.filter((u) => u.num >= phase.range[0] && u.num <= phase.range[1]);
+        const phaseDone = phaseUnits.filter((u) => jState.completedUnits.includes(u.num)).length;
+        const phasePct = Math.round((phaseDone / phaseUnits.length) * 100);
+        const bossCleared = (jState.completedBosses || []).includes(phase.bossId);
+        const hasActive = phaseUnits.some((u) => u.num === jState.activeUnitNum);
+
+        const cardCls = ['roadmap-stage-pill-card'];
+        if (bossCleared && phaseDone === phaseUnits.length) cardCls.push('roadmap-stage-pill-card--done');
+        else if (hasActive) cardCls.push('roadmap-stage-pill-card--active');
 
         return el(
-          'button',
-          {
-            type: 'button',
-            className: secSecured ? 'cyber-sector-card cyber-sector-card--done' : 'cyber-sector-card',
-            style: { '--sec-color': sec.color },
-            onClick: () => scrollToUnit(targetUnit)
-          },
-          el('div', { className: 'cyber-sector-card__top' }, el('span', { className: 'cyber-sector-card__icon' }, createIcon(sec.icon)), el('bdi', { dir: 'ltr', className: 'text-mono cyber-sector-card__code' }, sec.code), el('span', { className: 'cyber-sector-card__count text-mono', dir: 'ltr' }, `${secDone}/${sec.units.length}`)),
-          el('strong', { className: 'cyber-sector-card__title' }, isRtl ? sec.ar : sec.en),
-          el('div', { className: 'layer-progress-bar' }, el('div', { className: 'layer-progress-bar__fill', style: { width: `${secPct}%`, background: sec.color } }))
+          'article',
+          { className: cardCls.join(' '), style: { '--stage-color': phase.color } },
+          el(
+            'button',
+            {
+              type: 'button',
+              className: 'roadmap-stage-pill-card__head',
+              onClick: () => scrollToPhase(phase.id)
+            },
+            el('span', { className: 'roadmap-stage-pill-card__num text-mono', dir: 'ltr' }, phase.num),
+            el(
+              'div',
+              { className: 'roadmap-stage-pill-card__titles' },
+              el('strong', { className: 'roadmap-stage-pill-card__title' }, isRtl ? phase.ar : phase.en),
+              el('span', { className: 'roadmap-stage-pill-card__range' }, isRtl ? `الوحدات ${phase.range[0]} – ${phase.range[1]}` : `Units ${phase.range[0]}–${phase.range[1]}`)
+            ),
+            el('span', { className: 'roadmap-stage-pill-card__count text-mono', dir: 'ltr' }, `${phaseDone}/${phaseUnits.length}`)
+          ),
+          el(
+            'div',
+            { className: 'roadmap-stage-unit-dots', role: 'group', 'aria-label': isRtl ? phase.ar : phase.en },
+            phaseUnits.map((u) => {
+              const done = jState.completedUnits.includes(u.num);
+              const open = jState.unlockedUnits.includes(u.num);
+              const isCur = u.num === jState.activeUnitNum;
+              const dotCls = ['roadmap-unit-dot', 'text-mono'];
+              if (done) dotCls.push('roadmap-unit-dot--done');
+              else if (isCur) dotCls.push('roadmap-unit-dot--current');
+              else if (open) dotCls.push('roadmap-unit-dot--open');
+
+              return el(
+                'button',
+                {
+                  type: 'button',
+                  className: dotCls.join(' '),
+                  dir: 'ltr',
+                  title: `${u.num}. ${u[lang].title}`,
+                  'aria-label': `${u.num}. ${u[lang].title}`,
+                  onClick: () => scrollToUnit(u.num)
+                },
+                String(u.num)
+              );
+            })
+          ),
+          el('div', { className: 'layer-progress-bar' }, el('div', { className: 'layer-progress-bar__fill', style: { width: `${phasePct}%`, background: phase.color } }))
         );
       })
-    );
-
-    const postureBar = el(
-      'div',
-      { className: 'cyber-posture-strip', style: { '--posture-color': posture.color } },
-      el('div', { className: 'cyber-posture-strip__info' }, el('span', { className: 'landing-status-dot', style: { background: posture.color, boxShadow: `0 0 10px ${posture.color}` }, 'aria-hidden': 'true' }), el('strong', { className: 'cyber-posture-code', style: { fontSize: '0.84rem' } }, posture.label)),
-      el(
-        'div',
-        { className: 'cyber-posture-leds', role: 'group', 'aria-label': isRtl ? 'الانتقال السريع للوحدات' : 'Quick Unit Nodes' },
-        JOURNEY_UNITS.map((u) => {
-          const done = jState.completedUnits.includes(u.num);
-          const open = jState.unlockedUnits.includes(u.num);
-          return el('button', { type: 'button', className: done ? 'cyber-posture-led cyber-posture-led--done' : open ? 'cyber-posture-led cyber-posture-led--open' : 'cyber-posture-led', title: `${u.num}. ${u[lang].title}`, 'aria-label': `${u.num}. ${u[lang].title}`, onClick: () => scrollToUnit(u.num) });
-        })
-      )
     );
 
     const colX = (isSideA) => (isRtl ? (isSideA ? 750 : 250) : (isSideA ? 250 : 750));
@@ -787,15 +805,15 @@ function renderPathsPage(lang, onNavigate) {
         );
       }
 
-      unifiedStream.push(
-        el(
-          'div',
-          { className: 'roadmap-stage-divider', style: { '--phase-color': phase.color } },
-          el('span', { className: 'roadmap-stage-divider__badge text-mono', dir: 'ltr' }, phase.num),
-          el('strong', { className: 'roadmap-stage-divider__title' }, isRtl ? phase.ar : phase.en),
-          el('span', { className: 'roadmap-stage-divider__count text-mono', dir: 'ltr' }, `${doneInPhase}/${phaseUnits.length}`)
-        )
+      const stageDivider = el(
+        'div',
+        { className: 'roadmap-stage-divider', style: { '--phase-color': phase.color } },
+        el('span', { className: 'roadmap-stage-divider__badge text-mono', dir: 'ltr' }, phase.num),
+        el('strong', { className: 'roadmap-stage-divider__title' }, isRtl ? phase.ar : phase.en),
+        el('span', { className: 'roadmap-stage-divider__count text-mono', dir: 'ltr' }, `${doneInPhase}/${phaseUnits.length}`)
       );
+      phaseElMap.set(phase.id, stageDivider);
+      unifiedStream.push(stageDivider);
 
       phaseUnits.forEach((u, idx) => {
         unifiedStream.push(renderUnitNode(u, jState, u.num - 1));
@@ -866,8 +884,7 @@ function renderPathsPage(lang, onNavigate) {
           )
         )
       ),
-      postureBar,
-      infraGrid,
+      stagesNav,
       el('section', { className: 'roadmap-unified-board roadmap-v-board--curved' }, unifiedStream)
     );
 
@@ -905,12 +922,14 @@ function renderCoursePage(lang, onNavigate) {
       activeExamModal.remove();
       activeExamModal = null;
     }
+    document.body.classList.remove('modal-open-lock');
   };
 
   const syncExamModal = (modalEl) => {
     clearExamModal();
     if (modalEl) {
       activeExamModal = modalEl;
+      document.body.classList.add('modal-open-lock');
       document.body.append(modalEl);
       refreshIcons();
     }

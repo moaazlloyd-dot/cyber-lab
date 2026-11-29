@@ -5,7 +5,6 @@ import { el, clearElement } from '../core/dom.js';
 import { createIcon, refreshIcons } from '../core/icons.js';
 import { getSession } from '../core/dataStore.js';
 import { createCyberHexCore } from '../components/CyberHexCore.js';
-import { setArsenalInitialTab } from './ArsenalView.js';
 
 const HERO_COUNTERS = {
   ar: [
@@ -300,6 +299,7 @@ export function createLandingView({ lang, onToggleLang, onEnterRoute }) {
   let activePreviewIdx = 0;
   let activeRailIdx = 0;
   let openFaqIdx = 0;
+  let activeAuthModal = null;
 
   const scrollToId = (id) => {
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -321,37 +321,28 @@ export function createLandingView({ lang, onToggleLang, onEnterRoute }) {
     }
   };
 
-  const handleGlobeSelectModule = (routeId) => {
-    if (routeId === 'phishing') {
-      setArsenalInitialTab('attacks');
-      onEnterRoute('arsenal');
-      return;
+  const cleanupAuthModal = () => {
+    if (activeAuthModal) {
+      activeAuthModal.remove();
+      activeAuthModal = null;
     }
-    if (routeId === 'password') {
-      setArsenalInitialTab('cheatsheets');
-      onEnterRoute('arsenal');
-      return;
-    }
-    if (routeId === 'ctf') {
-      setArsenalInitialTab('ctf');
-      onEnterRoute('arsenal');
-      return;
-    }
-    onEnterRoute(routeId);
+    document.body.classList.remove('modal-open-lock');
+    window.removeEventListener('hashchange', cleanupAuthModal);
   };
 
-  const modalHost = el('div', {});
-
   const openAuthModal = () => {
-    clearElement(modalHost);
-    modalHost.append(
-      createAuthModal({
-        lang,
-        initialMode: 'login',
-        onClose: () => clearElement(modalHost),
-        onSuccess: () => onEnterRoute('dashboard')
-      })
-    );
+    cleanupAuthModal();
+    window.addEventListener('hashchange', cleanupAuthModal);
+    activeAuthModal = createAuthModal({
+      lang,
+      initialMode: 'login',
+      onClose: cleanupAuthModal,
+      onSuccess: () => {
+        cleanupAuthModal();
+        onEnterRoute('dashboard');
+      }
+    });
+    document.body.append(activeAuthModal);
     refreshIcons();
   };
 
@@ -446,7 +437,7 @@ export function createLandingView({ lang, onToggleLang, onEnterRoute }) {
 
   const globeCore = createCyberHexCore({
     lang,
-    onSelectModule: handleGlobeSelectModule,
+    onSelectModule: onEnterRoute,
     onHoverModule: handleHoverModule
   });
   const mainStage = el('main', { className: 'command-room-main' }, el('div', { className: 'command-room-split' }, introCol, globeCore));
@@ -622,9 +613,7 @@ export function createLandingView({ lang, onToggleLang, onEnterRoute }) {
         )
       )
     ),
-
     el('div', { id: 'landing-offer' }, createLandingOfferSection({ lang })),
-
     el(
       'div',
       { id: 'platform-showcase', className: 'landing-section-block' },
@@ -637,7 +626,6 @@ export function createLandingView({ lang, onToggleLang, onEnterRoute }) {
       ),
       el('div', { className: 'landing-showcase' }, consoleHost, railHost)
     ),
-
     el(
       'div',
       { id: 'landing-faq', className: 'landing-section-block' },
@@ -649,7 +637,6 @@ export function createLandingView({ lang, onToggleLang, onEnterRoute }) {
       ),
       faqHost
     ),
-
     el(
       'div',
       { className: 'landing-bottom-cta reveal-on-scroll', 'data-reveal': '1' },
@@ -674,7 +661,6 @@ export function createLandingView({ lang, onToggleLang, onEnterRoute }) {
         )
       )
     ),
-
     el(
       'footer',
       { className: 'landing-page-footer' },
@@ -695,7 +681,7 @@ export function createLandingView({ lang, onToggleLang, onEnterRoute }) {
     )
   );
 
-  const pageEl = el('div', { className: 'landing-page' }, heroFold, landingSections, modalHost);
+  const pageEl = el('div', { className: 'landing-page' }, heroFold, landingSections);
   window.requestAnimationFrame(() => { if (pageEl.isConnected) setupScrollRevealAndCounters(pageEl); });
   return pageEl;
 }

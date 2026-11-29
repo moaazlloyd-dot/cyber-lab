@@ -1517,22 +1517,29 @@
   color: var(--color-cyan-400);
 }
 
+body.modal-open-lock {
+  overflow: hidden;
+}
+
 /* Modals */
 .cyber-modal-backdrop {
   position: fixed;
   inset: 0;
   z-index: var(--z-modal);
-  background: rgba(2, 6, 23, 0.84);
+  background: rgba(2, 6, 23, 0.86);
   backdrop-filter: blur(10px);
   display: grid;
   place-items: center;
   padding: 1rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .cyber-modal {
   width: min(920px, 100%);
   max-height: 86dvh;
   overflow-y: auto;
+  margin-block: auto;
   padding: 1.35rem;
   border-radius: var(--radius-xl);
   background: rgba(9, 16, 34, 0.96);
@@ -2139,6 +2146,11 @@
 }
 
 @media (max-width: 760px) {
+  .landing-hero-fold {
+    min-height: auto;
+    gap: 0.85rem;
+  }
+
   .landing-orb {
     width: 220px;
     height: 220px;

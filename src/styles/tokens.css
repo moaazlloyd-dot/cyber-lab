@@ -71,5 +71,5 @@
   --z-base: 1;
   --z-sticky: 20;
   --z-overlay: 40;
-  --z-modal: 60;
+  --z-modal: 1000;
 }

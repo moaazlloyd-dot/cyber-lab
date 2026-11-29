@@ -1,4 +1,4 @@
-import { el, svgEl, clearElement } from '../core/dom.js';
+import { el, svgEl } from '../core/dom.js';
 import { createIcon, refreshIcons } from '../core/icons.js';
 import { getCopy } from '../core/i18n.js';
 import {
@@ -94,15 +94,15 @@ function createHologramLandPattern(ctx) {
   patCanvas.height = 10;
   const pctx = patCanvas.getContext('2d');
   if (!pctx) return null;
-  pctx.fillStyle = 'rgba(22, 163, 74, 0.82)';
+  pctx.fillStyle = 'rgba(0, 185, 225, 0.16)';
   pctx.fillRect(0, 0, 10, 10);
-  pctx.strokeStyle = 'rgba(74, 222, 128, 0.28)';
+  pctx.strokeStyle = 'rgba(0, 240, 255, 0.16)';
   pctx.lineWidth = 1;
   pctx.beginPath();
   pctx.moveTo(0, 10);
   pctx.lineTo(10, 0);
   pctx.stroke();
-  pctx.fillStyle = 'rgba(134, 239, 172, 0.32)';
+  pctx.fillStyle = 'rgba(0, 240, 255, 0.28)';
   pctx.fillRect(4, 4, 1.5, 1.5);
   return ctx.createPattern(patCanvas, 'repeat');
 }
@@ -124,6 +124,7 @@ export function createCyberHexCore({ lang, onSelectModule, onHoverModule }) {
   let touchStartY = 0;
   let touchIntent = null;
   let cleanedUp = false;
+  let activeModalEl = null;
 
   const isReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const polygonVecs = WORLD_CONTINENT_POLYGONS.map((poly) =>
@@ -164,68 +165,6 @@ export function createCyberHexCore({ lang, onSelectModule, onHoverModule }) {
     connectorLines.set(node.id, { line, dot, node });
   });
 
-  const modalHost = el('div', {});
-  const onModalEsc = (e) => { if (e.key === 'Escape') closeModal(); };
-  const closeModal = () => { window.removeEventListener('keydown', onModalEsc); clearElement(modalHost); };
-
-  const openNodeModal = (routeId) => {
-    const node = nodeVecs.find((n) => n.id === routeId) || nodeVecs[0];
-    const info = t.routes[routeId];
-    clearElement(modalHost);
-    window.removeEventListener('keydown', onModalEsc);
-    window.addEventListener('keydown', onModalEsc);
-
-    modalHost.append(
-      el(
-        'div',
-        {
-          className: 'cyber-modal-backdrop', role: 'dialog', 'aria-modal': 'true', 'aria-label': info.title,
-          onClick: (e) => { if (e.target === e.currentTarget) closeModal(); }
-        },
-        el(
-          'div',
-          { className: 'cyber-modal globe-detail-modal', style: { borderColor: node.color } },
-          el(
-            'div',
-            { className: 'cyber-modal__head' },
-            el(
-              'div',
-              { className: 'cyber-card__title-group' },
-              el('div', { className: 'cyber-card__icon', style: { color: node.color } }, createIcon(node.icon)),
-              el('div', {}, el('h2', { className: 'text-heading-md' }, info.title), el('span', { className: 'text-mono text-caption' }, formatCoords(node.lat, node.lon)))
-            ),
-            createBaseButton({ label: t.landing.modalCloseBtn, variant: 'ghost', size: 'sm', icon: 'x', onClick: closeModal })
-          ),
-          el('p', { className: 'text-body' }, info.desc),
-          el('div', { className: 'cluster' }, createStatusBadge({ label: t.layout.sandboxBadge, variant: 'success', dot: true })),
-          el(
-            'div',
-            { className: 'cyber-card__footer' },
-            el('span', { className: 'text-caption' }, lang === 'ar' ? 'انطلق مباشرة إلى هذه التجربة أو استكشف الخريطة' : 'Launch directly into this lab or explore the map'),
-            el(
-              'div',
-              { className: 'cluster' },
-              createBaseButton({ label: t.landing.modalCloseBtn, variant: 'ghost', size: 'sm', onClick: closeModal }),
-              typeof onSelectModule === 'function'
-                ? createBaseButton({
-                    label: t.landing.modalStartBtn,
-                    variant: 'primary',
-                    size: 'sm',
-                    icon: 'zap',
-                    onClick: () => {
-                      closeModal();
-                      onSelectModule(routeId);
-                    }
-                  })
-                : null
-            )
-          )
-        )
-      )
-    );
-    refreshIcons();
-  };
-
   const focusNode = (routeId) => {
     hoveredNodeId = routeId;
     cardButtons.forEach((btn, id) => btn.classList.toggle('globe-callout--active', id === routeId));
@@ -242,6 +181,86 @@ export function createCyberHexCore({ lang, onSelectModule, onHoverModule }) {
     if (onHoverModule) onHoverModule(routeId);
   };
 
+  const onModalEsc = (e) => {
+    if (e.key === 'Escape') closeModal();
+  };
+
+  const closeModal = () => {
+    window.removeEventListener('keydown', onModalEsc);
+    if (activeModalEl) {
+      activeModalEl.remove();
+      activeModalEl = null;
+    }
+    document.body.classList.remove('modal-open-lock');
+    focusNode(null);
+  };
+
+  const openNodeModal = (routeId) => {
+    const node = nodeVecs.find((n) => n.id === routeId) || nodeVecs[0];
+    const info = t.routes[routeId];
+    if (activeModalEl) {
+      activeModalEl.remove();
+      activeModalEl = null;
+    }
+    window.removeEventListener('keydown', onModalEsc);
+    window.addEventListener('keydown', onModalEsc);
+
+    activeModalEl = el(
+      'div',
+      {
+        className: 'cyber-modal-backdrop',
+        role: 'dialog',
+        'aria-modal': 'true',
+        'aria-label': info.title,
+        dir: lang === 'ar' ? 'rtl' : 'ltr',
+        onClick: (e) => { if (e.target === e.currentTarget) closeModal(); }
+      },
+      el(
+        'div',
+        { className: 'cyber-modal globe-detail-modal', style: { borderColor: node.color } },
+        el(
+          'div',
+          { className: 'cyber-modal__head' },
+          el(
+            'div',
+            { className: 'cyber-card__title-group' },
+            el('div', { className: 'cyber-card__icon', style: { color: node.color } }, createIcon(node.icon)),
+            el('div', {}, el('h2', { className: 'text-heading-md' }, info.title), el('span', { className: 'text-mono text-caption' }, formatCoords(node.lat, node.lon)))
+          ),
+          createBaseButton({ label: t.landing.modalCloseBtn, variant: 'ghost', size: 'sm', icon: 'x', onClick: closeModal })
+        ),
+        el('p', { className: 'text-body' }, info.desc),
+        el('div', { className: 'cluster' }, createStatusBadge({ label: t.layout.sandboxBadge, variant: 'success', dot: true })),
+        el(
+          'div',
+          { className: 'cyber-card__footer' },
+          el('span', { className: 'text-caption' }, lang === 'ar' ? 'انطلق مباشرة إلى هذه التجربة أو استكشف الخريطة' : 'Launch directly into this lab or explore the map'),
+          el(
+            'div',
+            { className: 'cluster' },
+            createBaseButton({ label: t.landing.modalCloseBtn, variant: 'ghost', size: 'sm', onClick: closeModal }),
+            typeof onSelectModule === 'function'
+              ? createBaseButton({
+                  label: t.landing.modalStartBtn,
+                  variant: 'primary',
+                  size: 'sm',
+                  icon: 'zap',
+                  onClick: () => {
+                    closeModal();
+                    onSelectModule(routeId);
+                  }
+                })
+              : null
+          )
+        )
+      )
+    );
+
+    document.body.classList.add('modal-open-lock');
+    document.body.append(activeModalEl);
+    refreshIcons();
+  };
+
   const calloutsLayer = el(
     'div',
     { className: 'globe-callouts-layer' },
@@ -251,7 +270,7 @@ export function createCyberHexCore({ lang, onSelectModule, onHoverModule }) {
         'button',
         {
           type: 'button',
-          className: node.id === 'dashboard' ? 'globe-callout globe-callout--core' : 'globe-callout',
+          className: node.id === 'paths' ? 'globe-callout globe-callout--core' : 'globe-callout',
           style: { '--callout-color': node.color, left: `${node.xPct}%`, top: `${node.yPct}%` },
           onMouseenter: () => focusNode(node.id),
           onMouseleave: () => focusNode(null),
@@ -353,9 +372,9 @@ export function createCyberHexCore({ lang, onSelectModule, onHoverModule }) {
   const cleanup = () => {
     if (cleanedUp) return;
     cleanedUp = true;
+    closeModal();
     if (animId) window.cancelAnimationFrame(animId);
     window.removeEventListener('resize', resizeGlobe);
-    window.removeEventListener('keydown', onModalEsc);
     window.removeEventListener('hashchange', onHashCheck);
     if (resizeObserver) resizeObserver.disconnect();
   };
@@ -391,9 +410,9 @@ export function createCyberHexCore({ lang, onSelectModule, onHoverModule }) {
       return;
     }
 
-    const aura = ctx.createRadialGradient(cx, cy, R * 0.7, cx, cy, R * 1.38);
-    aura.addColorStop(0, 'rgba(56, 189, 248, 0.34)');
-    aura.addColorStop(0.55, 'rgba(22, 163, 74, 0.14)');
+    const aura = ctx.createRadialGradient(cx, cy, R * 0.72, cx, cy, R * 1.38);
+    aura.addColorStop(0, 'rgba(0, 240, 255, 0.28)');
+    aura.addColorStop(0.55, 'rgba(0, 140, 255, 0.1)');
     aura.addColorStop(1, 'rgba(5, 8, 17, 0)');
     ctx.fillStyle = aura;
     ctx.beginPath();
@@ -403,7 +422,7 @@ export function createCyberHexCore({ lang, onSelectModule, onHoverModule }) {
     ctx.save();
     ctx.translate(cx, cy);
     ctx.rotate(ringRot);
-    ctx.strokeStyle = 'rgba(56, 189, 248, 0.25)';
+    ctx.strokeStyle = 'rgba(0, 240, 255, 0.25)';
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.arc(0, 0, R * 1.13, 0, Math.PI * 2);
@@ -422,7 +441,7 @@ export function createCyberHexCore({ lang, onSelectModule, onHoverModule }) {
       const a = (i * Math.PI * 2) / 36;
       const inner = i % 3 === 0 ? R * 1.09 : R * 1.11;
       const outer = R * 1.14;
-      ctx.strokeStyle = i % 9 === 0 ? 'rgba(16, 232, 138, 0.8)' : 'rgba(56, 189, 248, 0.26)';
+      ctx.strokeStyle = i % 9 === 0 ? 'rgba(16, 232, 138, 0.8)' : 'rgba(0, 220, 255, 0.26)';
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.moveTo(Math.cos(a) * inner, Math.sin(a) * inner);
@@ -454,18 +473,18 @@ export function createCyberHexCore({ lang, onSelectModule, onHoverModule }) {
     ctx.arc(cx, cy, R, 0, Math.PI * 2);
     ctx.clip();
 
-    // Rich Earth Ocean Blue Gradient
+    // Deep Dark Cyber Ocean Gradient
     const oceanGrad = ctx.createRadialGradient(cx - R * 0.34, cy - R * 0.34, R * 0.06, cx, cy, R);
-    oceanGrad.addColorStop(0, '#38bdf8');
-    oceanGrad.addColorStop(0.35, '#1d4ed8');
-    oceanGrad.addColorStop(0.75, '#0f2d6b');
-    oceanGrad.addColorStop(1, '#041133');
+    oceanGrad.addColorStop(0, '#0f2b52');
+    oceanGrad.addColorStop(0.38, '#081a38');
+    oceanGrad.addColorStop(0.76, '#051026');
+    oceanGrad.addColorStop(1, '#020714');
     ctx.fillStyle = oceanGrad;
     ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
 
     for (let lat = -60; lat <= 60; lat += 30) {
       const isEquator = lat === 0;
-      ctx.strokeStyle = isEquator ? 'rgba(125, 211, 252, 0.28)' : 'rgba(125, 211, 252, 0.12)';
+      ctx.strokeStyle = isEquator ? 'rgba(0, 240, 255, 0.28)' : 'rgba(0, 220, 255, 0.12)';
       ctx.lineWidth = isEquator ? 1.2 : 0.8;
       ctx.beginPath();
       let started = false;
@@ -479,7 +498,7 @@ export function createCyberHexCore({ lang, onSelectModule, onHoverModule }) {
       ctx.stroke();
     }
 
-    ctx.strokeStyle = 'rgba(125, 211, 252, 0.12)';
+    ctx.strokeStyle = 'rgba(0, 220, 255, 0.12)';
     ctx.lineWidth = 0.8;
     for (let lon = -150; lon <= 180; lon += 30) {
       ctx.beginPath();
@@ -494,7 +513,7 @@ export function createCyberHexCore({ lang, onSelectModule, onHoverModule }) {
       ctx.stroke();
     }
 
-    // Green Continents Fill + Bright Green Coastlines
+    // Translucent Cyan Hologram Continents + Glowing Cyan Coastlines
     for (const poly of polygonVecs) {
       const rotated = poly.map((v) => rotateVec(v, cosY, sinY, cosX, sinX));
       if (!rotated.some((v) => v[2] > 0.01)) continue;
@@ -518,7 +537,7 @@ export function createCyberHexCore({ lang, onSelectModule, onHoverModule }) {
         } else ctx.lineTo(cx + curr.x * R, cy - curr.y * R);
       }
       ctx.closePath();
-      ctx.fillStyle = landPattern || 'rgba(22, 163, 74, 0.82)';
+      ctx.fillStyle = landPattern || 'rgba(0, 185, 225, 0.16)';
       ctx.fill();
 
       ctx.beginPath();
@@ -531,10 +550,10 @@ export function createCyberHexCore({ lang, onSelectModule, onHoverModule }) {
         ctx.lineTo(cx + curr.x * R, cy - curr.y * R);
       }
       ctx.lineJoin = 'round';
-      ctx.strokeStyle = 'rgba(74, 222, 128, 0.35)';
+      ctx.strokeStyle = 'rgba(0, 240, 255, 0.34)';
       ctx.lineWidth = 3.5;
       ctx.stroke();
-      ctx.strokeStyle = 'rgba(134, 239, 172, 0.92)';
+      ctx.strokeStyle = 'rgba(56, 239, 255, 0.94)';
       ctx.lineWidth = 1.35;
       ctx.stroke();
     }
@@ -556,27 +575,27 @@ export function createCyberHexCore({ lang, onSelectModule, onHoverModule }) {
     }
 
     const specHighlight = ctx.createRadialGradient(cx - R * 0.38, cy - R * 0.36, 0, cx - R * 0.38, cy - R * 0.36, R * 0.72);
-    specHighlight.addColorStop(0, 'rgba(125, 211, 252, 0.22)');
-    specHighlight.addColorStop(1, 'rgba(56, 189, 248, 0)');
+    specHighlight.addColorStop(0, 'rgba(0, 240, 255, 0.16)');
+    specHighlight.addColorStop(1, 'rgba(0, 240, 255, 0)');
     ctx.fillStyle = specHighlight;
     ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
 
     const shadowGrad = ctx.createRadialGradient(cx + R * 0.45, cy + R * 0.4, R * 0.2, cx, cy, R * 1.05);
-    shadowGrad.addColorStop(0, 'rgba(2, 6, 23, 0.44)');
-    shadowGrad.addColorStop(0.55, 'rgba(2, 6, 23, 0.12)');
-    shadowGrad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+    shadowGrad.addColorStop(0, 'rgba(2, 6, 23, 0.48)');
+    shadowGrad.addColorStop(0.55, 'rgba(2, 6, 23, 0.16)');
+    shadowGrad.addColorStop(1, 'rgba(0, 240, 255, 0)');
     ctx.fillStyle = shadowGrad;
     ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
 
     const fresnel = ctx.createRadialGradient(cx, cy, R * 0.72, cx, cy, R);
-    fresnel.addColorStop(0, 'rgba(56, 189, 248, 0)');
-    fresnel.addColorStop(0.84, 'rgba(56, 189, 248, 0.18)');
-    fresnel.addColorStop(1, 'rgba(56, 189, 248, 0.52)');
+    fresnel.addColorStop(0, 'rgba(0, 240, 255, 0)');
+    fresnel.addColorStop(0.84, 'rgba(0, 240, 255, 0.2)');
+    fresnel.addColorStop(1, 'rgba(0, 240, 255, 0.56)');
     ctx.fillStyle = fresnel;
     ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
     ctx.restore();
 
-    ctx.strokeStyle = 'rgba(56, 189, 248, 0.85)';
+    ctx.strokeStyle = 'rgba(0, 240, 255, 0.88)';
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.arc(cx, cy, R, 0, Math.PI * 2);
@@ -712,7 +731,7 @@ export function createCyberHexCore({ lang, onSelectModule, onHoverModule }) {
   };
 
   const globeStage = el('div', { className: 'globe-center-stage' }, globeViewport);
-  const stage = el('div', { className: 'command-room-single' }, globeStage, modalHost);
+  const stage = el('div', { className: 'command-room-single' }, globeStage);
 
   if (typeof ResizeObserver !== 'undefined') {
     resizeObserver = new ResizeObserver(() => resizeGlobe());

@@ -102,50 +102,50 @@ export const GLOBAL_CITY_HUBS = [
   { lat: 19, lon: 72, color: '#ffb800' }
 ];
 
-// Distinct signature color per Lab / Feature
+// Real Website Sections Mapped to Globe Nodes
 export const GLOBE_LAB_NODES = [
   {
-    id: 'dashboard',
+    id: 'paths',
     lat: 30,
     lon: 31,
     color: '#00f0ff',
-    icon: 'shield-check',
+    icon: 'layers',
     xPct: 50,
     yPct: 48
   },
   {
-    id: 'network',
+    id: 'arsenal',
     lat: 48,
     lon: 10,
     color: '#10e88a',
-    icon: 'network',
+    icon: 'flag',
     xPct: 85,
     yPct: 35
   },
   {
-    id: 'phishing',
+    id: 'terminal',
     lat: 24,
     lon: 54,
     color: '#ffb800',
-    icon: 'mail-warning',
+    icon: 'terminal',
     xPct: 84,
     yPct: 79
   },
   {
-    id: 'password',
+    id: 'progress',
     lat: 40,
     lon: -74,
     color: '#a855f7',
-    icon: 'key-round',
+    icon: 'activity',
     xPct: 15,
     yPct: 43
   },
   {
-    id: 'ctf',
+    id: 'careers',
     lat: -22,
     lon: -44,
     color: '#ff2a5f',
-    icon: 'flag',
+    icon: 'shield-check',
     xPct: 17,
     yPct: 81
   }

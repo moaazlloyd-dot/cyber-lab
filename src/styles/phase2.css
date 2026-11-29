@@ -1518,11 +1518,11 @@
 }
 
 @media (max-width: 640px) {
-  .p2-vs-grid,
-  .p2-quiz-options,
-  .p2-glossary-grid,
-  .lab-verdict-bar {
-    grid-template-columns: 1fr;
+  .p2-glossary-cats,
+  .p2-domain-chips {
+    flex-wrap: wrap;
+    overflow-x: visible;
+    padding-bottom: 0;
   }
 
   .calm-seg-bar {

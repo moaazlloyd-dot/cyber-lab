@@ -39,16 +39,26 @@ export function createAuthModal({ lang = 'ar', initialMode = 'login', onClose, o
     dir: isRtl ? 'rtl' : 'ltr'
   });
 
-  const onEsc = (e) => {
-    if (e.key === 'Escape') handleClose();
+  const cleanupListeners = () => {
+    window.removeEventListener('keydown', onEsc);
+    window.removeEventListener('hashchange', onHashChange);
+    document.body.classList.remove('modal-open-lock');
   };
-  window.addEventListener('keydown', onEsc);
 
   const handleClose = () => {
-    window.removeEventListener('keydown', onEsc);
+    cleanupListeners();
     host.remove();
     if (onClose) onClose();
   };
+
+  const onEsc = (e) => {
+    if (e.key === 'Escape') handleClose();
+  };
+  const onHashChange = () => handleClose();
+
+  document.body.classList.add('modal-open-lock');
+  window.addEventListener('keydown', onEsc);
+  window.addEventListener('hashchange', onHashChange);
 
   host.addEventListener('click', (e) => {
     if (e.target === host) handleClose();
@@ -72,7 +82,7 @@ export function createAuthModal({ lang = 'ar', initialMode = 'login', onClose, o
       render();
       return;
     }
-    window.removeEventListener('keydown', onEsc);
+    cleanupListeners();
     host.remove();
     if (onSuccess) onSuccess();
   };
@@ -120,7 +130,7 @@ export function createAuthModal({ lang = 'ar', initialMode = 'login', onClose, o
                 className: 'auth-submit-btn',
                 onClick: () => {
                   migrateGuestProgressToAccount();
-                  window.removeEventListener('keydown', onEsc);
+                  cleanupListeners();
                   host.remove();
                   if (onSuccess) onSuccess();
                 }
@@ -135,7 +145,7 @@ export function createAuthModal({ lang = 'ar', initialMode = 'login', onClose, o
                 className: 'auth-guest-btn',
                 onClick: () => {
                   discardGuestMigration();
-                  window.removeEventListener('keydown', onEsc);
+                  cleanupListeners();
                   host.remove();
                   if (onSuccess) onSuccess();
                 }
@@ -281,7 +291,7 @@ export function createAuthModal({ lang = 'ar', initialMode = 'login', onClose, o
             className: 'auth-guest-btn',
             onClick: () => {
               continueAsGuest();
-              window.removeEventListener('keydown', onEsc);
+              cleanupListeners();
               host.remove();
               if (onSuccess) onSuccess();
             }
