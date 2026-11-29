@@ -2230,13 +2230,13 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 0.75rem;
+    gap: 0.65rem;
   }
 
   .globe-canvas {
     position: static;
-    width: min(330px, 88vw);
-    height: min(330px, 88vw);
+    width: min(295px, 84vw);
+    height: min(295px, 84vw);
     touch-action: pan-y;
   }
 
@@ -2249,8 +2249,8 @@
     width: 100%;
     pointer-events: auto;
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 0.55rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
   }
 
   .globe-callout {
@@ -2259,15 +2259,50 @@
     width: 100%;
     min-width: 0;
     justify-content: flex-start;
-    white-space: normal;
-    line-height: 1.3;
-    padding: 0.55rem 0.58rem;
+    white-space: nowrap;
+    line-height: 1.25;
+    padding: 0.44rem 0.6rem;
+    border-radius: var(--radius-full);
+    border: 1px solid color-mix(in srgb, var(--callout-color, #00f0ff) 36%, rgba(148, 163, 184, 0.2));
+    background:
+      radial-gradient(circle at 15% 50%, color-mix(in srgb, var(--callout-color, #00f0ff) 14%, transparent), transparent 65%),
+      rgba(7, 16, 36, 0.9);
+    box-shadow:
+      0 8px 20px rgba(2, 6, 23, 0.55),
+      inset 0 1px 0 rgba(255, 255, 255, 0.05);
     font-size: 0.78rem;
+    gap: 0.45rem;
+  }
+
+  .globe-callout__icon {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--callout-color, #00f0ff) 16%, rgba(3, 7, 18, 0.85));
+    border: 1px solid color-mix(in srgb, var(--callout-color, #00f0ff) 42%, transparent);
+    flex-shrink: 0;
+  }
+
+  .globe-callout__icon .cyber-icon {
+    width: 14px;
+    height: 14px;
+  }
+
+  .globe-callout__label {
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .globe-callout--core {
     grid-column: 1 / -1;
+    justify-self: center;
+    width: auto;
+    min-width: 195px;
     justify-content: center;
+    padding: 0.52rem 1.25rem;
+    background: linear-gradient(135deg, rgba(0, 240, 255, 0.2), rgba(16, 232, 138, 0.14), rgba(7, 16, 36, 0.95));
+    border-color: rgba(0, 240, 255, 0.62);
+    box-shadow: 0 0 22px rgba(0, 240, 255, 0.25);
   }
 
   .globe-callout:hover,
@@ -2276,9 +2311,10 @@
   }
 
   .landing-hud-panel {
-    padding: 0.7rem 0.8rem;
+    padding: 0.65rem 0.78rem;
     justify-content: center;
     text-align: center;
+    gap: 0.55rem;
   }
 
   .landing-hud-panel__top,
@@ -2408,7 +2444,18 @@
   }
 
   .globe-callouts-layer {
-    grid-template-columns: 1fr;
+    gap: 0.42rem;
+  }
+
+  .globe-callout {
+    padding: 0.4rem 0.48rem;
+    font-size: 0.72rem;
+    gap: 0.36rem;
+  }
+
+  .globe-callout__icon {
+    width: 23px;
+    height: 23px;
   }
 }
 
