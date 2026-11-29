@@ -94,15 +94,15 @@ function createHologramLandPattern(ctx) {
   patCanvas.height = 10;
   const pctx = patCanvas.getContext('2d');
   if (!pctx) return null;
-  pctx.fillStyle = 'rgba(10, 128, 128, 0.34)';
+  pctx.fillStyle = 'rgba(22, 163, 74, 0.82)';
   pctx.fillRect(0, 0, 10, 10);
-  pctx.strokeStyle = 'rgba(0, 240, 255, 0.22)';
+  pctx.strokeStyle = 'rgba(74, 222, 128, 0.28)';
   pctx.lineWidth = 1;
   pctx.beginPath();
   pctx.moveTo(0, 10);
   pctx.lineTo(10, 0);
   pctx.stroke();
-  pctx.fillStyle = 'rgba(16, 232, 138, 0.28)';
+  pctx.fillStyle = 'rgba(134, 239, 172, 0.32)';
   pctx.fillRect(4, 4, 1.5, 1.5);
   return ctx.createPattern(patCanvas, 'repeat');
 }
@@ -392,8 +392,8 @@ export function createCyberHexCore({ lang, onSelectModule, onHoverModule }) {
     }
 
     const aura = ctx.createRadialGradient(cx, cy, R * 0.7, cx, cy, R * 1.38);
-    aura.addColorStop(0, 'rgba(0, 240, 255, 0.26)');
-    aura.addColorStop(0.55, 'rgba(16, 232, 138, 0.11)');
+    aura.addColorStop(0, 'rgba(56, 189, 248, 0.34)');
+    aura.addColorStop(0.55, 'rgba(22, 163, 74, 0.14)');
     aura.addColorStop(1, 'rgba(5, 8, 17, 0)');
     ctx.fillStyle = aura;
     ctx.beginPath();
@@ -403,7 +403,7 @@ export function createCyberHexCore({ lang, onSelectModule, onHoverModule }) {
     ctx.save();
     ctx.translate(cx, cy);
     ctx.rotate(ringRot);
-    ctx.strokeStyle = 'rgba(0, 240, 255, 0.22)';
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.25)';
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.arc(0, 0, R * 1.13, 0, Math.PI * 2);
@@ -422,7 +422,7 @@ export function createCyberHexCore({ lang, onSelectModule, onHoverModule }) {
       const a = (i * Math.PI * 2) / 36;
       const inner = i % 3 === 0 ? R * 1.09 : R * 1.11;
       const outer = R * 1.14;
-      ctx.strokeStyle = i % 9 === 0 ? 'rgba(16, 232, 138, 0.8)' : 'rgba(0, 240, 255, 0.24)';
+      ctx.strokeStyle = i % 9 === 0 ? 'rgba(16, 232, 138, 0.8)' : 'rgba(56, 189, 248, 0.26)';
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.moveTo(Math.cos(a) * inner, Math.sin(a) * inner);
@@ -454,16 +454,18 @@ export function createCyberHexCore({ lang, onSelectModule, onHoverModule }) {
     ctx.arc(cx, cy, R, 0, Math.PI * 2);
     ctx.clip();
 
-    const oceanGrad = ctx.createRadialGradient(cx - R * 0.34, cy - R * 0.34, R * 0.08, cx, cy, R);
-    oceanGrad.addColorStop(0, '#124675');
-    oceanGrad.addColorStop(0.55, '#071d3d');
-    oceanGrad.addColorStop(1, '#020916');
+    // Rich Earth Ocean Blue Gradient
+    const oceanGrad = ctx.createRadialGradient(cx - R * 0.34, cy - R * 0.34, R * 0.06, cx, cy, R);
+    oceanGrad.addColorStop(0, '#38bdf8');
+    oceanGrad.addColorStop(0.35, '#1d4ed8');
+    oceanGrad.addColorStop(0.75, '#0f2d6b');
+    oceanGrad.addColorStop(1, '#041133');
     ctx.fillStyle = oceanGrad;
     ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
 
     for (let lat = -60; lat <= 60; lat += 30) {
       const isEquator = lat === 0;
-      ctx.strokeStyle = isEquator ? 'rgba(0, 240, 255, 0.24)' : 'rgba(0, 240, 255, 0.08)';
+      ctx.strokeStyle = isEquator ? 'rgba(125, 211, 252, 0.28)' : 'rgba(125, 211, 252, 0.12)';
       ctx.lineWidth = isEquator ? 1.2 : 0.8;
       ctx.beginPath();
       let started = false;
@@ -477,7 +479,7 @@ export function createCyberHexCore({ lang, onSelectModule, onHoverModule }) {
       ctx.stroke();
     }
 
-    ctx.strokeStyle = 'rgba(0, 240, 255, 0.08)';
+    ctx.strokeStyle = 'rgba(125, 211, 252, 0.12)';
     ctx.lineWidth = 0.8;
     for (let lon = -150; lon <= 180; lon += 30) {
       ctx.beginPath();
@@ -492,6 +494,7 @@ export function createCyberHexCore({ lang, onSelectModule, onHoverModule }) {
       ctx.stroke();
     }
 
+    // Green Continents Fill + Bright Green Coastlines
     for (const poly of polygonVecs) {
       const rotated = poly.map((v) => rotateVec(v, cosY, sinY, cosX, sinX));
       if (!rotated.some((v) => v[2] > 0.01)) continue;
@@ -515,7 +518,7 @@ export function createCyberHexCore({ lang, onSelectModule, onHoverModule }) {
         } else ctx.lineTo(cx + curr.x * R, cy - curr.y * R);
       }
       ctx.closePath();
-      ctx.fillStyle = landPattern || 'rgba(16, 185, 129, 0.32)';
+      ctx.fillStyle = landPattern || 'rgba(22, 163, 74, 0.82)';
       ctx.fill();
 
       ctx.beginPath();
@@ -528,11 +531,11 @@ export function createCyberHexCore({ lang, onSelectModule, onHoverModule }) {
         ctx.lineTo(cx + curr.x * R, cy - curr.y * R);
       }
       ctx.lineJoin = 'round';
-      ctx.strokeStyle = 'rgba(0, 240, 255, 0.22)';
+      ctx.strokeStyle = 'rgba(74, 222, 128, 0.35)';
       ctx.lineWidth = 3.5;
       ctx.stroke();
-      ctx.strokeStyle = 'rgba(0, 240, 255, 0.84)';
-      ctx.lineWidth = 1.25;
+      ctx.strokeStyle = 'rgba(134, 239, 172, 0.92)';
+      ctx.lineWidth = 1.35;
       ctx.stroke();
     }
 
@@ -553,27 +556,27 @@ export function createCyberHexCore({ lang, onSelectModule, onHoverModule }) {
     }
 
     const specHighlight = ctx.createRadialGradient(cx - R * 0.38, cy - R * 0.36, 0, cx - R * 0.38, cy - R * 0.36, R * 0.72);
-    specHighlight.addColorStop(0, 'rgba(0, 240, 255, 0.16)');
-    specHighlight.addColorStop(1, 'rgba(0, 240, 255, 0)');
+    specHighlight.addColorStop(0, 'rgba(125, 211, 252, 0.22)');
+    specHighlight.addColorStop(1, 'rgba(56, 189, 248, 0)');
     ctx.fillStyle = specHighlight;
     ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
 
     const shadowGrad = ctx.createRadialGradient(cx + R * 0.45, cy + R * 0.4, R * 0.2, cx, cy, R * 1.05);
-    shadowGrad.addColorStop(0, 'rgba(2, 6, 18, 0.58)');
-    shadowGrad.addColorStop(0.55, 'rgba(2, 6, 18, 0.14)');
-    shadowGrad.addColorStop(1, 'rgba(0, 240, 255, 0)');
+    shadowGrad.addColorStop(0, 'rgba(2, 6, 23, 0.44)');
+    shadowGrad.addColorStop(0.55, 'rgba(2, 6, 23, 0.12)');
+    shadowGrad.addColorStop(1, 'rgba(56, 189, 248, 0)');
     ctx.fillStyle = shadowGrad;
     ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
 
     const fresnel = ctx.createRadialGradient(cx, cy, R * 0.72, cx, cy, R);
-    fresnel.addColorStop(0, 'rgba(0, 240, 255, 0)');
-    fresnel.addColorStop(0.84, 'rgba(0, 240, 255, 0.16)');
-    fresnel.addColorStop(1, 'rgba(0, 240, 255, 0.48)');
+    fresnel.addColorStop(0, 'rgba(56, 189, 248, 0)');
+    fresnel.addColorStop(0.84, 'rgba(56, 189, 248, 0.18)');
+    fresnel.addColorStop(1, 'rgba(56, 189, 248, 0.52)');
     ctx.fillStyle = fresnel;
     ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
     ctx.restore();
 
-    ctx.strokeStyle = 'rgba(0, 240, 255, 0.82)';
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.85)';
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.arc(cx, cy, R, 0, Math.PI * 2);

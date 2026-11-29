@@ -5,6 +5,7 @@ import { el, clearElement } from '../core/dom.js';
 import { createIcon, refreshIcons } from '../core/icons.js';
 import { getSession } from '../core/dataStore.js';
 import { createCyberHexCore } from '../components/CyberHexCore.js';
+import { setArsenalInitialTab } from './ArsenalView.js';
 
 const HERO_COUNTERS = {
   ar: [
@@ -320,6 +321,25 @@ export function createLandingView({ lang, onToggleLang, onEnterRoute }) {
     }
   };
 
+  const handleGlobeSelectModule = (routeId) => {
+    if (routeId === 'phishing') {
+      setArsenalInitialTab('attacks');
+      onEnterRoute('arsenal');
+      return;
+    }
+    if (routeId === 'password') {
+      setArsenalInitialTab('cheatsheets');
+      onEnterRoute('arsenal');
+      return;
+    }
+    if (routeId === 'ctf') {
+      setArsenalInitialTab('ctf');
+      onEnterRoute('arsenal');
+      return;
+    }
+    onEnterRoute(routeId);
+  };
+
   const modalHost = el('div', {});
 
   const openAuthModal = () => {
@@ -424,7 +444,11 @@ export function createLandingView({ lang, onToggleLang, onEnterRoute }) {
     )
   );
 
-  const globeCore = createCyberHexCore({ lang, onHoverModule: handleHoverModule });
+  const globeCore = createCyberHexCore({
+    lang,
+    onSelectModule: handleGlobeSelectModule,
+    onHoverModule: handleHoverModule
+  });
   const mainStage = el('main', { className: 'command-room-main' }, el('div', { className: 'command-room-split' }, introCol, globeCore));
 
   const footerHud = el(
@@ -452,7 +476,6 @@ export function createLandingView({ lang, onToggleLang, onEnterRoute }) {
 
   const heroFold = el('div', { className: 'landing-hero-fold' }, header, mainStage, footerHud);
 
-  // Interactive Console + Rail List (Preview Only — Keeps One Main Entrance!)
   const consoleHost = el('div', { className: 'landing-console reveal-on-scroll', 'data-reveal': '1' });
   const railHost = el('div', { className: 'landing-rail-list' });
   const faqHost = el('div', { className: 'landing-faq-list' });
@@ -566,7 +589,6 @@ export function createLandingView({ lang, onToggleLang, onEnterRoute }) {
   const landingSections = el(
     'section',
     { className: 'landing-sections-wrap' },
-    // Section 1: Global 3-Step Training Workflow
     el(
       'div',
       { id: 'how-it-works', className: 'landing-section-block' },
@@ -601,10 +623,8 @@ export function createLandingView({ lang, onToggleLang, onEnterRoute }) {
       )
     ),
 
-    // Section 2: Stats Console + 4 Bento Cards
     el('div', { id: 'landing-offer' }, createLandingOfferSection({ lang })),
 
-    // Section 3: Interactive Platform Toolkit Showcase (Preview Only)
     el(
       'div',
       { id: 'platform-showcase', className: 'landing-section-block' },
@@ -618,7 +638,6 @@ export function createLandingView({ lang, onToggleLang, onEnterRoute }) {
       el('div', { className: 'landing-showcase' }, consoleHost, railHost)
     ),
 
-    // Section 4: FAQ Accordion
     el(
       'div',
       { id: 'landing-faq', className: 'landing-section-block' },
@@ -631,7 +650,6 @@ export function createLandingView({ lang, onToggleLang, onEnterRoute }) {
       faqHost
     ),
 
-    // Final Single-Door CTA Banner
     el(
       'div',
       { className: 'landing-bottom-cta reveal-on-scroll', 'data-reveal': '1' },
@@ -657,7 +675,6 @@ export function createLandingView({ lang, onToggleLang, onEnterRoute }) {
       )
     ),
 
-    // Clean Footer (Smooth Scroll Links Only — No Backdoors)
     el(
       'footer',
       { className: 'landing-page-footer' },
