@@ -1,0 +1,237 @@
+import { el } from '../core/dom.js';
+
+const PALETTE = [
+  { hex: '#10e88a', rgb: '16, 232, 138' },
+  { hex: '#00f0ff', rgb: '0, 240, 255' },
+  { hex: '#a855f7', rgb: '168, 85, 247' }
+];
+
+export function createAppCyberBackdrop() {
+  const canvas = el('canvas', {
+    className: 'defense-backdrop__canvas',
+    'aria-hidden': 'true'
+  });
+
+  const wrapper = el(
+    'div',
+    { className: 'defense-backdrop', 'aria-hidden': 'true' },
+    el('div', { className: 'defense-backdrop__grid' }),
+    el('div', { className: 'defense-backdrop__orb defense-backdrop__orb--green' }),
+    el('div', { className: 'defense-backdrop__orb defense-backdrop__orb--cyan' }),
+    el('div', { className: 'defense-backdrop__orb defense-backdrop__orb--purple' }),
+    el('div', { className: 'defense-backdrop__scanline' }),
+    canvas
+  );
+
+  const ctx = canvas.getContext('2d');
+  if (!ctx) {
+    return { element: wrapper, destroy: () => {} };
+  }
+
+  let width = 0;
+  let height = 0;
+  let animId = null;
+  let cleanedUp = false;
+
+  const nodes = [];
+  const packets = [];
+  const ripples = [];
+  const GRID_STEP = 40;
+
+  const isReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const spawnPacket = (randomPos = false) => {
+    const horizontal = Math.random() > 0.45;
+    const tone = PALETTE[Math.floor(Math.random() * 2)]; // green or cyan
+    const speed = (Math.random() * 1.1 + 0.75) * (Math.random() > 0.5 ? 1 : -1);
+    const len = Math.random() * 75 + 45;
+
+    if (horizontal) {
+      const row = Math.floor((Math.random() * height) / GRID_STEP) * GRID_STEP;
+      const x = randomPos
+        ? Math.random() * width
+        : speed > 0
+          ? -len
+          : width + len;
+      return { horizontal: true, x, y: row, speed, len, tone, alpha: Math.random() * 0.35 + 0.25 };
+    }
+
+    const col = Math.floor((Math.random() * width) / GRID_STEP) * GRID_STEP;
+    const y = randomPos
+      ? Math.random() * height
+      : speed > 0
+        ? -len
+        : height + len;
+    return { horizontal: false, x: col, y, speed, len, tone, alpha: Math.random() * 0.35 + 0.25 };
+  };
+
+  const initScene = () => {
+    nodes.length = 0;
+    packets.length = 0;
+    ripples.length = 0;
+
+    const isMobile = width < 768;
+    const nodeCount = isMobile ? 14 : 28;
+    const packetCount = isMobile ? 6 : 12;
+
+    for (let i = 0; i < nodeCount; i++) {
+      const tone = PALETTE[i % PALETTE.length];
+      nodes.push({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        vx: (Math.random() - 0.5) * 0.34,
+        vy: (Math.random() - 0.5) * 0.34,
+        r: Math.random() * 1.5 + 1.1,
+        tone,
+        pulseOffset: Math.random() * Math.PI * 2
+      });
+    }
+
+    for (let i = 0; i < packetCount; i++) {
+      packets.push(spawnPacket(true));
+    }
+
+    const rippleCenters = isMobile
+      ? [[0.5, 0.3]]
+      : [
+          [0.2, 0.28],
+          [0.82, 0.72]
+        ];
+
+    rippleCenters.forEach(([rx, ry], idx) => {
+      ripples.push({
+        cx: width * rx,
+        cy: height * ry,
+        radius: idx * 70,
+        maxRadius: isMobile ? 150 : 210,
+        tone: PALETTE[idx % 2]
+      });
+    });
+  };
+
+  const drawFrame = (now = 0) => {
+    if (cleanedUp) return;
+
+    ctx.clearRect(0, 0, width, height);
+
+    // 1. Expanding Defense Radar Ripples
+    for (const rp of ripples) {
+      if (!isReducedMotion) {
+        rp.radius += 0.42;
+        if (rp.radius > rp.maxRadius) rp.radius = 8;
+      }
+      const life = 1 - rp.radius / rp.maxRadius;
+      ctx.strokeStyle = `rgba(${rp.tone.rgb}, ${(life * 0.16).toFixed(3)})`;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(rp.cx, rp.cy, rp.radius, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // 2. Orthogonal Circuit Data Packets on Grid
+    for (let i = 0; i < packets.length; i++) {
+      const p = packets[i];
+      if (!isReducedMotion) {
+        if (p.horizontal) {
+          p.x += p.speed;
+          if ((p.speed > 0 && p.x - p.len > width) || (p.speed < 0 && p.x + p.len < 0)) {
+            packets[i] = spawnPacket(false);
+            continue;
+          }
+        } else {
+          p.y += p.speed;
+          if ((p.speed > 0 && p.y - p.len > height) || (p.speed < 0 && p.y + p.len < 0)) {
+            packets[i] = spawnPacket(false);
+            continue;
+          }
+        }
+      }
+
+      const dir = p.speed > 0 ? 1 : -1;
+      const tailX = p.horizontal ? p.x - dir * p.len : p.x;
+      const tailY = p.horizontal ? p.y : p.y - dir * p.len;
+
+      const grad = ctx.createLinearGradient(tailX, tailY, p.x, p.y);
+      grad.addColorStop(0, `rgba(${p.tone.rgb}, 0)`);
+      grad.addColorStop(1, `rgba(${p.tone.rgb}, ${p.alpha})`);
+
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(tailX, tailY);
+      ctx.lineTo(p.x, p.y);
+      ctx.stroke();
+
+      ctx.fillStyle = `rgba(${p.tone.rgb}, ${(p.alpha + 0.28).toFixed(2)})`;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 3. Drifting Security Mesh Nodes & Connections
+    const maxLinkDist = width < 768 ? 115 : 155;
+    for (let i = 0; i < nodes.length; i++) {
+      const a = nodes[i];
+      if (!isReducedMotion) {
+        a.x += a.vx;
+        a.y += a.vy;
+        if (a.x < 0 || a.x > width) a.vx *= -1;
+        if (a.y < 0 || a.y > height) a.vy *= -1;
+      }
+
+      for (let j = i + 1; j < nodes.length; j++) {
+        const b = nodes[j];
+        const dx = a.x - b.x;
+        const dy = a.y - b.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < maxLinkDist) {
+          const lineAlpha = (1 - dist / maxLinkDist) * 0.16;
+          ctx.strokeStyle = `rgba(${a.tone.rgb}, ${lineAlpha.toFixed(3)})`;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.stroke();
+        }
+      }
+
+      const glowPulse = isReducedMotion ? 0.5 : 0.35 + 0.25 * Math.sin(now * 0.002 + a.pulseOffset);
+      ctx.fillStyle = `rgba(${a.tone.rgb}, ${glowPulse.toFixed(2)})`;
+      ctx.beginPath();
+      ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    if (!isReducedMotion) {
+      animId = window.requestAnimationFrame(drawFrame);
+    }
+  };
+
+  const resize = () => {
+    if (cleanedUp) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    width = window.innerWidth;
+    height = window.innerHeight;
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    canvas.style.width = `${width}px`;
+    canvas.style.height = `${height}px`;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    initScene();
+    if (isReducedMotion) drawFrame(0);
+  };
+
+  resize();
+  if (!isReducedMotion) {
+    animId = window.requestAnimationFrame(drawFrame);
+  }
+  window.addEventListener('resize', resize);
+
+  const destroy = () => {
+    cleanedUp = true;
+    if (animId) window.cancelAnimationFrame(animId);
+    window.removeEventListener('resize', resize);
+  };
+
+  return { element: wrapper, destroy };
+}

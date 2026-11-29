@@ -1,0 +1,455 @@
+import { APP_ROUTES } from '../core/config.js';
+import { JOURNEY_UNITS, UI_COPY, loadJourneyState, setPendingFocusUnit } from '../core/mockBlueprint.js';
+import { GLOSSARY_TERMS } from '../data/glossaryData.js';
+import { getEffectiveStreak, getLevelInfo, getProgress } from '../core/dataStore.js';
+import { el, svgEl, clearElement } from '../core/dom.js';
+import { createIcon, refreshIcons } from '../core/icons.js';
+
+const MOBILE_PRIMARY_IDS = ['paths', 'arsenal', 'terminal', 'progress'];
+
+const SHORT_LABELS = {
+  ar: {
+    paths: 'المسار',
+    progress: 'تقدّمي',
+    arsenal: 'التطبيق',
+    terminal: 'الطرفية',
+    glossary: 'المصطلحات',
+    careers: 'الوظائف',
+    quiz: 'الأسئلة',
+    leaderboard: 'المتصدرون'
+  },
+  en: {
+    paths: 'Roadmap',
+    progress: 'Progress',
+    arsenal: 'Practice',
+    terminal: 'Terminal',
+    glossary: 'Glossary',
+    careers: 'Careers',
+    quiz: 'Prep Bank',
+    leaderboard: 'Leaders'
+  }
+};
+
+function createStreakFlameSvg() {
+  return svgEl(
+    'svg',
+    { viewBox: '0 0 16 16', className: 'cyber-icon', 'aria-hidden': 'true' },
+    svgEl('path', {
+      d: 'M8.5 1.8 C8.5 4.6 12 5.8 12 9.4 A4 4 0 0 1 4 9.4 C4 7.4 5.4 5.8 6.4 5 C6.6 6.4 7.6 7 8 7 C7.6 5 8.5 3.4 8.5 1.8 Z',
+      fill: 'currentColor'
+    })
+  );
+}
+
+export function createCyberNav({
+  lang,
+  currentRoute,
+  cmdOpen,
+  onOpenCmd,
+  onCloseCmd,
+  onToggleLang,
+  onNavigate
+}) {
+  const copy = UI_COPY[lang] || UI_COPY.ar;
+  const shortMap = SHORT_LABELS[lang] || SHORT_LABELS.ar;
+  const jState = loadJourneyState();
+  const streakInfo = getEffectiveStreak(jState);
+  const lvlInfo = getLevelInfo(jState.xp || 0);
+
+  if (window.__cyberCmdShortcutCleanup) window.__cyberCmdShortcutCleanup();
+  if (window.__cyberMoreMenuCleanup) window.__cyberMoreMenuCleanup();
+  if (window.__cyberNavStreakCleanup) window.__cyberNavStreakCleanup();
+
+  const onShortcut = (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key?.toLowerCase() === 'k') {
+      e.preventDefault();
+      if (cmdOpen) onCloseCmd();
+      else onOpenCmd();
+      return;
+    }
+    if (e.altKey && !e.ctrlKey && !e.metaKey) {
+      const idx = Number(e.key) - 1;
+      if (idx >= 0 && idx < APP_ROUTES.length) {
+        e.preventDefault();
+        onNavigate(APP_ROUTES[idx].id);
+      }
+    }
+  };
+
+  window.addEventListener('keydown', onShortcut);
+  window.__cyberCmdShortcutCleanup = () => window.removeEventListener('keydown', onShortcut);
+
+  const effectiveRoute =
+    currentRoute === 'course' || currentRoute === 'lesson' ? 'paths' : currentRoute;
+
+  const streakCountTop = el('bdi', { dir: 'ltr' }, `${streakInfo.current}d`);
+  const xpReadoutTop = el('bdi', { dir: 'ltr' }, `L${lvlInfo.level} · ${jState.xp} XP`);
+
+  const onRetentionSync = () => {
+    if (!streakCountTop.isConnected) return;
+    const p = getProgress();
+    const s = getEffectiveStreak(p);
+    const l = getLevelInfo(p.xp);
+    streakCountTop.textContent = `${s.current}d`;
+    xpReadoutTop.textContent = `L${l.level} · ${p.xp} XP`;
+  };
+  window.addEventListener('cyberlab:retention-update', onRetentionSync);
+  window.__cyberNavStreakCleanup = () => window.removeEventListener('cyberlab:retention-update', onRetentionSync);
+
+  const topbar = el(
+    'header',
+    { className: 'cyber-bar-wrap' },
+    el(
+      'div',
+      { className: 'cyber-bar' },
+      el('span', { className: 'cyber-bar__scanline', 'aria-hidden': 'true' }),
+
+      // Brand Identity
+      el(
+        'button',
+        {
+          type: 'button',
+          className: 'cyber-bar__brand',
+          title: copy.nav.landing,
+          onClick: () => onNavigate('landing')
+        },
+        el('span', { className: 'cyber-bar__shield' }, createIcon('shield')),
+        el(
+          'span',
+          { className: 'cyber-bar__brand-text' },
+          el('strong', { className: 'text-mono', dir: 'ltr' }, 'CYBER LAB'),
+          el(
+            'span',
+            { className: 'cyber-bar__live' },
+            el('span', { className: 'cyber-bar__live-dot', 'aria-hidden': 'true' }),
+            el('span', {}, lang === 'ar' ? 'بيئة آمنة' : 'SANDBOX')
+          )
+        )
+      ),
+
+      // Main Navigation Pill Track
+      el(
+        'nav',
+        {
+          className: 'cyber-bar__nav',
+          'aria-label': lang === 'ar' ? 'التنقل الرئيسي' : 'Main Navigation'
+        },
+        APP_ROUTES.map((route) => {
+          const active = effectiveRoute === route.id;
+          return el(
+            'button',
+            {
+              type: 'button',
+              className: active ? 'cyber-bar__link cyber-bar__link--active' : 'cyber-bar__link',
+              'aria-current': active ? 'page' : null,
+              onClick: () => onNavigate(route.id)
+            },
+            createIcon(route.icon),
+            el('span', {}, shortMap[route.id] || copy.nav[route.id])
+          );
+        })
+      ),
+
+      // Compact Cyber Controls
+      el(
+        'div',
+        { className: 'cyber-bar__actions' },
+        el(
+          'button',
+          {
+            type: 'button',
+            className: 'cyber-bar__xp-pill text-mono',
+            title: lang === 'ar' ? 'تقدّمك ونقاطك' : 'Your XP & Level',
+            onClick: () => onNavigate('progress')
+          },
+          createIcon('zap'),
+          xpReadoutTop
+        ),
+        el(
+          'button',
+          {
+            type: 'button',
+            className: 'cyber-dock__streak-btn',
+            title: lang === 'ar' ? 'سلسلة الأيام' : 'Daily Streak',
+            onClick: () => onNavigate('progress')
+          },
+          createStreakFlameSvg(),
+          streakCountTop
+        ),
+        el(
+          'button',
+          {
+            type: 'button',
+            className: 'cyber-bar__icon-btn',
+            title: `${copy.searchPlaceholder} (${copy.searchShortcut})`,
+            'aria-label': copy.searchPlaceholder,
+            onClick: onOpenCmd
+          },
+          createIcon('search')
+        ),
+        el(
+          'button',
+          {
+            type: 'button',
+            className: 'cyber-bar__icon-btn text-mono',
+            title: lang === 'ar' ? 'Switch to English' : 'التبديل للعربية',
+            onClick: onToggleLang
+          },
+          el('span', {}, copy.switchLang)
+        ),
+        el(
+          'button',
+          {
+            type: 'button',
+            className: 'cyber-bar__icon-btn cyber-bar__icon-btn--globe',
+            title: copy.nav.landing,
+            'aria-label': copy.nav.landing,
+            onClick: () => onNavigate('landing')
+          },
+          createIcon('globe')
+        )
+      )
+    )
+  );
+
+  // Mobile Bottom Capsule Dock
+  const mobilePrimarySet = new Set(MOBILE_PRIMARY_IDS);
+  const mobileExtraRoutes = [
+    ...APP_ROUTES.filter((r) => !mobilePrimarySet.has(r.id)).map((r) => ({
+      id: r.id,
+      icon: r.icon,
+      label: copy.nav[r.id]
+    })),
+    { id: 'network', icon: 'network', label: copy.nav.network },
+    { id: 'certificate', icon: 'award', label: copy.nav.certificate },
+    { id: 'verify', icon: 'shield-check', label: copy.nav.verify }
+  ];
+
+  const isMoreActive = mobileExtraRoutes.some((r) => r.id === effectiveRoute);
+  let moreBtn = null;
+
+  const moreMenu = el(
+    'div',
+    { className: 'cyber-mobile-sheet', role: 'menu', hidden: true },
+    el(
+      'div',
+      { className: 'cyber-mobile-sheet__head' },
+      el('strong', {}, lang === 'ar' ? 'الأقسام والأدوات' : 'Sections & Tools'),
+      el(
+        'button',
+        {
+          type: 'button',
+          className: 'cmd-icon-btn',
+          'aria-label': lang === 'ar' ? 'إغلاق' : 'Close',
+          onClick: () => { moreMenu.hidden = true; moreBtn?.setAttribute('aria-expanded', 'false'); }
+        },
+        createIcon('x')
+      )
+    ),
+    el(
+      'div',
+      { className: 'cyber-mobile-sheet__grid' },
+      mobileExtraRoutes.map((item) =>
+        el(
+          'button',
+          {
+            type: 'button',
+            role: 'menuitem',
+            className: effectiveRoute === item.id ? 'cyber-mobile-sheet__item cyber-mobile-sheet__item--active' : 'cyber-mobile-sheet__item',
+            onClick: () => { moreMenu.hidden = true; moreBtn?.setAttribute('aria-expanded', 'false'); onNavigate(item.id); }
+          },
+          createIcon(item.icon),
+          el('span', {}, item.label)
+        )
+      )
+    )
+  );
+
+  moreBtn = el(
+    'button',
+    {
+      type: 'button',
+      className: isMoreActive ? 'cyber-mob-tab cyber-mob-tab--active' : 'cyber-mob-tab',
+      'aria-haspopup': 'menu',
+      'aria-expanded': 'false',
+      onClick: (e) => {
+        e.stopPropagation();
+        const nextOpen = moreMenu.hidden;
+        moreMenu.hidden = !nextOpen;
+        moreBtn.setAttribute('aria-expanded', String(nextOpen));
+      }
+    },
+    createIcon('menu'),
+    el('span', {}, lang === 'ar' ? 'المزيد' : 'More')
+  );
+
+  const onOutsideClick = (e) => {
+    if (!moreMenu.hidden && !moreMenu.contains(e.target) && !moreBtn.contains(e.target)) {
+      moreMenu.hidden = true;
+      moreBtn.setAttribute('aria-expanded', 'false');
+    }
+  };
+  const onEscMenu = (e) => {
+    if (e.key === 'Escape' && !moreMenu.hidden) {
+      moreMenu.hidden = true;
+      moreBtn.setAttribute('aria-expanded', 'false');
+    }
+  };
+  document.addEventListener('click', onOutsideClick);
+  window.addEventListener('keydown', onEscMenu);
+  window.__cyberMoreMenuCleanup = () => {
+    document.removeEventListener('click', onOutsideClick);
+    window.removeEventListener('keydown', onEscMenu);
+  };
+
+  const mobileDock = el(
+    'nav',
+    { className: 'cyber-mobile-dock', 'aria-label': lang === 'ar' ? 'شريط الموبايل' : 'Mobile Navigation' },
+    moreMenu,
+    el(
+      'div',
+      { className: 'cyber-mobile-dock__bar' },
+      MOBILE_PRIMARY_IDS.map((id) => {
+        const route = APP_ROUTES.find((r) => r.id === id);
+        if (!route) return null;
+        const active = effectiveRoute === route.id;
+        return el(
+          'button',
+          {
+            type: 'button',
+            className: active ? 'cyber-mob-tab cyber-mob-tab--active' : 'cyber-mob-tab',
+            'aria-current': active ? 'page' : null,
+            onClick: () => { moreMenu.hidden = true; onNavigate(route.id); }
+          },
+          createIcon(route.icon),
+          el('span', {}, shortMap[route.id] || copy.nav[route.id])
+        );
+      }),
+      moreBtn
+    )
+  );
+
+  const dock = el('div', { className: 'cyber-nav-wrap' }, topbar, mobileDock);
+
+  let modal = null;
+  if (cmdOpen) {
+    const resultsList = el('div', { className: 'cmd-modal__list' });
+    let firstMatchAction = null;
+    const allCmdRoutes = [
+      ...APP_ROUTES,
+      { id: 'network', icon: 'network' },
+      { id: 'certificate', icon: 'award' },
+      { id: 'verify', icon: 'shield-check' }
+    ];
+
+    const updateList = (q = '') => {
+      const term = q.trim().toLowerCase();
+      clearElement(resultsList);
+      firstMatchAction = null;
+
+      const routeItems = allCmdRoutes.filter((r) => {
+        const label = copy.nav[r.id] || r.id;
+        return !term || label.toLowerCase().includes(term) || r.id.includes(term);
+      });
+
+      const unitItems = JOURNEY_UNITS.filter((u) => {
+        const info = u[lang];
+        return (
+          !term ||
+          info.title.toLowerCase().includes(term) ||
+          info.subtitle.toLowerCase().includes(term) ||
+          u.code.includes(term) ||
+          String(u.num) === term
+        );
+      });
+
+      const glossaryItems = term
+        ? GLOSSARY_TERMS.filter(
+            (g) => g.termEn.toLowerCase().includes(term) || g.termAr.toLowerCase().includes(term) || g.shortAr.toLowerCase().includes(term)
+          ).slice(0, 5)
+        : [];
+
+      if (routeItems.length === 0 && unitItems.length === 0 && glossaryItems.length === 0) {
+        resultsList.append(el('p', { className: 'text-caption', style: { padding: '0.85rem', textAlign: 'center' } }, lang === 'ar' ? 'لا توجد نتائج مطابقة.' : 'No matches found.'));
+        return;
+      }
+
+      routeItems.forEach((r, index) => {
+        const action = () => { onCloseCmd(); onNavigate(r.id); };
+        if (index === 0) firstMatchAction = action;
+        resultsList.append(
+          el(
+            'button',
+            { type: 'button', className: r.id === effectiveRoute ? 'cmd-result cmd-result--active' : 'cmd-result', onClick: action },
+            createIcon(r.icon),
+            el('span', { className: 'cmd-result__title' }, copy.nav[r.id]),
+            el('span', { className: 'cmd-result__tag' }, lang === 'ar' ? 'صفحة' : 'Page')
+          )
+        );
+      });
+
+      glossaryItems.forEach((g) => {
+        const action = () => { onCloseCmd(); onNavigate('glossary'); };
+        if (!firstMatchAction) firstMatchAction = action;
+        resultsList.append(
+          el(
+            'button',
+            { type: 'button', className: 'cmd-result', onClick: action },
+            createIcon('book-open'),
+            el('span', { className: 'cmd-result__title' }, `${g.termAr} (${g.termEn})`),
+            el('span', { className: 'cmd-result__tag' }, lang === 'ar' ? 'مصطلح' : 'Term')
+          )
+        );
+      });
+
+      unitItems.forEach((u) => {
+        const isLocked = !jState.unlockedUnits.includes(u.num);
+        const action = () => {
+          setPendingFocusUnit(u.num);
+          onCloseCmd();
+          onNavigate('paths');
+        };
+        if (!firstMatchAction) firstMatchAction = action;
+        resultsList.append(
+          el(
+            'button',
+            { type: 'button', className: isLocked ? 'cmd-result cmd-result--locked' : 'cmd-result', onClick: action },
+            createIcon(isLocked ? 'lock' : 'layers'),
+            el('span', { className: 'cmd-result__title' }, `${u.num}. ${u[lang].title}`),
+            el('span', { className: isLocked ? 'cmd-result__tag' : 'cmd-result__tag cmd-result__tag--green' }, isLocked ? (lang === 'ar' ? 'مقفلة' : 'Locked') : (lang === 'ar' ? 'متاحة' : 'Open'))
+          )
+        );
+      });
+
+      refreshIcons();
+    };
+
+    const searchInput = el('input', {
+      type: 'search',
+      className: 'cmd-modal__input',
+      placeholder: copy.searchPlaceholder,
+      'aria-label': copy.searchPlaceholder,
+      onInput: (e) => updateList(e.target.value),
+      onKeydown: (e) => { if (e.key === 'Enter' && firstMatchAction) { e.preventDefault(); firstMatchAction(); } }
+    });
+
+    updateList('');
+    window.requestAnimationFrame(() => searchInput.focus());
+
+    modal = el(
+      'div',
+      {
+        className: 'cmd-backdrop', role: 'dialog', 'aria-modal': 'true', 'aria-label': lang === 'ar' ? 'البحث السريع' : 'Quick Search',
+        onClick: (e) => { if (e.target === e.currentTarget) onCloseCmd(); }
+      },
+      el(
+        'div',
+        { className: 'cmd-modal' },
+        el('div', { className: 'cmd-modal__head' }, createIcon('search'), searchInput, el('button', { type: 'button', className: 'cmd-icon-btn', onClick: onCloseCmd, 'aria-label': lang === 'ar' ? 'إغلاق' : 'Close' }, createIcon('x'))),
+        resultsList
+      )
+    );
+  }
+
+  return { dock, modal };
+}

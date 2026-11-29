@@ -1,0 +1,238 @@
+[
+  {
+    "id": "sp-1",
+    "domainKey": "threats",
+    "domain": "التهديدات والهجمات",
+    "domainEn": "Threats & Attacks",
+    "q": "ما الفرق الرئيسي بين التصيد العام (Phishing) والتصيد الموجّه (Spear Phishing)؟",
+    "qEn": "What is the main difference between general Phishing and Spear Phishing?",
+    "options": [
+      "التصيد الموجّه يستهدف شخصًا أو جهة محددة بمعلومات مخصصة",
+      "التصيد الموجّه يعمل بدون إنترنت",
+      "التصيد العام يشفّر الملفات فقط",
+      "لا يوجد أي فرق بينهما"
+    ],
+    "optionsEn": [
+      "Spear Phishing targets a specific person or organization using tailored details",
+      "Spear Phishing works offline only",
+      "General Phishing only encrypts files",
+      "There is no difference between them"
+    ],
+    "correct": 0,
+    "explain": "Spear Phishing يخصص الرسالة لشخص أو منصب محدد لرفع نسبة الخداع.",
+    "explainEn": "Spear Phishing tailors messages to a specific individual or role to increase deception success."
+  },
+  {
+    "id": "sp-2",
+    "domainKey": "threats",
+    "domain": "التهديدات والهجمات",
+    "domainEn": "Threats & Attacks",
+    "q": "أي ثغرة تحدث عندما يطبع التطبيق مدخلات المستخدم في HTML دون تهريب الرموز الخاصة؟",
+    "qEn": "Which vulnerability occurs when an application outputs raw user input in HTML without escaping special characters?",
+    "options": ["SQL Injection", "Cross-Site Scripting (XSS)", "ARP Spoofing", "Buffer Overflow"],
+    "optionsEn": ["SQL Injection", "Cross-Site Scripting (XSS)", "ARP Spoofing", "Buffer Overflow"],
+    "correct": 1,
+    "explain": "عدم تهريب الرموز مثل < و > يسمح بتشغيل JavaScript في متصفح الضحية (XSS).",
+    "explainEn": "Failing to escape characters like < and > lets malicious JavaScript run in the victim's browser (XSS)."
+  },
+  {
+    "id": "sp-3",
+    "domainKey": "threats",
+    "domain": "التهديدات والهجمات",
+    "domainEn": "Threats & Attacks",
+    "q": "ما الإجراء الأفضل للحماية من هجمات Brute Force على صفحة تسجيل الدخول؟",
+    "qEn": "What is the best defense against Brute Force attacks on a login page?",
+    "options": [
+      "إلغاء HTTPS",
+      "تطبيق Rate Limiting و MFA وكلمات مرور قوية",
+      "تقصير كلمة المرور لـ 4 أرقام",
+      "حفظ كلمات المرور في HTML"
+    ],
+    "optionsEn": [
+      "Disable HTTPS",
+      "Apply Rate Limiting, MFA, and strong passwords",
+      "Shorten passwords to 4 digits",
+      "Store passwords in HTML comments"
+    ],
+    "correct": 1,
+    "explain": "تقييد المحاولات والمصادقة متعددة العوامل يوقفان التخمين الآلي.",
+    "explainEn": "Rate limiting and multi-factor authentication effectively block automated password guessing."
+  },
+  {
+    "id": "sp-4",
+    "domainKey": "network",
+    "domain": "أمن الشبكات",
+    "domainEn": "Network Security",
+    "q": "ما البروتوكول الآمن الذي استُبدل بـ Telnet لإدارة السيرفرات عن بُعد؟",
+    "qEn": "Which secure protocol replaced Telnet for remote server administration?",
+    "options": ["FTP", "HTTP", "SSH (Port 22)", "SMTP"],
+    "optionsEn": ["FTP", "HTTP", "SSH (Port 22)", "SMTP"],
+    "correct": 2,
+    "explain": "SSH يشفر الجلسة والأوامر بالكامل، بعكس Telnet الذي يرسلها كنص صريح.",
+    "explainEn": "SSH encrypts the entire remote shell session, unlike Telnet which transmits plaintext."
+  },
+  {
+    "id": "sp-5",
+    "domainKey": "network",
+    "domain": "أمن الشبكات",
+    "domainEn": "Network Security",
+    "q": "أي جهاز أو نظام يفحص حزم الشبكة ويمكنه إيقاف الهجمات النشطة تلقائيًا؟",
+    "qEn": "Which system inspects network packets and can actively block attacks automatically?",
+    "options": ["IPS", "DNS", "DHCP", "NTP"],
+    "optionsEn": ["IPS", "DNS", "DHCP", "NTP"],
+    "correct": 0,
+    "explain": "نظام منع التسلل (IPS) يراقب ويمنع حركة المرور الضارة تلقائيًا.",
+    "explainEn": "An Intrusion Prevention System (IPS) monitors traffic and automatically drops malicious packets."
+  },
+  {
+    "id": "sp-6",
+    "domainKey": "network",
+    "domain": "أمن الشبكات",
+    "domainEn": "Network Security",
+    "q": "لماذا يُنصح باستخدام VPN عند الاتصال بشبكة Wi-Fi عامة في مقهى أو مطار؟",
+    "qEn": "Why is using a VPN recommended when connecting to public Wi-Fi in a café or airport?",
+    "options": [
+      "لزيادة حرارة الجهاز",
+      "لتشفير حركة البيانات ومنع التنصت على الشبكة المحلية",
+      "لتعطيل جدار الحماية",
+      "لتغيير اسم الشبكة"
+    ],
+    "optionsEn": [
+      "To increase device temperature",
+      "To encrypt traffic and prevent eavesdropping on the local network",
+      "To disable the firewall",
+      "To rename the Wi-Fi network"
+    ],
+    "correct": 1,
+    "explain": "VPN تنشئ نفقًا مشفرًا يحمي بياناتك من هجمات رجل في المنتصف (MitM).",
+    "explainEn": "A VPN creates an encrypted tunnel protecting your traffic against Man-in-the-Middle eavesdropping."
+  },
+  {
+    "id": "sp-7",
+    "domainKey": "crypto",
+    "domain": "التشفير",
+    "domainEn": "Cryptography",
+    "q": "أي خاصية تميز دوال التجزئة (Hashing) مثل SHA-256؟",
+    "qEn": "Which property characterizes cryptographic hash functions like SHA-256?",
+    "options": [
+      "تحول البيانات لبصمة ثابتة الطول في اتجاه واحد لا يُعكس",
+      "تسمح بفك النص بمفتاح عام",
+      "تضغط ملفات الفيديو",
+      "تغيّر حجم الملف للأكبر دائمًا"
+    ],
+    "optionsEn": [
+      "Maps data into a fixed-length one-way fingerprint that cannot be reversed",
+      "Decrypts ciphertext using a public key",
+      "Compresses video files",
+      "Always expands file size"
+    ],
+    "correct": 0,
+    "explain": "Hashing عملية أحادية الاتجاه للتحقق من السلامة وحفظ البصمات.",
+    "explainEn": "Hashing is a one-way process used for integrity verification and storing digests."
+  },
+  {
+    "id": "sp-8",
+    "domainKey": "crypto",
+    "domain": "التشفير",
+    "domainEn": "Cryptography",
+    "q": "ما الغرض من إضافة Salt عشوائي قبل تجزئة كلمة المرور؟",
+    "qEn": "What is the purpose of adding a random Salt before hashing a password?",
+    "options": [
+      "تسريع التخمين",
+      "إبطال فاعلية الجداول الجاهزة (Rainbow Tables) ومنع تطابق البصمات",
+      "حذف كلمة المرور",
+      "إرسالها بالبريد"
+    ],
+    "optionsEn": [
+      "Speed up brute-force guessing",
+      "Defeat Rainbow Tables and ensure identical passwords produce unique hashes",
+      "Delete the stored password",
+      "Send passwords via email"
+    ],
+    "correct": 1,
+    "explain": "الـ Salt يجعل بصمة نفس كلمة المرور مختلفة من حساب لآخر.",
+    "explainEn": "A unique salt ensures even identical passwords produce completely different hashes across accounts."
+  },
+  {
+    "id": "sp-9",
+    "domainKey": "crypto",
+    "domain": "التشفير",
+    "domainEn": "Cryptography",
+    "q": "في البنية التحتية للمفاتيح العامة (PKI)، ما الجهة التي تصدر وتوثّق الشهادات الرقمية؟",
+    "qEn": "In Public Key Infrastructure (PKI), which entity issues and signs digital certificates?",
+    "options": ["Certificate Authority (CA)", "DNS Server", "Load Balancer", "Switch"],
+    "optionsEn": ["Certificate Authority (CA)", "DNS Server", "Load Balancer", "Switch"],
+    "correct": 0,
+    "explain": "هيئة الشهادات (CA) توقّع شهادات المواقع لإثبات هويتها في HTTPS.",
+    "explainEn": "A Certificate Authority (CA) signs site certificates to verify website identity over HTTPS."
+  },
+  {
+    "id": "sp-10",
+    "domainKey": "soc",
+    "domain": "العمليات والـ SOC",
+    "domainEn": "SOC & Operations",
+    "q": "ما الترتيب المنطقي الأول عند الاشتباه في إصابة جهاز موظف ببرمجية خبيثة؟",
+    "qEn": "What is the first logical containment step when an employee host is suspected of malware infection?",
+    "options": [
+      "إعادة تهيئة القرص فورًا ومسح كل السجلات",
+      "عزل الجهاز عن الشبكة مع الحفاظ على حالته للتحليل",
+      "مشاركة الملف المصاب مع الجميع",
+      "تجاهل التنبيه حتى الغد"
+    ],
+    "optionsEn": [
+      "Format the drive immediately and wipe all logs",
+      "Isolate the host from the network while preserving evidence for analysis",
+      "Share the infected file with colleagues",
+      "Ignore the alert until tomorrow"
+    ],
+    "correct": 1,
+    "explain": "العزل يوقف الانتشار ويسمح بجمع الأدلة الجنائية دون إتلافها.",
+    "explainEn": "Network isolation stops lateral spread while preserving forensic artifacts in memory and disk."
+  },
+  {
+    "id": "sp-11",
+    "domainKey": "soc",
+    "domain": "العمليات والـ SOC",
+    "domainEn": "SOC & Operations",
+    "q": "ماذا تعني قاعدة الأقل صلاحية (Least Privilege)؟",
+    "qEn": "What does the Principle of Least Privilege mean?",
+    "options": [
+      "منح الجميع صلاحيات المدير",
+      "منح الحساب فقط الصلاحيات اللازمة لأداء مهامه",
+      "إغلاق جميع الحسابات",
+      "إلغاء كلمات المرور"
+    ],
+    "optionsEn": [
+      "Grant everyone administrator rights",
+      "Give each user or service only the minimum access required for its role",
+      "Lock out all user accounts",
+      "Remove password requirements"
+    ],
+    "correct": 1,
+    "explain": "تقليل الصلاحيات يقلّص أثر الاختراق إن حدث.",
+    "explainEn": "Limiting privileges reduces the blast radius if an account is compromised."
+  },
+  {
+    "id": "sp-12",
+    "domainKey": "soc",
+    "domain": "العمليات والـ SOC",
+    "domainEn": "SOC & Operations",
+    "q": "ما الهدف من خطوة الدروس المستفادة (Lessons Learned) بعد انتهاء الحادث الأمني؟",
+    "qEn": "What is the goal of the Lessons Learned phase after resolving a security incident?",
+    "options": [
+      "توجيه اللوم فقط",
+      "تحسين الضوابط وسد الثغرات لمنع تكرار نفس الحادث",
+      "حذف خطة الطوارئ",
+      "تقليل عدد النسخ الاحتياطية"
+    ],
+    "optionsEn": [
+      "Blame employees only",
+      "Improve security controls and close gaps to prevent recurrence",
+      "Delete the incident response plan",
+      "Reduce backup frequency"
+    ],
+    "correct": 1,
+    "explain": "مراجعة الحادث تحوّل التجربة إلى تحسين مستمر في الدفاع والرصد.",
+    "explainEn": "Post-incident review turns lessons into stronger detection, prevention, and response controls."
+  }
+]

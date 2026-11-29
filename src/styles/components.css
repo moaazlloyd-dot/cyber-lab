@@ -1,0 +1,353 @@
+/* Animated Defense Backdrop & Telemetry Mesh */
+.defense-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background: var(--bg-void);
+}
+
+.defense-backdrop__grid {
+  position: absolute;
+  inset: -40px;
+  background-image:
+    linear-gradient(to right, rgba(0, 240, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(16, 232, 138, 0.04) 1px, transparent 1px);
+  background-size: 40px 40px;
+  animation: defenseGridDrift 20s linear infinite;
+}
+
+.defense-backdrop__orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(95px);
+  opacity: 0.32;
+  animation: defenseOrbFloat 18s ease-in-out infinite;
+}
+
+.defense-backdrop__orb--green {
+  width: 380px;
+  height: 380px;
+  top: -6%;
+  inset-inline-start: 12%;
+  background: rgba(16, 232, 138, 0.22);
+}
+
+.defense-backdrop__orb--cyan {
+  width: 420px;
+  height: 420px;
+  bottom: -10%;
+  inset-inline-end: 8%;
+  background: rgba(0, 240, 255, 0.2);
+  animation-delay: -6s;
+}
+
+.defense-backdrop__orb--purple {
+  width: 300px;
+  height: 300px;
+  top: 42%;
+  left: 44%;
+  background: rgba(168, 85, 247, 0.16);
+  animation-delay: -11s;
+}
+
+.defense-backdrop__scanline {
+  position: absolute;
+  inset-inline: 0;
+  top: -12%;
+  height: 90px;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(0, 240, 255, 0.05) 55%,
+    rgba(16, 232, 138, 0.09) 96%,
+    transparent 100%
+  );
+  animation: defenseScanSweep 10s linear infinite;
+}
+
+.defense-backdrop__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+@keyframes defenseGridDrift {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(40px, 40px, 0);
+  }
+}
+
+@keyframes defenseOrbFloat {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(24px, -18px) scale(1.08);
+  }
+}
+
+@keyframes defenseScanSweep {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(118vh);
+    opacity: 0;
+  }
+}
+
+/* Clean Architectural Card (No Neon Glass Grid) */
+.cyber-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 1.25rem;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  min-width: 0;
+  transition: border-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.cyber-card--elevated {
+  background: var(--bg-elevated);
+}
+
+.cyber-card--interactive:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-green);
+}
+
+.cyber-card__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.65rem;
+}
+
+.cyber-card__title-group {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 0;
+}
+
+.cyber-card__icon {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  display: grid;
+  place-items: center;
+  background: var(--color-green-soft);
+  border: 1px solid rgba(16, 232, 138, 0.25);
+  color: var(--color-green-500);
+  flex-shrink: 0;
+}
+
+.cyber-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  min-width: 0;
+}
+
+.cyber-card__footer {
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+}
+
+/* Buttons (Neon Green Primary, Cyan Secondary, Calm Ghost) */
+.cyber-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  border-radius: var(--radius-sm);
+  font-weight: 700;
+  border: 1px solid transparent;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
+  white-space: nowrap;
+}
+
+.cyber-btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.cyber-btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.cyber-btn--sm {
+  padding: 0.42rem 0.85rem;
+  font-size: 0.82rem;
+}
+
+.cyber-btn--md {
+  padding: 0.6rem 1.15rem;
+  font-size: 0.9rem;
+}
+
+.cyber-btn--primary {
+  background: var(--color-green-500);
+  color: #030712;
+  box-shadow: var(--glow-green);
+}
+
+.cyber-btn--primary:hover:not(:disabled) {
+  background: var(--color-green-400);
+}
+
+.cyber-btn--secondary {
+  background: var(--color-cyan-soft);
+  border-color: var(--border-cyan);
+  color: var(--color-cyan-400);
+}
+
+.cyber-btn--secondary:hover:not(:disabled) {
+  background: rgba(0, 240, 255, 0.18);
+  border-color: var(--color-cyan-400);
+}
+
+.cyber-btn--ghost {
+  background: rgba(148, 163, 184, 0.06);
+  border-color: var(--border-subtle);
+  color: var(--text-primary);
+}
+
+.cyber-btn--ghost:hover:not(:disabled) {
+  border-color: var(--border-medium);
+  background: rgba(148, 163, 184, 0.13);
+}
+
+.cyber-btn--danger {
+  background: var(--color-danger-soft);
+  border-color: rgba(255, 77, 109, 0.36);
+  color: var(--color-danger-400);
+}
+
+/* StatusBadge */
+.cyber-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.36rem;
+  padding: 0.24rem 0.62rem;
+  border-radius: var(--radius-full);
+  font-size: 0.75rem;
+  font-weight: 700;
+  border: 1px solid transparent;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+.cyber-badge--wrap {
+  white-space: normal;
+  line-height: 1.45;
+  border-radius: var(--radius-sm);
+  padding: 0.4rem 0.75rem;
+}
+
+.cyber-badge__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  flex-shrink: 0;
+}
+
+.cyber-badge--neutral {
+  background: rgba(148, 163, 184, 0.1);
+  border-color: rgba(148, 163, 184, 0.2);
+  color: var(--text-secondary);
+}
+
+.cyber-badge--success {
+  background: var(--color-green-soft);
+  border-color: rgba(16, 232, 138, 0.34);
+  color: var(--color-green-500);
+}
+
+.cyber-badge--cyan {
+  background: var(--color-cyan-soft);
+  border-color: rgba(0, 240, 255, 0.32);
+  color: var(--color-cyan-400);
+}
+
+.cyber-badge--purple {
+  background: var(--color-purple-soft);
+  border-color: rgba(168, 85, 247, 0.32);
+  color: var(--color-purple-400);
+}
+
+.cyber-badge--amber,
+.cyber-badge--warning {
+  background: var(--color-amber-soft);
+  border-color: rgba(255, 184, 0, 0.32);
+  color: var(--color-amber-400);
+}
+
+.cyber-badge--danger {
+  background: var(--color-danger-soft);
+  border-color: rgba(255, 77, 109, 0.36);
+  color: var(--color-danger-400);
+}
+
+.cluster {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.cyber-icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+/* Shared 4 Pillars Pill Tag */
+.pillar-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.18rem 0.52rem;
+  border-radius: 6px;
+  background: rgba(15, 24, 46, 0.9);
+  border: 1px solid var(--border-subtle);
+  color: var(--pillar-color, var(--color-green-500));
+}
+
+.pillar-tag .cyber-icon {
+  width: 13px;
+  height: 13px;
+}
+
+@media (max-width: 600px) {
+  .cyber-card {
+    padding: 1rem;
+  }
+}

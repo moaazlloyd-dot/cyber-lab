@@ -1,0 +1,118 @@
+import {
+  createIcons,
+  Shield,
+  ShieldCheck,
+  ShieldAlert,
+  Lock,
+  Unlock,
+  Terminal,
+  Globe,
+  Languages,
+  Layers,
+  Zap,
+  Info,
+  Check,
+  Loader,
+  LayoutDashboard,
+  Network,
+  FileText,
+  Flag,
+  Search,
+  Menu,
+  X,
+  Home,
+  ChevronLeft,
+  ChevronRight,
+  ArrowLeft,
+  ArrowRight,
+  Sparkles,
+  Activity,
+  Award,
+  Eye,
+  EyeOff,
+  BookOpen,
+  User,
+  Play,
+  Flame,
+  Target,
+  Clock,
+  Server,
+  KeyRound,
+  MailWarning,
+  GraduationCap,
+  Inbox,
+  LogIn,
+  Star,
+  Lightbulb,
+  Trophy,
+  Copy,
+  Code
+} from 'lucide';
+import { el } from './dom.js';
+
+const APP_ICONS = {
+  Shield,
+  ShieldCheck,
+  ShieldAlert,
+  Lock,
+  Unlock,
+  Terminal,
+  Globe,
+  Languages,
+  Layers,
+  Zap,
+  Info,
+  Check,
+  Loader,
+  LayoutDashboard,
+  Network,
+  FileText,
+  Flag,
+  Search,
+  Menu,
+  X,
+  Home,
+  ChevronLeft,
+  ChevronRight,
+  ArrowLeft,
+  ArrowRight,
+  Sparkles,
+  Activity,
+  Award,
+  Eye,
+  EyeOff,
+  BookOpen,
+  User,
+  Play,
+  Flame,
+  Target,
+  Clock,
+  Server,
+  KeyRound,
+  MailWarning,
+  GraduationCap,
+  Inbox,
+  LogIn,
+  Star,
+  Lightbulb,
+  Trophy,
+  Copy,
+  Code
+};
+
+export function createIcon(name, extraClass = '') {
+  return el('i', {
+    'data-lucide': name,
+    className: extraClass ? `cyber-icon ${extraClass}` : 'cyber-icon',
+    'aria-hidden': 'true'
+  });
+}
+
+export function refreshIcons() {
+  createIcons({
+    icons: APP_ICONS,
+    attrs: {
+      'stroke-width': 1.85
+    }
+  });
+}

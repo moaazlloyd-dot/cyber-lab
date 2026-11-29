@@ -1,0 +1,684 @@
+import { createLandingOfferSection } from '../components/LandingOfferSection.js';
+import { createAuthModal } from '../components/AuthModal.js';
+import { getCopy } from '../core/i18n.js';
+import { el, clearElement } from '../core/dom.js';
+import { createIcon, refreshIcons } from '../core/icons.js';
+import { getSession } from '../core/dataStore.js';
+import { createCyberHexCore } from '../components/CyberHexCore.js';
+
+const HERO_COUNTERS = {
+  ar: [
+    { value: 15, suffix: '', label: 'وحدة تدريبية', color: '#10e88a' },
+    { value: 100, suffix: '%', label: 'بيئة آمنة بالمتصفح', color: '#00f0ff' },
+    { value: 75, suffix: '+', label: 'سؤال وتحدي تفاعلي', color: '#ffb800' }
+  ],
+  en: [
+    { value: 15, suffix: '', label: 'Guided Units', color: '#10e88a' },
+    { value: 100, suffix: '%', label: 'Browser Sandbox', color: '#00f0ff' },
+    { value: 75, suffix: '+', label: 'Quizzes & Labs', color: '#ffb800' }
+  ]
+};
+
+const WORKFLOW_STEPS = {
+  ar: {
+    tag: '01 · منهجية التعلم العالمية',
+    title: 'كيف تتعلّم وتتقن الدفاع السيبراني في 3 خطوات؟',
+    sub: 'منهج عملي مشابه لمنصات التدريب العالمية، مبسّط خطوة بخطوة للطلاب والمبتدئين.',
+    steps: [
+      {
+        num: '01',
+        icon: 'book-open',
+        color: '#10e88a',
+        title: 'تعلّم الأساسيات بوضوح',
+        desc: '15 وحدة متسلسلة تبدأ من الصفر بشرح بصري ومصطلحات مترجمة تساعدك على فهم الصورة الكاملة.'
+      },
+      {
+        num: '02',
+        icon: 'terminal',
+        color: '#00f0ff',
+        title: 'طبّق داخل بيئة معزولة',
+        desc: 'جرّب أوامر Linux وNmap، افحص الروابط المشبوهة، وحل تحديات CTF مباشرة من متصفحك بأمان تام.'
+      },
+      {
+        num: '03',
+        icon: 'award',
+        color: '#a855f7',
+        title: 'اختبر جاهزيتك وتخرّج',
+        desc: 'اجتز الاختبارات المرحلية، اجمع النقاط والأوسمة في لوحة المتصدرين، واحصل على شهادة إتمام برمز تحقق.'
+      }
+    ]
+  },
+  en: {
+    tag: '01 · TRAINING METHODOLOGY',
+    title: 'How You Master Defensive Security in 3 Steps',
+    sub: 'A hands-on progression modeled after top global cyber ranges, built cleanly for beginners.',
+    steps: [
+      {
+        num: '01',
+        icon: 'book-open',
+        color: '#10e88a',
+        title: 'Learn Core Concepts Clearly',
+        desc: '15 structured units starting from scratch with visual diagrams and bilingual terminology.'
+      },
+      {
+        num: '02',
+        icon: 'terminal',
+        color: '#00f0ff',
+        title: 'Practice in a Safe Sandbox',
+        desc: 'Run Linux & Nmap labs, inspect phishing links, and solve CTF puzzles safely inside your browser.'
+      },
+      {
+        num: '03',
+        icon: 'award',
+        color: '#a855f7',
+        title: 'Validate & Earn Certification',
+        desc: 'Pass stage exams, climb the leaderboard with daily streaks, and earn a verifiable certificate.'
+      }
+    ]
+  }
+};
+
+const CONSOLE_PREVIEWS = {
+  ar: [
+    {
+      id: 'terminal', tab: 'الطرفية', accent: '#00f0ff', badge: 'SANDBOX SHELL · LIVE',
+      code: `$ nmap -sV lab.internal\nPORT     STATE  SERVICE\n22/tcp   open   ssh OpenSSH 8.9\n443/tcp  open   https TLS 1.3\n8080/tcp open   http-proxy -> CYBER{PORT_8080}`,
+      note: 'تدرّب على أوامر Linux وNmap في بيئة معزولة 100%.'
+    },
+    {
+      id: 'glossary', tab: 'القاموس', accent: '#a855f7', badge: 'BILINGUAL · 16 TERMS',
+      code: `TERM: CIA Triad (مثلث الأمان)\n[1] Confidentiality -> منع كشف البيانات\n[2] Integrity       -> منع التلاعب\n[3] Availability    -> ضمان عمل الخدمة`,
+      note: 'ترجمة وشرح عملي لأهم المصطلحات الإنجليزية وسط الدروس.'
+    },
+    {
+      id: 'careers', tab: 'المسارات', accent: '#10e88a', badge: 'CAREER · SOC ANALYST',
+      code: `ROLE: SOC Analyst (محلل عمليات الأمن)\nSKILLS: SIEM Triage • Ports • Forensics\nUNITS: [01] -> [02] -> [03] -> [09] -> [12]`,
+      note: 'اربط ما تتعلمه بالمسار الوظيفي المناسب في سوق العمل.'
+    },
+    {
+      id: 'verify', tab: 'الشهادة', accent: '#ffb800', badge: 'CERT VERIFY · LOCAL',
+      code: `HOLDER: متدرّب CYBER LAB\nTRACK:  15-Unit Defense Track\nCODE:   CL-2026-CYBR-9041 [VERIFIED]`,
+      note: 'شهادة قابلة للطباعة مع رمز تحقق مخصص عند إنهاء المسار.'
+    }
+  ],
+  en: [
+    {
+      id: 'terminal', tab: 'Terminal', accent: '#00f0ff', badge: 'SANDBOX SHELL · LIVE',
+      code: `$ nmap -sV lab.internal\nPORT     STATE  SERVICE\n22/tcp   open   ssh OpenSSH 8.9\n443/tcp  open   https TLS 1.3\n8080/tcp open   http-proxy -> CYBER{PORT_8080}`,
+      note: 'Practice Linux & Nmap commands in a 100% isolated browser shell.'
+    },
+    {
+      id: 'glossary', tab: 'Glossary', accent: '#a855f7', badge: 'BILINGUAL · 16 TERMS',
+      code: `TERM: CIA Triad\n[1] Confidentiality -> Prevent unauthorized access\n[2] Integrity       -> Prevent tampering\n[3] Availability    -> Ensure reliable uptime`,
+      note: 'Bilingual cyber terms explained cleanly as you study.'
+    },
+    {
+      id: 'careers', tab: 'Careers', accent: '#10e88a', badge: 'CAREER · SOC ANALYST',
+      code: `ROLE: SOC Analyst\nSKILLS: SIEM Triage • Ports • Forensics\nUNITS: [01] -> [02] -> [03] -> [09] -> [12]`,
+      note: 'Map your completed units directly to real cybersecurity roles.'
+    },
+    {
+      id: 'verify', tab: 'Certificate', accent: '#ffb800', badge: 'CERT VERIFY · LOCAL',
+      code: `HOLDER: CYBER LAB Trainee\nTRACK:  15-Unit Defense Track\nCODE:   CL-2026-CYBR-9041 [VERIFIED]`,
+      note: 'Printable completion certificate with verification code.'
+    }
+  ]
+};
+
+const LANDING_ECOSYSTEM = {
+  ar: {
+    tag: '03 · معاينة أدوات المختبر',
+    title: 'بيئة تدريب متكاملة داخل متصفحك',
+    sub: 'اضغط على أي بطاقة بالأسفل لمعاينة مخرجات الأداة على الكونسول، وعند الجاهزية اضغط "ابدأ التدريب الآن".',
+    items: [
+      { previewIdx: 0, icon: 'terminal', color: '#00f0ff', count: 3, countSuffix: ' مهام', title: 'محاكي الطرفية الآمن', desc: 'تدريب عملي على أوامر Linux وNmap وفحص السجلات.' },
+      { previewIdx: 1, icon: 'book-open', color: '#a855f7', count: 16, countSuffix: ' مصطلحًا', title: 'القاموس السيبراني الثنائي', desc: 'أهم مصطلحات المجال مشروحة بالعربية ومقابلها الإنجليزي.' },
+      { previewIdx: 2, icon: 'shield-check', color: '#10e88a', count: 3, countSuffix: ' مسارات', title: 'خرائط المسارات المهنية', desc: 'تعرّف على وظائف SOC ومختبر الاختراق وأمن السحابة.' },
+      { previewIdx: 0, icon: 'target', color: '#ffb800', count: 12, countSuffix: ' سؤالًا', title: 'بنك أسئلة التحضير للشهادات', desc: 'اختبر جاهزيتك بمفاهيم Security+ مع شرح لكل إجابة.' },
+      { previewIdx: 2, icon: 'trophy', color: '#3b82f6', count: 8, countSuffix: ' مستويات', title: 'سلسلة الأيام ولوحة المتصدرين', desc: 'حافظ على نشاطك اليومي، اجمع الأوسمة، وتابع ترتيبك.' },
+      { previewIdx: 3, icon: 'award', color: '#ff4d6d', count: 100, countSuffix: '%', title: 'شهادة إتمام مع رمز تحقق', desc: 'اطبع شهادة المسار أو تحقّق من رمز الشهادة عبر المنصة.' }
+    ]
+  },
+  en: {
+    tag: '03 · PLATFORM TOOLKIT',
+    title: 'An All-in-One Cyber Sandbox in Your Browser',
+    sub: 'Click any tool below to preview it inside the console, then launch training when ready.',
+    items: [
+      { previewIdx: 0, icon: 'terminal', color: '#00f0ff', count: 3, countSuffix: ' Labs', title: 'Safe Terminal Sandbox', desc: 'Practice Linux commands, Nmap scans, and log checks.' },
+      { previewIdx: 1, icon: 'book-open', color: '#a855f7', count: 16, countSuffix: ' Terms', title: 'Bilingual Cyber Glossary', desc: 'Essential security concepts explained in Arabic & English.' },
+      { previewIdx: 2, icon: 'shield-check', color: '#10e88a', count: 3, countSuffix: ' Tracks', title: 'Cyber Career Roadmaps', desc: 'Explore SOC Analyst, Pentester, and Cloud Security tracks.' },
+      { previewIdx: 0, icon: 'target', color: '#ffb800', count: 12, countSuffix: ' Qs', title: 'Certification Prep Bank', desc: 'Practice Security+ style questions with explanations.' },
+      { previewIdx: 2, icon: 'trophy', color: '#3b82f6', count: 8, countSuffix: ' Levels', title: 'Streaks & Leaderboard', desc: 'Keep your daily learning streak alive and earn badges.' },
+      { previewIdx: 3, icon: 'award', color: '#ff4d6d', count: 100, countSuffix: '%', title: 'Printable Certificate & Verify', desc: 'Print your completion certificate or verify codes.' }
+    ]
+  }
+};
+
+const LANDING_FAQ = {
+  ar: {
+    tag: '04 · أسئلة شائعة',
+    title: 'كل ما يهمك قبل أن تبدأ',
+    items: [
+      {
+        q: 'هل أحتاج لخبرة برمجية مسبقة أو جهاز بمواصفات عالية؟',
+        a: 'لا إطلاقًا. المسار مصمم للمبتدئين من الصفر، وكل المختبرات والطرفية تعمل داخل متصفحك مباشرة دون تثبيت أي برامج ثقيلة.'
+      },
+      {
+        q: 'هل محاكي الطرفية وفحص الروابط آمن على جهازي؟',
+        a: 'نعم 100%. كل الأوامر والسيناريوهات تعمل في بيئة محاكاة معزولة (Sandbox) داخل المتصفح ولا تتصل بأي أهداف حقيقية خارجية.'
+      },
+      {
+        q: 'كيف يتم حفظ تقدّمي واسمي على الشهادة؟',
+        a: 'يُحفظ تقدّمك تلقائيًا على جهازك حتى كضيف، ويمكنك تسجيل الدخول باسمك وبريدك في أي وقت ليظهر اسمك على الشهادة ولوحة المتصدرين.'
+      },
+      {
+        q: 'هل أستطيع الانتقال بين الدروس والتحديات بحرية؟',
+        a: 'تتدرّج الوحدات الـ 15 خطوة بخطوة لضمان الفهم المتين، وبمجرد دخولك عبر زر "ابدأ التدريب" يمكنك تجربة الميدان التطبيقي والطرفية والقاموس بحرية.'
+      }
+    ]
+  },
+  en: {
+    tag: '04 · FAQ',
+    title: 'Everything You Need to Know Before Starting',
+    items: [
+      {
+        q: 'Do I need prior coding experience or powerful hardware?',
+        a: 'Not at all. The track starts from zero and all simulations run cleanly in your browser with no heavy installs.'
+      },
+      {
+        q: 'Is the Terminal Sandbox safe to use on my device?',
+        a: '100% safe. Every command and target is isolated inside a browser-only simulation and never executes on your real OS.'
+      },
+      {
+        q: 'How is my progress and certificate name saved?',
+        a: 'Progress saves locally right away as a guest, and you can sign in anytime to display your name on certificates and the leaderboard.'
+      },
+      {
+        q: 'How does the learning path progress?',
+        a: 'Units unlock step-by-step after passing each short unit quiz, while the Practice Lab, Terminal, and Glossary remain open inside.'
+      }
+    ]
+  }
+};
+
+function setupScrollRevealAndCounters(container) {
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const revealEls = Array.from(container.querySelectorAll('[data-reveal]'));
+  const counterEls = Array.from(container.querySelectorAll('[data-countup]'));
+
+  const setFinalCounter = (node) => {
+    const target = Number(node.dataset.countup || 0);
+    node.textContent = `${node.dataset.prefix || ''}${target}${node.dataset.suffix || ''}`;
+  };
+
+  if (prefersReduced || typeof IntersectionObserver === 'undefined') {
+    revealEls.forEach((node) => node.classList.add('is-revealed'));
+    counterEls.forEach(setFinalCounter);
+    return;
+  }
+
+  const activeFrames = new WeakMap();
+  const runCountUp = (node) => {
+    const prevId = activeFrames.get(node);
+    if (prevId) window.cancelAnimationFrame(prevId);
+    const target = Number(node.dataset.countup || 0);
+    const prefix = node.dataset.prefix || '';
+    const suffix = node.dataset.suffix || '';
+    const duration = Number(node.dataset.duration || 1050);
+    const start = performance.now();
+
+    node.classList.remove('is-counting');
+    void node.offsetWidth;
+    node.classList.add('is-counting');
+
+    const step = (now) => {
+      if (!node.isConnected) return;
+      const t = Math.min(1, (now - start) / duration);
+      const eased = t === 1 ? 1 : 1 - Math.pow(2, -10 * t);
+      node.textContent = `${prefix}${Math.round(target * eased)}${suffix}`;
+      if (t < 1) activeFrames.set(node, window.requestAnimationFrame(step));
+      else node.textContent = `${prefix}${target}${suffix}`;
+    };
+
+    node.textContent = `${prefix}0${suffix}`;
+    activeFrames.set(node, window.requestAnimationFrame(step));
+  };
+
+  const revealObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-revealed');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    },
+    { threshold: 0.04, rootMargin: '0px 0px 30px 0px' }
+  );
+  revealEls.forEach((node) => revealObserver.observe(node));
+
+  const seenState = new WeakMap();
+  const counterObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        const wasVisible = seenState.get(entry.target) || false;
+        if (entry.isIntersecting && !wasVisible) {
+          seenState.set(entry.target, true);
+          runCountUp(entry.target);
+        } else if (!entry.isIntersecting && wasVisible) {
+          seenState.set(entry.target, false);
+          entry.target.textContent = `${entry.target.dataset.prefix || ''}0${entry.target.dataset.suffix || ''}`;
+        }
+      });
+    },
+    { threshold: 0.1 }
+  );
+  counterEls.forEach((node) => counterObserver.observe(node));
+
+  const onCleanup = () => {
+    if (!container.isConnected) {
+      revealObserver.disconnect();
+      counterObserver.disconnect();
+      window.removeEventListener('hashchange', onCleanup);
+    }
+  };
+  window.addEventListener('hashchange', onCleanup);
+}
+
+export function createLandingView({ lang, onToggleLang, onEnterRoute }) {
+  const t = getCopy(lang);
+  const isAr = lang === 'ar';
+  const arrowIcon = isAr ? 'arrow-left' : 'arrow-right';
+  const heroCounters = HERO_COUNTERS[lang] || HERO_COUNTERS.ar;
+  const workflowCopy = WORKFLOW_STEPS[lang] || WORKFLOW_STEPS.ar;
+  const ecoCopy = LANDING_ECOSYSTEM[lang] || LANDING_ECOSYSTEM.ar;
+  const previews = CONSOLE_PREVIEWS[lang] || CONSOLE_PREVIEWS.ar;
+  const faqCopy = LANDING_FAQ[lang] || LANDING_FAQ.ar;
+  const session = getSession();
+
+  let activePreviewIdx = 0;
+  let activeRailIdx = 0;
+  let openFaqIdx = 0;
+
+  const scrollToId = (id) => {
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  const hudTitleEl = el('strong', { className: 'hud-bar__title' }, t.landing.hudMainTitle);
+  const hudDescEl = el('span', { className: 'hud-bar__desc' }, t.landing.heroHint);
+
+  const handleHoverModule = (routeId) => {
+    if (!routeId) {
+      hudTitleEl.textContent = t.landing.hudMainTitle;
+      hudDescEl.textContent = t.landing.heroHint;
+      return;
+    }
+    const info = t.routes[routeId];
+    if (info) {
+      hudTitleEl.textContent = info.title;
+      hudDescEl.textContent = info.desc;
+    }
+  };
+
+  const modalHost = el('div', {});
+
+  const openAuthModal = () => {
+    clearElement(modalHost);
+    modalHost.append(
+      createAuthModal({
+        lang,
+        initialMode: 'login',
+        onClose: () => clearElement(modalHost),
+        onSuccess: () => onEnterRoute('dashboard')
+      })
+    );
+    refreshIcons();
+  };
+
+  const header = el(
+    'header',
+    { className: 'cyber-bridge-header' },
+    el('div', { className: 'cyber-bridge-rail', 'aria-hidden': 'true' }),
+    el(
+      'nav',
+      { className: 'cyber-bridge-nav', 'aria-label': 'Landing Navigation' },
+      el(
+        'div',
+        { className: 'cyber-bridge-wing' },
+        el('div', { className: 'cyber-bridge-emblem' }, createIcon('shield')),
+        el(
+          'div',
+          { className: 'cyber-bridge-brand-text' },
+          el('span', { className: 'landing-brand__headline' }, t.landing.navHeadline),
+          el('span', { className: 'landing-brand__title text-gradient text-mono', dir: 'ltr' }, t.brand)
+        )
+      ),
+      el(
+        'div',
+        { className: 'cyber-bridge-tabs' },
+        el('button', { type: 'button', className: 'cyber-bridge-tab', onClick: () => scrollToId('how-it-works') }, createIcon('layers'), el('span', {}, isAr ? 'كيف تتعلّم؟' : 'How It Works')),
+        el('button', { type: 'button', className: 'cyber-bridge-tab', onClick: () => scrollToId('landing-offer') }, createIcon('sparkles'), el('span', {}, isAr ? 'المزايا' : 'Curriculum')),
+        el('button', { type: 'button', className: 'cyber-bridge-tab', onClick: () => scrollToId('platform-showcase') }, createIcon('terminal'), el('span', {}, isAr ? 'الأدوات' : 'Tools')),
+        el('button', { type: 'button', className: 'cyber-bridge-tab', onClick: () => scrollToId('landing-faq') }, createIcon('info'), el('span', {}, isAr ? 'الأسئلة' : 'FAQ'))
+      ),
+      el(
+        'div',
+        { className: 'cyber-bridge-wing' },
+        el('button', { type: 'button', className: 'cyber-lang-pill text-mono', onClick: onToggleLang }, createIcon('languages'), el('span', {}, t.switchLang)),
+        el(
+          'button',
+          {
+            type: 'button',
+            className: 'cyber-launch-blade',
+            onClick: session.isGuest ? openAuthModal : () => onEnterRoute('dashboard')
+          },
+          createIcon(session.isGuest ? 'log-in' : 'user'),
+          el('span', {}, session.isGuest ? t.landing.navLaunch : session.displayName)
+        )
+      )
+    )
+  );
+
+  const introCol = el(
+    'div',
+    { className: 'hero-intro-col' },
+    el('div', { className: 'hero-intro-badge' }, el('span', { className: 'landing-status-dot', 'aria-hidden': 'true' }), el('span', {}, t.landing.heroBadge)),
+    el('div', { className: 'hero-intro-heading-wrap' }, el('span', { className: 'hero-motto-gradient' }, t.landing.heroMotto), el('h1', { className: 'hero-main-title' }, t.landing.heroTitle)),
+    el('p', { className: 'hero-main-desc' }, t.landing.heroDesc),
+    el(
+      'div',
+      { className: 'hero-cta-group' },
+      el(
+        'button',
+        {
+          type: 'button',
+          className: 'cyber-chamfer-btn cyber-chamfer-btn--primary',
+          onClick: () => onEnterRoute('dashboard')
+        },
+        createIcon('zap'),
+        el('span', {}, t.landing.ctaStart),
+        createIcon(arrowIcon)
+      ),
+      el(
+        'button',
+        {
+          type: 'button',
+          className: 'cyber-chamfer-btn cyber-chamfer-btn--outline',
+          onClick: () => scrollToId('how-it-works')
+        },
+        createIcon('layers'),
+        el('span', {}, isAr ? 'استكشف المنهج ↓' : 'Explore Curriculum ↓')
+      )
+    ),
+    el(
+      'div',
+      { className: 'hero-metrics-strip', 'aria-label': isAr ? 'أرقام المنصة' : 'Platform Metrics' },
+      heroCounters.map((m, idx) =>
+        el(
+          'div',
+          { className: 'hero-metric-pill', style: { '--metric-accent': m.color } },
+          el('strong', { className: 'hero-metric-pill__num text-mono', dir: 'ltr', 'data-countup': String(m.value), 'data-suffix': m.suffix, 'data-duration': String(900 + idx * 180) }, '0'),
+          el('span', { className: 'hero-metric-pill__label' }, m.label)
+        )
+      )
+    )
+  );
+
+  const globeCore = createCyberHexCore({ lang, onHoverModule: handleHoverModule });
+  const mainStage = el('main', { className: 'command-room-main' }, el('div', { className: 'command-room-split' }, introCol, globeCore));
+
+  const footerHud = el(
+    'footer',
+    { className: 'landing-hud-footer' },
+    el(
+      'div',
+      { className: 'landing-hud-panel' },
+      el(
+        'div',
+        { className: 'landing-hud-panel__top' },
+        el('div', { className: 'landing-hud-status' }, el('span', { className: 'landing-status-dot', 'aria-hidden': 'true' }), el('span', { style: { color: 'var(--color-success-500)', fontWeight: 700, fontSize: '0.84rem' } }, `${t.landing.hudStatusLabel} ${t.landing.hudStatusValue}`)),
+        hudTitleEl,
+        hudDescEl
+      ),
+      el(
+        'div',
+        { className: 'landing-hud-counters' },
+        el('button', { type: 'button', className: 'hud-counter-chip hud-counter-chip--btn', onClick: () => scrollToId('landing-offer') }, createIcon('sparkles'), el('span', { className: 'text-caption', style: { color: 'inherit' } }, t.landing.hudChipAudience)),
+        el('span', { className: 'hud-counter-chip' }, createIcon('layers'), el('span', { className: 'text-caption', style: { color: 'inherit' } }, t.landing.hudChipUnits)),
+        el('span', { className: 'hud-counter-chip' }, createIcon('shield-check'), el('span', { className: 'text-caption', style: { color: 'inherit' } }, t.landing.hudSafeLabel))
+      )
+    )
+  );
+
+  const heroFold = el('div', { className: 'landing-hero-fold' }, header, mainStage, footerHud);
+
+  // Interactive Console + Rail List (Preview Only — Keeps One Main Entrance!)
+  const consoleHost = el('div', { className: 'landing-console reveal-on-scroll', 'data-reveal': '1' });
+  const railHost = el('div', { className: 'landing-rail-list' });
+  const faqHost = el('div', { className: 'landing-faq-list' });
+
+  const renderShowcase = () => {
+    clearElement(consoleHost);
+    clearElement(railHost);
+
+    const active = previews[activePreviewIdx] || previews[0];
+    consoleHost.style.setProperty('--console-accent', active.accent);
+
+    consoleHost.append(
+      el(
+        'div',
+        { className: 'landing-console__bar' },
+        el(
+          'div',
+          { className: 'landing-console__dots', 'aria-hidden': 'true' },
+          el('span', { className: 'landing-console__dot', style: { background: '#ff4d6d' } }),
+          el('span', { className: 'landing-console__dot', style: { background: '#ffb800' } }),
+          el('span', { className: 'landing-console__dot', style: { background: '#10e88a' } }),
+          el('bdi', { dir: 'ltr', className: 'landing-console__badge text-mono' }, active.badge)
+        ),
+        el(
+          'div',
+          { className: 'landing-console__tabs', role: 'tablist' },
+          previews.map((p, idx) =>
+            el(
+              'button',
+              {
+                type: 'button',
+                role: 'tab',
+                'aria-selected': idx === activePreviewIdx ? 'true' : 'false',
+                className: idx === activePreviewIdx ? 'landing-console__tab landing-console__tab--active' : 'landing-console__tab',
+                onClick: () => { activePreviewIdx = idx; renderShowcase(); }
+              },
+              p.tab
+            )
+          )
+        )
+      ),
+      el(
+        'div',
+        { className: 'landing-console__body' },
+        el('pre', { className: 'landing-console__pre text-mono', dir: 'ltr' }, active.code),
+        el(
+          'div',
+          { className: 'landing-console__foot' },
+          el('p', { className: 'text-caption' }, active.note),
+          el('span', { className: 'cyber-badge cyber-badge--cyan' }, isAr ? 'معاينة حية' : 'Live Preview')
+        )
+      )
+    );
+
+    ecoCopy.items.forEach((item, idx) => {
+      const isSelected = idx === activeRailIdx;
+      railHost.append(
+        el(
+          'button',
+          {
+            type: 'button',
+            className: isSelected ? 'landing-rail-item landing-rail-item--active is-revealed' : 'landing-rail-item is-revealed',
+            style: { '--eco-accent': item.color },
+            onClick: () => {
+              activeRailIdx = idx;
+              activePreviewIdx = item.previewIdx;
+              renderShowcase();
+            }
+          },
+          el('div', { className: 'landing-rail-item__icon' }, createIcon(item.icon)),
+          el('div', { className: 'landing-rail-item__text' }, el('strong', {}, item.title), el('span', { className: 'text-caption' }, item.desc)),
+          el('span', { className: 'landing-rail-item__stat text-mono', dir: 'ltr' }, `${item.count}${item.countSuffix}`)
+        )
+      );
+    });
+
+    refreshIcons();
+  };
+
+  const renderFaq = () => {
+    clearElement(faqHost);
+    faqCopy.items.forEach((item, idx) => {
+      const isOpen = openFaqIdx === idx;
+      faqHost.append(
+        el(
+          'article',
+          { className: isOpen ? 'landing-faq-item landing-faq-item--open' : 'landing-faq-item' },
+          el(
+            'button',
+            {
+              type: 'button',
+              className: 'landing-faq-trigger',
+              'aria-expanded': isOpen ? 'true' : 'false',
+              onClick: () => { openFaqIdx = isOpen ? -1 : idx; renderFaq(); }
+            },
+            el('span', { className: 'landing-faq-q' }, item.q),
+            el('span', { className: 'landing-faq-chevron' }, createIcon('chevron-left'))
+          ),
+          isOpen
+            ? el('div', { className: 'landing-faq-panel' }, el('p', { className: 'text-body' }, item.a))
+            : null
+        )
+      );
+    });
+    refreshIcons();
+  };
+
+  renderShowcase();
+  renderFaq();
+
+  const landingSections = el(
+    'section',
+    { className: 'landing-sections-wrap' },
+    // Section 1: Global 3-Step Training Workflow
+    el(
+      'div',
+      { id: 'how-it-works', className: 'landing-section-block' },
+      el(
+        'div',
+        { className: 'landing-section-head reveal-on-scroll', 'data-reveal': '1' },
+        el('span', { className: 'landing-section-kicker text-mono', dir: 'ltr', style: { color: '#10e88a' } }, workflowCopy.tag),
+        el('h2', { className: 'landing-section-title' }, workflowCopy.title),
+        el('p', { className: 'text-body' }, workflowCopy.sub)
+      ),
+      el(
+        'div',
+        { className: 'landing-steps-grid' },
+        workflowCopy.steps.map((st, idx) =>
+          el(
+            'article',
+            {
+              className: 'landing-step-card reveal-on-scroll',
+              'data-reveal': '1',
+              style: { '--step-accent': st.color, '--reveal-delay': `${idx * 85}ms` }
+            },
+            el(
+              'div',
+              { className: 'landing-step-card__head' },
+              el('span', { className: 'landing-step-card__num text-mono', dir: 'ltr' }, st.num),
+              el('div', { className: 'landing-step-card__icon' }, createIcon(st.icon))
+            ),
+            el('h3', { className: 'landing-step-card__title' }, st.title),
+            el('p', { className: 'text-body' }, st.desc)
+          )
+        )
+      )
+    ),
+
+    // Section 2: Stats Console + 4 Bento Cards
+    el('div', { id: 'landing-offer' }, createLandingOfferSection({ lang })),
+
+    // Section 3: Interactive Platform Toolkit Showcase (Preview Only)
+    el(
+      'div',
+      { id: 'platform-showcase', className: 'landing-section-block' },
+      el(
+        'div',
+        { className: 'landing-section-head reveal-on-scroll', 'data-reveal': '1' },
+        el('span', { className: 'landing-section-kicker text-mono', dir: 'ltr', style: { color: '#a855f7' } }, ecoCopy.tag),
+        el('h2', { className: 'landing-section-title' }, ecoCopy.title),
+        el('p', { className: 'text-body' }, ecoCopy.sub)
+      ),
+      el('div', { className: 'landing-showcase' }, consoleHost, railHost)
+    ),
+
+    // Section 4: FAQ Accordion
+    el(
+      'div',
+      { id: 'landing-faq', className: 'landing-section-block' },
+      el(
+        'div',
+        { className: 'landing-section-head reveal-on-scroll', 'data-reveal': '1' },
+        el('span', { className: 'landing-section-kicker text-mono', dir: 'ltr', style: { color: '#00f0ff' } }, faqCopy.tag),
+        el('h2', { className: 'landing-section-title' }, faqCopy.title)
+      ),
+      faqHost
+    ),
+
+    // Final Single-Door CTA Banner
+    el(
+      'div',
+      { className: 'landing-bottom-cta reveal-on-scroll', 'data-reveal': '1' },
+      el('div', { className: 'landing-bottom-cta__text' }, el('h3', {}, t.landing.bottomCtaTitle), el('p', { className: 'text-caption' }, t.landing.bottomCtaSub)),
+      el(
+        'div',
+        { className: 'cluster' },
+        session.isGuest
+          ? el(
+              'button',
+              { type: 'button', className: 'cyber-chamfer-btn cyber-chamfer-btn--outline', onClick: openAuthModal },
+              createIcon('log-in'),
+              el('span', {}, t.landing.navLaunch)
+            )
+          : null,
+        el(
+          'button',
+          { type: 'button', className: 'cyber-chamfer-btn cyber-chamfer-btn--primary', onClick: () => onEnterRoute('dashboard') },
+          createIcon('zap'),
+          el('span', {}, t.landing.bottomCtaBtn),
+          createIcon(arrowIcon)
+        )
+      )
+    ),
+
+    // Clean Footer (Smooth Scroll Links Only — No Backdoors)
+    el(
+      'footer',
+      { className: 'landing-page-footer' },
+      el(
+        'div',
+        { className: 'landing-page-footer__brand' },
+        el('span', { className: 'text-mono text-gradient', dir: 'ltr', style: { fontWeight: 800 } }, t.brand),
+        el('span', { className: 'text-caption' }, isAr ? 'بيئة تدريب سيبراني آمنة 100% للطلاب والأفراد' : '100% Safe Browser Cybersecurity Sandbox')
+      ),
+      el(
+        'div',
+        { className: 'landing-page-footer__links' },
+        el('button', { type: 'button', className: 'landing-footer-link', onClick: () => window.scrollTo({ top: 0, behavior: 'smooth' }) }, isAr ? 'الأعلى ↑' : 'Top ↑'),
+        el('button', { type: 'button', className: 'landing-footer-link', onClick: () => scrollToId('how-it-works') }, isAr ? 'كيف تتعلّم؟' : 'How It Works'),
+        el('button', { type: 'button', className: 'landing-footer-link', onClick: () => scrollToId('landing-offer') }, isAr ? 'المزايا' : 'Curriculum'),
+        el('button', { type: 'button', className: 'landing-footer-link', onClick: () => scrollToId('landing-faq') }, isAr ? 'الأسئلة الشائعة' : 'FAQ')
+      )
+    )
+  );
+
+  const pageEl = el('div', { className: 'landing-page' }, heroFold, landingSections, modalHost);
+  window.requestAnimationFrame(() => { if (pageEl.isConnected) setupScrollRevealAndCounters(pageEl); });
+  return pageEl;
+}

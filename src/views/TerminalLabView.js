@@ -1,0 +1,568 @@
+import { el, clearElement } from '../core/dom.js';
+import { getProgress, solveTerminalLab } from '../core/dataStore.js';
+
+const TERMINAL_TASKS = [
+  {
+    id: 'term-1',
+    xp: 50,
+    titleAr: 'المهمة 1: العثور على الملف المخفي',
+    titleEn: 'Task 1: Find the Hidden File',
+    descAr: 'استخدم أمر عرض الملفات المخفية (ls -la) ثم اقرأ محتوى الملف المخفي باستخدام cat.',
+    descEn: 'List hidden dot-files using (ls -la), then read the hidden file with cat.',
+    hintAr: 'اكتب ls -la داخل المجلد الرئيسي، ثم اكتب cat .secret_flag',
+    hintEn: 'Run ls -la in your home folder, then run cat .secret_flag',
+    flag: 'CYBER{HIDDEN_FILE}'
+  },
+  {
+    id: 'term-2',
+    xp: 60,
+    titleAr: 'المهمة 2: فحص السيرفر الوهمي بـ Nmap',
+    titleEn: 'Task 2: Scan Mock Server with Nmap',
+    descAr: 'شغّل أمر nmap على الهدف التجريبي lab.internal لاكتشاف الخدمة العاملة على المنفذ 8080.',
+    descEn: 'Run nmap against the mock target lab.internal to discover the service on port 8080.',
+    hintAr: 'اكتب: nmap -sV lab.internal أو nmap lab.internal',
+    hintEn: 'Type: nmap -sV lab.internal or nmap lab.internal',
+    flag: 'CYBER{PORT_8080}'
+  },
+  {
+    id: 'term-3',
+    xp: 70,
+    titleAr: 'المهمة 3: تتبع سجل الأمان',
+    titleEn: 'Task 3: Inspect the Auth Security Log',
+    descAr: 'ابحث في سجل /var/log/auth.log أو افتحه لاستخراج رمز التدقيق AUDIT_TOKEN.',
+    descEn: 'Search or open /var/log/auth.log to extract the AUDIT_TOKEN flag.',
+    hintAr: 'اكتب grep "AUDIT" /var/log/auth.log أو cd /var/log ثم cat auth.log',
+    hintEn: 'Run grep "AUDIT" /var/log/auth.log or cd /var/log then cat auth.log',
+    flag: 'CYBER{AUTH_LOG_OK}'
+  }
+];
+
+const VIRTUAL_FS = {
+  '/': { type: 'dir', entries: ['home', 'var'], hidden: [] },
+  '/home': { type: 'dir', entries: ['student'], hidden: [] },
+  '/home/student': { type: 'dir', entries: ['notes.txt', '.secret_flag', 'tools'], hidden: ['.secret_flag'] },
+  '/home/student/tools': { type: 'dir', entries: ['readme.txt'], hidden: [] },
+  '/var': { type: 'dir', entries: ['log'], hidden: [] },
+  '/var/log': { type: 'dir', entries: ['auth.log', 'scan.txt'], hidden: [] }
+};
+
+const VIRTUAL_FILES = {
+  '/home/student/notes.txt': 'Welcome to CYBER LAB Sandbox.\nTry: ls -la, grep "FAILED" /var/log/auth.log, or nmap lab.internal',
+  '/home/student/.secret_flag': 'Flag 1 found! Submit: CYBER{HIDDEN_FILE}',
+  '/home/student/tools/readme.txt': 'Approved lab target: lab.internal (198.51.100.10)',
+  '/var/log/auth.log':
+    '198.51.100.44 - FAILED LOGIN x12 (BRUTE_FORCE)\n203.0.113.5   - OK user=sara\nAUDIT_TOKEN: CYBER{AUTH_LOG_OK}',
+  '/var/log/scan.txt': 'Target lab.internal -> 8080/tcp open http-proxy | Flag: CYBER{PORT_8080}'
+};
+
+const SUPPORTED_CMDS = [
+  'help', 'pwd', 'whoami', 'id', 'uname', 'ls', 'cd', 'cat',
+  'grep', 'ps', 'ss', 'ping', 'nslookup', 'curl', 'sha256sum',
+  'echo', 'nmap', 'clear'
+];
+
+function resolveVirtualPath(cwd, target) {
+  if (!target || target === '~') return '/home/student';
+  let raw = target;
+  if (raw.startsWith('~/')) raw = `/home/student/${raw.slice(2)}`;
+  const base = raw.startsWith('/') ? [] : cwd.split('/').filter(Boolean);
+  for (const seg of raw.split('/')) {
+    if (!seg || seg === '.') continue;
+    if (seg === '..') base.pop();
+    else base.push(seg);
+  }
+  return '/' + base.join('/');
+}
+
+function fakeSha256(str) {
+  let h1 = 0x811c9dc5;
+  let h2 = 0x9e3779b9;
+  for (let i = 0; i < str.length; i++) {
+    h1 = Math.imul(h1 ^ str.charCodeAt(i), 0x01000193) >>> 0;
+    h2 = Math.imul(h2 ^ (str.charCodeAt(i) + i), 0x85ebca6b) >>> 0;
+  }
+  return (h1.toString(16).padStart(8, '0') + h2.toString(16).padStart(8, '0')).repeat(4);
+}
+
+export function createTerminalLabView({ lang = 'ar', onNavigate }) {
+  const isAr = lang === 'ar';
+  const root = el('div', { className: 'app-workspace p2-workspace portal-enter-view', dir: isAr ? 'rtl' : 'ltr' });
+  let cwd = '/home/student';
+  let history = [
+    { type: 'sys', text: 'CYBER LAB Virtual Shell v2.1 (Safe Browser Sandbox — Tab Autocomplete Supported)' },
+    {
+      type: 'sys',
+      text: isAr
+        ? 'اكتب help لعرض جميع الأوامر المتاحة، أو جرّب الأوامر السريعة بالأسفل.'
+        : 'Type "help" to list supported commands, or click a quick command chip below.'
+    }
+  ];
+  const cmdHistory = [];
+  let histIdx = -1;
+  let activeTaskIdx = 0;
+  let flagFeedback = null;
+  let showHint = false;
+
+  const taskAsideHost = el('aside', { className: 'cyber-card p2-term-tasks' });
+  const topbarPathNode = el('span', { className: 'ret-mono' }, `student@cyberlab:${cwd}`);
+  const outputBox = el('div', { className: 'p2-term-screen', dir: 'ltr', role: 'log', 'aria-live': 'polite' });
+
+  const renderScreen = () => {
+    clearElement(outputBox);
+    topbarPathNode.textContent = `student@cyberlab:${cwd}`;
+    history.forEach((line) => {
+      outputBox.append(el('pre', { className: `p2-term-line p2-term-line--${line.type}` }, line.text));
+    });
+    outputBox.scrollTop = outputBox.scrollHeight;
+  };
+
+  const renderTaskPanel = () => {
+    clearElement(taskAsideHost);
+    const progress = getProgress();
+    const solvedIds = progress.terminalLabsSolved || [];
+    const task = TERMINAL_TASKS[activeTaskIdx] || TERMINAL_TASKS[0];
+    const isSolved = solvedIds.includes(task.id);
+
+    const flagInput = el('input', {
+      type: 'text',
+      className: 'ret-daily-input',
+      dir: 'ltr',
+      'aria-label': isAr ? 'إرسال علم مهمة الطرفية' : 'Submit terminal task flag',
+      placeholder: 'CYBER{...}',
+      disabled: isSolved,
+      value: isSolved ? task.flag : ''
+    });
+
+    taskAsideHost.append(
+      el('h3', { className: 'ret-section-heading' }, isAr ? 'مهام التدريب العملي' : 'Hands-On Tasks'),
+      el(
+        'div',
+        { className: 'p2-task-tabs' },
+        TERMINAL_TASKS.map((t, idx) => {
+          const done = solvedIds.includes(t.id);
+          return el(
+            'button',
+            {
+              type: 'button',
+              className: idx === activeTaskIdx ? 'p2-task-btn p2-task-btn--active' : 'p2-task-btn',
+              onClick: () => {
+                activeTaskIdx = idx;
+                flagFeedback = null;
+                showHint = false;
+                renderTaskPanel();
+              }
+            },
+            el('span', {}, isAr ? t.titleAr : t.titleEn),
+            el('span', { className: done ? 'cyber-badge cyber-badge--success' : 'cyber-badge cyber-badge--purple' }, done ? (isAr ? 'تم' : 'Done') : `+${t.xp} XP`)
+          );
+        })
+      ),
+      el('p', { className: 'ret-body-text' }, isAr ? task.descAr : task.descEn),
+      el(
+        'form',
+        {
+          className: 'ret-daily-form',
+          onSubmit: (e) => {
+            e.preventDefault();
+            if (isSolved) return;
+            if (flagInput.value.trim().toUpperCase() === task.flag.toUpperCase()) {
+              solveTerminalLab(task.id, task.titleAr, task.xp);
+              flagFeedback = {
+                ok: true,
+                msg: isAr ? `ممتاز! تم حل المهمة وإضافة ${task.xp} XP.` : `Great! Task solved and +${task.xp} XP added.`
+              };
+            } else {
+              flagFeedback = {
+                ok: false,
+                msg: isAr ? 'العلم غير صحيح. راجع المخرجات في الطرفية.' : 'Incorrect flag. Inspect the terminal output carefully.'
+              };
+            }
+            renderTaskPanel();
+          }
+        },
+        flagInput,
+        el(
+          'div',
+          { className: 'ret-daily-btns' },
+          el('button', { type: 'submit', className: 'cyber-btn cyber-btn--primary ret-btn', disabled: isSolved }, isSolved ? (isAr ? 'مكتملة ✓' : 'Solved ✓') : (isAr ? 'تحقق' : 'Verify')),
+          el(
+            'button',
+            {
+              type: 'button',
+              className: 'cyber-btn ret-btn-outline',
+              onClick: () => {
+                showHint = !showHint;
+                renderTaskPanel();
+              }
+            },
+            showHint ? (isAr ? 'إخفاء التلميح' : 'Hide Hint') : (isAr ? 'تلميح' : 'Hint')
+          )
+        )
+      ),
+      showHint ? el('p', { className: 'ctf-hint-box' }, isAr ? task.hintAr : task.hintEn) : null,
+      flagFeedback ? el('p', { className: flagFeedback.ok ? 'ctf-feedback ctf-feedback--ok' : 'ctf-feedback ctf-feedback--err', role: 'status' }, flagFeedback.msg) : null
+    );
+  };
+
+  const runWhitelistCommand = (rawInput) => {
+    const trimmed = rawInput.trim();
+    if (!trimmed) return;
+    cmdHistory.unshift(trimmed);
+    histIdx = -1;
+    history.push({ type: 'cmd', text: `student@cyberlab:${cwd}$ ${trimmed}` });
+
+    if (trimmed.includes('|')) {
+      const segments = trimmed.split('|').map((s) => s.trim());
+      if (segments[0].startsWith('echo ') && segments[1].startsWith('base64')) {
+        const rawText = segments[0].slice(5).trim().replace(/^["']|["']$/g, '');
+        try {
+          history.push({ type: 'out', text: window.atob(rawText) });
+        } catch {
+          history.push({ type: 'err', text: 'base64: invalid input' });
+        }
+        return;
+      }
+      if (segments[0].startsWith('ps') && segments[1].startsWith('grep')) {
+        const term = segments[1].replace(/^grep\s+/, '').replace(/["']/g, '').trim();
+        const procs = [
+          'root     842  0.0  0.2  sshd: /usr/sbin/sshd -D',
+          'www-data 910  0.1  0.8  nginx: worker process',
+          'student 1120  0.0  0.1  bash'
+        ].filter((l) => l.toLowerCase().includes(term.toLowerCase()));
+        history.push({ type: 'out', text: procs.join('\n') || '(no match)' });
+        return;
+      }
+    }
+
+    const parts = trimmed.match(/(?:[^\s"']+|"[^"]*"|'[^']*')+/g) || [];
+    const cmd = (parts[0] || '').toLowerCase();
+    const rawArgs = parts.slice(1).map((p) => p.replace(/^["']|["']$/g, ''));
+    const positional = rawArgs.filter((p) => !p.startsWith('-'));
+    const arg1 = positional[0] || '';
+
+    switch (cmd) {
+      case 'clear':
+        history = [];
+        return;
+      case 'help':
+        history.push({
+          type: 'out',
+          text: isAr
+            ? [
+                'الأوامر المسموحة (مطابقة لملخصات الأوامر):',
+                '  ls / ls -la / cd <dir> / pwd / cat <file>',
+                '  grep "<text>" <file>   - البحث في السجلات',
+                '  ps aux / ss -tulnp     - العمليات والمنافذ المفتوحة',
+                '  ping -c 4 <host>       - اختبار الاتصال الشبكي',
+                '  nslookup <domain>      - فحص سجل DNS',
+                '  curl -I <url>          - فحص ترويسات HTTPS',
+                '  sha256sum <file>       - حساب البصمة الرقمية',
+                '  echo "..." | base64 -d - فك ترميز Base64',
+                '  nmap [-sV] lab.internal- فحص الهدف التدريبي الوهمي',
+                '  whoami / id / clear'
+              ].join('\n')
+            : [
+                'Whitelisted Sandbox Commands:',
+                '  ls / ls -la / cd <dir> / pwd / cat <file>',
+                '  grep "<text>" <file>   - Search inside logs',
+                '  ps aux / ss -tulnp     - Active processes & open ports',
+                '  ping -c 4 <host>       - Test simulated connectivity',
+                '  nslookup <domain>      - Inspect DNS record',
+                '  curl -I <url>          - Inspect HTTPS headers',
+                '  sha256sum <file>       - Compute file SHA-256 digest',
+                '  echo "..." | base64 -d - Decode Base64 text',
+                '  nmap [-sV] lab.internal- Scan safe mock lab target',
+                '  whoami / id / clear'
+              ].join('\n')
+        });
+        return;
+      case 'pwd':
+        history.push({ type: 'out', text: cwd });
+        return;
+      case 'whoami':
+        history.push({ type: 'out', text: 'student (sandbox-user)' });
+        return;
+      case 'id':
+        history.push({ type: 'out', text: 'uid=1000(student) gid=1000(cyberlab)' });
+        return;
+      case 'uname':
+        history.push({ type: 'out', text: 'CyberLabOS 6.1-sandbox x86_64' });
+        return;
+      case 'echo':
+        history.push({ type: 'out', text: rawArgs.join(' ') });
+        return;
+      case 'ls': {
+        const showHidden = rawArgs.some((p) => p.startsWith('-') && p.includes('a'));
+        const targetDir = arg1 ? resolveVirtualPath(cwd, arg1) : cwd;
+        const dirObj = VIRTUAL_FS[targetDir];
+        if (!dirObj) {
+          history.push({ type: 'err', text: `ls: ${arg1 || targetDir}: directory not accessible` });
+          return;
+        }
+        const list = dirObj.entries.filter((e) => showHidden || !dirObj.hidden.includes(e));
+        history.push({ type: 'out', text: list.join('   ') || '(empty)' });
+        return;
+      }
+      case 'cd': {
+        const nextPath = resolveVirtualPath(cwd, arg1);
+        if (VIRTUAL_FS[nextPath]) cwd = nextPath;
+        else history.push({ type: 'err', text: `cd: ${arg1}: No such directory in sandbox` });
+        return;
+      }
+      case 'cat': {
+        if (!arg1) {
+          history.push({ type: 'err', text: 'Usage: cat <filename>' });
+          return;
+        }
+        const filePath = resolveVirtualPath(cwd, arg1);
+        if (VIRTUAL_FILES[filePath]) history.push({ type: 'out', text: VIRTUAL_FILES[filePath] });
+        else history.push({ type: 'err', text: `cat: ${arg1}: File not found` });
+        return;
+      }
+      case 'grep': {
+        const pattern = positional[0] || '';
+        const targetArg = positional[1] || '';
+        if (!pattern || !targetArg) {
+          history.push({ type: 'err', text: 'Usage: grep "<word>" <file_or_dir>' });
+          return;
+        }
+        const resolved = resolveVirtualPath(cwd, targetArg);
+        if (VIRTUAL_FILES[resolved]) {
+          const matches = VIRTUAL_FILES[resolved]
+            .split('\n')
+            .filter((l) => l.toLowerCase().includes(pattern.toLowerCase()));
+          history.push({ type: 'out', text: matches.join('\n') || '(no matches found)' });
+          return;
+        }
+        if (VIRTUAL_FS[resolved]) {
+          const prefix = resolved === '/' ? '/' : `${resolved}/`;
+          const hits = [];
+          Object.entries(VIRTUAL_FILES).forEach(([fp, text]) => {
+            if (fp.startsWith(prefix)) {
+              text.split('\n').forEach((line, i) => {
+                if (line.toLowerCase().includes(pattern.toLowerCase())) {
+                  hits.push(`${fp}:${i + 1}: ${line}`);
+                }
+              });
+            }
+          });
+          history.push({ type: 'out', text: hits.join('\n') || '(no matches found)' });
+          return;
+        }
+        history.push({ type: 'err', text: `grep: ${targetArg}: No such file or directory` });
+        return;
+      }
+      case 'ps':
+        history.push({
+          type: 'out',
+          text: [
+            'USER       PID %CPU %MEM COMMAND',
+            'root       842  0.0  0.2 sshd: /usr/sbin/sshd -D',
+            'www-data   910  0.1  0.8 nginx: worker process',
+            'student   1120  0.0  0.1 bash'
+          ].join('\n')
+        });
+        return;
+      case 'ss':
+        history.push({
+          type: 'out',
+          text: [
+            'Netid State  Local Address:Port   Process',
+            'tcp   LISTEN 0.0.0.0:22          users:(("sshd",pid=842))',
+            'tcp   LISTEN 0.0.0.0:443         users:(("nginx",pid=910))',
+            'tcp   LISTEN 127.0.0.1:8080      users:(("http-proxy",pid=955))'
+          ].join('\n')
+        });
+        return;
+      case 'ping': {
+        const host = positional.filter((p) => rawArgs[rawArgs.indexOf(p) - 1] !== '-c').pop() || 'lab.internal';
+        history.push({
+          type: 'out',
+          text: `PING ${host} (198.51.100.10): 56 data bytes\n4 packets transmitted, 4 received, 0% packet loss (avg=12.4 ms)`
+        });
+        return;
+      }
+      case 'nslookup':
+        history.push({
+          type: 'out',
+          text: `Server:  192.0.2.53\nName:    ${arg1 || 'lab.internal'}\nAddress: 198.51.100.10`
+        });
+        return;
+      case 'curl':
+        history.push({
+          type: 'out',
+          text: 'HTTP/2 200 OK\nstrict-transport-security: max-age=31536000\ncontent-security-policy: default-src \'self\''
+        });
+        return;
+      case 'sha256sum': {
+        if (!arg1) {
+          history.push({ type: 'err', text: 'Usage: sha256sum <filename>' });
+          return;
+        }
+        const filePath = resolveVirtualPath(cwd, arg1);
+        const content = VIRTUAL_FILES[filePath];
+        if (!content) {
+          history.push({ type: 'err', text: `sha256sum: ${arg1}: File not found` });
+          return;
+        }
+        history.push({ type: 'out', text: `${fakeSha256(content)}  ${arg1}` });
+        return;
+      }
+      case 'nmap': {
+        const target = positional[0] || '';
+        if (target === 'lab.internal' || target === '198.51.100.10' || target === '192.0.2.10') {
+          history.push({
+            type: 'out',
+            text: [
+              `Starting Simulated Nmap 7.94 against ${target} (198.51.100.10)`,
+              'PORT     STATE SERVICE    VERSION',
+              '22/tcp   open  ssh        OpenSSH 8.9 (lab)',
+              '443/tcp  open  https      nginx 1.24',
+              '8080/tcp open  http-proxy Lab Flag -> CYBER{PORT_8080}'
+            ].join('\n')
+          });
+        } else {
+          history.push({
+            type: 'err',
+            text: isAr
+              ? 'Sandbox Policy: يُسمح بالفحص فقط على الهدف الوهمي lab.internal أو 198.51.100.10 أو 192.0.2.10'
+              : 'Sandbox Policy: Scanning is restricted ONLY to mock targets lab.internal, 198.51.100.10, or 192.0.2.10'
+          });
+        }
+        return;
+      }
+      default:
+        history.push({
+          type: 'err',
+          text: isAr
+            ? `الأمر غير مسموح: "${cmd}". اكتب help لعرض الأوامر المتاحة.`
+            : `Command not in whitelist: "${cmd}". Type "help" for allowed commands.`
+        });
+    }
+  };
+
+  const cmdInput = el('input', {
+    type: 'text',
+    className: 'p2-term-input',
+    dir: 'ltr',
+    'aria-label': isAr ? 'إدخال أمر الطرفية الوهمية' : 'Virtual terminal command input',
+    placeholder: isAr ? 'اكتب أمرًا مثل: help أو ls -la ...' : 'Type a command like help or ls -la...',
+    onKeydown: (e) => {
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        const val = cmdInput.value;
+        const parts = val.split(' ');
+        if (parts.length <= 1) {
+          const match = SUPPORTED_CMDS.find((c) => c.startsWith(val.trim()));
+          if (match) cmdInput.value = `${match} `;
+        } else {
+          const last = parts[parts.length - 1];
+          const entries = VIRTUAL_FS[cwd]?.entries || [];
+          const match = entries.find((f) => f.startsWith(last));
+          if (match) {
+            parts[parts.length - 1] = match;
+            cmdInput.value = parts.join(' ');
+          }
+        }
+        return;
+      }
+
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        const val = cmdInput.value;
+        cmdInput.value = '';
+        runWhitelistCommand(val);
+        renderScreen();
+      } else if (e.key === 'ArrowUp' && cmdHistory.length > 0) {
+        e.preventDefault();
+        histIdx = Math.min(cmdHistory.length - 1, histIdx + 1);
+        cmdInput.value = cmdHistory[histIdx];
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        histIdx = Math.max(-1, histIdx - 1);
+        cmdInput.value = histIdx >= 0 ? cmdHistory[histIdx] : '';
+      }
+    }
+  });
+
+  const quickCmds = [
+    'help',
+    'ls -la',
+    'cat .secret_flag',
+    'nmap -sV lab.internal',
+    'grep "AUDIT" /var/log/auth.log',
+    'ss -tulnp',
+    'clear'
+  ];
+
+  renderTaskPanel();
+  renderScreen();
+
+  root.append(
+    el(
+      'header',
+      { className: 'cyber-card p2-header-bar' },
+      el(
+        'div',
+        {},
+        el('span', { className: 'cyber-badge cyber-badge--cyan' }, isAr ? 'بيئة عزل آمنة' : 'Safe Sandbox'),
+        el('h2', { className: 'ret-page-title', style: { marginTop: '0.35rem' } }, isAr ? 'محاكي الطرفية التفاعلي' : 'Interactive Terminal Lab'),
+        el('p', { className: 'ret-body-text' }, isAr ? 'تدرّب على نفس أوامر ملخصات Linux والشبكات في بيئة معزولة مع دعم الإكمال التلقائي بزر Tab.' : 'Practice Linux & network commands safely inside an isolated browser shell with Tab autocomplete.')
+      ),
+      el('button', { type: 'button', className: 'cyber-btn ret-btn-outline', onClick: () => onNavigate('network') }, isAr ? 'فتح المحاكي البصري للشبكة' : 'Open Visual Network Lab')
+    ),
+    el(
+      'div',
+      { className: 'p2-term-layout' },
+      taskAsideHost,
+      el(
+        'section',
+        { className: 'cyber-card p2-term-shell' },
+        el('div', { className: 'p2-term-topbar', dir: 'ltr' }, topbarPathNode, el('span', { className: 'cyber-badge cyber-badge--success' }, 'ISOLATED')),
+        outputBox,
+        el(
+          'div',
+          { className: 'p2-term-prompt-row', dir: 'ltr' },
+          el('span', { className: 'p2-term-prompt ret-mono' }, '$'),
+          cmdInput,
+          el(
+            'button',
+            {
+              type: 'button',
+              className: 'cyber-btn cyber-btn--primary ret-btn',
+              onClick: () => {
+                const val = cmdInput.value;
+                cmdInput.value = '';
+                runWhitelistCommand(val);
+                renderScreen();
+                cmdInput.focus();
+              }
+            },
+            isAr ? 'تنفيذ' : 'Run'
+          )
+        ),
+        el(
+          'div',
+          { className: 'p2-quick-cmds' },
+          quickCmds.map((qc) =>
+            el(
+              'button',
+              {
+                type: 'button',
+                className: 'p2-quick-cmd-chip ret-mono',
+                dir: 'ltr',
+                onClick: () => {
+                  runWhitelistCommand(qc);
+                  renderScreen();
+                }
+              },
+              qc
+            )
+          )
+        )
+      )
+    )
+  );
+
+  return root;
+}
