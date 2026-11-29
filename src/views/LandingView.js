@@ -5,6 +5,7 @@ import { el, clearElement } from '../core/dom.js';
 import { createIcon, refreshIcons } from '../core/icons.js';
 import { getSession } from '../core/dataStore.js';
 import { createCyberHexCore } from '../components/CyberHexCore.js';
+import { createIntroStoryOverlay, hasSeenIntroStory } from '../components/IntroStoryOverlay.js';
 
 const HERO_COUNTERS = {
   ar: [
@@ -305,6 +306,19 @@ export function createLandingView({ lang, onToggleLang, onEnterRoute }) {
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
+  const handleStartTraining = () => {
+    if (hasSeenIntroStory()) {
+      onEnterRoute('dashboard');
+      return;
+    }
+    const overlay = createIntroStoryOverlay({
+      lang,
+      onFinish: () => onEnterRoute('dashboard')
+    });
+    document.body.append(overlay);
+    refreshIcons();
+  };
+
   const hudTitleEl = el('strong', { className: 'hud-bar__title' }, t.landing.hudMainTitle);
   const hudDescEl = el('span', { className: 'hud-bar__desc' }, t.landing.heroHint);
 
@@ -404,7 +418,7 @@ export function createLandingView({ lang, onToggleLang, onEnterRoute }) {
         {
           type: 'button',
           className: 'cyber-chamfer-btn cyber-chamfer-btn--primary',
-          onClick: () => onEnterRoute('dashboard')
+          onClick: handleStartTraining
         },
         createIcon('zap'),
         el('span', {}, t.landing.ctaStart),
@@ -654,7 +668,7 @@ export function createLandingView({ lang, onToggleLang, onEnterRoute }) {
           : null,
         el(
           'button',
-          { type: 'button', className: 'cyber-chamfer-btn cyber-chamfer-btn--primary', onClick: () => onEnterRoute('dashboard') },
+          { type: 'button', className: 'cyber-chamfer-btn cyber-chamfer-btn--primary', onClick: handleStartTraining },
           createIcon('zap'),
           el('span', {}, t.landing.bottomCtaBtn),
           createIcon(arrowIcon)

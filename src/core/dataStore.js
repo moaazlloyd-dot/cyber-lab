@@ -27,10 +27,10 @@ function createDefaultProgress() {
     xp: 0,
     weeklyXp: 0,
     weekKey: getWeekKey(),
-    activeUnitNum: 1,
-    activeLessonId: 'u1-l1',
+    activeUnitNum: 0,
+    activeLessonId: 'u0-l1',
     completedUnits: [],
-    unlockedUnits: [1],
+    unlockedUnits: [0, 1],
     completedLessons: {},
     completedBosses: [],
     solvedCtfs: [],
@@ -76,15 +76,17 @@ function normalizeProgress(raw) {
   if (!raw || typeof raw !== 'object') return base;
   const currentWeek = getWeekKey();
   const sameWeek = raw.weekKey === currentWeek;
+  const rawUnlocked = Array.isArray(raw.unlockedUnits) && raw.unlockedUnits.length > 0 ? raw.unlockedUnits : [0, 1];
+  const unlockedUnits = Array.from(new Set([0, 1, ...rawUnlocked])).sort((a, b) => a - b);
 
   return {
     xp: Number.isFinite(raw.xp) ? Math.max(0, raw.xp) : 0,
     weeklyXp: sameWeek && Number.isFinite(raw.weeklyXp) ? Math.max(0, raw.weeklyXp) : 0,
     weekKey: currentWeek,
-    activeUnitNum: Number.isFinite(raw.activeUnitNum) ? raw.activeUnitNum : 1,
-    activeLessonId: typeof raw.activeLessonId === 'string' ? raw.activeLessonId : 'u1-l1',
+    activeUnitNum: Number.isFinite(raw.activeUnitNum) ? raw.activeUnitNum : 0,
+    activeLessonId: typeof raw.activeLessonId === 'string' ? raw.activeLessonId : 'u0-l1',
     completedUnits: Array.isArray(raw.completedUnits) ? raw.completedUnits : [],
-    unlockedUnits: Array.isArray(raw.unlockedUnits) && raw.unlockedUnits.length > 0 ? raw.unlockedUnits : [1],
+    unlockedUnits,
     completedLessons: raw.completedLessons && typeof raw.completedLessons === 'object' ? raw.completedLessons : {},
     completedBosses: Array.isArray(raw.completedBosses) ? raw.completedBosses : [],
     solvedCtfs: Array.isArray(raw.solvedCtfs) ? raw.solvedCtfs : [],
@@ -630,7 +632,7 @@ export function issueCertificate({ isPreview = false } = {}) {
     trackEn: 'Cybersecurity Fundamentals & Defense Track (15 Units)',
     issuedDate: getTodayKey(),
     isPreview,
-    completedUnitsCount: progress.completedUnits.length
+    completedUnitsCount: progress.completedUnits.filter((n) => n >= 1).length
   };
 
   progress.certificates.unshift(cert);
@@ -664,11 +666,11 @@ export function verifyCertificateCode(code) {
 
 export function enableReviewerDemoMode() {
   const p = getProgress();
-  p.unlockedUnits = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15];
-  p.completedUnits = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15];
+  p.unlockedUnits = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15];
+  p.completedUnits = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15];
   p.activeUnitNum = 15;
   p.activeLessonId = 'u15-l1';
-  for (let u = 1; u <= 15; u++) {
+  for (let u = 0; u <= 15; u++) {
     p.completedLessons[u] = [`u${u}-l1`, `u${u}-l2`, `u${u}-l3`, `u${u}-exam`];
   }
   p.completedBosses = ['boss-1', 'boss-2', 'boss-3'];

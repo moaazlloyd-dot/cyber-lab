@@ -89,8 +89,8 @@ export function createProgressView({ lang = 'ar', onNavigate }) {
     const certs = getUserCertificates();
     const latestCert = certs[0] || null;
 
-    const doneUnits = progress.completedUnits.length;
-    const totalUnits = JOURNEY_UNITS.length;
+    const doneUnits = progress.completedUnits.filter((n) => n >= 1).length;
+    const totalUnits = 15;
     const unitsPct = Math.round((doneUnits / totalUnits) * 100);
 
     const nextUnit =

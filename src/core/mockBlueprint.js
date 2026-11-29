@@ -26,7 +26,8 @@ export function markWelcomeSeen() {
 }
 
 export function setPendingFocusUnit(unitNum) {
-  pendingFocusUnit = Number(unitNum) || null;
+  const n = Number(unitNum);
+  pendingFocusUnit = Number.isFinite(n) ? n : null;
 }
 
 export function consumePendingFocusUnit() {
@@ -76,6 +77,7 @@ export const PILLARS = [
 ];
 
 export const ROADMAP_PHASES_V2 = [
+  { id: 'phase-0', num: '00', ar: 'مستوى الزيرو: التأسيس من الصفر', en: 'Level 0: Foundation From Scratch', range: [0, 0], color: '#38bdf8', bossId: null },
   { id: 'phase-1', num: '01', ar: 'المرحلة 1: الأساسيات والأنظمة', en: 'Stage 1: Foundations & OS', range: [1, 5], color: '#10e88a', bossId: 'boss-1' },
   { id: 'phase-2', num: '02', ar: 'المرحلة 2: الويب والتشفير والتحليل', en: 'Stage 2: Web, Crypto & Forensics', range: [6, 10], color: '#00f0ff', bossId: 'boss-2' },
   { id: 'phase-3', num: '03', ar: 'المرحلة 3: الدفاع وعمليات الأمن', en: 'Stage 3: Network Defense & SOC', range: [11, 15], color: '#a855f7', bossId: 'boss-3' }
@@ -166,6 +168,17 @@ export const BOSS_CHECKPOINTS = [
 ];
 
 export const JOURNEY_UNITS = [
+  {
+    num: 0, code: '00', accent: '#38bdf8', xp: 150,
+    ar: { title: 'التأسيس الرقمي من الصفر', subtitle: 'كيف يعمل الإنترنت والبيانات والحماية؟', desc: 'مدخل بسيط للمبتدئين من الصفر: الحاسوب، الشبكة، الروابط، ومعنى الأمن السيبراني.' },
+    en: { title: 'Zero-to-Basics Foundation', subtitle: 'How Web, Data & Security Work', desc: 'Absolute beginner foundation: servers, browsers, URLs & core security.' },
+    lessons: [
+      { id: 'u0-l1', pillar: 'learn', shape: 'chamfer', duration: '5 دقائق', durationEn: '5 min', xp: 40, ar: { title: 'كيف يعمل الحاسوب والإنترنت؟' }, en: { title: 'How Computers & Internet Work' } },
+      { id: 'u0-l2', pillar: 'visualize', shape: 'orbital', duration: '6 دقائق', durationEn: '6 min', xp: 45, ar: { title: 'فهم المتصفح والروابط والعناوين' }, en: { title: 'Browsers, URLs & IP Basics' } },
+      { id: 'u0-l3', pillar: 'practice', shape: 'terminal', duration: '6 دقائق', durationEn: '6 min', xp: 50, ar: { title: 'مدخل مبسط للأمن السيبراني' }, en: { title: 'Intro to Cybersecurity Roles' } }
+    ],
+    exam: { id: 'u0-exam', xp: 80 }
+  },
   {
     num: 1, code: '01', accent: '#10e88a', xp: 200,
     ar: { title: 'أساسيات الأمن السيبراني', subtitle: 'مثلث CIA والمخاطر', desc: 'مبادئ السرية والسلامة والتوافر وحماية الحسابات.' },
@@ -402,8 +415,10 @@ export function completeJourneyUnitExam(unitNum, xpGain = 150) {
     state.completedUnits.push(unitNum);
   }
   const nextNum = unitNum + 1;
-  if (nextNum <= JOURNEY_UNITS.length && !state.unlockedUnits.includes(nextNum)) {
-    state.unlockedUnits.push(nextNum);
+  if (nextNum <= 15) {
+    if (!state.unlockedUnits.includes(nextNum)) {
+      state.unlockedUnits.push(nextNum);
+    }
     state.activeUnitNum = nextNum;
     const nextUnit = JOURNEY_UNITS.find((u) => u.num === nextNum);
     if (nextUnit) state.activeLessonId = nextUnit.lessons[0].id;

@@ -27,6 +27,7 @@ import {
 } from '../components/CyberMap3DArt.js';
 
 const UNIT_TECH_META = {
+  0: { ar: 'مستوى التأسيس', en: 'Level 0 · Basics' },
   1: { ar: 'أساسيات الأمان', en: 'Security Basics' },
   2: { ar: 'الشبكات', en: 'Networking' },
   3: { ar: 'Linux', en: 'Linux CLI' },
@@ -45,6 +46,7 @@ const UNIT_TECH_META = {
 };
 
 const UNIT_GLOSSARY_MAP = {
+  0: ['dns', 'port', 'cia', 'phishing'],
   1: ['cia', 'mfa', 'phishing', 'bruteforce'],
   2: ['dns', 'port', 'firewall', 'tls', 'vpn'],
   3: ['sandbox', 'soc', 'hashing'],
@@ -294,8 +296,8 @@ function renderPathsPage(lang, onNavigate) {
   const focusFromNav = consumePendingFocusUnit();
   const unitPulse = consumeFlowPulse('unit');
 
-  let expandedUnitNum = focusFromNav || unitPulse?.toUnit || null;
-  let focusedUnitNum = focusFromNav || unitPulse?.toUnit || null;
+  let expandedUnitNum = focusFromNav !== null ? focusFromNav : (unitPulse?.toUnit ?? null);
+  let focusedUnitNum = focusFromNav !== null ? focusFromNav : (unitPulse?.toUnit ?? null);
   let enteringUnitNum = null;
   let startModalOpen = false;
   let activeBossId = null;
@@ -342,7 +344,7 @@ function renderPathsPage(lang, onNavigate) {
   };
 
   const enterUnitWithAnimation = (unitNum, lessonId = null) => {
-    if (enteringUnitNum) return;
+    if (enteringUnitNum !== null) return;
     clearBodyModal();
     enteringUnitNum = unitNum;
     setActiveJourneyUnit(unitNum, lessonId);
@@ -391,7 +393,7 @@ function renderPathsPage(lang, onNavigate) {
           ),
           el('button', { type: 'button', className: 'cmd-icon-btn', 'aria-label': isRtl ? 'إغلاق' : 'Close', onClick: () => { startModalOpen = false; window.removeEventListener('keydown', onModalEsc); draw(); } }, createIcon('x'))
         ),
-        el('div', { className: 'roadmap-start-modal__intro' }, el('p', { className: 'text-body' }, isRtl ? 'المسار طريق واحد متدرج من 15 وحدة تغطي أهم مجالات الأمن السيبراني. أكمل دروس كل وحدة ثم اجتز اختبارها ليتحرك المسار ويفتح لك الوحدة التالية.' : 'One continuous 15-unit path. Finish each unit and its quiz to light up the trail and unlock the next unit.')),
+        el('div', { className: 'roadmap-start-modal__intro' }, el('p', { className: 'text-body' }, isRtl ? 'يبدأ المسار بمستوى التأسيس من الصفر (الوحدة 0) ثم يتدرج عبر 15 وحدة تغطي أهم مجالات الأمن السيبراني. أكمل دروس كل وحدة ثم اجتز اختبارها ليتحرك المسار ويفتح لك الوحدة التالية.' : 'Start at Level 0 (from scratch) then progress through 15 core units. Finish each unit and its quiz to light up the trail.')),
         el('div', { className: 'roadmap-start-modal__domains' }, CYBER_DOMAINS.map((dom) => el('div', { className: 'roadmap-domain-chip', style: { '--domain-color': dom.color } }, el('div', { className: 'roadmap-domain-chip__icon' }, createIcon(dom.icon)), el('div', { className: 'roadmap-domain-chip__text' }, el('strong', {}, dom[lang].title), el('span', { className: 'text-caption' }, dom[lang].desc))))),
         el(
           'div',
@@ -706,8 +708,8 @@ function renderPathsPage(lang, onNavigate) {
     clearElement(root);
     unitElMap.clear();
     const jState = loadJourneyState();
-    const completedCount = jState.completedUnits.length;
-    const totalPct = Math.round((completedCount / JOURNEY_UNITS.length) * 100);
+    const completedCount = jState.completedUnits.filter((n) => n >= 1).length;
+    const totalPct = Math.round((completedCount / 15) * 100);
     const activeUnit = JOURNEY_UNITS.find((u) => u.num === jState.activeUnitNum) || JOURNEY_UNITS[0];
 
     const colX = (isSideA) => (isRtl ? (isSideA ? 750 : 250) : (isSideA ? 250 : 750));
@@ -746,7 +748,7 @@ function renderPathsPage(lang, onNavigate) {
       );
 
       phaseUnits.forEach((u, idx) => {
-        unifiedStream.push(renderUnitNode(u, jState, u.num - 1));
+        unifiedStream.push(renderUnitNode(u, jState, u.num));
         const nextU = phaseUnits[idx + 1];
         const x1 = colX(u.num % 2 === 1);
         const isCurrentDone = jState.completedUnits.includes(u.num);
@@ -767,7 +769,7 @@ function renderPathsPage(lang, onNavigate) {
               isSurging: isJustSurged
             })
           );
-        } else {
+        } else if (phase.bossId) {
           const boss = BOSS_CHECKPOINTS.find((b) => b.id === phase.bossId);
           unifiedStream.push(
             createCurvedConduit({
@@ -779,10 +781,22 @@ function renderPathsPage(lang, onNavigate) {
               isSurging: isJustSurged
             })
           );
+        } else {
+          unifiedStream.push(
+            createCurvedConduit({
+              id: `${u.num}-stage-out`,
+              x1, x2: 500, colorA: u.accent, colorB: '#10e88a',
+              isLit: true,
+              isFlowing: isCurrentDone || jState.unlockedUnits.includes(1),
+              isSurging: isJustSurged
+            })
+          );
         }
       });
 
-      unifiedStream.push(renderBossCard(phase, jState));
+      if (phase.bossId) {
+        unifiedStream.push(renderBossCard(phase, jState));
+      }
     });
 
     root.append(
@@ -797,7 +811,7 @@ function renderPathsPage(lang, onNavigate) {
             'div',
             { className: 'roadmap-top-text' },
             el('h2', { className: 'roadmap-top-heading' }, isRtl ? [el('span', {}, 'خريطة '), el('span', { className: 'roadmap-heading-accent' }, 'تعلّم الأمن السيبراني')] : [el('span', {}, 'Cybersecurity '), el('span', { className: 'roadmap-heading-accent' }, 'Learning Path')]),
-            el('p', { className: 'roadmap-top-sub' }, isRtl ? 'مسار واحد متصل من 15 وحدة و3 اختبارات مرحلية' : 'One continuous 15-unit path with 3 stage milestones')
+            el('p', { className: 'roadmap-top-sub' }, isRtl ? 'تبدأ بمستوى التأسيس من الصفر ثم 15 وحدة متصلة' : 'Starts with Level 0 Foundation followed by 15 connected units')
           )
         ),
         el(
@@ -823,9 +837,10 @@ function renderPathsPage(lang, onNavigate) {
 
   draw();
 
-  if (focusFromNav || unitPulse?.toUnit) {
+  if (focusFromNav !== null || unitPulse?.toUnit !== undefined) {
+    const targetU = focusFromNav !== null ? focusFromNav : unitPulse.toUnit;
     window.requestAnimationFrame(() => {
-      unitElMap.get(focusFromNav || unitPulse.toUnit)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      unitElMap.get(targetU)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     });
   }
 
@@ -1100,6 +1115,7 @@ function renderLessonPage(lang, onNavigate) {
   let logFilter = 'ALL';
   let hashInputText = 'CYBER-EVIDENCE-2026';
   let quickQuizPick = null;
+  let simClientStep = 0;
   const lessonQuizAnswers = new Map();
 
   const prevArrow = isRtl ? 'chevron-right' : 'chevron-left';
@@ -1122,12 +1138,51 @@ function renderLessonPage(lang, onNavigate) {
   const lessonGlossaryTerms = mappedTerms.length > 0 ? mappedTerms : GLOSSARY_TERMS.slice(0, 6);
 
   const richLesson = isRtl ? LESSON_CONTENT_BY_ID[activeLesson.id] || null : null;
-  const unitData = UNIT_LESSON_CONTENT[activeUnit.num] || UNIT_LESSON_CONTENT[1];
+  const unitData = UNIT_LESSON_CONTENT[activeUnit.num] ?? UNIT_LESSON_CONTENT[1];
   const unitQuestions = MODULE_QUIZZES[String(activeUnit.num)] || MODULE_QUIZZES['1'] || [];
   const quickQ = unitQuestions[lessonIdx % Math.max(1, unitQuestions.length)];
 
   const renderInteractiveMiniLab = () => {
     const type = richLesson?.interactiveType || unitData.interactiveType;
+
+    if (type === 'clientserver') {
+      const steps = isRtl
+        ? [
+            { title: '1. جهازك (العميل)', desc: 'كتبت example.com في المتصفح وضغطت Enter.' },
+            { title: '2. نظام DNS', desc: 'ترجم اسم الموقع example.com إلى عنوان IP رقمي للوصول للخادم.' },
+            { title: '3. الخادم (Server) + HTTPS', desc: 'ردّ الخادم بصفحة الموقع عبر اتصال مشفّر يحمي بياناتك في الطريق ✓' }
+          ]
+        : [
+            { title: '1. Your Device (Client)', desc: 'You typed example.com and pressed Enter.' },
+            { title: '2. DNS Lookup', desc: 'Translated example.com into the server IP address.' },
+            { title: '3. Server + HTTPS', desc: 'Server returned the webpage over an encrypted TLS tunnel ✓' }
+          ];
+      const curStep = steps[simClientStep] || steps[0];
+      return el(
+        'div',
+        { className: 'p2-inline-lab' },
+        el(
+          'div',
+          { className: 'cyber-card__header' },
+          el('strong', {}, isRtl ? 'محاكي رحلة الطلب على الإنترنت:' : 'Web Request Flow Simulator:'),
+          el(
+            'button',
+            {
+              type: 'button',
+              className: 'cyber-btn cyber-btn--primary cyber-btn--sm',
+              onClick: () => { simClientStep = (simClientStep + 1) % steps.length; draw(); }
+            },
+            isRtl ? 'الخطوة التالية ←' : 'Next Step →'
+          )
+        ),
+        el(
+          'div',
+          { className: 'calm-sim-screen calm-sim-screen--defense' },
+          el('strong', { style: { color: '#38bdf8' } }, curStep.title),
+          el('p', { className: 'calm-sim-outcome' }, curStep.desc)
+        )
+      );
+    }
 
     if (type === 'threats') {
       const threats = [
@@ -1860,8 +1915,8 @@ function renderAchievementsPage(lang) {
 function renderProfilePage(lang) {
   const isRtl = lang === 'ar';
   const jState = loadJourneyState();
-  const doneTotal = jState.completedUnits.length;
-  const pct = Math.round((doneTotal / JOURNEY_UNITS.length) * 100);
+  const doneTotal = jState.completedUnits.filter((n) => n >= 1).length;
+  const pct = Math.round((doneTotal / 15) * 100);
   const skills = [{ pillar: PILLARS[0], pct }, { pillar: PILLARS[1], pct }, { pillar: PILLARS[2], pct }, { pillar: PILLARS[3], pct }];
 
   return el(

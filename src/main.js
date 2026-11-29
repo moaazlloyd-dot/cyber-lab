@@ -4,6 +4,7 @@ import './styles/typography.css';
 import './styles/animations.css';
 import './styles/components.css';
 import './styles/landing.css';
+import './styles/introStory.css';
 import './styles/layout.css';
 import './styles/pages.css';
 import './styles/retention.css';

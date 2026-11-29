@@ -58,8 +58,8 @@ export const BADGE_DEFINITIONS = [
     titleAr: 'إتمام المسار الكامل', titleEn: 'All Units Completed',
     conditionAr: 'إنهاء الوحدات الـ 15', conditionEn: 'Complete all 15 units',
     target: 15,
-    getCurrent: (p) => Math.min(15, p.completedUnits?.length || 0),
-    check: (p) => (p.completedUnits?.length || 0) >= 15
+    getCurrent: (p) => Math.min(15, (p.completedUnits || []).filter((n) => n >= 1).length),
+    check: (p) => (p.completedUnits || []).filter((n) => n >= 1).length >= 15
   }
 ];
 

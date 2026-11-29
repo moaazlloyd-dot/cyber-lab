@@ -5,6 +5,14 @@ function createUniqueRoadmapEmblem(unitNum, accent, isLocked) {
   const hi = isLocked ? '#94a3b8' : '#ffffff';
 
   switch (unitNum) {
+    case 0:
+      return [
+        svgEl('polygon', { points: '50,10 68,20 50,30 32,20', fill: isLocked ? 'rgba(100,116,139,0.2)' : 'rgba(56, 189, 248, 0.28)', stroke: c, 'stroke-width': 1.8 }),
+        svgEl('polygon', { points: '32,20 50,30 50,49 32,39', fill: 'rgba(15, 23, 42, 0.85)', stroke: c, 'stroke-width': 1.5 }),
+        svgEl('polygon', { points: '68,20 50,30 50,49 68,39', fill: 'rgba(30, 58, 138, 0.45)', stroke: c, 'stroke-width': 1.5 }),
+        svgEl('circle', { cx: 50, cy: 20, r: 3.5, fill: hi })
+      ];
+
     case 1:
       return [
         svgEl('path', { d: 'M50 8 L67 14 V27 C67 39 58 47 50 51 C42 47 33 39 33 27 V14 Z', fill: isLocked ? 'rgba(100,116,139,0.2)' : 'rgba(16, 232, 138, 0.28)', stroke: c, 'stroke-width': 2.1 }),
@@ -178,7 +186,6 @@ export function createStartAvatar3D() {
   );
 }
 
-// Strong Multi-Tier 3D Cylindrical Plinth + Volumetric Light Cone + Unique Shaded Icon
 export function createRoadmap3DNode(unitNum, accent, status) {
   const isLocked = status === 'locked';
   const isActive = status === 'active' || status === 'unlocked';
@@ -211,18 +218,14 @@ export function createRoadmap3DNode(unitNum, accent, status) {
   );
 
   const plinth3D = [
-    // Ground ambient shadow & glow
     svgEl('ellipse', { cx: 50, cy: 76, rx: 43, ry: 11, fill: `url(#${gid}-glow)` }),
-    // Lower Metallic Tier Extruded Side Wall
     svgEl('path', {
       d: 'M 15 65 L 15 73 A 35 9.5 0 0 0 85 73 L 85 65 Z',
       fill: `url(#${gid}-cyl)`,
       stroke: ringColor,
       'stroke-width': 1.2
     }),
-    // Lower Tier Top Bevel Face
     svgEl('ellipse', { cx: 50, cy: 65, rx: 35, ry: 9.5, fill: '#071126', stroke: ringColor, 'stroke-width': 1.6 }),
-    // Upper Raised 3D Inner Ring Cylinder
     svgEl('path', {
       d: 'M 25 60 L 25 65 A 25 6.5 0 0 0 75 65 L 75 60 Z',
       fill: '#050b19',
@@ -239,7 +242,6 @@ export function createRoadmap3DNode(unitNum, accent, status) {
       'stroke-width': 0.9,
       opacity: isLocked ? 0.5 : 0.8
     }),
-    // Volumetric Light Beam Cone
     svgEl('polygon', { points: '24,60 76,60 88,6 12,6', fill: `url(#${gid}-beam)` })
   ];
 

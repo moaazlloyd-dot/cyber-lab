@@ -1521,6 +1521,10 @@ body.modal-open-lock {
   overflow: hidden;
 }
 
+body.modal-open-lock {
+  overflow: hidden;
+}
+
 /* Modals */
 .cyber-modal-backdrop {
   position: fixed;
@@ -1533,12 +1537,15 @@ body.modal-open-lock {
   padding: 1rem;
   overflow-y: auto;
   overscroll-behavior: contain;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .cyber-modal {
   width: min(920px, 100%);
   max-height: 86dvh;
   overflow-y: auto;
+  margin-block: auto;
   margin-block: auto;
   padding: 1.35rem;
   border-radius: var(--radius-xl);
@@ -2146,6 +2153,10 @@ body.modal-open-lock {
 }
 
 @media (max-width: 760px) {
+  .landing-hero-fold {
+    min-height: auto;
+    gap: 0.85rem;
+  }
   .landing-hero-fold {
     min-height: auto;
     gap: 0.85rem;

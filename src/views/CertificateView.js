@@ -22,7 +22,7 @@ export function createCertificateView({ lang = 'ar', onNavigate }) {
     clearElement(root);
     const session = getSession();
     const progress = getProgress();
-    const allCompleted = progress.completedUnits.length >= 15;
+    const allCompleted = progress.completedUnits.filter((n) => n >= 1).length >= 15;
     const certs = getUserCertificates();
     const cert = allCompleted
       ? certs.find((c) => !c.isPreview) || issueCertificate({ isPreview: false })
