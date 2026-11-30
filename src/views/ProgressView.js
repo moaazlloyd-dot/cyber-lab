@@ -25,6 +25,18 @@ import { JOURNEY_UNITS, setActiveJourneyUnit, setPendingFocusUnit } from '../cor
 import { createAuthModal } from '../components/AuthModal.js';
 import { createIcon, refreshIcons } from '../core/icons.js';
 
+const DAY_NAMES = {
+  ar: ['أحد', 'إثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'],
+  en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+};
+
+function getDayShortLabel(dayKey, lang) {
+  const [y, m, d] = dayKey.split('-').map(Number);
+  const dt = new Date(y, m - 1, d);
+  const list = DAY_NAMES[lang] || DAY_NAMES.ar;
+  return list[dt.getDay()] || '';
+}
+
 function createProgressRing(pct, color = '#10e88a') {
   const r = 18;
   const circ = 2 * Math.PI * r;
@@ -325,11 +337,11 @@ export function createProgressView({ lang = 'ar', onNavigate }) {
         )
       ),
 
-      // 3. Main 2-Column Workspace
+      // 3. Balanced 2-Column Workspace (Zero Dead Void!)
       el(
         'div',
         { className: 'ret-progress-columns' },
-        // Left/Primary Column
+        // Primary Column: Daily Challenge + Recent Activity
         el(
           'div',
           { className: 'ret-col-stack' },
@@ -491,51 +503,10 @@ export function createProgressView({ lang = 'ar', onNavigate }) {
               : null
           ),
 
-          // Badges Grid
+          // Recent Activity + Labeled 7-Day Strip
           el(
             'section',
-            { className: 'cyber-card' },
-            el(
-              'div',
-              { className: 'cyber-card__header' },
-              el('h3', { className: 'ret-section-heading' }, copy.badgesTitle),
-              el(
-                'span',
-                { className: 'cyber-badge cyber-badge--purple' },
-                `${unlockedBadgesCount} / ${BADGE_DEFINITIONS.length}`
-              )
-            ),
-            el(
-              'div',
-              { className: 'ret-badges-grid--2col' },
-              BADGE_DEFINITIONS.map((badge) => {
-                const unlocked = isBadgeUnlocked(badge, progress);
-                const cur = badge.getCurrent(progress);
-                const pct = Math.min(100, Math.round((cur / badge.target) * 100));
-                return el(
-                  'article',
-                  {
-                    className: unlocked ? 'ret-badge-tile ret-badge-tile--unlocked' : 'ret-badge-tile',
-                    style: { '--badge-accent': badge.accent }
-                  },
-                  el(
-                    'div',
-                    { className: 'ret-badge-tile__top' },
-                    el('div', { className: 'ret-badge-item__icon' }, createIcon(badge.icon)),
-                    el('bdi', { dir: 'ltr', className: 'ret-badge-count ret-mono' }, `${cur}/${badge.target}`)
-                  ),
-                  el('strong', { className: 'ret-badge-tile__title' }, isAr ? badge.titleAr : badge.titleEn),
-                  el('span', { className: 'ret-note-text' }, isAr ? badge.conditionAr : badge.conditionEn),
-                  el('div', { className: 'ret-badge-bar' }, el('div', { className: 'ret-badge-bar__fill', style: { width: `${pct}%` } }))
-                );
-              })
-            )
-          ),
-
-          // Recent Activity + 7-Day Strip
-          el(
-            'section',
-            { className: 'cyber-card' },
+            { className: 'cyber-card ret-activity-card' },
             el(
               'div',
               { className: 'cyber-card__header' },
@@ -545,12 +516,14 @@ export function createProgressView({ lang = 'ar', onNavigate }) {
             el(
               'div',
               { className: 'ret-week-interactive', role: 'group', 'aria-label': copy.weeklyStripLabel },
-              recentDays.map((dayKey) => {
+              recentDays.map((dayKey, dIdx) => {
                 const isActiveDay = (progress.activeDates || []).includes(dayKey);
                 const isSelected = selectedDayKey === dayKey;
-                const cls = ['ret-day-btn', 'ret-mono'];
+                const isToday = dIdx === recentDays.length - 1;
+                const cls = ['ret-day-btn'];
                 if (isActiveDay) cls.push('ret-day-btn--active');
                 if (isSelected) cls.push('ret-day-btn--selected');
+                if (isToday) cls.push('ret-day-btn--today');
                 return el(
                   'button',
                   {
@@ -562,16 +535,17 @@ export function createProgressView({ lang = 'ar', onNavigate }) {
                       draw();
                     }
                   },
-                  dayKey.slice(8)
+                  el('span', { className: 'ret-day-name' }, isToday ? (isAr ? 'اليوم' : 'Today') : getDayShortLabel(dayKey, lang)),
+                  el('bdi', { dir: 'ltr', className: 'ret-day-num ret-mono' }, dayKey.slice(8))
                 );
               })
             ),
             filteredActivities.length === 0
-              ? el('p', { className: 'ret-note-text' }, copy.activityEmpty)
+              ? el('p', { className: 'ret-activity-empty-pill' }, copy.activityEmpty)
               : el(
                   'div',
                   { className: 'ret-activity-list' },
-                  filteredActivities.slice(0, 6).map((act) =>
+                  filteredActivities.slice(0, 5).map((act) =>
                     el(
                       'div',
                       { className: 'ret-activity-row' },
@@ -590,7 +564,7 @@ export function createProgressView({ lang = 'ar', onNavigate }) {
           )
         ),
 
-        // Right/Secondary Column
+        // Secondary Column: Certificate + Mini Leaderboard
         el(
           'div',
           { className: 'ret-col-stack' },
@@ -653,7 +627,7 @@ export function createProgressView({ lang = 'ar', onNavigate }) {
           // Mini Leaderboard Card
           el(
             'section',
-            { className: 'cyber-card' },
+            { className: 'cyber-card ret-leaderboard-card' },
             el(
               'div',
               { className: 'cyber-card__header' },
@@ -710,13 +684,54 @@ export function createProgressView({ lang = 'ar', onNavigate }) {
               {
                 type: 'button',
                 className: 'cyber-btn cyber-btn--ghost ret-btn',
-                style: { width: '100%' },
+                style: { width: '100%', marginTop: 'auto' },
                 onClick: () => onNavigate('leaderboard')
               },
               createIcon('trophy'),
               el('span', {}, isAr ? 'عرض الترتيب الكامل' : 'Full Leaderboard')
             )
           )
+        )
+      ),
+
+      // 4. Full-Width Symmetrical 3x2 Badges Shelf (No lopsided empty void!)
+      el(
+        'section',
+        { className: 'cyber-card' },
+        el(
+          'div',
+          { className: 'cyber-card__header' },
+          el('h3', { className: 'ret-section-heading' }, copy.badgesTitle),
+          el(
+            'span',
+            { className: 'cyber-badge cyber-badge--purple' },
+            `${unlockedBadgesCount} / ${BADGE_DEFINITIONS.length}`
+          )
+        ),
+        el(
+          'div',
+          { className: 'ret-badges-grid--3col' },
+          BADGE_DEFINITIONS.map((badge) => {
+            const unlocked = isBadgeUnlocked(badge, progress);
+            const cur = badge.getCurrent(progress);
+            const pct = Math.min(100, Math.round((cur / badge.target) * 100));
+            return el(
+              'article',
+              {
+                className: unlocked ? 'ret-badge-tile ret-badge-tile--unlocked' : 'ret-badge-tile',
+                style: { '--badge-accent': badge.accent }
+              },
+              el(
+                'div',
+                { className: 'ret-badge-tile__top' },
+                el('div', { className: 'ret-badge-item__icon' }, createIcon(badge.icon)),
+                el('bdi', { dir: 'ltr', className: 'ret-badge-count ret-mono' }, `${cur}/${badge.target}`)
+              ),
+              el('strong', { className: 'ret-badge-tile__title' }, isAr ? badge.titleAr : badge.titleEn),
+              el('span', { className: 'ret-note-text' }, isAr ? badge.conditionAr : badge.conditionEn),
+              el('div', { className: 'ret-badge-bar' }, el('div', { className: 'ret-badge-bar__fill', style: { width: `${pct}%` } }))
+            );
+          })
         )
       )
     );
