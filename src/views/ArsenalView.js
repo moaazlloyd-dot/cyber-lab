@@ -843,6 +843,7 @@ export function createArsenalView({ lang = 'ar' } = {}) {
   let activeEmailId = PHISHING_EMAILS[0].id;
   let activeClueKey = null;
   const emailVerdictMap = new Map();
+  let mobileNavOpen = false;
 
   let urlInputValue = 'https://paypa1-secure-login.example/auth';
   let urlAnalysis = analyzeUrlSafety(urlInputValue, lang);
@@ -866,6 +867,29 @@ export function createArsenalView({ lang = 'ar' } = {}) {
   const ctfDraftMap = new Map();
 
   const root = el('div', { className: 'app-workspace portal-enter-view', dir: isAr ? 'rtl' : 'ltr' });
+
+  const renderMobilePicker = ({ label, value, badgeText }) =>
+    el(
+      'button',
+      {
+        type: 'button',
+        className: mobileNavOpen ? 'calm-mobile-picker calm-mobile-picker--open' : 'calm-mobile-picker',
+        'aria-expanded': mobileNavOpen ? 'true' : 'false',
+        onClick: () => { mobileNavOpen = !mobileNavOpen; draw(); }
+      },
+      el(
+        'div',
+        { className: 'calm-mobile-picker__info' },
+        el('span', { className: 'ret-note-text' }, label),
+        el('strong', { className: 'calm-mobile-picker__val' }, value)
+      ),
+      el(
+        'div',
+        { className: 'calm-mobile-picker__end' },
+        el('bdi', { dir: 'ltr', className: 'cyber-badge cyber-badge--neutral text-mono' }, badgeText),
+        el('span', { className: 'calm-mobile-picker__chev' }, createIcon('chevron-left'))
+      )
+    );
 
   const ensureCooldownRefresh = (anyLocked, ctfId, textNode) => {
     if (cooldownTicker) {
@@ -913,8 +937,13 @@ export function createArsenalView({ lang = 'ar' } = {}) {
       { className: 'calm-split' },
       el(
         'aside',
-        { className: 'cyber-card calm-nav-card' },
-        el('div', { className: 'cyber-card__header' }, el('strong', { className: 'ret-section-heading' }, isAr ? 'اختر الهجمة' : 'Select Attack'), el('span', { className: 'cyber-badge cyber-badge--neutral' }, `${testedList.length}/${ATTACK_GUIDES.length}`)),
+        { className: mobileNavOpen ? 'cyber-card calm-nav-card calm-nav-card--open' : 'cyber-card calm-nav-card' },
+        renderMobilePicker({
+          label: isAr ? 'اختر الهجمة (اضغط للتبديل):' : 'Select Attack (tap to switch):',
+          value: info.title,
+          badgeText: `${testedList.length}/${ATTACK_GUIDES.length}`
+        }),
+        el('div', { className: 'cyber-card__header calm-nav-desktop-head' }, el('strong', { className: 'ret-section-heading' }, isAr ? 'اختر الهجمة' : 'Select Attack'), el('span', { className: 'cyber-badge cyber-badge--neutral' }, `${testedList.length}/${ATTACK_GUIDES.length}`)),
         el(
           'div',
           { className: 'calm-nav-list', role: 'tablist', 'aria-label': isAr ? 'قائمة الهجمات' : 'Attacks list' },
@@ -927,7 +956,7 @@ export function createArsenalView({ lang = 'ar' } = {}) {
               {
                 type: 'button', role: 'tab', 'aria-selected': isSel ? 'true' : 'false',
                 className: isSel ? 'calm-nav-item calm-nav-item--active' : 'calm-nav-item',
-                onClick: () => { activeAttackId = atk.id; draw(); }
+                onClick: () => { activeAttackId = atk.id; mobileNavOpen = false; draw(); }
               },
               el('span', { className: 'calm-nav-item__icon' }, createIcon(atk.icon)),
               el('div', { className: 'calm-nav-item__text' }, el('strong', {}, done ? `${aInfo.title} ✓` : aInfo.title), el('span', { className: 'ret-note-text' }, done ? `${aInfo.tag} • ${isAr ? 'تمت التجربة ✓' : 'Tested ✓'}` : aInfo.tag))
@@ -1025,8 +1054,13 @@ export function createArsenalView({ lang = 'ar' } = {}) {
       { className: 'lab-phish-grid' },
       el(
         'aside',
-        { className: 'cyber-card calm-nav-card' },
-        el('div', { className: 'cyber-card__header' }, el('strong', { className: 'ret-section-heading' }, isAr ? 'الرسائل' : 'Inbox'), el('span', { className: 'cyber-badge cyber-badge--neutral' }, `${solvedIds.length}/${PHISHING_EMAILS.length}`)),
+        { className: mobileNavOpen ? 'cyber-card calm-nav-card calm-nav-card--open' : 'cyber-card calm-nav-card' },
+        renderMobilePicker({
+          label: isAr ? 'الرسالة الحالية (اضغط للتبديل):' : 'Current Email (tap to switch):',
+          value: `#${mailIdx + 1} · ${mailInfo.senderName}`,
+          badgeText: `${solvedIds.length}/${PHISHING_EMAILS.length}`
+        }),
+        el('div', { className: 'cyber-card__header calm-nav-desktop-head' }, el('strong', { className: 'ret-section-heading' }, isAr ? 'الرسائل' : 'Inbox'), el('span', { className: 'cyber-badge cyber-badge--neutral' }, `${solvedIds.length}/${PHISHING_EMAILS.length}`)),
         el(
           'div',
           { className: 'calm-nav-list' },
@@ -1038,7 +1072,7 @@ export function createArsenalView({ lang = 'ar' } = {}) {
               {
                 type: 'button',
                 className: item.id === mail.id ? 'calm-nav-item calm-nav-item--active' : 'calm-nav-item',
-                onClick: () => { activeEmailId = item.id; activeClueKey = null; draw(); }
+                onClick: () => { activeEmailId = item.id; activeClueKey = null; mobileNavOpen = false; draw(); }
               },
               el('div', { className: 'calm-nav-item__text' }, el('div', { className: 'lab-mail-item__top' }, el('strong', {}, itInfo.senderName), el('bdi', { dir: 'ltr', className: 'ret-note-text text-mono lab-mail-num' }, done ? '✓' : `#${idx + 1}`)), el('span', { className: 'ret-note-text' }, itInfo.subject))
             );
@@ -1075,7 +1109,7 @@ export function createArsenalView({ lang = 'ar' } = {}) {
               { className: 'lab-explain-card' },
               el('strong', { className: 'lab-explain-title' }, mail.isPhishing ? (isAr ? 'علامات التصيد:' : 'Phishing Clues:') : (isAr ? 'مؤشرات الأمان:' : 'Safety Indicators:')),
               el('ul', { className: 'attack-defense-list' }, mailInfo.points.map((pt) => el('li', {}, pt))),
-              el('button', { type: 'button', className: 'cyber-btn cyber-btn--secondary cyber-btn--sm', style: { alignSelf: 'flex-end', marginTop: '0.3rem' }, onClick: () => { activeEmailId = nextMail.id; activeClueKey = null; draw(); } }, el('span', {}, isAr ? 'الرسالة التالية' : 'Next Email'), createIcon(nextArrow))
+              el('button', { type: 'button', className: 'cyber-btn cyber-btn--secondary cyber-btn--sm', style: { alignSelf: 'flex-end', marginTop: '0.3rem' }, onClick: () => { activeEmailId = nextMail.id; activeClueKey = null; mobileNavOpen = false; draw(); } }, el('span', {}, isAr ? 'الرسالة التالية' : 'Next Email'), createIcon(nextArrow))
             )
           : null
       )
@@ -1238,7 +1272,7 @@ export function createArsenalView({ lang = 'ar' } = {}) {
     return el(
       'section',
       { className: 'lab-inspector-wrap' },
-      el('div', { className: 'calm-seg-bar', role: 'tablist', 'aria-label': isAr ? 'أدوات الفحص' : 'Inspection tools' }, subTools.map((tool) => el('button', { type: 'button', role: 'tab', 'aria-selected': inspectorTool === tool.id ? 'true' : 'false', className: inspectorTool === tool.id ? 'calm-seg-btn calm-seg-btn--active' : 'calm-seg-btn', onClick: () => { inspectorTool = tool.id; draw(); } }, createIcon(tool.icon), el('span', {}, tool.label)))),
+      el('div', { className: 'calm-seg-bar', role: 'tablist', 'aria-label': isAr ? 'أدوات الفحص' : 'Inspection tools' }, subTools.map((tool) => el('button', { type: 'button', role: 'tab', 'aria-selected': inspectorTool === tool.id ? 'true' : 'false', className: inspectorTool === tool.id ? 'calm-seg-btn calm-seg-btn--active' : 'calm-seg-btn', onClick: () => { inspectorTool = tool.id; mobileNavOpen = false; draw(); } }, createIcon(tool.icon), el('span', {}, tool.label)))),
       inspectorTool === 'phishing' ? renderPhishingLab() : inspectorTool === 'url' ? renderUrlDetectorLab() : renderPasswordLab()
     );
   };
@@ -1430,8 +1464,13 @@ export function createArsenalView({ lang = 'ar' } = {}) {
       { className: 'calm-split' },
       el(
         'aside',
-        { className: 'cyber-card calm-nav-card' },
-        el('div', { className: 'cyber-card__header' }, el('strong', { className: 'ret-section-heading' }, isAr ? 'التحديات' : 'Challenges'), el('span', { className: 'cyber-badge cyber-badge--neutral' }, `${solvedSet.size}/${MINI_CTFS.length}`)),
+        { className: mobileNavOpen ? 'cyber-card calm-nav-card calm-nav-card--open' : 'cyber-card calm-nav-card' },
+        renderMobilePicker({
+          label: isAr ? 'التحدي الحالي (اضغط للتبديل):' : 'Challenge (tap to switch):',
+          value: `0${ctfIdx + 1} · ${ctfInfo.title}`,
+          badgeText: `${solvedSet.size}/${MINI_CTFS.length}`
+        }),
+        el('div', { className: 'cyber-card__header calm-nav-desktop-head' }, el('strong', { className: 'ret-section-heading' }, isAr ? 'التحديات' : 'Challenges'), el('span', { className: 'cyber-badge cyber-badge--neutral' }, `${solvedSet.size}/${MINI_CTFS.length}`)),
         el(
           'div',
           { className: 'calm-nav-list', role: 'tablist', 'aria-label': isAr ? 'قائمة تحديات CTF' : 'CTF list' },
@@ -1441,7 +1480,7 @@ export function createArsenalView({ lang = 'ar' } = {}) {
             const active = item.id === ctf.id;
             return el(
               'button',
-              { type: 'button', role: 'tab', 'aria-selected': active ? 'true' : 'false', className: active ? 'calm-nav-item calm-nav-item--active' : 'calm-nav-item', onClick: () => { activeCtfId = item.id; draw(); } },
+              { type: 'button', role: 'tab', 'aria-selected': active ? 'true' : 'false', className: active ? 'calm-nav-item calm-nav-item--active' : 'calm-nav-item', onClick: () => { activeCtfId = item.id; mobileNavOpen = false; draw(); } },
               el('span', { className: 'calm-nav-num text-mono', dir: 'ltr' }, done ? '✓' : `0${idx + 1}`),
               el('div', { className: 'calm-nav-item__text' }, el('strong', {}, itemInfo.title), el('span', { className: 'ret-note-text' }, `${itemInfo.difficulty} • `, el('bdi', { dir: 'ltr', className: 'text-mono' }, `+${item.xp} XP`)))
             );
@@ -1557,7 +1596,7 @@ export function createArsenalView({ lang = 'ar' } = {}) {
               { className: 'p2-writeup-box' },
               el('strong', { className: 'p2-writeup-title' }, isAr ? 'تفسير الحل:' : 'Solution Write-up:'),
               el('p', { className: 'ret-note-text' }, ctfInfo.writeup),
-              el('button', { type: 'button', className: 'cyber-btn cyber-btn--secondary cyber-btn--sm', style: { alignSelf: 'flex-end', marginTop: '0.25rem' }, onClick: () => { activeCtfId = nextCtf.id; draw(); } }, el('span', {}, isAr ? 'التحدي التالي' : 'Next Challenge'), createIcon(nextArrow))
+              el('button', { type: 'button', className: 'cyber-btn cyber-btn--secondary cyber-btn--sm', style: { alignSelf: 'flex-end', marginTop: '0.25rem' }, onClick: () => { activeCtfId = nextCtf.id; mobileNavOpen = false; draw(); } }, el('span', {}, isAr ? 'التحدي التالي' : 'Next Challenge'), createIcon(nextArrow))
             )
           : null
       )
@@ -1585,7 +1624,7 @@ export function createArsenalView({ lang = 'ar' } = {}) {
           el('h2', { className: 'ret-page-title' }, isAr ? 'الميدان التطبيقي' : 'Practice Lab & CTF'),
           el('p', { className: 'ret-note-text' }, isAr ? 'شروحات أشهر الثغرات، أدوات الفحص، ملخصات الأوامر، وتحديات CTF.' : 'Attack breakdowns, phishing/URL/password inspectors, cheat sheets & mini CTFs.')
         ),
-        el('div', { className: 'arsenal-tabs', role: 'tablist' }, tabs.map((tab) => el('button', { type: 'button', role: 'tab', 'aria-selected': activeTab === tab.id ? 'true' : 'false', className: activeTab === tab.id ? 'arsenal-tab arsenal-tab--active' : 'arsenal-tab', onClick: () => { activeTab = tab.id; draw(); } }, createIcon(tab.icon), el('span', {}, tab.label))))
+        el('div', { className: 'arsenal-tabs', role: 'tablist' }, tabs.map((tab) => el('button', { type: 'button', role: 'tab', 'aria-selected': activeTab === tab.id ? 'true' : 'false', className: activeTab === tab.id ? 'arsenal-tab arsenal-tab--active' : 'arsenal-tab', onClick: () => { activeTab = tab.id; mobileNavOpen = false; draw(); } }, createIcon(tab.icon), el('span', {}, tab.label))))
       ),
       activeTab === 'attacks' ? renderAttacksTab() : activeTab === 'inspector' ? renderInspectorTab() : activeTab === 'cheatsheets' ? renderCheatSheetsTab() : renderCtfTab(progress)
     );
