@@ -308,12 +308,12 @@ export function createLandingView({ lang, onToggleLang, onEnterRoute }) {
 
   const handleStartTraining = () => {
     if (hasSeenIntroStory()) {
-      onEnterRoute('dashboard');
+      onEnterRoute('paths');
       return;
     }
     const overlay = createIntroStoryOverlay({
       lang,
-      onFinish: () => onEnterRoute('dashboard')
+      onFinish: (targetRoute = 'paths') => onEnterRoute(targetRoute || 'paths')
     });
     document.body.append(overlay);
     refreshIcons();
@@ -353,7 +353,7 @@ export function createLandingView({ lang, onToggleLang, onEnterRoute }) {
       onClose: cleanupAuthModal,
       onSuccess: () => {
         cleanupAuthModal();
-        onEnterRoute('dashboard');
+        onEnterRoute('paths');
       }
     });
     document.body.append(activeAuthModal);
@@ -395,7 +395,7 @@ export function createLandingView({ lang, onToggleLang, onEnterRoute }) {
           {
             type: 'button',
             className: 'cyber-launch-blade',
-            onClick: session.isGuest ? openAuthModal : () => onEnterRoute('dashboard')
+            onClick: session.isGuest ? openAuthModal : () => onEnterRoute('paths')
           },
           createIcon(session.isGuest ? 'log-in' : 'user'),
           el('span', {}, session.isGuest ? t.landing.navLaunch : session.displayName)

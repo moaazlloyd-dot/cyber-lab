@@ -1,5 +1,5 @@
 /* ==========================================================================
-   16-Second Hybrid SVG + Canvas Interactive Cyber Story (Responsive)
+   16-Second Hybrid SVG + Canvas Interactive Cyber Story (Merged Final Hub)
    ========================================================================== */
 .intro-story-backdrop {
   position: fixed;
@@ -138,7 +138,7 @@
 }
 
 /* ==========================================================================
-   Cinema Illustrated Stage (Desktop Horizontal / Mobile Vertical)
+   Cinema Illustrated Stage
    ========================================================================== */
 .intro-cinema-stage {
   position: relative;
@@ -187,7 +187,6 @@
   white-space: nowrap;
 }
 
-/* Attacker States */
 .intro-actor--attacker {
   --actor-color: #ef4444;
   animation: actorIdleFloat 3.4s ease-in-out infinite;
@@ -202,7 +201,6 @@
   transform: translateX(-16px) scale(0.92);
 }
 
-/* Defense Core (Firewall stays dead-center; Defender enters cleanly beside it) */
 .intro-defense-zone {
   position: relative;
   display: flex;
@@ -252,7 +250,6 @@
   transform: translate(0, 0) rotate(0deg);
 }
 
-/* Cyber Defender Hero (Positioned beside Firewall without shifting Firewall off-center) */
 .intro-actor--defender {
   --actor-color: #06b6d4;
   position: absolute;
@@ -311,7 +308,6 @@
   color: #34d399;
 }
 
-/* Server Vault */
 .intro-actor--server {
   --actor-color: #f59e0b;
 }
@@ -342,7 +338,7 @@
   color: #7dd3fc;
 }
 
-/* Scene 1–3 Clear Caption Box */
+/* Scene 1–3 Caption Box */
 .intro-story-caption-wrap {
   position: relative;
   z-index: 5;
@@ -390,25 +386,26 @@
   max-width: 56ch;
 }
 
-/* Scene 4 Final Glassmorphism Card */
+/* Scene 4 Final Merged Welcome & Action Card */
 .intro-story-card-wrap {
   position: fixed;
   inset: 0;
   z-index: 5;
   display: grid;
   place-items: center;
-  padding: 4.75rem 1rem 1.75rem;
+  padding: 4.5rem 1rem 1.5rem;
   overflow-y: auto;
   pointer-events: none;
 }
 
 .intro-story-card {
-  width: min(580px, 100%);
-  padding: 1.85rem;
+  width: min(680px, 100%);
+  margin-block: auto;
+  padding: 1.65rem 1.8rem;
   border-radius: 22px;
   background:
     radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.18), transparent 62%),
-    linear-gradient(160deg, rgba(15, 24, 46, 0.95) 0%, rgba(6, 11, 24, 0.98) 100%);
+    linear-gradient(160deg, rgba(15, 24, 46, 0.96) 0%, rgba(6, 11, 24, 0.99) 100%);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   border: 1px solid rgba(16, 185, 129, 0.48);
@@ -417,7 +414,7 @@
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 0.9rem;
+  gap: 0.85rem;
   opacity: 0;
   transform: translateY(20px) scale(0.96);
   transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
@@ -430,9 +427,9 @@
 }
 
 .intro-story-card__icon {
-  width: 54px;
-  height: 54px;
-  border-radius: 16px;
+  width: 52px;
+  height: 52px;
+  border-radius: 15px;
   display: grid;
   place-items: center;
   background: rgba(16, 185, 129, 0.14);
@@ -458,9 +455,9 @@
 
 .intro-story-card__title {
   font-family: var(--font-display);
-  font-size: clamp(1.32rem, 2.8vw, 1.82rem);
+  font-size: clamp(1.32rem, 2.7vw, 1.8rem);
   font-weight: 800;
-  line-height: 1.35;
+  line-height: 1.32;
   background: linear-gradient(90deg, #f1f5f9 0%, #10b981 55%, #06b6d4 100%);
   -webkit-background-clip: text;
   background-clip: text;
@@ -468,31 +465,68 @@
 }
 
 .intro-story-card__desc {
-  font-size: clamp(0.9rem, 1.8vw, 1.02rem);
-  line-height: 1.75;
+  font-size: clamp(0.88rem, 1.7vw, 0.98rem);
+  line-height: 1.7;
   color: var(--text-secondary);
-  max-width: 48ch;
+  max-width: 52ch;
 }
 
-.intro-story-card__pills {
+/* Merged 3-Step Summary Row Inside Final Card */
+.intro-story-merged-steps {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+  padding: 0.72rem;
+  border-radius: var(--radius-lg);
+  background: rgba(4, 9, 20, 0.76);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+.intro-merged-step {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.45rem;
+  align-items: center;
+  gap: 0.55rem;
+  text-align: start;
+  padding: 0.35rem 0.45rem;
+  min-width: 0;
 }
 
-.intro-story-card__pill {
-  padding: 0.28rem 0.72rem;
-  border-radius: var(--radius-full);
-  background: rgba(15, 23, 42, 0.86);
-  border: 1px solid rgba(16, 185, 129, 0.28);
-  font-size: 0.78rem;
-  font-weight: 700;
+.intro-merged-step__num {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--step-color, #10e88a);
+  background: color-mix(in srgb, var(--step-color, #10e88a) 15%, #050a18);
+  border: 1px solid color-mix(in srgb, var(--step-color, #10e88a) 48%, transparent);
+  flex-shrink: 0;
+}
+
+.intro-merged-step__text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.08rem;
+}
+
+.intro-merged-step__text strong {
+  font-size: 0.84rem;
+  font-weight: 800;
   color: var(--text-primary);
 }
 
+.intro-merged-step__text span {
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
 .intro-story-card__actions {
-  margin-top: 0.3rem;
+  margin-top: 0.25rem;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -533,7 +567,7 @@
   background: rgba(148, 163, 184, 0.08);
   border: 1px solid rgba(148, 163, 184, 0.26);
   color: var(--text-secondary);
-  font-size: 0.86rem;
+  font-size: 0.84rem;
   font-weight: 700;
   transition: border-color 0.2s ease, color 0.2s ease;
 }
@@ -543,7 +577,6 @@
   color: var(--text-primary);
 }
 
-/* Thin Bottom Progress Track */
 .intro-story-progress {
   position: fixed;
   bottom: 0;
@@ -572,9 +605,6 @@
   75% { transform: translate(-3px, -1px); }
 }
 
-/* ==========================================================================
-   Mobile Vertical Cinema Stage (Clean Centered Corridor!)
-   ========================================================================== */
 @media (max-width: 760px) {
   .intro-story-topbar {
     width: calc(100% - 1.2rem);
@@ -605,7 +635,6 @@
     padding-block: 0.25rem;
   }
 
-  /* Put Attacker Label ABOVE SVG so attack lane below stays 100% unobstructed */
   .intro-actor--attacker {
     flex-direction: column-reverse;
   }
@@ -624,7 +653,6 @@
     height: 88px;
   }
 
-  /* Native Horizontal Firewall on Mobile (no 90deg rotation mess!) */
   .intro-fw-v {
     display: none;
   }
@@ -640,7 +668,6 @@
     justify-content: center;
   }
 
-  /* Defender enters cleanly on the right side without pushing Firewall off-center */
   .intro-actor--defender {
     left: auto;
     right: max(4px, calc(50% - 168px));
@@ -695,12 +722,22 @@
   }
 
   .intro-story-card-wrap {
-    padding: 3.75rem 0.85rem 1.25rem;
+    padding: 3.6rem 0.85rem 1.25rem;
   }
 
   .intro-story-card {
-    padding: 1.35rem 1.1rem;
-    gap: 0.75rem;
+    padding: 1.25rem 1rem;
+    gap: 0.68rem;
+  }
+
+  .intro-story-merged-steps {
+    grid-template-columns: 1fr;
+    gap: 0.35rem;
+    padding: 0.55rem;
+  }
+
+  .intro-merged-step {
+    padding: 0.2rem 0.3rem;
   }
 
   .intro-story-cta,

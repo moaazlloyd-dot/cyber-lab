@@ -72,12 +72,17 @@ const STORY_COPY = {
         sub: ''
       }
     ],
-    finalBadge: 'CYBER LAB · افهمها وطبّقها بنفسك',
+    finalBadge: 'مرحبًا بك في CYBER LAB · بيئة تدريب آمنة 100%',
     finalTitle: 'كل ثغرة ليها حل.. وكل هجوم ليه درع!',
     finalDesc:
-      'الأمن السيبراني هو اللي بيحمي عالمنا الرقمي — وفي CYBER LAB هتتعلم خطوة بخطوة من الصفر إزاي تكتشف الثغرات، تصلّحها، وتصدّ الهجمات بإيدك في بيئة آمنة 100%.',
-    finalPills: ['🔍 تكتشف الثغرات', '🛠️ تصلّح وتأمّن الأنظمة', '🛡️ تصدّ الهجمات عمليًا'],
-    finalCta: 'ادخل إلى المختبر الآن'
+      'الأمن السيبراني هو خط الدفاع عن عالمنا الرقمي — وفي CYBER LAB هتبدأ من الصفر وتتعلم بإيدك خطوة بخطوة:',
+    mergedSteps: [
+      { num: '01', color: '#10e88a', title: 'تعلّم بالتدريج', desc: 'مستوى التأسيس + 15 وحدة متصلة' },
+      { num: '02', color: '#00f0ff', title: 'افهم الثغرات', desc: 'شروحات عملية وأدوات فحص' },
+      { num: '03', color: '#ffb800', title: 'طبّق بنفسك', desc: 'طرفية آمنة وتحديات CTF' }
+    ],
+    finalCta: 'ابدأ رحلتك الآن',
+    practiceCta: 'الميدان التطبيقي'
   },
   en: {
     skip: 'Skip Intro',
@@ -118,12 +123,17 @@ const STORY_COPY = {
         sub: ''
       }
     ],
-    finalBadge: 'CYBER LAB · Learn & Defend Hands-On',
+    finalBadge: 'Welcome to CYBER LAB · 100% Safe Browser Sandbox',
     finalTitle: 'Every vulnerability has a fix.. every attack has a shield!',
     finalDesc:
-      "Cybersecurity protects our digital world—and in CYBER LAB, you'll learn step-by-step from zero how to find breaches, patch systems, and block attacks in a 100% safe sandbox.",
-    finalPills: ['🔍 Detect Breaches', '🛠️ Patch Systems', '🛡️ Block Attacks'],
-    finalCta: 'Enter the Lab Now'
+      'Cybersecurity protects our digital world—in CYBER LAB you will learn step by step from zero:',
+    mergedSteps: [
+      { num: '01', color: '#10e88a', title: 'Learn Step-by-Step', desc: 'Level 0 + 15 guided units' },
+      { num: '02', color: '#00f0ff', title: 'Spot Threats', desc: 'Practical guides & scanners' },
+      { num: '03', color: '#ffb800', title: 'Practice Safely', desc: 'Terminal sandbox & mini CTFs' }
+    ],
+    finalCta: 'Start Your Journey',
+    practiceCta: 'Practice Lab & CTF'
   }
 };
 
@@ -313,7 +323,6 @@ export function createIntroStoryOverlay({ lang = 'ar', onFinish }) {
   const canvas = el('canvas', { className: 'intro-story-canvas', 'aria-hidden': 'true' });
   const ctx = canvas.getContext('2d');
 
-  // Illustrated Stage Actors
   const attackerLabelEl = el('span', { className: 'intro-actor__label' }, copy.attacker);
   const attackerNode = el('div', { className: 'intro-actor intro-actor--attacker' }, createAttackerSvg(), attackerLabelEl);
 
@@ -350,7 +359,6 @@ export function createIntroStoryOverlay({ lang = 'ar', onFinish }) {
 
   const cinemaStage = el('div', { className: 'intro-cinema-stage', dir: 'ltr' }, attackerNode, defenseZone, serverNode);
 
-  // Top Bar, Caption & Final Card
   const stageLabelEl = el('span', {}, copy.stages[0].label);
   const stagePillEl = el(
     'div',
@@ -376,19 +384,30 @@ export function createIntroStoryOverlay({ lang = 'ar', onFinish }) {
 
   const progressFill = el('div', { className: 'intro-story-progress__fill' });
 
-  const finish = () => {
-    if (closed) return;
-    closed = true;
-    markIntroStorySeen();
+  const teardownListeners = () => {
     if (animId) window.cancelAnimationFrame(animId);
     window.removeEventListener('resize', resizeCanvas);
     window.removeEventListener('keydown', onEsc);
     window.removeEventListener('hashchange', onRouteChange);
     document.body.classList.remove('modal-open-lock');
+  };
+
+  const cleanupOnly = () => {
+    if (closed) return;
+    closed = true;
+    teardownListeners();
+    backdrop.remove();
+  };
+
+  const finish = (targetRoute = 'paths') => {
+    if (closed) return;
+    closed = true;
+    markIntroStorySeen();
+    teardownListeners();
     backdrop.classList.add('intro-story-backdrop--closing');
     window.setTimeout(() => {
       backdrop.remove();
-      if (onFinish) onFinish();
+      if (onFinish) onFinish(targetRoute);
     }, 240);
   };
 
@@ -413,7 +432,7 @@ export function createIntroStoryOverlay({ lang = 'ar', onFinish }) {
 
   const skipBtn = el(
     'button',
-    { type: 'button', className: 'intro-story-skip', onClick: finish },
+    { type: 'button', className: 'intro-story-skip', onClick: () => finish('paths') },
     el('span', {}, copy.skip),
     createIcon('x')
   );
@@ -427,10 +446,17 @@ export function createIntroStoryOverlay({ lang = 'ar', onFinish }) {
 
   const finalCtaBtn = el(
     'button',
-    { type: 'button', className: 'intro-story-cta', onClick: finish },
+    { type: 'button', className: 'intro-story-cta', onClick: () => finish('paths') },
     createIcon('zap'),
     el('span', {}, copy.finalCta),
     createIcon(arrowIcon)
+  );
+
+  const practiceBtn = el(
+    'button',
+    { type: 'button', className: 'intro-story-replay', onClick: () => finish('arsenal') },
+    createIcon('flag'),
+    el('span', {}, copy.practiceCta)
   );
 
   const replayBtn = el(
@@ -449,10 +475,17 @@ export function createIntroStoryOverlay({ lang = 'ar', onFinish }) {
     el('p', { className: 'intro-story-card__desc' }, copy.finalDesc),
     el(
       'div',
-      { className: 'intro-story-card__pills' },
-      copy.finalPills.map((p) => el('span', { className: 'intro-story-card__pill' }, p))
+      { className: 'intro-story-merged-steps' },
+      copy.mergedSteps.map((step) =>
+        el(
+          'div',
+          { className: 'intro-merged-step', style: { '--step-color': step.color } },
+          el('span', { className: 'intro-merged-step__num text-mono', dir: 'ltr' }, step.num),
+          el('div', { className: 'intro-merged-step__text' }, el('strong', {}, step.title), el('span', {}, step.desc))
+        )
+      )
     ),
-    el('div', { className: 'intro-story-card__actions' }, finalCtaBtn, replayBtn)
+    el('div', { className: 'intro-story-card__actions' }, finalCtaBtn, practiceBtn, replayBtn)
   );
 
   const backdrop = el(
@@ -474,9 +507,9 @@ export function createIntroStoryOverlay({ lang = 'ar', onFinish }) {
   );
 
   const onEsc = (e) => {
-    if (e.key === 'Escape') finish();
+    if (e.key === 'Escape') finish('paths');
   };
-  const onRouteChange = () => finish();
+  const onRouteChange = () => cleanupOnly();
 
   document.body.classList.add('modal-open-lock');
   window.addEventListener('keydown', onEsc);
@@ -604,7 +637,6 @@ export function createIntroStoryOverlay({ lang = 'ar', onFinish }) {
     const defC = getVisibleSvgCenter(defenderNode);
     const srvC = getVisibleSvgCenter(serverNode);
 
-    // Scene 1: Probing laser from Attacker -> Firewall center breach + orange sparks
     if (!reducedMotion && sceneIdx === 0) {
       const osc = Math.sin(now * 0.0045) * 12;
       ctx.save();
@@ -624,7 +656,6 @@ export function createIntroStoryOverlay({ lang = 'ar', onFinish }) {
       }
     }
 
-    // Scene 3a: Cyan scan beam from Defender Tablet -> Firewall crack
     if (!reducedMotion && sceneIdx === 2 && lastDefSub === 0) {
       const grad = ctx.createLinearGradient(defC.x, defC.y, fwC.x, fwC.y);
       grad.addColorStop(0, 'rgba(6, 182, 212, 0.55)');
@@ -638,7 +669,6 @@ export function createIntroStoryOverlay({ lang = 'ar', onFinish }) {
       ctx.fill();
     }
 
-    // Scene 3b: Welding sparks on Firewall center
     if (!reducedMotion && sceneIdx === 2 && lastDefSub === 1) {
       sparkTimer += dt;
       if (sparkTimer > 0.12) {
@@ -648,7 +678,6 @@ export function createIntroStoryOverlay({ lang = 'ar', onFinish }) {
       }
     }
 
-    // Spawn red attacks & stolen file cards
     if (!reducedMotion && elapsed >= T1 && elapsed < T3 - 250) {
       attackTimer += dt;
       if (attackTimer > 0.34) {
@@ -665,8 +694,6 @@ export function createIntroStoryOverlay({ lang = 'ar', onFinish }) {
     }
 
     const firewallPatched = sceneIdx >= 3 || (sceneIdx === 2 && lastDefSub >= 1);
-
-    // Compute exact normalized position of firewall along Attacker -> Server path
     const totalDx = srvC.x - atkC.x;
     const totalDy = srvC.y - atkC.y;
     const fwT = isMobile
