@@ -39,9 +39,9 @@ const STORY_COPY = {
     attacker: 'المهاجم (ثغرات وهجمات)',
     firewallOpen: 'جدار حماية به ثغرة 🔓',
     firewallSafe: 'جدار حماية مُغلق 🔒',
-    defenderScan: 'خبير الأمن يفحص',
-    defenderPatch: 'يُصلح الثغرة بإيده',
-    defenderShield: 'يدافع بالدرع الواقي ✓',
+    defenderScan: 'يفحص الثغرة',
+    defenderPatch: 'يصلح الجدار',
+    defenderShield: 'يحمي بالدرع ✓',
     server: 'خادم وبيانات المستخدمين',
     dataPills: ['🔑 كلمات سر', '📄 ملفات مهمة'],
     defChips: ['1. كشف', '2. إصلاح', '3. صدّ'],
@@ -85,9 +85,9 @@ const STORY_COPY = {
     attacker: 'Attacker',
     firewallOpen: 'Firewall Breach 🔓',
     firewallSafe: 'Firewall Sealed 🔒',
-    defenderScan: 'Scanning Breach',
-    defenderPatch: 'Patching Code & Wall',
-    defenderShield: 'Shielding System ✓',
+    defenderScan: 'Scanning',
+    defenderPatch: 'Patching',
+    defenderShield: 'Shield Active ✓',
     server: 'User Data Server',
     dataPills: ['🔑 Passwords', '📄 User Files'],
     defChips: ['1. Detect', '2. Patch', '3. Block'],
@@ -142,22 +142,17 @@ function createAttackerSvg() {
       )
     ),
     svgEl('ellipse', { cx: 75, cy: 132, rx: 52, ry: 10, fill: 'rgba(239, 68, 68, 0.22)' }),
-    // Dual dark monitors behind laptop
     svgEl('rect', { x: 18, y: 38, width: 42, height: 30, rx: 4, fill: '#080c17', stroke: 'rgba(239,68,68,0.45)', 'stroke-width': 1.5 }),
     svgEl('rect', { x: 90, y: 38, width: 42, height: 30, rx: 4, fill: '#080c17', stroke: 'rgba(239,68,68,0.45)', 'stroke-width': 1.5 }),
     svgEl('line', { x1: 24, y1: 48, x2: 52, y2: 48, stroke: '#ef4444', 'stroke-width': 2 }),
     svgEl('line', { x1: 24, y1: 55, x2: 44, y2: 55, stroke: '#f59e0b', 'stroke-width': 2 }),
     svgEl('line', { x1: 96, y1: 48, x2: 124, y2: 48, stroke: '#ef4444', 'stroke-width': 2 }),
     svgEl('line', { x1: 96, y1: 55, x2: 116, y2: 55, stroke: '#ef4444', 'stroke-width': 2 }),
-    // Hooded shoulders
     svgEl('path', { d: 'M34 114 C36 74, 114 74, 116 114 Z', fill: 'url(#atkHood)', stroke: '#ef4444', 'stroke-width': 2 }),
-    // Hood head
     svgEl('path', { d: 'M52 72 C50 38, 100 38, 98 72 C98 84, 52 84, 52 72 Z', fill: 'url(#atkHood)', stroke: '#ef4444', 'stroke-width': 2 }),
     svgEl('ellipse', { cx: 75, cy: 62, rx: 16, ry: 15, fill: '#05040a' }),
-    // Glowing red eyes
     svgEl('rect', { x: 65, y: 58, width: 7, height: 3.5, rx: 1.5, fill: '#ff4d6d' }),
     svgEl('rect', { x: 78, y: 58, width: 7, height: 3.5, rx: 1.5, fill: '#ff4d6d' }),
-    // Red Laptop
     svgEl('rect', { x: 40, y: 94, width: 70, height: 32, rx: 5, fill: '#0f172a', stroke: '#ef4444', 'stroke-width': 2 }),
     svgEl('rect', { x: 48, y: 101, width: 32, height: 3, rx: 1, fill: '#ef4444' }),
     svgEl('rect', { x: 48, y: 108, width: 48, height: 3, rx: 1, fill: '#fca5a5', opacity: '0.7' }),
@@ -166,27 +161,45 @@ function createAttackerSvg() {
   );
 }
 
-function createFirewallSvg() {
+function createFirewallVerticalSvg() {
   return svgEl(
     'svg',
-    { viewBox: '0 0 108 176', className: 'intro-actor__svg', 'aria-hidden': 'true' },
-    // Top & Bottom Solid Armored Plates
+    { viewBox: '0 0 108 176', className: 'intro-actor__svg intro-fw-v', 'aria-hidden': 'true' },
     svgEl('rect', { x: 40, y: 8, width: 28, height: 28, rx: 5, fill: '#0f1d38', stroke: 'currentColor', 'stroke-width': 2 }),
     svgEl('rect', { x: 40, y: 40, width: 28, height: 28, rx: 5, fill: '#0f1d38', stroke: 'currentColor', 'stroke-width': 2 }),
-    // Center Repairable Plate (cracked/tilted initially, snaps shut when patched!)
     svgEl(
       'g',
-      { className: 'intro-firewall-crack' },
+      { className: 'intro-firewall-crack-v' },
       svgEl('rect', { x: 40, y: 74, width: 28, height: 28, rx: 5, fill: '#172544', stroke: 'currentColor', 'stroke-width': 2.2 }),
       svgEl('line', { x1: 47, y1: 88, x2: 61, y2: 88, stroke: 'currentColor', 'stroke-width': 2.2, 'stroke-linecap': 'round' })
     ),
     svgEl('rect', { x: 40, y: 108, width: 28, height: 28, rx: 5, fill: '#0f1d38', stroke: 'currentColor', 'stroke-width': 2 }),
     svgEl('rect', { x: 40, y: 140, width: 28, height: 28, rx: 5, fill: '#0f1d38', stroke: 'currentColor', 'stroke-width': 2 }),
-    // Inner glowing core lines
     svgEl('line', { x1: 54, y1: 14, x2: 54, y2: 30, stroke: 'currentColor', 'stroke-width': 2, opacity: '0.6' }),
     svgEl('line', { x1: 54, y1: 46, x2: 54, y2: 62, stroke: 'currentColor', 'stroke-width': 2, opacity: '0.6' }),
     svgEl('line', { x1: 54, y1: 114, x2: 54, y2: 130, stroke: 'currentColor', 'stroke-width': 2, opacity: '0.6' }),
     svgEl('line', { x1: 54, y1: 146, x2: 54, y2: 162, stroke: 'currentColor', 'stroke-width': 2, opacity: '0.6' })
+  );
+}
+
+function createFirewallHorizontalSvg() {
+  return svgEl(
+    'svg',
+    { viewBox: '0 0 184 54', className: 'intro-actor__svg intro-fw-h', 'aria-hidden': 'true' },
+    svgEl('rect', { x: 8, y: 13, width: 28, height: 28, rx: 5, fill: '#0f1d38', stroke: 'currentColor', 'stroke-width': 2 }),
+    svgEl('rect', { x: 42, y: 13, width: 28, height: 28, rx: 5, fill: '#0f1d38', stroke: 'currentColor', 'stroke-width': 2 }),
+    svgEl(
+      'g',
+      { className: 'intro-firewall-crack-h' },
+      svgEl('rect', { x: 78, y: 13, width: 28, height: 28, rx: 5, fill: '#172544', stroke: 'currentColor', 'stroke-width': 2.2 }),
+      svgEl('line', { x1: 86, y1: 27, x2: 98, y2: 27, stroke: 'currentColor', 'stroke-width': 2.2, 'stroke-linecap': 'round' })
+    ),
+    svgEl('rect', { x: 114, y: 13, width: 28, height: 28, rx: 5, fill: '#0f1d38', stroke: 'currentColor', 'stroke-width': 2 }),
+    svgEl('rect', { x: 148, y: 13, width: 28, height: 28, rx: 5, fill: '#0f1d38', stroke: 'currentColor', 'stroke-width': 2 }),
+    svgEl('line', { x1: 15, y1: 27, x2: 29, y2: 27, stroke: 'currentColor', 'stroke-width': 2, opacity: '0.6' }),
+    svgEl('line', { x1: 49, y1: 27, x2: 63, y2: 27, stroke: 'currentColor', 'stroke-width': 2, opacity: '0.6' }),
+    svgEl('line', { x1: 121, y1: 27, x2: 135, y2: 27, stroke: 'currentColor', 'stroke-width': 2, opacity: '0.6' }),
+    svgEl('line', { x1: 155, y1: 27, x2: 169, y2: 27, stroke: 'currentColor', 'stroke-width': 2, opacity: '0.6' })
   );
 }
 
@@ -232,18 +245,14 @@ function createDefenderSvg() {
       )
     ),
     svgEl('ellipse', { cx: 78, cy: 146, rx: 46, ry: 9, fill: 'rgba(16, 185, 129, 0.22)' }),
-    // Cyber Defense Suit Torso
     svgEl('path', { d: 'M46 138 C46 76, 112 76, 112 138 Z', fill: 'url(#defSuit)', stroke: 'currentColor', 'stroke-width': 2.2 }),
-    // Glowing Suit Accent Stripes
     svgEl('path', { d: 'M66 84 L79 108 L92 84', fill: 'none', stroke: 'currentColor', 'stroke-width': 2 }),
     svgEl('polygon', { points: '79,98 86,102 86,112 79,117 72,112 72,102', fill: 'currentColor' }),
-    // Head + Hair + Cyber Visor
     svgEl('circle', { cx: 79, cy: 56, r: 19, fill: '#f1f5f9', stroke: 'currentColor', 'stroke-width': 1.8 }),
     svgEl('path', { d: 'M60 53 C60 33, 98 33, 98 53 C92 46, 66 46, 60 53 Z', fill: '#0f172a' }),
     svgEl('rect', { x: 63, y: 50, width: 32, height: 10, rx: 4, fill: '#06b6d4', stroke: '#020617', 'stroke-width': 1.2 }),
     svgEl('line', { x1: 68, y1: 54, x2: 77, y2: 54, stroke: '#e0f2fe', 'stroke-width': 2, 'stroke-linecap': 'round' }),
     svgEl('line', { x1: 82, y1: 54, x2: 90, y2: 54, stroke: '#e0f2fe', 'stroke-width': 2, 'stroke-linecap': 'round' }),
-    // Left arm reaching to tool
     svgEl('path', { d: 'M56 92 L34 92', stroke: 'currentColor', 'stroke-width': 7, 'stroke-linecap': 'round' }),
     toolScan,
     toolRepair,
@@ -258,21 +267,16 @@ function createServerSvg() {
     'svg',
     { viewBox: '0 0 150 150', className: 'intro-actor__svg', 'aria-hidden': 'true' },
     svgEl('ellipse', { cx: 75, cy: 135, rx: 52, ry: 9, fill: 'rgba(56, 189, 248, 0.18)' }),
-    // Server Rack Tower
     svgEl('rect', { x: 34, y: 20, width: 82, height: 108, rx: 10, fill: '#0c162d', stroke: 'currentColor', 'stroke-width': 2.2 }),
-    // Top Status Light
     svgEl('path', { d: 'M64 20 A11 11 0 0 1 86 20 Z', fill: 'currentColor' }),
-    // 3 Server Blades
     svgEl('rect', { x: 44, y: 34, width: 62, height: 22, rx: 5, fill: '#050b18', stroke: 'rgba(148,163,184,0.32)', 'stroke-width': 1.2 }),
     svgEl('circle', { cx: 54, cy: 45, r: 3.5, fill: 'currentColor' }),
     svgEl('rect', { x: 64, y: 42, width: 32, height: 3, rx: 1, fill: 'rgba(148,163,184,0.45)' }),
     svgEl('rect', { x: 64, y: 47, width: 20, height: 3, rx: 1, fill: 'currentColor', opacity: '0.75' }),
-
     svgEl('rect', { x: 44, y: 63, width: 62, height: 22, rx: 5, fill: '#050b18', stroke: 'rgba(148,163,184,0.32)', 'stroke-width': 1.2 }),
     svgEl('circle', { cx: 54, cy: 74, r: 3.5, fill: 'currentColor' }),
     svgEl('rect', { x: 64, y: 71, width: 32, height: 3, rx: 1, fill: 'rgba(148,163,184,0.45)' }),
     svgEl('rect', { x: 64, y: 76, width: 24, height: 3, rx: 1, fill: 'currentColor', opacity: '0.75' }),
-
     svgEl('rect', { x: 44, y: 92, width: 62, height: 22, rx: 5, fill: '#050b18', stroke: 'rgba(148,163,184,0.32)', 'stroke-width': 1.2 }),
     svgEl('circle', { cx: 54, cy: 103, r: 3.5, fill: 'currentColor' }),
     svgEl('rect', { x: 64, y: 100, width: 32, height: 3, rx: 1, fill: 'rgba(148,163,184,0.45)' }),
@@ -286,10 +290,9 @@ export function createIntroStoryOverlay({ lang = 'ar', onFinish }) {
   const arrowIcon = isAr ? 'arrow-left' : 'arrow-right';
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // 16 seconds total active cinema timeline
-  const T1 = 4000;    // Scene 1: 0s -> 4.0s
-  const T2 = 8200;    // Scene 2: 4.0s -> 8.2s
-  const T3 = 12800;   // Scene 3: 8.2s -> 12.8s
+  const T1 = 4000;
+  const T2 = 8200;
+  const T3 = 12800;
   const TOTAL_MS = 16000;
 
   let animId = null;
@@ -315,7 +318,13 @@ export function createIntroStoryOverlay({ lang = 'ar', onFinish }) {
   const attackerNode = el('div', { className: 'intro-actor intro-actor--attacker' }, createAttackerSvg(), attackerLabelEl);
 
   const firewallLabelEl = el('span', { className: 'intro-actor__label' }, copy.firewallOpen);
-  const firewallNode = el('div', { className: 'intro-actor intro-actor--firewall is-broken' }, createFirewallSvg(), firewallLabelEl);
+  const firewallNode = el(
+    'div',
+    { className: 'intro-actor intro-actor--firewall is-broken' },
+    createFirewallVerticalSvg(),
+    createFirewallHorizontalSvg(),
+    firewallLabelEl
+  );
 
   const defChips = copy.defChips.map((txt) => el('span', { className: 'intro-def-chip' }, txt));
   const defenderArt = createDefenderSvg();
@@ -341,7 +350,7 @@ export function createIntroStoryOverlay({ lang = 'ar', onFinish }) {
 
   const cinemaStage = el('div', { className: 'intro-cinema-stage', dir: 'ltr' }, attackerNode, defenseZone, serverNode);
 
-  // Top Bar & Caption & Final Card
+  // Top Bar, Caption & Final Card
   const stageLabelEl = el('span', {}, copy.stages[0].label);
   const stagePillEl = el(
     'div',
@@ -409,6 +418,13 @@ export function createIntroStoryOverlay({ lang = 'ar', onFinish }) {
     createIcon('x')
   );
 
+  const topbar = el(
+    'div',
+    { className: 'intro-story-topbar' },
+    el('div', { className: 'intro-story-stage-group' }, stagePillEl, el('div', { className: 'intro-story-steps' }, stepDots)),
+    skipBtn
+  );
+
   const finalCtaBtn = el(
     'button',
     { type: 'button', className: 'intro-story-cta', onClick: finish },
@@ -449,15 +465,10 @@ export function createIntroStoryOverlay({ lang = 'ar', onFinish }) {
       dir: isAr ? 'rtl' : 'ltr'
     },
     el('div', { className: 'intro-story-grid-bg', 'aria-hidden': 'true' }),
+    topbar,
     cinemaStage,
-    canvas,
-    el(
-      'div',
-      { className: 'intro-story-topbar' },
-      el('div', { className: 'intro-story-stage-group' }, stagePillEl, el('div', { className: 'intro-story-steps' }, stepDots)),
-      skipBtn
-    ),
     captionWrap,
+    canvas,
     el('div', { className: 'intro-story-card-wrap' }, finalCard),
     el('div', { className: 'intro-story-progress' }, progressFill)
   );
@@ -486,9 +497,10 @@ export function createIntroStoryOverlay({ lang = 'ar', onFinish }) {
   resizeCanvas();
   window.addEventListener('resize', resizeCanvas);
 
-  const getActorCenter = (node) => {
-    const svg = node.querySelector('svg') || node;
-    const r = svg.getBoundingClientRect();
+  const getVisibleSvgCenter = (node) => {
+    const svgs = Array.from(node.querySelectorAll('svg'));
+    const visible = svgs.find((s) => s.getBoundingClientRect().width > 0) || node;
+    const r = visible.getBoundingClientRect();
     return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height };
   };
 
@@ -586,21 +598,22 @@ export function createIntroStoryOverlay({ lang = 'ar', onFinish }) {
 
     ctx.clearRect(0, 0, width, height);
 
-    const atkC = getActorCenter(attackerNode);
-    const fwC = getActorCenter(firewallNode);
-    const defC = getActorCenter(defenderNode);
-    const srvC = getActorCenter(serverNode);
+    const isMobile = width <= 760;
+    const atkC = getVisibleSvgCenter(attackerNode);
+    const fwC = getVisibleSvgCenter(firewallNode);
+    const defC = getVisibleSvgCenter(defenderNode);
+    const srvC = getVisibleSvgCenter(serverNode);
 
-    // Scene 1: Continuous probing beam from Attacker to Firewall breach + orange sparks
+    // Scene 1: Probing laser from Attacker -> Firewall center breach + orange sparks
     if (!reducedMotion && sceneIdx === 0) {
-      const osc = Math.sin(now * 0.0045) * 14;
+      const osc = Math.sin(now * 0.0045) * 12;
       ctx.save();
       ctx.setLineDash([6, 6]);
-      ctx.strokeStyle = 'rgba(245, 158, 11, 0.7)';
+      ctx.strokeStyle = 'rgba(245, 158, 11, 0.72)';
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(atkC.x, atkC.y);
-      ctx.lineTo(fwC.x, fwC.y + osc);
+      ctx.lineTo(isMobile ? fwC.x + osc : fwC.x, isMobile ? fwC.y : fwC.y + osc);
       ctx.stroke();
       ctx.restore();
 
@@ -611,16 +624,16 @@ export function createIntroStoryOverlay({ lang = 'ar', onFinish }) {
       }
     }
 
-    // Scene 3a: Cyan scan beam from Defender Tablet to Firewall crack
+    // Scene 3a: Cyan scan beam from Defender Tablet -> Firewall crack
     if (!reducedMotion && sceneIdx === 2 && lastDefSub === 0) {
       const grad = ctx.createLinearGradient(defC.x, defC.y, fwC.x, fwC.y);
       grad.addColorStop(0, 'rgba(6, 182, 212, 0.55)');
       grad.addColorStop(1, 'rgba(6, 182, 212, 0.12)');
       ctx.fillStyle = grad;
       ctx.beginPath();
-      ctx.moveTo(defC.x - 12, defC.y);
-      ctx.lineTo(fwC.x, fwC.y - 26);
-      ctx.lineTo(fwC.x, fwC.y + 26);
+      ctx.moveTo(defC.x - 10, defC.y);
+      ctx.lineTo(fwC.x - (isMobile ? 22 : 0), fwC.y - (isMobile ? 0 : 24));
+      ctx.lineTo(fwC.x + (isMobile ? 22 : 0), fwC.y + (isMobile ? 0 : 24));
       ctx.closePath();
       ctx.fill();
     }
@@ -635,34 +648,40 @@ export function createIntroStoryOverlay({ lang = 'ar', onFinish }) {
       }
     }
 
-    // Spawn red attacks (Scene 2 + Scene 3) & stolen file cards (Scene 2 + early Scene 3)
+    // Spawn red attacks & stolen file cards
     if (!reducedMotion && elapsed >= T1 && elapsed < T3 - 250) {
       attackTimer += dt;
       if (attackTimer > 0.34) {
         attackTimer = 0;
-        packets.push({ t: 0, speed: 0.8, offset: (Math.random() - 0.5) * 16 });
+        packets.push({ t: 0, speed: 0.8, offset: (Math.random() - 0.5) * 14 });
       }
       if (elapsed < T2 + 1500) {
         leakTimer += dt;
         if (leakTimer > 0.85) {
           leakTimer = 0;
-          leaks.push({ t: 0, speed: 0.48, offset: (Math.random() - 0.5) * 16 });
+          leaks.push({ t: 0, speed: 0.48, offset: (Math.random() - 0.5) * 14 });
         }
       }
     }
 
     const firewallPatched = sceneIdx >= 3 || (sceneIdx === 2 && lastDefSub >= 1);
 
-    // Update & draw incoming attack packets
+    // Compute exact normalized position of firewall along Attacker -> Server path
+    const totalDx = srvC.x - atkC.x;
+    const totalDy = srvC.y - atkC.y;
+    const fwT = isMobile
+      ? Math.max(0.2, Math.min(0.7, (fwC.y - atkC.y) / (totalDy || 1)))
+      : Math.max(0.2, Math.min(0.7, (fwC.x - atkC.x) / (totalDx || 1)));
+
     for (let i = packets.length - 1; i >= 0; i--) {
       const p = packets[i];
       p.t += p.speed * dt;
-      const px = atkC.x + (srvC.x - atkC.x) * p.t;
-      const py = atkC.y + (srvC.y - atkC.y) * p.t + p.offset;
+      const px = atkC.x + totalDx * p.t + (isMobile ? p.offset : 0);
+      const py = atkC.y + totalDy * p.t + (isMobile ? 0 : p.offset);
 
-      if (firewallPatched && p.t >= 0.44) {
-        const hitX = fwC.x;
-        const hitY = fwC.y + p.offset * 0.5;
+      if (firewallPatched && p.t >= fwT - 0.02) {
+        const hitX = fwC.x + (isMobile ? p.offset * 0.5 : 0);
+        const hitY = fwC.y + (isMobile ? 0 : p.offset * 0.5);
         spawnBurst(hitX, hitY, '#10b981', 8);
         spawnBurst(hitX, hitY, '#ef4444', 5);
         floatingTexts.push({ x: hitX, y: hitY - 14, text: copy.blocked, color: '#10b981', alpha: 1 });
@@ -676,9 +695,9 @@ export function createIntroStoryOverlay({ lang = 'ar', onFinish }) {
         continue;
       }
 
-      const tailT = Math.max(0, p.t - 0.08);
-      const tx = atkC.x + (srvC.x - atkC.x) * tailT;
-      const ty = atkC.y + (srvC.y - atkC.y) * tailT + p.offset;
+      const tailT = Math.max(0, p.t - 0.09);
+      const tx = atkC.x + totalDx * tailT + (isMobile ? p.offset : 0);
+      const ty = atkC.y + totalDy * tailT + (isMobile ? 0 : p.offset);
       const grad = ctx.createLinearGradient(tx, ty, px, py);
       grad.addColorStop(0, 'rgba(239, 68, 68, 0)');
       grad.addColorStop(1, '#ef4444');
@@ -695,14 +714,13 @@ export function createIntroStoryOverlay({ lang = 'ar', onFinish }) {
       ctx.fill();
     }
 
-    // Update & draw stolen file/key cards flowing Server -> Attacker
     for (let i = leaks.length - 1; i >= 0; i--) {
       const lk = leaks[i];
       lk.t += lk.speed * dt;
-      const lx = srvC.x + (atkC.x - srvC.x) * lk.t;
-      const ly = srvC.y + (atkC.y - srvC.y) * lk.t + lk.offset;
+      const lx = srvC.x - totalDx * lk.t + (isMobile ? lk.offset : 0);
+      const ly = srvC.y - totalDy * lk.t + (isMobile ? 0 : lk.offset);
 
-      if (firewallPatched && lk.t >= 0.48) {
+      if (firewallPatched && lk.t >= 1 - fwT) {
         spawnBurst(fwC.x, fwC.y, '#10b981', 6);
         leaks.splice(i, 1);
         continue;
@@ -727,7 +745,6 @@ export function createIntroStoryOverlay({ lang = 'ar', onFinish }) {
       ctx.restore();
     }
 
-    // Sparks & Floating "BLOCKED" text
     for (let i = sparks.length - 1; i >= 0; i--) {
       const s = sparks[i];
       s.x += s.vx * dt;
