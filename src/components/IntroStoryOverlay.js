@@ -1,4 +1,4 @@
-import { el } from '../core/dom.js';
+import { el, svgEl } from '../core/dom.js';
 import { createIcon, refreshIcons } from '../core/icons.js';
 
 export const INTRO_STORY_SESSION_KEY = 'cyber_lab_intro_story_seen_v1';
@@ -32,89 +32,84 @@ function drawRoundedRect(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
-function easeOutCubic(t) {
-  const c = Math.max(0, Math.min(1, t));
-  return 1 - Math.pow(1 - c, 3);
-}
-
 const STORY_COPY = {
   ar: {
     skip: 'تخطي المشهد',
     replay: 'إعادة المشهد',
-    attacker: 'المهاجم',
-    server: 'خادم البيانات',
-    firewall: 'جدار الحماية',
-    breach: 'ثغرة مفتوحة!',
-    patched: 'تم الإصلاح والقفل ✓',
-    defenderScan: 'خبير الأمن يفحص الثغرة',
-    defenderPatch: 'يرقّع الجدار ويُغلق الفتحة',
-    defenderShield: 'خبير الأمن يدافع بالدرع ✓',
-    blocked: 'تم الصد!',
-    stolenTag: 'بيانات مسروقة',
+    attacker: 'المهاجم (ثغرات وهجمات)',
+    firewallOpen: 'جدار حماية به ثغرة 🔓',
+    firewallSafe: 'جدار حماية مُغلق 🔒',
+    defenderScan: 'خبير الأمن يفحص',
+    defenderPatch: 'يُصلح الثغرة بإيده',
+    defenderShield: 'يدافع بالدرع الواقي ✓',
+    server: 'خادم وبيانات المستخدمين',
+    dataPills: ['🔑 كلمات سر', '📄 ملفات مهمة'],
+    defChips: ['1. كشف', '2. إصلاح', '3. صدّ'],
+    blocked: 'تم الصد! ✓',
     stages: [
       {
-        label: '01 / 04 · ثغرة في الجدار',
+        label: '01 / 04 · ثغرة منسية',
         accent: '#f59e0b',
-        title: '1. ثغرة مفتوحة في خط الحماية!',
-        sub: 'الخادم يحفظ بيانات ومفاتيح مهمة، لكن خطأ بسيطًا ترك فتحة في جدار الحماية رصدها المهاجم فورًا.'
+        title: '1. أي نظام فيه فتحة صغيرة.. بيكون مكشوف!',
+        sub: 'الخادم يحفظ بياناتك المهمة، لكن وجود ثغرة منسية في جدار الحماية يخلي المهاجم يرصدها فورًا.'
       },
       {
-        label: '02 / 04 · اختراق وسحب بيانات',
+        label: '02 / 04 · محاولة سرقة البيانات',
         accent: '#ef4444',
-        title: '2. المهاجم يتسلل ويسحب البيانات!',
-        sub: 'تمر الهجمات من الفتحة المكسورة مباشرة للخادم لتخريبه وسحب ملفات وكلمات مرور المستخدمين.'
+        title: '2. من غير حماية: المهاجم يدخل ويسحب البيانات!',
+        sub: 'تمر الأكواد الخبيثة عبر الثغرة المفتوحة لتعطيل الخادم وسحب كلمات المرور والملفات السرية.'
       },
       {
-        label: '03 / 04 · تدخل خبير الأمن',
+        label: '03 / 04 · دور الأمن السيبراني',
         accent: '#06b6d4',
-        title: '3. خبير الأمن يتدخّل: يفحص، يُصلح، ويصدّ!',
-        sub: 'يظهر مختص الأمن السيبراني ليكتشف الفتحة ويُصلح الجدار ويقف بدرعه لصدّ كل الهجمات.'
+        title: '3. هنا دور الأمن السيبراني: كشف، إصلاح، وحماية!',
+        sub: 'خبير الأمن السيبراني يكتشف الثغرة، يصلح الكود ويقفل البوابة، ويرفع الدرع لصدّ كل الهجمات.'
       },
       {
-        label: '04 / 04 · نظام آمن بالكامل',
+        label: '04 / 04 · نظام محمي 100%',
         accent: '#10b981',
         title: '',
         sub: ''
       }
     ],
-    finalBadge: 'CYBER LAB · أنت خط الدفاع الأول',
+    finalBadge: 'CYBER LAB · افهمها وطبّقها بنفسك',
     finalTitle: 'كل ثغرة ليها حل.. وكل هجوم ليه درع!',
     finalDesc:
-      'في CYBER LAB هتتعلّم بإيدك خطوة بخطوة من مستوى الصفر إزاي تكون أنت خبير الأمن السيبراني ده: تكتشف الثغرات، تصلّحها، وتبني خط الدفاع في بيئة آمنة 100%.',
-    finalPills: ['تأسيس من الصفر', 'طرفية آمنة ومختبرات', 'تحديات CTF وشهادة'],
+      'الأمن السيبراني هو اللي بيحمي عالمنا الرقمي — وفي CYBER LAB هتتعلم خطوة بخطوة من الصفر إزاي تكتشف الثغرات، تصلّحها، وتصدّ الهجمات بإيدك في بيئة آمنة 100%.',
+    finalPills: ['🔍 تكتشف الثغرات', '🛠️ تصلّح وتأمّن الأنظمة', '🛡️ تصدّ الهجمات عمليًا'],
     finalCta: 'ادخل إلى المختبر الآن'
   },
   en: {
     skip: 'Skip Intro',
     replay: 'Replay',
-    attacker: 'ATTACKER',
-    server: 'DATA SERVER',
-    firewall: 'FIREWALL',
-    breach: 'OPEN BREACH!',
-    patched: 'PATCHED & LOCKED ✓',
-    defenderScan: 'DEFENDER SCANS BREACH',
-    defenderPatch: 'REPAIRING FIREWALL...',
-    defenderShield: 'CYBER DEFENDER SHIELD ✓',
-    blocked: 'BLOCKED!',
-    stolenTag: 'LEAKED DATA',
+    attacker: 'Attacker',
+    firewallOpen: 'Firewall Breach 🔓',
+    firewallSafe: 'Firewall Sealed 🔒',
+    defenderScan: 'Scanning Breach',
+    defenderPatch: 'Patching Code & Wall',
+    defenderShield: 'Shielding System ✓',
+    server: 'User Data Server',
+    dataPills: ['🔑 Passwords', '📄 User Files'],
+    defChips: ['1. Detect', '2. Patch', '3. Block'],
+    blocked: 'BLOCKED! ✓',
     stages: [
       {
-        label: '01 / 04 · Open Breach',
+        label: '01 / 04 · Open Vulnerability',
         accent: '#f59e0b',
-        title: '1. An Unpatched Gap in the Firewall!',
-        sub: 'The server stores vital files and keys, while a weak gap in the firewall is spotted by an attacker.'
+        title: '1. One Small Gap Leaves Data Exposed!',
+        sub: 'The server stores vital user data, while a forgotten gap in the firewall is quickly spotted by an attacker.'
       },
       {
-        label: '02 / 04 · Intrusion & Theft',
+        label: '02 / 04 · Data Exfiltration',
         accent: '#ef4444',
-        title: '2. Attacker Breaches & Pulls Out Data!',
-        sub: 'Malicious traffic slips straight through the crack toward the server, attempting to steal sensitive files.'
+        title: '2. Without Defense: Attacker Slips In & Steals Data!',
+        sub: 'Malicious payloads race through the open breach to disrupt the server and pull out passwords and files.'
       },
       {
-        label: '03 / 04 · Defender Intervenes',
+        label: '03 / 04 · What Cybersecurity Does',
         accent: '#06b6d4',
-        title: '3. Cyber Defender Arrives: Scans, Patches & Blocks!',
-        sub: 'The security specialist inspects the crack, welds the firewall shut, and blocks every incoming attack.'
+        title: '3. Cybersecurity in Action: Detect, Patch & Defend!',
+        sub: 'A security specialist spots the crack, patches the wall shut, and raises a shield to block incoming attacks.'
       },
       {
         label: '04 / 04 · System Secured',
@@ -123,14 +118,167 @@ const STORY_COPY = {
         sub: ''
       }
     ],
-    finalBadge: 'CYBER LAB · You Are the First Line of Defense',
+    finalBadge: 'CYBER LAB · Learn & Defend Hands-On',
     finalTitle: 'Every vulnerability has a fix.. every attack has a shield!',
     finalDesc:
-      "In CYBER LAB, you'll learn step-by-step from zero how to become that cyber defender: spot breaches early, patch systems, and stop attacks in a 100% safe sandbox.",
-    finalPills: ['Zero-to-Basics', 'Safe Terminal Labs', 'Mini CTFs & Certificate'],
+      "Cybersecurity protects our digital world—and in CYBER LAB, you'll learn step-by-step from zero how to find breaches, patch systems, and block attacks in a 100% safe sandbox.",
+    finalPills: ['🔍 Detect Breaches', '🛠️ Patch Systems', '🛡️ Block Attacks'],
     finalCta: 'Enter the Lab Now'
   }
 };
+
+function createAttackerSvg() {
+  return svgEl(
+    'svg',
+    { viewBox: '0 0 150 150', className: 'intro-actor__svg', 'aria-hidden': 'true' },
+    svgEl(
+      'defs',
+      {},
+      svgEl(
+        'linearGradient',
+        { id: 'atkHood', x1: '0%', y1: '0%', x2: '0%', y2: '100%' },
+        svgEl('stop', { offset: '0%', 'stop-color': '#2a1529' }),
+        svgEl('stop', { offset: '100%', 'stop-color': '#110b19' })
+      )
+    ),
+    svgEl('ellipse', { cx: 75, cy: 132, rx: 52, ry: 10, fill: 'rgba(239, 68, 68, 0.22)' }),
+    // Dual dark monitors behind laptop
+    svgEl('rect', { x: 18, y: 38, width: 42, height: 30, rx: 4, fill: '#080c17', stroke: 'rgba(239,68,68,0.45)', 'stroke-width': 1.5 }),
+    svgEl('rect', { x: 90, y: 38, width: 42, height: 30, rx: 4, fill: '#080c17', stroke: 'rgba(239,68,68,0.45)', 'stroke-width': 1.5 }),
+    svgEl('line', { x1: 24, y1: 48, x2: 52, y2: 48, stroke: '#ef4444', 'stroke-width': 2 }),
+    svgEl('line', { x1: 24, y1: 55, x2: 44, y2: 55, stroke: '#f59e0b', 'stroke-width': 2 }),
+    svgEl('line', { x1: 96, y1: 48, x2: 124, y2: 48, stroke: '#ef4444', 'stroke-width': 2 }),
+    svgEl('line', { x1: 96, y1: 55, x2: 116, y2: 55, stroke: '#ef4444', 'stroke-width': 2 }),
+    // Hooded shoulders
+    svgEl('path', { d: 'M34 114 C36 74, 114 74, 116 114 Z', fill: 'url(#atkHood)', stroke: '#ef4444', 'stroke-width': 2 }),
+    // Hood head
+    svgEl('path', { d: 'M52 72 C50 38, 100 38, 98 72 C98 84, 52 84, 52 72 Z', fill: 'url(#atkHood)', stroke: '#ef4444', 'stroke-width': 2 }),
+    svgEl('ellipse', { cx: 75, cy: 62, rx: 16, ry: 15, fill: '#05040a' }),
+    // Glowing red eyes
+    svgEl('rect', { x: 65, y: 58, width: 7, height: 3.5, rx: 1.5, fill: '#ff4d6d' }),
+    svgEl('rect', { x: 78, y: 58, width: 7, height: 3.5, rx: 1.5, fill: '#ff4d6d' }),
+    // Red Laptop
+    svgEl('rect', { x: 40, y: 94, width: 70, height: 32, rx: 5, fill: '#0f172a', stroke: '#ef4444', 'stroke-width': 2 }),
+    svgEl('rect', { x: 48, y: 101, width: 32, height: 3, rx: 1, fill: '#ef4444' }),
+    svgEl('rect', { x: 48, y: 108, width: 48, height: 3, rx: 1, fill: '#fca5a5', opacity: '0.7' }),
+    svgEl('rect', { x: 48, y: 115, width: 24, height: 3, rx: 1, fill: '#f59e0b' }),
+    svgEl('path', { d: 'M30 128 H120 L114 134 H36 Z', fill: '#1e293b', stroke: '#ef4444', 'stroke-width': 1.4 })
+  );
+}
+
+function createFirewallSvg() {
+  return svgEl(
+    'svg',
+    { viewBox: '0 0 108 176', className: 'intro-actor__svg', 'aria-hidden': 'true' },
+    // Top & Bottom Solid Armored Plates
+    svgEl('rect', { x: 40, y: 8, width: 28, height: 28, rx: 5, fill: '#0f1d38', stroke: 'currentColor', 'stroke-width': 2 }),
+    svgEl('rect', { x: 40, y: 40, width: 28, height: 28, rx: 5, fill: '#0f1d38', stroke: 'currentColor', 'stroke-width': 2 }),
+    // Center Repairable Plate (cracked/tilted initially, snaps shut when patched!)
+    svgEl(
+      'g',
+      { className: 'intro-firewall-crack' },
+      svgEl('rect', { x: 40, y: 74, width: 28, height: 28, rx: 5, fill: '#172544', stroke: 'currentColor', 'stroke-width': 2.2 }),
+      svgEl('line', { x1: 47, y1: 88, x2: 61, y2: 88, stroke: 'currentColor', 'stroke-width': 2.2, 'stroke-linecap': 'round' })
+    ),
+    svgEl('rect', { x: 40, y: 108, width: 28, height: 28, rx: 5, fill: '#0f1d38', stroke: 'currentColor', 'stroke-width': 2 }),
+    svgEl('rect', { x: 40, y: 140, width: 28, height: 28, rx: 5, fill: '#0f1d38', stroke: 'currentColor', 'stroke-width': 2 }),
+    // Inner glowing core lines
+    svgEl('line', { x1: 54, y1: 14, x2: 54, y2: 30, stroke: 'currentColor', 'stroke-width': 2, opacity: '0.6' }),
+    svgEl('line', { x1: 54, y1: 46, x2: 54, y2: 62, stroke: 'currentColor', 'stroke-width': 2, opacity: '0.6' }),
+    svgEl('line', { x1: 54, y1: 114, x2: 54, y2: 130, stroke: 'currentColor', 'stroke-width': 2, opacity: '0.6' }),
+    svgEl('line', { x1: 54, y1: 146, x2: 54, y2: 162, stroke: 'currentColor', 'stroke-width': 2, opacity: '0.6' })
+  );
+}
+
+function createDefenderSvg() {
+  const toolScan = svgEl(
+    'g',
+    { className: 'intro-def-prop intro-def-prop--scan' },
+    svgEl('rect', { x: 18, y: 80, width: 24, height: 18, rx: 3, fill: '#09162e', stroke: '#06b6d4', 'stroke-width': 2 }),
+    svgEl('line', { x1: 23, y1: 86, x2: 37, y2: 86, stroke: '#38bdf8', 'stroke-width': 2 }),
+    svgEl('line', { x1: 23, y1: 91, x2: 32, y2: 91, stroke: '#10b981', 'stroke-width': 2 })
+  );
+
+  const toolRepair = svgEl(
+    'g',
+    { className: 'intro-def-prop intro-def-prop--repair', hidden: true },
+    svgEl('line', { x1: 44, y1: 92, x2: 12, y2: 78, stroke: '#10b981', 'stroke-width': 4, 'stroke-linecap': 'round' }),
+    svgEl('circle', { cx: 12, cy: 78, r: 6, fill: '#06b6d4', stroke: '#ffffff', 'stroke-width': 1.5 })
+  );
+
+  const toolShield = svgEl(
+    'g',
+    { className: 'intro-def-prop intro-def-prop--shield', hidden: true },
+    svgEl('path', {
+      d: 'M24 54 L42 64 V88 C42 103 33 113 24 118 C15 113 6 103 6 88 V64 Z',
+      fill: 'rgba(16, 185, 129, 0.28)',
+      stroke: '#10b981',
+      'stroke-width': 2.8
+    }),
+    svgEl('path', { d: 'M17 85 L22 90 L32 78', fill: 'none', stroke: '#6ee7b7', 'stroke-width': 2.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' })
+  );
+
+  const svg = svgEl(
+    'svg',
+    { viewBox: '0 0 150 162', className: 'intro-actor__svg', 'aria-hidden': 'true' },
+    svgEl(
+      'defs',
+      {},
+      svgEl(
+        'linearGradient',
+        { id: 'defSuit', x1: '0%', y1: '0%', x2: '100%', y2: '100%' },
+        svgEl('stop', { offset: '0%', 'stop-color': '#102e54' }),
+        svgEl('stop', { offset: '100%', 'stop-color': '#091830' })
+      )
+    ),
+    svgEl('ellipse', { cx: 78, cy: 146, rx: 46, ry: 9, fill: 'rgba(16, 185, 129, 0.22)' }),
+    // Cyber Defense Suit Torso
+    svgEl('path', { d: 'M46 138 C46 76, 112 76, 112 138 Z', fill: 'url(#defSuit)', stroke: 'currentColor', 'stroke-width': 2.2 }),
+    // Glowing Suit Accent Stripes
+    svgEl('path', { d: 'M66 84 L79 108 L92 84', fill: 'none', stroke: 'currentColor', 'stroke-width': 2 }),
+    svgEl('polygon', { points: '79,98 86,102 86,112 79,117 72,112 72,102', fill: 'currentColor' }),
+    // Head + Hair + Cyber Visor
+    svgEl('circle', { cx: 79, cy: 56, r: 19, fill: '#f1f5f9', stroke: 'currentColor', 'stroke-width': 1.8 }),
+    svgEl('path', { d: 'M60 53 C60 33, 98 33, 98 53 C92 46, 66 46, 60 53 Z', fill: '#0f172a' }),
+    svgEl('rect', { x: 63, y: 50, width: 32, height: 10, rx: 4, fill: '#06b6d4', stroke: '#020617', 'stroke-width': 1.2 }),
+    svgEl('line', { x1: 68, y1: 54, x2: 77, y2: 54, stroke: '#e0f2fe', 'stroke-width': 2, 'stroke-linecap': 'round' }),
+    svgEl('line', { x1: 82, y1: 54, x2: 90, y2: 54, stroke: '#e0f2fe', 'stroke-width': 2, 'stroke-linecap': 'round' }),
+    // Left arm reaching to tool
+    svgEl('path', { d: 'M56 92 L34 92', stroke: 'currentColor', 'stroke-width': 7, 'stroke-linecap': 'round' }),
+    toolScan,
+    toolRepair,
+    toolShield
+  );
+
+  return { svg, toolScan, toolRepair, toolShield };
+}
+
+function createServerSvg() {
+  return svgEl(
+    'svg',
+    { viewBox: '0 0 150 150', className: 'intro-actor__svg', 'aria-hidden': 'true' },
+    svgEl('ellipse', { cx: 75, cy: 135, rx: 52, ry: 9, fill: 'rgba(56, 189, 248, 0.18)' }),
+    // Server Rack Tower
+    svgEl('rect', { x: 34, y: 20, width: 82, height: 108, rx: 10, fill: '#0c162d', stroke: 'currentColor', 'stroke-width': 2.2 }),
+    // Top Status Light
+    svgEl('path', { d: 'M64 20 A11 11 0 0 1 86 20 Z', fill: 'currentColor' }),
+    // 3 Server Blades
+    svgEl('rect', { x: 44, y: 34, width: 62, height: 22, rx: 5, fill: '#050b18', stroke: 'rgba(148,163,184,0.32)', 'stroke-width': 1.2 }),
+    svgEl('circle', { cx: 54, cy: 45, r: 3.5, fill: 'currentColor' }),
+    svgEl('rect', { x: 64, y: 42, width: 32, height: 3, rx: 1, fill: 'rgba(148,163,184,0.45)' }),
+    svgEl('rect', { x: 64, y: 47, width: 20, height: 3, rx: 1, fill: 'currentColor', opacity: '0.75' }),
+
+    svgEl('rect', { x: 44, y: 63, width: 62, height: 22, rx: 5, fill: '#050b18', stroke: 'rgba(148,163,184,0.32)', 'stroke-width': 1.2 }),
+    svgEl('circle', { cx: 54, cy: 74, r: 3.5, fill: 'currentColor' }),
+    svgEl('rect', { x: 64, y: 71, width: 32, height: 3, rx: 1, fill: 'rgba(148,163,184,0.45)' }),
+    svgEl('rect', { x: 64, y: 76, width: 24, height: 3, rx: 1, fill: 'currentColor', opacity: '0.75' }),
+
+    svgEl('rect', { x: 44, y: 92, width: 62, height: 22, rx: 5, fill: '#050b18', stroke: 'rgba(148,163,184,0.32)', 'stroke-width': 1.2 }),
+    svgEl('circle', { cx: 54, cy: 103, r: 3.5, fill: 'currentColor' }),
+    svgEl('rect', { x: 64, y: 100, width: 32, height: 3, rx: 1, fill: 'rgba(148,163,184,0.45)' }),
+    svgEl('rect', { x: 64, y: 105, width: 16, height: 3, rx: 1, fill: 'currentColor', opacity: '0.75' })
+  );
+}
 
 export function createIntroStoryOverlay({ lang = 'ar', onFinish }) {
   const isAr = lang === 'ar';
@@ -138,20 +286,21 @@ export function createIntroStoryOverlay({ lang = 'ar', onFinish }) {
   const arrowIcon = isAr ? 'arrow-left' : 'arrow-right';
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // 15.6 seconds active cinema timeline
-  const T1 = 3500;    // Scene 1: 0s -> 3.5s
-  const T2 = 7500;    // Scene 2: 3.5s -> 7.5s
-  const T3 = 12200;   // Scene 3: 7.5s -> 12.2s
-  const TOTAL_MS = 15600;
+  // 16 seconds total active cinema timeline
+  const T1 = 4000;    // Scene 1: 0s -> 4.0s
+  const T2 = 8200;    // Scene 2: 4.0s -> 8.2s
+  const T3 = 12800;   // Scene 3: 8.2s -> 12.8s
+  const TOTAL_MS = 16000;
 
   let animId = null;
   let closed = false;
   let lastSceneIdx = -1;
+  let lastDefSub = -1;
   let startTime = performance.now();
   let lastFrameTime = startTime;
-  let attackSpawnTimer = 0;
-  let leakSpawnTimer = 0;
-  let sparkSpawnTimer = 0;
+  let attackTimer = 0;
+  let leakTimer = 0;
+  let sparkTimer = 0;
 
   const packets = [];
   const leaks = [];
@@ -161,6 +310,38 @@ export function createIntroStoryOverlay({ lang = 'ar', onFinish }) {
   const canvas = el('canvas', { className: 'intro-story-canvas', 'aria-hidden': 'true' });
   const ctx = canvas.getContext('2d');
 
+  // Illustrated Stage Actors
+  const attackerLabelEl = el('span', { className: 'intro-actor__label' }, copy.attacker);
+  const attackerNode = el('div', { className: 'intro-actor intro-actor--attacker' }, createAttackerSvg(), attackerLabelEl);
+
+  const firewallLabelEl = el('span', { className: 'intro-actor__label' }, copy.firewallOpen);
+  const firewallNode = el('div', { className: 'intro-actor intro-actor--firewall is-broken' }, createFirewallSvg(), firewallLabelEl);
+
+  const defChips = copy.defChips.map((txt) => el('span', { className: 'intro-def-chip' }, txt));
+  const defenderArt = createDefenderSvg();
+  const defenderLabelEl = el('span', { className: 'intro-actor__label' }, copy.defenderScan);
+  const defenderNode = el(
+    'div',
+    { className: 'intro-actor intro-actor--defender' },
+    el('div', { className: 'intro-defender-steps', dir: isAr ? 'rtl' : 'ltr' }, defChips),
+    defenderArt.svg,
+    defenderLabelEl
+  );
+
+  const defenseZone = el('div', { className: 'intro-defense-zone' }, firewallNode, defenderNode);
+
+  const serverLabelEl = el('span', { className: 'intro-actor__label' }, copy.server);
+  const serverNode = el(
+    'div',
+    { className: 'intro-actor intro-actor--server' },
+    createServerSvg(),
+    serverLabelEl,
+    el('div', { className: 'intro-server-data-pills', dir: isAr ? 'rtl' : 'ltr' }, copy.dataPills.map((d) => el('span', { className: 'intro-data-pill' }, d)))
+  );
+
+  const cinemaStage = el('div', { className: 'intro-cinema-stage', dir: 'ltr' }, attackerNode, defenseZone, serverNode);
+
+  // Top Bar & Caption & Final Card
   const stageLabelEl = el('span', {}, copy.stages[0].label);
   const stagePillEl = el(
     'div',
@@ -208,7 +389,15 @@ export function createIntroStoryOverlay({ lang = 'ar', onFinish }) {
     sparks.length = 0;
     floatingTexts.length = 0;
     lastSceneIdx = -1;
+    lastDefSub = -1;
+    cinemaStage.classList.remove('intro-cinema-stage--dim');
     finalCard.classList.remove('intro-story-card--show');
+    attackerNode.classList.remove('is-attacking', 'is-defeated');
+    firewallNode.classList.add('is-broken');
+    firewallNode.classList.remove('is-patched');
+    firewallLabelEl.textContent = copy.firewallOpen;
+    defenderNode.classList.remove('is-visible', 'is-shielding');
+    serverNode.classList.remove('is-under-attack', 'is-secured');
     startTime = performance.now();
     lastFrameTime = startTime;
   };
@@ -259,6 +448,8 @@ export function createIntroStoryOverlay({ lang = 'ar', onFinish }) {
       'aria-label': copy.finalTitle,
       dir: isAr ? 'rtl' : 'ltr'
     },
+    el('div', { className: 'intro-story-grid-bg', 'aria-hidden': 'true' }),
+    cinemaStage,
     canvas,
     el(
       'div',
@@ -295,414 +486,47 @@ export function createIntroStoryOverlay({ lang = 'ar', onFinish }) {
   resizeCanvas();
   window.addEventListener('resize', resizeCanvas);
 
+  const getActorCenter = (node) => {
+    const svg = node.querySelector('svg') || node;
+    const r = svg.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height };
+  };
+
   const spawnBurst = (x, y, color, count = 10) => {
     for (let i = 0; i < count; i++) {
       const a = Math.random() * Math.PI * 2;
-      const spd = 40 + Math.random() * 115;
-      sparks.push({
-        x,
-        y,
-        vx: Math.cos(a) * spd,
-        vy: Math.sin(a) * spd,
-        alpha: 1,
-        r: 1.8 + Math.random() * 2.2,
-        color
-      });
+      const spd = 40 + Math.random() * 120;
+      sparks.push({ x, y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, alpha: 1, r: 2 + Math.random() * 2, color });
     }
   };
 
-  const drawTag = (x, y, text, color, bgAlpha = 0.9) => {
-    ctx.save();
-    ctx.font = '700 11.5px "Cairo", "IBM Plex Sans Arabic", sans-serif';
-    const tw = ctx.measureText(text).width;
-    const bw = tw + 18;
-    const bh = 23;
-    const bx = Math.max(8, Math.min(width - bw - 8, x - bw / 2));
-    const by = Math.max(54, Math.min(height - 96, y - bh / 2));
+  const setDefenderPhase = (subPhase) => {
+    if (subPhase === lastDefSub) return;
+    lastDefSub = subPhase;
 
-    ctx.fillStyle = `rgba(5, 10, 22, ${bgAlpha})`;
-    ctx.strokeStyle = color;
-    ctx.lineWidth = 1.25;
-    drawRoundedRect(ctx, bx, by, bw, bh, 7);
-    ctx.fill();
-    ctx.stroke();
+    defenderArt.toolScan.hidden = subPhase !== 0;
+    defenderArt.toolRepair.hidden = subPhase !== 1;
+    defenderArt.toolShield.hidden = subPhase !== 2;
 
-    ctx.fillStyle = color;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(text, bx + bw / 2, by + bh / 2 + 1);
-    ctx.restore();
-  };
+    defChips.forEach((chip, i) => {
+      chip.classList.toggle('intro-def-chip--active', i === subPhase);
+      chip.classList.toggle('intro-def-chip--done', i < subPhase);
+    });
 
-  const drawAttacker = (x, y, sc, now, alpha = 1) => {
-    if (alpha <= 0.02) return;
-    ctx.save();
-    ctx.globalAlpha = alpha;
-    ctx.translate(x, y);
-    ctx.scale(sc, sc);
-
-    // Ambient red aura
-    const glow = ctx.createRadialGradient(0, 0, 8, 0, 0, 62);
-    glow.addColorStop(0, 'rgba(239, 68, 68, 0.28)');
-    glow.addColorStop(1, 'rgba(5, 8, 17, 0)');
-    ctx.fillStyle = glow;
-    ctx.beginPath();
-    ctx.arc(0, 0, 62, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Hooded Torso
-    ctx.fillStyle = '#181326';
-    ctx.strokeStyle = '#ef4444';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(-26, 34);
-    ctx.quadraticCurveTo(-24, 2, 0, 2);
-    ctx.quadraticCurveTo(24, 2, 26, 34);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    // Hood & Shadowed Face
-    ctx.fillStyle = '#141020';
-    ctx.beginPath();
-    ctx.arc(0, -14, 18, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-
-    ctx.fillStyle = '#07060d';
-    ctx.beginPath();
-    ctx.arc(0, -12, 12, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Glowing Crimson Visor Eyes
-    const eyePulse = 0.7 + 0.3 * Math.sin(now * 0.01);
-    ctx.fillStyle = `rgba(255, 77, 109, ${eyePulse})`;
-    ctx.fillRect(-7, -14, 5, 3);
-    ctx.fillRect(2, -14, 5, 3);
-
-    // Hacker Red Laptop
-    ctx.fillStyle = '#0f172a';
-    ctx.strokeStyle = '#ef4444';
-    ctx.lineWidth = 1.7;
-    drawRoundedRect(ctx, -20, 14, 40, 22, 4);
-    ctx.fill();
-    ctx.stroke();
-
-    // Code lines on laptop screen
-    ctx.fillStyle = 'rgba(239, 68, 68, 0.7)';
-    ctx.fillRect(-13, 19, 18, 2.5);
-    ctx.fillRect(-13, 24, 24, 2.5);
-    ctx.fillRect(-13, 29, 14, 2.5);
-
-    ctx.restore();
-    if (alpha > 0.45) {
-      drawTag(x, y + 48 * sc, copy.attacker, '#ef4444');
-    }
-  };
-
-  const drawServer = (x, y, sc, now, state, shakeX, shakeY) => {
-    const sx = x + shakeX;
-    const sy = y + shakeY;
-    const color =
-      state === 'secured'
-        ? '#10b981'
-        : state === 'alert'
-          ? '#ef4444'
-          : state === 'repair'
-            ? '#06b6d4'
-            : '#f59e0b';
-
-    ctx.save();
-    ctx.translate(sx, sy);
-    ctx.scale(sc, sc);
-
-    const glow = ctx.createRadialGradient(0, 0, 12, 0, 0, 74);
-    glow.addColorStop(0, state === 'alert' ? 'rgba(239, 68, 68, 0.32)' : state === 'secured' ? 'rgba(16, 185, 129, 0.26)' : 'rgba(245, 158, 11, 0.22)');
-    glow.addColorStop(1, 'rgba(5, 8, 17, 0)');
-    ctx.fillStyle = glow;
-    ctx.beginPath();
-    ctx.arc(0, 0, 74, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Server Cabinet
-    ctx.fillStyle = '#0c162d';
-    ctx.strokeStyle = color;
-    ctx.lineWidth = 2.2;
-    drawRoundedRect(ctx, -34, -40, 68, 80, 9);
-    ctx.fill();
-    ctx.stroke();
-
-    // Top Beacon / Status Dome
-    const sirenAlpha = state === 'alert' ? 0.55 + 0.45 * Math.sin(now * 0.02) : 0.85;
-    ctx.fillStyle = color;
-    ctx.globalAlpha = sirenAlpha;
-    ctx.beginPath();
-    ctx.arc(0, -45, 5.5, Math.PI, Math.PI * 2);
-    ctx.fill();
-    ctx.globalAlpha = 1;
-
-    // 3 Server Blades + Mini Data File Icons Inside
-    for (let i = -1; i <= 1; i++) {
-      const by = i * 22 + 2;
-      ctx.fillStyle = '#050b18';
-      ctx.strokeStyle = 'rgba(148, 163, 184, 0.28)';
-      ctx.lineWidth = 1;
-      drawRoundedRect(ctx, -26, by - 8, 52, 16, 4);
-      ctx.fill();
-      ctx.stroke();
-
-      // Blinking LED
-      const ledOn = 0.5 + 0.5 * Math.sin(now * 0.01 + i * 2);
-      ctx.fillStyle = color;
-      ctx.globalAlpha = ledOn;
-      ctx.beginPath();
-      ctx.arc(-18, by, 2.8, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.globalAlpha = 1;
-
-      // Mini file/data bars
-      ctx.fillStyle = 'rgba(148, 163, 184, 0.35)';
-      ctx.fillRect(-10, by - 2.5, 28, 2.2);
-      ctx.fillStyle = color;
-      ctx.globalAlpha = 0.65;
-      ctx.fillRect(-10, by + 1.5, 16, 2.2);
-      ctx.globalAlpha = 1;
-    }
-
-    // Padlock badge on corner of Server (open in Scene 1-2, locked emerald in Scene 3c-4)
-    const isLocked = state === 'secured';
-    ctx.fillStyle = '#050b18';
-    ctx.strokeStyle = color;
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.arc(28, -34, 11, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-
-    ctx.strokeStyle = color;
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    if (isLocked) {
-      ctx.arc(28, -36.5, 3.5, Math.PI, Math.PI * 2);
+    if (subPhase === 0) {
+      defenderLabelEl.textContent = copy.defenderScan;
+      defenderNode.classList.remove('is-shielding');
+    } else if (subPhase === 1) {
+      defenderLabelEl.textContent = copy.defenderPatch;
+      firewallNode.classList.remove('is-broken');
+      firewallNode.classList.add('is-patched');
+      firewallLabelEl.textContent = copy.firewallSafe;
+      serverNode.classList.remove('is-under-attack');
     } else {
-      ctx.arc(29.5, -38.5, 3.5, Math.PI, Math.PI * 1.85);
+      defenderLabelEl.textContent = copy.defenderShield;
+      defenderNode.classList.add('is-shielding');
+      serverNode.classList.add('is-secured');
     }
-    ctx.stroke();
-    ctx.fillStyle = color;
-    ctx.fillRect(23.5, -35.5, 9, 6.5);
-
-    ctx.restore();
-    drawTag(sx, sy + 54 * sc, copy.server, color);
-  };
-
-  const drawFirewall = (fx, fy, isVerticalStage, sc, now, crackRatio, isAlert) => {
-    // crackRatio = 1 (wide open crack) -> 0 (completely welded/sealed emerald shield)
-    const totalLen = (isVerticalStage ? 180 : 176) * sc;
-    const halfLen = totalLen / 2;
-    const gapGap = 44 * sc * crackRatio;
-    const wallColor = crackRatio < 0.15 ? '#10b981' : isAlert ? '#ef4444' : '#64748b';
-
-    ctx.save();
-    if (isVerticalStage) {
-      // Horizontal wall on mobile
-      const segW = (totalLen - gapGap) / 2;
-      ctx.lineWidth = 6 * sc;
-      ctx.lineCap = 'round';
-      ctx.strokeStyle = wallColor;
-
-      // Left & Right armored segments
-      ctx.beginPath();
-      ctx.moveTo(fx - halfLen, fy);
-      ctx.lineTo(fx - halfLen + segW, fy);
-      ctx.moveTo(fx + halfLen - segW, fy);
-      ctx.lineTo(fx + halfLen, fy);
-      ctx.stroke();
-
-      if (crackRatio > 0.05) {
-        const pulse = 0.55 + 0.45 * Math.sin(now * 0.012);
-        ctx.fillStyle = isAlert ? '#ef4444' : '#f59e0b';
-        ctx.globalAlpha = pulse;
-        ctx.beginPath();
-        ctx.arc(fx - gapGap / 2, fy, 4.5 * sc, 0, Math.PI * 2);
-        ctx.arc(fx + gapGap / 2, fy, 4.5 * sc, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.globalAlpha = 1;
-      } else {
-        ctx.strokeStyle = 'rgba(16, 185, 129, 0.32)';
-        ctx.lineWidth = 14 * sc;
-        ctx.beginPath();
-        ctx.moveTo(fx - halfLen, fy);
-        ctx.lineTo(fx + halfLen, fy);
-        ctx.stroke();
-      }
-    } else {
-      // Vertical wall on desktop
-      const segH = (totalLen - gapGap) / 2;
-      ctx.lineWidth = 6.5 * sc;
-      ctx.lineCap = 'round';
-      ctx.strokeStyle = wallColor;
-
-      ctx.beginPath();
-      ctx.moveTo(fx, fy - halfLen);
-      ctx.lineTo(fx, fy - halfLen + segH);
-      ctx.moveTo(fx, fy + halfLen - segH);
-      ctx.lineTo(fx, fy + halfLen);
-      ctx.stroke();
-
-      if (crackRatio > 0.05) {
-        const pulse = 0.55 + 0.45 * Math.sin(now * 0.012);
-        ctx.fillStyle = isAlert ? '#ef4444' : '#f59e0b';
-        ctx.globalAlpha = pulse;
-        ctx.beginPath();
-        ctx.arc(fx, fy - gapGap / 2, 4.5 * sc, 0, Math.PI * 2);
-        ctx.arc(fx, fy + gapGap / 2, 4.5 * sc, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.globalAlpha = 1;
-      } else {
-        ctx.strokeStyle = 'rgba(16, 185, 129, 0.3)';
-        ctx.lineWidth = 14 * sc;
-        ctx.beginPath();
-        ctx.moveTo(fx, fy - halfLen);
-        ctx.lineTo(fx, fy + halfLen);
-        ctx.stroke();
-      }
-    }
-    ctx.restore();
-  };
-
-  const drawDefenderHero = (dx, dy, targetX, targetY, sc, now, phaseMode, alpha = 1) => {
-    // phaseMode: 'scan' | 'repair' | 'shield' | 'calm'
-    if (alpha <= 0.02) return;
-    ctx.save();
-    ctx.globalAlpha = alpha;
-    ctx.translate(dx, dy);
-    ctx.scale(sc, sc);
-
-    const heroColor = phaseMode === 'scan' ? '#06b6d4' : '#10b981';
-
-    // Hero Ground Glow
-    const glow = ctx.createRadialGradient(0, 0, 8, 0, 0, 56);
-    glow.addColorStop(0, phaseMode === 'scan' ? 'rgba(6, 182, 212, 0.28)' : 'rgba(16, 185, 129, 0.28)');
-    glow.addColorStop(1, 'rgba(5, 8, 17, 0)');
-    ctx.fillStyle = glow;
-    ctx.beginPath();
-    ctx.arc(0, 0, 56, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Defender Body / Cyber Defense Jacket
-    ctx.fillStyle = '#0d2240';
-    ctx.strokeStyle = heroColor;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(-20, 34);
-    ctx.quadraticCurveTo(-20, 2, 0, 2);
-    ctx.quadraticCurveTo(20, 2, 20, 34);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    // Chest Emblem Badge
-    ctx.fillStyle = heroColor;
-    ctx.beginPath();
-    ctx.moveTo(0, 10);
-    ctx.lineTo(6, 13);
-    ctx.lineTo(6, 20);
-    ctx.lineTo(0, 24);
-    ctx.lineTo(-6, 20);
-    ctx.lineTo(-6, 13);
-    ctx.closePath();
-    ctx.fill();
-
-    // Head & Hair
-    ctx.fillStyle = '#e2e8f0';
-    ctx.strokeStyle = heroColor;
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.arc(0, -13, 12.5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-
-    // Dark stylized hair cap
-    ctx.fillStyle = '#0f172a';
-    ctx.beginPath();
-    ctx.arc(0, -16, 12.5, Math.PI, Math.PI * 2);
-    ctx.fill();
-
-    // Glowing Cyan Cyber Visor Glasses
-    ctx.fillStyle = '#06b6d4';
-    drawRoundedRect(ctx, -10, -16, 20, 6, 2.5);
-    ctx.fill();
-    ctx.fillStyle = '#e0f2fe';
-    ctx.fillRect(-7, -14.5, 6, 2);
-    ctx.fillRect(2, -14.5, 6, 2);
-
-    // Action Props
-    if (phaseMode === 'scan') {
-      // Holding Diagnostic Scanner Tablet projecting beam toward crack
-      ctx.fillStyle = '#0f172a';
-      ctx.strokeStyle = '#06b6d4';
-      ctx.lineWidth = 1.6;
-      drawRoundedRect(ctx, -26, 8, 16, 12, 2);
-      ctx.fill();
-      ctx.stroke();
-
-      const lx = (targetX - dx) / sc;
-      const ly = (targetY - dy) / sc;
-      const beamGrad = ctx.createLinearGradient(-22, 12, lx, ly);
-      beamGrad.addColorStop(0, 'rgba(6, 182, 212, 0.55)');
-      beamGrad.addColorStop(1, 'rgba(6, 182, 212, 0.08)');
-      ctx.fillStyle = beamGrad;
-      ctx.beginPath();
-      ctx.moveTo(-22, 12);
-      ctx.lineTo(lx - 14, ly - 16);
-      ctx.lineTo(lx + 14, ly + 16);
-      ctx.closePath();
-      ctx.fill();
-    } else if (phaseMode === 'repair') {
-      // Holding Glowing Repair Wrench / Weld Tool toward crack
-      const lx = (targetX - dx) / sc;
-      const ly = (targetY - dy) / sc;
-      ctx.strokeStyle = '#10b981';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(-14, 14);
-      ctx.lineTo(lx * 0.72, ly * 0.72);
-      ctx.stroke();
-
-      ctx.fillStyle = '#06b6d4';
-      ctx.beginPath();
-      ctx.arc(lx * 0.72, ly * 0.72, 5, 0, Math.PI * 2);
-      ctx.fill();
-    } else {
-      // Holding Physical Hexagonal Energy Shield!
-      const sx = -26;
-      const sy = 14;
-      ctx.fillStyle = 'rgba(16, 185, 129, 0.26)';
-      ctx.strokeStyle = '#10b981';
-      ctx.lineWidth = 2.6;
-      ctx.beginPath();
-      ctx.moveTo(sx, sy - 22);
-      ctx.lineTo(sx + 15, sy - 12);
-      ctx.lineTo(sx + 15, sy + 10);
-      ctx.lineTo(sx, sy + 22);
-      ctx.lineTo(sx - 15, sy + 10);
-      ctx.lineTo(sx - 15, sy - 12);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      // Inner shield glow line
-      ctx.strokeStyle = '#6ee7b7';
-      ctx.lineWidth = 1.2;
-      ctx.beginPath();
-      ctx.moveTo(sx, sy - 13);
-      ctx.lineTo(sx, sy + 13);
-      ctx.moveTo(sx - 8, sy);
-      ctx.lineTo(sx + 8, sy);
-      ctx.stroke();
-    }
-
-    ctx.restore();
   };
 
   const renderFrame = (now) => {
@@ -736,9 +560,25 @@ export function createIntroStoryOverlay({ lang = 'ar', onFinish }) {
         captionWrap.classList.add('intro-story-caption-wrap--hidden');
       }
 
-      if (sceneIdx === 3) {
+      if (sceneIdx === 1) {
+        attackerNode.classList.add('is-attacking');
+        serverNode.classList.add('is-under-attack');
+      } else if (sceneIdx === 2) {
+        attackerNode.classList.remove('is-attacking');
+        defenderNode.classList.add('is-visible');
+      } else if (sceneIdx === 3) {
+        setDefenderPhase(2);
+        attackerNode.classList.add('is-defeated');
+        cinemaStage.classList.add('intro-cinema-stage--dim');
         finalCard.classList.add('intro-story-card--show');
       }
+    }
+
+    if (sceneIdx === 2) {
+      const subElapsed = elapsed - T2;
+      if (subElapsed < 1500) setDefenderPhase(0);
+      else if (subElapsed < 3000) setDefenderPhase(1);
+      else setDefenderPhase(2);
     }
 
     const pct = Math.min(100, (elapsed / TOTAL_MS) * 100);
@@ -746,140 +586,99 @@ export function createIntroStoryOverlay({ lang = 'ar', onFinish }) {
 
     ctx.clearRect(0, 0, width, height);
 
-    const isVertical = width < 700;
-    const sc = isVertical
-      ? Math.max(0.72, Math.min(0.95, height / 780))
-      : Math.max(0.85, Math.min(1.15, width / 1200));
+    const atkC = getActorCenter(attackerNode);
+    const fwC = getActorCenter(firewallNode);
+    const defC = getActorCenter(defenderNode);
+    const srvC = getActorCenter(serverNode);
 
-    // Stage Coordinates
-    const attackerPos = isVertical
-      ? { x: width * 0.5, y: height * 0.165 }
-      : { x: width * 0.16, y: height * 0.44 };
-
-    const firewallPos = isVertical
-      ? { x: width * 0.5, y: height * 0.345 }
-      : { x: width * 0.44, y: height * 0.44 };
-
-    const serverPos = isVertical
-      ? { x: width * 0.5, y: height * 0.54 }
-      : { x: width * 0.76, y: height * 0.44 };
-
-    // Subtle cyber stage grid lines
-    ctx.strokeStyle = 'rgba(56, 189, 248, 0.055)';
-    ctx.lineWidth = 1;
-    const step = 48;
-    for (let gx = 0; gx < width; gx += step) {
-      ctx.beginPath();
-      ctx.moveTo(gx, 0);
-      ctx.lineTo(gx, height);
-      ctx.stroke();
-    }
-    for (let gy = 0; gy < height; gy += step) {
-      ctx.beginPath();
-      ctx.moveTo(0, gy);
-      ctx.lineTo(width, gy);
-      ctx.stroke();
-    }
-
-    // Scene 3 sub-phases:
-    // 7.5s..9.1s  : Defender slides in & scans crack
-    // 9.1s..10.7s : Defender repairs & welds crack shut
-    // 10.7s..12.2s: Defender raises shield & blocks attacks
-    let healProgress = 0;
-    if (sceneIdx >= 3) healProgress = 1;
-    else if (sceneIdx === 2) {
-      healProgress = Math.max(0, Math.min(1, (elapsed - (T2 + 1600)) / 1500));
-    }
-    const crackRatio = 1 - healProgress;
-
-    // Scene 1: Continuous sparks at crack + Attacker scout beam locking onto crack!
+    // Scene 1: Continuous probing beam from Attacker to Firewall breach + orange sparks
     if (!reducedMotion && sceneIdx === 0) {
-      sparkSpawnTimer += dt;
-      if (sparkSpawnTimer > 0.32) {
-        sparkSpawnTimer = 0;
-        spawnBurst(firewallPos.x, firewallPos.y, '#f59e0b', 4);
-      }
-      // Scout laser scanning from Attacker -> Crack
-      const scanOsc = Math.sin(now * 0.004) * 14 * sc;
+      const osc = Math.sin(now * 0.0045) * 14;
       ctx.save();
       ctx.setLineDash([6, 6]);
-      ctx.strokeStyle = 'rgba(245, 158, 11, 0.55)';
-      ctx.lineWidth = 1.6;
+      ctx.strokeStyle = 'rgba(245, 158, 11, 0.7)';
+      ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.moveTo(attackerPos.x, attackerPos.y);
-      ctx.lineTo(
-        isVertical ? firewallPos.x + scanOsc : firewallPos.x,
-        isVertical ? firewallPos.y : firewallPos.y + scanOsc
-      );
+      ctx.moveTo(atkC.x, atkC.y);
+      ctx.lineTo(fwC.x, fwC.y + osc);
       ctx.stroke();
       ctx.restore();
-    }
 
-    // Scene 3b: Welding sparks while repairing!
-    if (!reducedMotion && sceneIdx === 2 && healProgress > 0.05 && healProgress < 0.95) {
-      sparkSpawnTimer += dt;
-      if (sparkSpawnTimer > 0.14) {
-        sparkSpawnTimer = 0;
-        spawnBurst(firewallPos.x, firewallPos.y, '#06b6d4', 5);
-        spawnBurst(firewallPos.x, firewallPos.y, '#10b981', 4);
+      sparkTimer += dt;
+      if (sparkTimer > 0.28) {
+        sparkTimer = 0;
+        spawnBurst(fwC.x, fwC.y, '#f59e0b', 4);
       }
     }
 
-    // Scene 2 & Scene 3: Spawn Red Attack Packets + Stolen Data Cards
-    if (!reducedMotion && elapsed >= T1 && elapsed < T3 - 200) {
-      attackSpawnTimer += dt;
-      if (attackSpawnTimer > 0.34) {
-        attackSpawnTimer = 0;
-        packets.push({
-          t: 0,
-          speed: 0.72,
-          jitter: (Math.random() - 0.5) * 12 * sc
-        });
+    // Scene 3a: Cyan scan beam from Defender Tablet to Firewall crack
+    if (!reducedMotion && sceneIdx === 2 && lastDefSub === 0) {
+      const grad = ctx.createLinearGradient(defC.x, defC.y, fwC.x, fwC.y);
+      grad.addColorStop(0, 'rgba(6, 182, 212, 0.55)');
+      grad.addColorStop(1, 'rgba(6, 182, 212, 0.12)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.moveTo(defC.x - 12, defC.y);
+      ctx.lineTo(fwC.x, fwC.y - 26);
+      ctx.lineTo(fwC.x, fwC.y + 26);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // Scene 3b: Welding sparks on Firewall center
+    if (!reducedMotion && sceneIdx === 2 && lastDefSub === 1) {
+      sparkTimer += dt;
+      if (sparkTimer > 0.12) {
+        sparkTimer = 0;
+        spawnBurst(fwC.x, fwC.y, '#06b6d4', 5);
+        spawnBurst(fwC.x, fwC.y, '#10b981', 4);
       }
-      if (elapsed < T2 + 1700) {
-        leakSpawnTimer += dt;
-        if (leakSpawnTimer > 0.85) {
-          leakSpawnTimer = 0;
-          leaks.push({
-            t: 0,
-            speed: 0.45,
-            offset: (Math.random() - 0.5) * 14 * sc
-          });
+    }
+
+    // Spawn red attacks (Scene 2 + Scene 3) & stolen file cards (Scene 2 + early Scene 3)
+    if (!reducedMotion && elapsed >= T1 && elapsed < T3 - 250) {
+      attackTimer += dt;
+      if (attackTimer > 0.34) {
+        attackTimer = 0;
+        packets.push({ t: 0, speed: 0.8, offset: (Math.random() - 0.5) * 16 });
+      }
+      if (elapsed < T2 + 1500) {
+        leakTimer += dt;
+        if (leakTimer > 0.85) {
+          leakTimer = 0;
+          leaks.push({ t: 0, speed: 0.48, offset: (Math.random() - 0.5) * 16 });
         }
       }
     }
 
-    // Update & Draw Attack Packets (Attacker -> Firewall -> Server)
-    let hitServer = false;
-    const shieldWallT = isVertical ? 0.46 : 0.46;
+    const firewallPatched = sceneIdx >= 3 || (sceneIdx === 2 && lastDefSub >= 1);
 
+    // Update & draw incoming attack packets
     for (let i = packets.length - 1; i >= 0; i--) {
       const p = packets[i];
       p.t += p.speed * dt;
-      const px = attackerPos.x + (serverPos.x - attackerPos.x) * p.t + (isVertical ? p.jitter : 0);
-      const py = attackerPos.y + (serverPos.y - attackerPos.y) * p.t + (isVertical ? 0 : p.jitter);
+      const px = atkC.x + (srvC.x - atkC.x) * p.t;
+      const py = atkC.y + (srvC.y - atkC.y) * p.t + p.offset;
 
-      const shieldUp = healProgress > 0.5;
-      if (shieldUp && p.t >= shieldWallT) {
-        spawnBurst(px, py, '#10b981', 8);
-        spawnBurst(px, py, '#ef4444', 5);
-        floatingTexts.push({ x: px, y: py - 14, text: copy.blocked, color: '#10b981', alpha: 1 });
+      if (firewallPatched && p.t >= 0.44) {
+        const hitX = fwC.x;
+        const hitY = fwC.y + p.offset * 0.5;
+        spawnBurst(hitX, hitY, '#10b981', 8);
+        spawnBurst(hitX, hitY, '#ef4444', 5);
+        floatingTexts.push({ x: hitX, y: hitY - 14, text: copy.blocked, color: '#10b981', alpha: 1 });
         packets.splice(i, 1);
         continue;
       }
 
-      if (p.t >= 0.94) {
-        hitServer = true;
-        spawnBurst(serverPos.x, serverPos.y, '#ef4444', 7);
+      if (p.t >= 0.96) {
+        spawnBurst(srvC.x, srvC.y, '#ef4444', 7);
         packets.splice(i, 1);
         continue;
       }
 
-      // Draw glowing red packet arrow/bolt
       const tailT = Math.max(0, p.t - 0.08);
-      const tx = attackerPos.x + (serverPos.x - attackerPos.x) * tailT + (isVertical ? p.jitter : 0);
-      const ty = attackerPos.y + (serverPos.y - attackerPos.y) * tailT + (isVertical ? 0 : p.jitter);
-
+      const tx = atkC.x + (srvC.x - atkC.x) * tailT;
+      const ty = atkC.y + (srvC.y - atkC.y) * tailT + p.offset;
       const grad = ctx.createLinearGradient(tx, ty, px, py);
       grad.addColorStop(0, 'rgba(239, 68, 68, 0)');
       grad.addColorStop(1, '#ef4444');
@@ -892,44 +691,43 @@ export function createIntroStoryOverlay({ lang = 'ar', onFinish }) {
 
       ctx.fillStyle = '#fca5a5';
       ctx.beginPath();
-      ctx.arc(px, py, 4.2 * sc, 0, Math.PI * 2);
+      ctx.arc(px, py, 4.5, 0, Math.PI * 2);
       ctx.fill();
     }
 
-    // Update & Draw Leaked Data File Cards (Server -> Attacker)
+    // Update & draw stolen file/key cards flowing Server -> Attacker
     for (let i = leaks.length - 1; i >= 0; i--) {
       const lk = leaks[i];
       lk.t += lk.speed * dt;
-      const lx = serverPos.x + (attackerPos.x - serverPos.x) * lk.t + (isVertical ? lk.offset : 0);
-      const ly = serverPos.y + (attackerPos.y - serverPos.y) * lk.t + (isVertical ? 0 : lk.offset);
+      const lx = srvC.x + (atkC.x - srvC.x) * lk.t;
+      const ly = srvC.y + (atkC.y - srvC.y) * lk.t + lk.offset;
 
-      if (healProgress > 0.55 && lk.t >= 0.48) {
-        spawnBurst(lx, ly, '#10b981', 6);
+      if (firewallPatched && lk.t >= 0.48) {
+        spawnBurst(fwC.x, fwC.y, '#10b981', 6);
         leaks.splice(i, 1);
         continue;
       }
-      if (lk.t >= 0.92) {
+      if (lk.t >= 0.94) {
         leaks.splice(i, 1);
         continue;
       }
 
-      // Draw mini stolen document/key card!
       ctx.save();
       ctx.translate(lx, ly);
       ctx.fillStyle = '#0f172a';
       ctx.strokeStyle = '#f59e0b';
-      ctx.lineWidth = 1.5;
-      drawRoundedRect(ctx, -9, -11, 18, 22, 3);
+      ctx.lineWidth = 1.6;
+      drawRoundedRect(ctx, -10, -12, 20, 24, 4);
       ctx.fill();
       ctx.stroke();
       ctx.fillStyle = '#fbbf24';
-      ctx.fillRect(-5, -5, 10, 2.5);
-      ctx.fillRect(-5, 0, 8, 2.5);
-      ctx.fillRect(-5, 5, 10, 2.5);
+      ctx.fillRect(-5, -6, 10, 2.5);
+      ctx.fillRect(-5, -1, 8, 2.5);
+      ctx.fillRect(-5, 4, 10, 2.5);
       ctx.restore();
     }
 
-    // Draw Sparks
+    // Sparks & Floating "BLOCKED" text
     for (let i = sparks.length - 1; i >= 0; i--) {
       const s = sparks[i];
       s.x += s.vx * dt;
@@ -947,7 +745,6 @@ export function createIntroStoryOverlay({ lang = 'ar', onFinish }) {
       ctx.globalAlpha = 1;
     }
 
-    // Draw Floating Deflection Texts ("تم الصد!")
     for (let i = floatingTexts.length - 1; i >= 0; i--) {
       const ft = floatingTexts[i];
       ft.y -= dt * 26;
@@ -963,68 +760,6 @@ export function createIntroStoryOverlay({ lang = 'ar', onFinish }) {
       ctx.textAlign = 'center';
       ctx.fillText(ft.text, ft.x, ft.y);
       ctx.restore();
-    }
-
-    // Attacker fades out gently in Scene 4
-    const attackerAlpha = sceneIdx === 3 ? Math.max(0.22, 1 - (elapsed - T3) / 1400) : 1;
-    drawAttacker(attackerPos.x, attackerPos.y, sc, now, attackerAlpha);
-
-    // Draw Firewall Wall + Breach / Patched Label
-    drawFirewall(firewallPos.x, firewallPos.y, isVertical, sc, now, crackRatio, sceneIdx === 1);
-    if (sceneIdx === 0) {
-      drawTag(firewallPos.x, firewallPos.y - (isVertical ? 18 : 102 * sc), copy.breach, '#f59e0b');
-    } else if (sceneIdx === 1) {
-      drawTag(firewallPos.x, firewallPos.y - (isVertical ? 18 : 102 * sc), copy.firewall, '#ef4444');
-    } else if (crackRatio < 0.15) {
-      drawTag(firewallPos.x, firewallPos.y - (isVertical ? 18 : 102 * sc), copy.patched, '#10b981');
-    }
-
-    // Server State & Shake
-    let shakeX = 0;
-    let shakeY = 0;
-    if (!reducedMotion && sceneIdx === 1 && (hitServer || packets.some((p) => p.t > 0.45))) {
-      shakeX = Math.sin(now * 0.06) * 3.5;
-      shakeY = Math.cos(now * 0.07) * 2.5;
-    }
-    const serverState =
-      sceneIdx === 3 || healProgress > 0.65
-        ? 'secured'
-        : sceneIdx === 2
-          ? 'repair'
-          : sceneIdx === 1
-            ? 'alert'
-            : 'vulnerable';
-
-    drawServer(serverPos.x, serverPos.y, sc, now, serverState, shakeX, shakeY);
-
-    // Cyber Defender Character (Enters at Scene 3 -> stays calmly in Scene 4!)
-    if (sceneIdx >= 2) {
-      const enterProgress = sceneIdx === 3 ? 1 : easeOutCubic((elapsed - T2) / 900);
-      const startX = isVertical ? width + 60 : width * 0.94;
-      const destX = isVertical ? width * 0.78 : firewallPos.x + 68 * sc;
-      const destY = isVertical ? firewallPos.y - 4 * sc : firewallPos.y + 4 * sc;
-
-      const curX = startX + (destX - startX) * enterProgress;
-      const phaseMode =
-        sceneIdx === 3
-          ? 'shield'
-          : healProgress < 0.05
-            ? 'scan'
-            : healProgress < 0.95
-              ? 'repair'
-              : 'shield';
-
-      drawDefenderHero(curX, destY, firewallPos.x, firewallPos.y, sc, now, phaseMode, enterProgress);
-
-      if (enterProgress > 0.5) {
-        const heroLabel =
-          phaseMode === 'scan'
-            ? copy.defenderScan
-            : phaseMode === 'repair'
-              ? copy.defenderPatch
-              : copy.defenderShield;
-        drawTag(curX, destY + 48 * sc, heroLabel, phaseMode === 'scan' ? '#06b6d4' : '#10b981');
-      }
     }
 
     if (!closed && (!reducedMotion || sceneIdx < 3)) {
