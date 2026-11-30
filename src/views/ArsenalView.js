@@ -930,7 +930,7 @@ export function createArsenalView({ lang = 'ar' } = {}) {
                 onClick: () => { activeAttackId = atk.id; draw(); }
               },
               el('span', { className: 'calm-nav-item__icon' }, createIcon(atk.icon)),
-              el('div', { className: 'calm-nav-item__text' }, el('strong', {}, aInfo.title), el('span', { className: 'ret-note-text' }, done ? `${aInfo.tag} • ${isAr ? 'تمت التجربة ✓' : 'Tested ✓'}` : aInfo.tag))
+              el('div', { className: 'calm-nav-item__text' }, el('strong', {}, done ? `${aInfo.title} ✓` : aInfo.title), el('span', { className: 'ret-note-text' }, done ? `${aInfo.tag} • ${isAr ? 'تمت التجربة ✓' : 'Tested ✓'}` : aInfo.tag))
             );
           })
         )
@@ -1040,7 +1040,7 @@ export function createArsenalView({ lang = 'ar' } = {}) {
                 className: item.id === mail.id ? 'calm-nav-item calm-nav-item--active' : 'calm-nav-item',
                 onClick: () => { activeEmailId = item.id; activeClueKey = null; draw(); }
               },
-              el('div', { className: 'calm-nav-item__text' }, el('div', { className: 'lab-mail-item__top' }, el('strong', {}, itInfo.senderName), el('span', { className: 'ret-note-text' }, done ? '✓' : `#${idx + 1}`)), el('span', { className: 'ret-note-text' }, itInfo.subject))
+              el('div', { className: 'calm-nav-item__text' }, el('div', { className: 'lab-mail-item__top' }, el('strong', {}, itInfo.senderName), el('bdi', { dir: 'ltr', className: 'ret-note-text text-mono lab-mail-num' }, done ? '✓' : `#${idx + 1}`)), el('span', { className: 'ret-note-text' }, itInfo.subject))
             );
           })
         )
@@ -1253,7 +1253,7 @@ export function createArsenalView({ lang = 'ar' } = {}) {
     ];
 
     const gridHost = el('div', {});
-    const catButtonsHost = el('div', { className: 'cluster' });
+    const catButtonsHost = el('div', { className: 'cluster cheat-cat-strip' });
 
     const renderCategories = () => {
       clearElement(catButtonsHost);
@@ -1352,7 +1352,7 @@ export function createArsenalView({ lang = 'ar' } = {}) {
     const searchInput = el('input', {
       type: 'search', className: 'cheat-search-input', value: cheatSearch,
       'aria-label': isAr ? 'ابحث في ملخصات الأوامر' : 'Search cheat sheets',
-      placeholder: isAr ? 'ابحث عن أمر أو منفذ (مثل: nmap أو 443)...' : 'Search commands or ports (e.g., nmap, 443)...',
+      placeholder: isAr ? 'ابحث عن أمر أو منفذ (nmap, 443)...' : 'Search command or port (nmap, 443)...',
       onInput: (e) => { cheatSearch = e.target.value; renderCategories(); renderGrid(); }
     });
 
@@ -1443,7 +1443,7 @@ export function createArsenalView({ lang = 'ar' } = {}) {
               'button',
               { type: 'button', role: 'tab', 'aria-selected': active ? 'true' : 'false', className: active ? 'calm-nav-item calm-nav-item--active' : 'calm-nav-item', onClick: () => { activeCtfId = item.id; draw(); } },
               el('span', { className: 'calm-nav-num text-mono', dir: 'ltr' }, done ? '✓' : `0${idx + 1}`),
-              el('div', { className: 'calm-nav-item__text' }, el('strong', {}, itemInfo.title), el('span', { className: 'ret-note-text' }, `${itemInfo.difficulty} • +${item.xp} XP`))
+              el('div', { className: 'calm-nav-item__text' }, el('strong', {}, itemInfo.title), el('span', { className: 'ret-note-text' }, `${itemInfo.difficulty} • `, el('bdi', { dir: 'ltr', className: 'text-mono' }, `+${item.xp} XP`)))
             );
           })
         )
