@@ -1,4 +1,4 @@
-import { APP_ROUTES } from '../core/config.js';
+import { APP_ROUTES, SECURITY_TOOLS_META } from '../core/config.js';
 import { JOURNEY_UNITS, UI_COPY, loadJourneyState, setPendingFocusUnit } from '../core/mockBlueprint.js';
 import { GLOSSARY_TERMS } from '../data/glossaryData.js';
 import { getEffectiveStreak, getLevelInfo, getProgress } from '../core/dataStore.js';
@@ -7,13 +7,13 @@ import { createIcon, refreshIcons } from '../core/icons.js';
 import { createBrandLogoSvg } from '../components/BrandLogo.js';
 import { createSoundToggleBtn } from '../core/soundFx.js';
 
-const MOBILE_PRIMARY_IDS = ['paths', 'arsenal', 'terminal', 'progress'];
-const DESKTOP_PRIMARY_IDS = ['paths', 'arsenal', 'terminal', 'progress', 'leaderboard'];
+const MOBILE_PRIMARY_IDS = ['paths', 'tools', 'arsenal', 'progress'];
 
 const SHORT_LABELS = {
   ar: {
     paths: 'المسار',
     progress: 'تقدّمي',
+    tools: 'الأدوات',
     arsenal: 'التطبيق',
     terminal: 'الطرفية',
     glossary: 'المصطلحات',
@@ -24,6 +24,7 @@ const SHORT_LABELS = {
   en: {
     paths: 'Roadmap',
     progress: 'Progress',
+    tools: 'Tools',
     arsenal: 'Practice',
     terminal: 'Terminal',
     glossary: 'Glossary',
@@ -47,6 +48,7 @@ function createStreakFlameSvg() {
 export function createCyberNav({
   lang,
   currentRoute,
+  routeParam = '',
   cmdOpen,
   onOpenCmd,
   onCloseCmd,
@@ -84,6 +86,7 @@ export function createCyberNav({
 
   const effectiveRoute =
     currentRoute === 'course' || currentRoute === 'lesson' ? 'paths' : currentRoute;
+  const activeToolId = effectiveRoute === 'tools' ? (routeParam || 'url') : '';
 
   const streakCountTop = el('bdi', { dir: 'ltr' }, `${streakInfo.current}d`);
   const xpReadoutTop = el('bdi', { dir: 'ltr' }, `L${lvlInfo.level} · ${jState.xp} XP`);
@@ -99,12 +102,94 @@ export function createCyberNav({
   window.addEventListener('cyberlab:retention-update', onRetentionSync);
   window.__cyberNavStreakCleanup = () => window.removeEventListener('cyberlab:retention-update', onRetentionSync);
 
+  const placeMenuUnderButton = (btn, menu) => {
+    const rect = btn.getBoundingClientRect();
+    menu.style.top = `${Math.round(rect.bottom + 8)}px`;
+    if (lang === 'ar') {
+      menu.style.right = `${Math.max(8, Math.round(window.innerWidth - rect.right))}px`;
+      menu.style.left = 'auto';
+    } else {
+      menu.style.left = `${Math.max(8, Math.round(rect.left))}px`;
+      menu.style.right = 'auto';
+    }
+  };
+
+  // 1. Desktop Tools Dropdown (Direct access to all 6 inspection tools)
+  const isToolsActive = effectiveRoute === 'tools';
+  let toolsDdBtn = null;
+
+  const toolsDdMenu = el(
+    'div',
+    { className: 'cyber-desktop-dd cyber-desktop-dd--tools', role: 'menu', hidden: true },
+    el(
+      'button',
+      {
+        type: 'button',
+        role: 'menuitem',
+        className: 'cyber-desktop-dd__item cyber-desktop-dd__item--all',
+        onClick: () => {
+          toolsDdMenu.hidden = true;
+          toolsDdBtn?.setAttribute('aria-expanded', 'false');
+          onNavigate('tools');
+        }
+      },
+      createIcon('layers'),
+      el('span', {}, lang === 'ar' ? 'فتح كل أدوات الفحص' : 'Open All Tools')
+    ),
+    SECURITY_TOOLS_META.map((tool) => {
+      const active = isToolsActive && activeToolId === tool.id;
+      return el(
+        'button',
+        {
+          type: 'button',
+          role: 'menuitem',
+          className: active ? 'cyber-desktop-dd__item cyber-desktop-dd__item--active' : 'cyber-desktop-dd__item',
+          onClick: () => {
+            toolsDdMenu.hidden = true;
+            toolsDdBtn?.setAttribute('aria-expanded', 'false');
+            onNavigate('tools', tool.id);
+          }
+        },
+        createIcon(tool.icon),
+        el(
+          'span',
+          { className: 'cyber-desktop-dd__text' },
+          el('strong', {}, lang === 'ar' ? tool.ar : tool.en),
+          el('small', {}, lang === 'ar' ? tool.descAr : tool.descEn)
+        )
+      );
+    })
+  );
+
+  toolsDdBtn = el(
+    'button',
+    {
+      type: 'button',
+      className: isToolsActive ? 'cyber-bar__link cyber-bar__link--active cyber-nav-dd-trigger' : 'cyber-bar__link cyber-nav-dd-trigger',
+      'aria-haspopup': 'menu',
+      'aria-expanded': 'false',
+      onClick: (e) => {
+        e.stopPropagation();
+        desktopDdMenu.hidden = true;
+        desktopDdBtn?.setAttribute('aria-expanded', 'false');
+        const nextOpen = toolsDdMenu.hidden;
+        toolsDdMenu.hidden = !nextOpen;
+        toolsDdBtn.setAttribute('aria-expanded', String(nextOpen));
+        if (nextOpen) placeMenuUnderButton(toolsDdBtn, toolsDdMenu);
+      }
+    },
+    createIcon('shield-check'),
+    el('span', {}, shortMap.tools),
+    createIcon('chevron-left', 'cyber-nav-dd-chev')
+  );
+
+  // 2. Desktop Study Hub Dropdown
   const desktopDropdownRoutes = [
     { id: 'glossary', icon: 'book-open', label: copy.nav.glossary },
-    { id: 'careers', icon: 'shield-check', label: copy.nav.careers },
+    { id: 'careers', icon: 'award', label: copy.nav.careers },
     { id: 'quiz', icon: 'target', label: copy.nav.quiz },
     { id: 'network', icon: 'network', label: copy.nav.network },
-    { id: 'achievements', icon: 'award', label: copy.nav.achievements }
+    { id: 'achievements', icon: 'star', label: copy.nav.achievements }
   ];
   const isDdActive = desktopDropdownRoutes.some((r) => r.id === effectiveRoute);
   let desktopDdBtn = null;
@@ -140,26 +225,35 @@ export function createCyberNav({
       'aria-expanded': 'false',
       onClick: (e) => {
         e.stopPropagation();
+        toolsDdMenu.hidden = true;
+        toolsDdBtn?.setAttribute('aria-expanded', 'false');
         const nextOpen = desktopDdMenu.hidden;
         desktopDdMenu.hidden = !nextOpen;
         desktopDdBtn.setAttribute('aria-expanded', String(nextOpen));
-        if (nextOpen) {
-          const rect = desktopDdBtn.getBoundingClientRect();
-          desktopDdMenu.style.top = `${Math.round(rect.bottom + 8)}px`;
-          if (lang === 'ar') {
-            desktopDdMenu.style.right = `${Math.max(8, Math.round(window.innerWidth - rect.right))}px`;
-            desktopDdMenu.style.left = 'auto';
-          } else {
-            desktopDdMenu.style.left = `${Math.max(8, Math.round(rect.left))}px`;
-            desktopDdMenu.style.right = 'auto';
-          }
-        }
+        if (nextOpen) placeMenuUnderButton(desktopDdBtn, desktopDdMenu);
       }
     },
     createIcon('book-open'),
     el('span', {}, lang === 'ar' ? 'المراجع' : 'Study Hub'),
     createIcon('chevron-left', 'cyber-nav-dd-chev')
   );
+
+  const renderDesktopNavBtn = (id) => {
+    const route = APP_ROUTES.find((r) => r.id === id);
+    if (!route) return null;
+    const active = effectiveRoute === route.id;
+    return el(
+      'button',
+      {
+        type: 'button',
+        className: active ? 'cyber-bar__link cyber-bar__link--active' : 'cyber-bar__link',
+        'aria-current': active ? 'page' : null,
+        onClick: () => onNavigate(route.id)
+      },
+      createIcon(route.icon),
+      el('span', {}, shortMap[route.id] || copy.nav[route.id])
+    );
+  };
 
   const topbar = el(
     'header',
@@ -197,22 +291,12 @@ export function createCyberNav({
           className: 'cyber-bar__nav',
           'aria-label': lang === 'ar' ? 'التنقل الرئيسي' : 'Main Navigation'
         },
-        DESKTOP_PRIMARY_IDS.map((id) => {
-          const route = APP_ROUTES.find((r) => r.id === id);
-          if (!route) return null;
-          const active = effectiveRoute === route.id;
-          return el(
-            'button',
-            {
-              type: 'button',
-              className: active ? 'cyber-bar__link cyber-bar__link--active' : 'cyber-bar__link',
-              'aria-current': active ? 'page' : null,
-              onClick: () => onNavigate(route.id)
-            },
-            createIcon(route.icon),
-            el('span', {}, shortMap[route.id] || copy.nav[route.id])
-          );
-        }),
+        renderDesktopNavBtn('paths'),
+        toolsDdBtn,
+        renderDesktopNavBtn('arsenal'),
+        renderDesktopNavBtn('terminal'),
+        renderDesktopNavBtn('progress'),
+        renderDesktopNavBtn('leaderboard'),
         desktopDdBtn
       ),
 
@@ -287,9 +371,11 @@ export function createCyberNav({
         )
       )
     ),
+    toolsDdMenu,
     desktopDdMenu
   );
 
+  // 3. Mobile Dock & Sheet (Direct tools section + extra routes)
   const mobilePrimarySet = new Set(MOBILE_PRIMARY_IDS);
   const mobileExtraRoutes = [
     ...APP_ROUTES.filter((r) => !mobilePrimarySet.has(r.id)).map((r) => ({
@@ -312,7 +398,7 @@ export function createCyberNav({
     el(
       'div',
       { className: 'cyber-mobile-sheet__head' },
-      el('strong', {}, lang === 'ar' ? 'الأقسام والأدوات' : 'Sections & Tools'),
+      el('strong', {}, lang === 'ar' ? 'أدوات الفحص السريعة' : 'Quick Security Tools'),
       el(
         'button',
         {
@@ -324,6 +410,28 @@ export function createCyberNav({
         createIcon('x')
       )
     ),
+    el(
+      'div',
+      { className: 'cyber-mobile-sheet__grid' },
+      SECURITY_TOOLS_META.map((tool) =>
+        el(
+          'button',
+          {
+            type: 'button',
+            role: 'menuitem',
+            className: isToolsActive && activeToolId === tool.id ? 'cyber-mobile-sheet__item cyber-mobile-sheet__item--active' : 'cyber-mobile-sheet__item',
+            onClick: () => {
+              moreMenu.hidden = true;
+              moreBtn?.setAttribute('aria-expanded', 'false');
+              onNavigate('tools', tool.id);
+            }
+          },
+          createIcon(tool.icon),
+          el('span', {}, lang === 'ar' ? tool.ar : tool.en)
+        )
+      )
+    ),
+    el('span', { className: 'cyber-mobile-sheet__sub' }, lang === 'ar' ? 'الأقسام والمراجع' : 'Sections & References'),
     el(
       'div',
       { className: 'cyber-mobile-sheet__grid' },
@@ -370,6 +478,10 @@ export function createCyberNav({
       desktopDdMenu.hidden = true;
       desktopDdBtn.setAttribute('aria-expanded', 'false');
     }
+    if (!toolsDdMenu.hidden && !toolsDdMenu.contains(e.target) && !toolsDdBtn.contains(e.target)) {
+      toolsDdMenu.hidden = true;
+      toolsDdBtn.setAttribute('aria-expanded', 'false');
+    }
   };
   const onEscMenu = (e) => {
     if (e.key === 'Escape') {
@@ -380,6 +492,10 @@ export function createCyberNav({
       if (!desktopDdMenu.hidden) {
         desktopDdMenu.hidden = true;
         desktopDdBtn.setAttribute('aria-expanded', 'false');
+      }
+      if (!toolsDdMenu.hidden) {
+        toolsDdMenu.hidden = true;
+        toolsDdBtn.setAttribute('aria-expanded', 'false');
       }
     }
   };
@@ -419,6 +535,7 @@ export function createCyberNav({
 
   const dock = el('div', { className: 'cyber-nav-wrap' }, topbar, mobileDock);
 
+  // 4. Command Search Modal (includes individual tools)
   let modal = null;
   if (cmdOpen) {
     const resultsList = el('div', { className: 'cmd-modal__list' });
@@ -435,6 +552,17 @@ export function createCyberNav({
       const term = q.trim().toLowerCase();
       clearElement(resultsList);
       firstMatchAction = null;
+
+      const toolItems = SECURITY_TOOLS_META.filter((tool) => {
+        return (
+          !term ||
+          tool.ar.toLowerCase().includes(term) ||
+          tool.en.toLowerCase().includes(term) ||
+          tool.descAr.toLowerCase().includes(term) ||
+          tool.descEn.toLowerCase().includes(term) ||
+          tool.id.includes(term)
+        );
+      });
 
       const routeItems = allCmdRoutes.filter((r) => {
         const label = copy.nav[r.id] || r.id;
@@ -458,14 +586,32 @@ export function createCyberNav({
           ).slice(0, 5)
         : [];
 
-      if (routeItems.length === 0 && unitItems.length === 0 && glossaryItems.length === 0) {
+      if (toolItems.length === 0 && routeItems.length === 0 && unitItems.length === 0 && glossaryItems.length === 0) {
         resultsList.append(el('p', { className: 'text-caption', style: { padding: '0.85rem', textAlign: 'center' } }, lang === 'ar' ? 'لا توجد نتائج مطابقة.' : 'No matches found.'));
         return;
       }
 
-      routeItems.forEach((r, index) => {
+      toolItems.forEach((tool) => {
+        const action = () => { onCloseCmd(); onNavigate('tools', tool.id); };
+        if (!firstMatchAction) firstMatchAction = action;
+        resultsList.append(
+          el(
+            'button',
+            {
+              type: 'button',
+              className: isToolsActive && activeToolId === tool.id ? 'cmd-result cmd-result--active' : 'cmd-result',
+              onClick: action
+            },
+            createIcon(tool.icon),
+            el('span', { className: 'cmd-result__title' }, lang === 'ar' ? tool.ar : tool.en),
+            el('span', { className: 'cmd-result__tag cmd-result__tag--green' }, lang === 'ar' ? 'أداة فحص' : 'Tool')
+          )
+        );
+      });
+
+      routeItems.forEach((r) => {
         const action = () => { onCloseCmd(); onNavigate(r.id); };
-        if (index === 0) firstMatchAction = action;
+        if (!firstMatchAction) firstMatchAction = action;
         resultsList.append(
           el(
             'button',

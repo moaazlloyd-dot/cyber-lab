@@ -62,11 +62,17 @@ export const TRANSLATIONS = {
         globeLabel: 'خريطة التعلّم',
         desc: 'مسار تدريبي متدرج من 15 وحدة و3 اختبارات مرحلية من الصفر حتى الاحتراف.'
       },
+      tools: {
+        title: 'أدوات الفحص والأمان',
+        short: 'الأدوات',
+        globeLabel: 'أدوات الفحص',
+        desc: 'فاحص الروابط المشبوهة، تحليل التصيد، فحص كلمات المرور، التشفير وJWT، ترويسات HTTP، وتقييم أمانك الشخصي.'
+      },
       arsenal: {
         title: 'الميدان التطبيقي',
         short: 'التطبيق',
         globeLabel: 'الميدان التطبيقي',
-        desc: 'شروحات أشهر الهجمات، فاحص الروابط والتصيد وكلمات المرور، الأوامر، وتحديات CTF.'
+        desc: 'شروحات أشهر الهجمات، المختبر الحي، قضايا SOC، ملخصات الأوامر، وتحديات CTF.'
       },
       terminal: {
         title: 'محاكي الطرفية الآمن',
@@ -199,11 +205,17 @@ export const TRANSLATIONS = {
         globeLabel: 'Learning Path',
         desc: 'A progressive 15-unit path with 3 stage checkpoints from basics to mastery.'
       },
+      tools: {
+        title: 'Security Tools',
+        short: 'Tools',
+        globeLabel: 'Security Tools',
+        desc: 'URL scanner, phishing analyzer, password & SHA-256 checker, Crypto/JWT, HTTP headers, and personal audit.'
+      },
       arsenal: {
         title: 'Practice Lab & CTF',
         short: 'Practice',
         globeLabel: 'Practice & CTF',
-        desc: 'Attack simulations, phishing/URL/password inspectors, cheat sheets & mini CTFs.'
+        desc: 'Attack guides, live exploit labs, SOC incidents, cheat sheets & mini CTFs.'
       },
       terminal: {
         title: 'Terminal Sandbox',

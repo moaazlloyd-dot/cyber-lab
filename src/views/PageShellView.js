@@ -370,7 +370,7 @@ function renderPathsPage(lang, onNavigate) {
     window.setTimeout(() => onNavigate(lessonId ? 'lesson' : 'course'), 280);
   };
 
- const scrollToUnit = (unitNum) => {
+  const scrollToUnit = (unitNum) => {
     expandedUnitNum = unitNum;
     focusedUnitNum = unitNum;
     draw();
@@ -1034,7 +1034,7 @@ function renderCoursePage(lang, onNavigate) {
           el('span', { className: 'text-caption' }, `+${unit.exam.xp} XP`),
           !quizSubmitted
             ? el('button', { type: 'button', className: 'cyber-btn cyber-btn--primary cyber-btn--sm', disabled: !allAnswered, onClick: () => { quizSubmitted = true; const finalPass = score >= passMark; saveModuleQuizResult(unit.num, score, questions.length, finalPass); if (finalPass) completeJourneyUnitExam(unit.num, unit.exam.xp); draw(); } }, createIcon('check'), el('span', {}, isRtl ? 'تصحيح الإجابات' : 'Submit Answers'))
-           : passed
+            : passed
               ? el(
                   'button',
                   {
@@ -1317,7 +1317,7 @@ function renderLessonPage(lang, onNavigate) {
       );
     }
 
-   if (type === 'threats') {
+    if (type === 'threats') {
       const threats = isRtl
         ? [
             { id: 'phishing', title: 'التصيد (Phishing)', surface: 'البريد الإلكتروني / رسائل واتساب', attack: 'المهاجم يبعث رابط paypa1.example ويخوّفك إن حسابك هيتقفل خلال ساعة.', defense: 'افحص اسم النطاق حرفًا بحرف + فعّل المصادقة الثنائية 2FA لوقف الدخول حتى لو اتسرقت الكلمة.' },
@@ -1367,7 +1367,7 @@ function renderLessonPage(lang, onNavigate) {
         const breachedOnSiteA = !isStrong || demoReused;
         const breachedOnGmail = (demoReused || !isStrong) && !demo2FA;
 
-      resultSlot.append(
+        resultSlot.append(
           el(
             'div',
             { className: breachedOnGmail ? 'calm-sim-screen calm-sim-screen--attack' : 'calm-sim-screen calm-sim-screen--defense' },
@@ -1739,7 +1739,7 @@ function renderLessonPage(lang, onNavigate) {
             'div',
             { className: 'cluster' },
             el('button', { type: 'button', className: 'cyber-btn cyber-btn--primary cyber-btn--sm', onClick: () => onNavigate('terminal') }, createIcon('terminal'), el('span', {}, 'فتح محاكي الطرفية')),
-            el('button', { type: 'button', className: 'cyber-btn cyber-btn--secondary cyber-btn--sm', onClick: () => onNavigate('arsenal') }, createIcon('flag'), el('span', {}, 'الذهاب للميدان التطبيقي'))
+            el('button', { type: 'button', className: 'cyber-btn cyber-btn--secondary cyber-btn--sm', onClick: () => onNavigate('tools') }, createIcon('shield-check'), el('span', {}, 'فتح أدوات الفحص'))
           )
         );
       } else {
@@ -1878,7 +1878,7 @@ function renderLessonPage(lang, onNavigate) {
         { className: 'p2-lesson-glossary-bar' },
         el('span', { className: 'ret-note-text' }, isRtl ? 'مصطلحات مرتبطة بالدرس (اضغط للشرح):' : 'Related terms:'),
         el('div', { className: 'cluster' }, lessonGlossaryTerms.map(renderTooltipChip)),
-     activeTerm ? el('div', { className: 'p2-tip-panel', role: 'status', dir: isRtl ? 'rtl' : 'ltr' }, el('strong', {}, isRtl ? `${activeTerm.termAr} (${activeTerm.termEn}): ` : `${activeTerm.termEn} (${activeTerm.termAr}): `), el('span', {}, isRtl ? (activeTerm.descAr || activeTerm.shortAr) : (activeTerm.descEn || activeTerm.shortEn))) : null
+        activeTerm ? el('div', { className: 'p2-tip-panel', role: 'status', dir: isRtl ? 'rtl' : 'ltr' }, el('strong', {}, isRtl ? `${activeTerm.termAr} (${activeTerm.termEn}): ` : `${activeTerm.termEn} (${activeTerm.termAr}): `), el('span', {}, isRtl ? (activeTerm.descAr || activeTerm.shortAr) : (activeTerm.descEn || activeTerm.shortEn))) : null
       ),
       stageSpecificBody
     );
@@ -2043,7 +2043,7 @@ function renderNetworkLabPage(lang, onNavigate) {
           { className: 'net-inspector-panel', style: { '--net-color': sc.color } },
           el('div', { className: 'cyber-card__header' }, el('strong', { className: 'ret-section-heading' }, `${isRtl ? 'تفاصيل العقدة:' : 'Node Telemetry:'} ${activeNodeObj.name}`), el('bdi', { dir: 'ltr', className: 'cyber-badge cyber-badge--cyan text-mono' }, activeNodeInfo.sub)),
           el('p', { className: 'ret-body-text', style: { color: 'var(--text-primary)' } }, isRtl ? activeNodeInfo.ar : activeNodeInfo.en),
-        el('pre', { className: 'arsenal-code text-mono', dir: 'ltr' }, sc.packet),
+          el('pre', { className: 'arsenal-code text-mono', dir: 'ltr' }, sc.packet),
           el('p', { className: sc.blocked || scenarioId === 'https_ok' ? 'ctf-feedback ctf-feedback--ok' : 'ctf-feedback ctf-feedback--err' }, isRtl ? sc.verdictAr : sc.verdictEn)
         )
       ),
@@ -2138,7 +2138,6 @@ function downloadOperativeCardPng({ isRtl, displayName, rankTitle, level, xp, st
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, 1000, 520);
 
-  // Subtle Grid Dots
   ctx.fillStyle = 'rgba(0, 240, 255, 0.1)';
   for (let x = 28; x < 980; x += 28) {
     for (let y = 28; y < 500; y += 28) {
@@ -2146,7 +2145,6 @@ function downloadOperativeCardPng({ isRtl, displayName, rankTitle, level, xp, st
     }
   }
 
-  // Border Glow
   const borderGrad = ctx.createLinearGradient(0, 0, 1000, 0);
   borderGrad.addColorStop(0, '#10e88a');
   borderGrad.addColorStop(0.5, '#00f0ff');
@@ -2155,7 +2153,6 @@ function downloadOperativeCardPng({ isRtl, displayName, rankTitle, level, xp, st
   ctx.lineWidth = 4;
   ctx.strokeRect(18, 18, 964, 484);
 
-  // Brand Header
   ctx.direction = 'ltr';
   ctx.textAlign = 'left';
   ctx.fillStyle = '#00f0ff';
@@ -2166,7 +2163,6 @@ function downloadOperativeCardPng({ isRtl, displayName, rankTitle, level, xp, st
   ctx.textAlign = 'right';
   ctx.fillText(`LEVEL ${level}/8`, 946, 68);
 
-  // Divider
   ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
   ctx.lineWidth = 1.5;
   ctx.beginPath();
@@ -2174,7 +2170,6 @@ function downloadOperativeCardPng({ isRtl, displayName, rankTitle, level, xp, st
   ctx.lineTo(946, 92);
   ctx.stroke();
 
-  // Name & Rank
   ctx.direction = isRtl ? 'rtl' : 'ltr';
   ctx.textAlign = isRtl ? 'right' : 'left';
   const textX = isRtl ? 946 : 54;
@@ -2186,7 +2181,6 @@ function downloadOperativeCardPng({ isRtl, displayName, rankTitle, level, xp, st
   ctx.font = 'bold 24px Cairo, sans-serif';
   ctx.fillText(rankTitle, textX, 208);
 
-  // 4 Stat Boxes
   const stats = [
     { label: isRtl ? 'إجمالي النقاط' : 'TOTAL XP', val: `${xp.toLocaleString()} XP`, color: '#a855f7' },
     { label: isRtl ? 'الوحدات' : 'UNITS DONE', val: `${doneUnits} / 15`, color: '#10e88a' },
@@ -2215,7 +2209,6 @@ function downloadOperativeCardPng({ isRtl, displayName, rankTitle, level, xp, st
     ctx.fillText(st.val, bx + 104, by + 92);
   });
 
-  // Footer
   ctx.direction = isRtl ? 'rtl' : 'ltr';
   ctx.textAlign = isRtl ? 'right' : 'left';
   ctx.fillStyle = '#94a3b8';
@@ -2286,7 +2279,6 @@ function renderProfilePage(lang, onNavigate) {
     };
 
     root.append(
-      // 1. Hero Operative Dossier
       el(
         'section',
         { className: 'cyber-card prof-hero' },
@@ -2367,7 +2359,6 @@ function renderProfilePage(lang, onNavigate) {
         )
       ),
 
-      // 2. 4-Column KPI Ribbon
       el(
         'section',
         { className: 'prof-kpi-grid' },
@@ -2377,11 +2368,9 @@ function renderProfilePage(lang, onNavigate) {
         el('article', { className: 'prof-kpi-card', style: { '--kpi-c': '#ffb800' } }, el('span', { className: 'prof-kpi-label' }, isRtl ? 'سلسلة الأيام' : 'Daily Streak'), el('bdi', { dir: 'ltr', className: 'prof-kpi-val' }, `${streak.current}d`), el('span', { className: 'prof-kpi-sub' }, isRtl ? `الأطول: ${streak.longest} أيام` : `Best: ${streak.longest} days`))
       ),
 
-      // 3. Main 2-Column Workspace
       el(
         'div',
         { className: 'prof-main-grid' },
-        // Primary Column: Skills + Badges
         el(
           'div',
           { className: 'prof-col' },
@@ -2428,7 +2417,6 @@ function renderProfilePage(lang, onNavigate) {
           )
         ),
 
-        // Secondary Column: Lab Counters + Backup & Vault Controls
         el(
           'div',
           { className: 'prof-col' },
@@ -2528,9 +2516,9 @@ export function createPageShellView({ lang, routeId, onNavigate }) {
     case 'network':
       return renderNetworkLabPage(lang, onNavigate);
     case 'achievements':
-      return renderAchievementsPage(lang);
+      return renderAchievementsPage(lang, onNavigate);
     case 'profile':
-      return renderProfilePage(lang);
+      return renderProfilePage(lang, onNavigate);
     default:
       return renderPathsPage(lang, onNavigate);
   }

@@ -480,7 +480,7 @@ export const UI_COPY = {
     switchLang: 'EN',
     comingSoon: 'قريبًا',
     accessLocked: 'مقفلة',
-    searchPlaceholder: 'ابحث عن وحدة أو مصطلح...',
+    searchPlaceholder: 'ابحث عن وحدة أو أداة أو مصطلح...',
     searchShortcut: 'Ctrl+K',
     nav: {
       landing: 'الرئيسية',
@@ -490,6 +490,7 @@ export const UI_COPY = {
       leaderboard: 'المتصدرون',
       certificate: 'الشهادة',
       verify: 'التحقق من الشهادة',
+      tools: 'الأدوات',
       arsenal: 'الهجمات و CTF',
       terminal: 'محاكي الطرفية',
       glossary: 'المصطلحات',
@@ -508,7 +509,7 @@ export const UI_COPY = {
     switchLang: 'AR',
     comingSoon: 'Coming soon',
     accessLocked: 'Locked',
-    searchPlaceholder: 'Search unit or term...',
+    searchPlaceholder: 'Search unit, tool or term...',
     searchShortcut: 'Ctrl+K',
     nav: {
       landing: 'Home',
@@ -518,6 +519,7 @@ export const UI_COPY = {
       leaderboard: 'Leaderboard',
       certificate: 'Certificate',
       verify: 'Verify Certificate',
+      tools: 'Tools',
       arsenal: 'Practice & CTF',
       terminal: 'Terminal Lab',
       glossary: 'Glossary',

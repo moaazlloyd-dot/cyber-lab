@@ -1,0 +1,630 @@
+import { el, clearElement } from '../core/dom.js';
+import { createIcon, refreshIcons } from '../core/icons.js';
+import { SECURITY_TOOLS_META } from '../core/config.js';
+import { getSession, recordLearningAction, syncSha256Hex } from '../core/dataStore.js';
+import { createCyberChefMini } from '../components/CyberChefMini.js';
+import { createSecurityAuditLab } from '../components/SecurityAuditLab.js';
+import { createSecurityHeadersLab } from '../components/SecurityHeadersLab.js';
+
+const PHISHING_EMAILS = [
+  {
+    id: 'mail-1',
+    isPhishing: true,
+    senderEmail: 'alerts@alrajhi-verify-sec.example',
+    linkUrl: 'http://alrajhi.security-update.example/login.php',
+    ar: {
+      senderName: 'مركز أمان البنك',
+      subject: 'عاجل: سيتم إيقاف بطاقتك خلال 3 ساعات!',
+      body: 'تم رصد محاولة دخول مشبوهة على حسابك. يجب تأكيد هويتك وإدخال كلمة السر الآن عبر الرابط التالي قبل إغلاق الحساب نهائيًا:',
+      attachment: 'invoice_urgent.zip',
+      clues: {
+        sender: 'النطاق ينتهي بـ alrajhi-verify-sec.example وليس نطاق البنك الرسمي.',
+        link: 'اتصال HTTP غير مشفّر، والنطاق الفعلي هو security-update.example (خدعة النطاق الفرعي).',
+        tone: 'نبرة تهديد واستعجال (خلال 3 ساعات) مع مرفق .zip مريب.'
+      },
+      points: ['نطاق المرسل منتحل ولا يطابق الموقع الرسمي.', 'الرابط غير مشفّر ويخفي النطاق الحقيقي.', 'أسلوب التخويف علامة واضحة على التصيد.']
+    },
+    en: {
+      senderName: 'Bank Security Center',
+      subject: 'URGENT: Your card will be suspended in 3 hours!',
+      body: 'Suspicious login activity was detected. Verify your identity and enter your password immediately via this link before permanent closure:',
+      attachment: 'invoice_urgent.zip',
+      clues: {
+        sender: 'Sender domain ends with alrajhi-verify-sec.example, not an official bank domain.',
+        link: 'Plain unencrypted HTTP, and the actual root domain is security-update.example (subdomain trick).',
+        tone: 'High-pressure urgency ("within 3 hours") paired with a suspicious .zip attachment.'
+      },
+      points: ['Spoofed sender domain does not match the real institution.', 'Unencrypted HTTP link disguises the real destination.', 'Panic and urgency are classic phishing indicators.']
+    }
+  },
+  {
+    id: 'mail-2',
+    isPhishing: false,
+    senderEmail: 'noreply@github.com',
+    linkUrl: 'https://github.com/settings/security',
+    ar: {
+      senderName: 'GitHub Security',
+      subject: 'تنبيه أمني: تمت إضافة مفتاح SSH جديد لحسابك',
+      body: 'تمت إضافة مفتاح SSH جديد إلى حسابك. إذا كنت أنت من أضافه فلا يلزم أي إجراء، وإلا يمكنك مراجعة إعدادات الأمان من حسابك:',
+      attachment: 'بدون مرفقات',
+      clues: {
+        sender: 'صادر من النطاق الرسمي الموثوق @github.com.',
+        link: 'رابط HTTPS يشير مباشرة لمسار رسمي داخل github.com.',
+        tone: 'نبرة هادئة ولا تطلب كلمة مرور أو بيانات حساسة.'
+      },
+      points: ['المُرسل والرابط يتطابقان مع github.com.', 'لا يوجد طلب لكلمة المرور ولا تهديد.', 'رسالة إشعار أمني سليمة وموثوقة.']
+    },
+    en: {
+      senderName: 'GitHub Security',
+      subject: 'Security Alert: A new SSH key was added to your account',
+      body: 'A new SSH key was added to your account. If this was you, no action is needed. Otherwise, review your security settings:',
+      attachment: 'No attachments',
+      clues: {
+        sender: 'Sent from the legitimate @github.com domain.',
+        link: 'HTTPS URL pointing directly to an official github.com settings path.',
+        tone: 'Calm informational tone that never asks for your password.'
+      },
+      points: ['Both sender and URL match official github.com.', 'No request for passwords or panic threats.', 'Legitimate automated security notification.']
+    }
+  },
+  {
+    id: 'mail-3',
+    isPhishing: true,
+    senderEmail: 'helpdesk@univeristy-portal.example',
+    linkUrl: 'https://portal-edu.example@login-sync.example/auth',
+    ar: {
+      senderName: 'الدعم الفني للجامعة',
+      subject: 'ترقية البريد الجامعي — مطلوب الدخول فورًا',
+      body: 'يرجى تحديث بريدك قبل نهاية اليوم لتجنب حذف حسابك. افتح الرابط وأدخل بريدك وكلمة السر الحالية:',
+      attachment: 'بدون مرفقات',
+      clues: {
+        sender: 'خطأ إملائي خفي في الاسم (univeristy بدل university).',
+        link: 'خدعة رمز @ في الرابط: المتصفح يفتح login-sync.example ويتجاهل ما قبله.',
+        tone: 'يطلب كتابة كلمة المرور الحالية في رابط خارجي.'
+      },
+      points: ['تبديل الحروف في البريد (univeristy) للتمويه.', 'علامة @ في الرابط توجّه المستخدم لنطاق مختلف.', 'الدعم الفني الحقيقي لا يطلب كلمة مرورك.']
+    },
+    en: {
+      senderName: 'University IT Helpdesk',
+      subject: 'Email Upgrade — Immediate Sign-In Required',
+      body: 'Update your mailbox before end of day to avoid deletion. Open the link and enter your email and current password:',
+      attachment: 'No attachments',
+      clues: {
+        sender: 'Subtle typosquatting in the domain (univeristy instead of university).',
+        link: 'URL "@" trick: browsers navigate to login-sync.example and ignore everything before @.',
+        tone: 'Requests your current password on an external link.'
+      },
+      points: ['Lookalike spelling (univeristy) camouflages the fake sender.', 'The @ symbol redirects browsers to a completely different host.', 'Real IT support never asks for your password.']
+    }
+  },
+  {
+    id: 'mail-4',
+    isPhishing: false,
+    senderEmail: 'billing@digitalocean.com',
+    linkUrl: 'https://cloud.digitalocean.com/billing',
+    ar: {
+      senderName: 'فواتير السحابة',
+      subject: 'ملخص الفاتورة الشهرية (#DO-4821)',
+      body: 'تم إصدار ملخص الاستخدام الشهري الخاص بمشروعك التدريبي بمبلغ 0.00$. يمكنك مراجعة التفاصيل من لوحة التحكم:',
+      attachment: 'بدون مرفقات',
+      clues: {
+        sender: 'النطاق الرسمي digitalocean.com سليم.',
+        link: 'النطاق الفرعي cloud.digitalocean.com يتبع النطاق الأصلي بـ HTTPS.',
+        tone: 'رسالة معلوماتية هادئة بدون استعجال.'
+      },
+      points: ['النطاق الرسمي متطابق في البريد والرابط.', 'اتصال HTTPS بدون مرفقات مشبوهة.', 'لا يطلب إدخال أي بيانات سرية.']
+    },
+    en: {
+      senderName: 'Cloud Billing',
+      subject: 'Monthly Invoice Summary (#DO-4821)',
+      body: 'Your monthly usage summary for your training project is $0.00. You can review details in your control panel:',
+      attachment: 'No attachments',
+      clues: {
+        sender: 'Official digitalocean.com domain verified.',
+        link: 'Subdomain cloud.digitalocean.com belongs to the real root domain over HTTPS.',
+        tone: 'Neutral informational notice with no pressure.'
+      },
+      points: ['Official domain matches in both sender and destination link.', 'Encrypted HTTPS link with no risky attachments.', 'Does not ask for credentials.']
+    }
+  }
+];
+
+const URL_PRESETS = [
+  { ar: 'PayPal منتحل', en: 'Spoofed PayPal', url: 'https://paypa1-secure-login.example/auth' },
+  { ar: 'خدعة النطاق الفرعي', en: 'Subdomain Trick', url: 'https://microsoft.support-verify.example/login' },
+  { ar: 'IP مباشر + HTTP', en: 'Raw IP + HTTP', url: 'http://192.0.2.45/bank/update.php' },
+  { ar: 'رابط سليم (GitHub)', en: 'Safe Link (GitHub)', url: 'https://github.com/login' }
+];
+
+const COMMON_WEAK_PASSWORDS = new Set([
+  '123456', '12345678', '123456789', 'password', 'qwerty',
+  'admin', 'admin123', 'welcome', 'letmein', 'iloveyou', '000000', '111111'
+]);
+
+const URL_SHORTENERS = new Set(['bit.ly', 'tinyurl.com', 't.co', 'cutt.ly', 'rb.gy', 'is.gd', 'goo.gl']);
+
+const BRAND_SPOOF_PATTERNS = [
+  { regex: /paypa1|p[a@]ypal[-_.]?(verify|secure|auth)/i, ar: 'انتحال اسم PayPal (مثل رقم 1 بدل l أو ربطه بنطاق غريب)', en: 'PayPal brand spoofing (digit "1" replacing "l" or suspicious suffix)' },
+  { regex: /g00gle|goog1e/i, ar: 'انتحال اسم Google باستبدال الأحرف بأرقام', en: 'Google brand spoofing using lookalike digits' },
+  { regex: /micros0ft|mircosoft/i, ar: 'انتحال اسم Microsoft بتهجئة مضللة', en: 'Microsoft brand typosquatting' },
+  { regex: /faceb00k|facebok/i, ar: 'انتحال اسم Facebook', en: 'Facebook brand typosquatting' },
+  { regex: /app1e|appl3/i, ar: 'انتحال اسم Apple', en: 'Apple brand spoofing' },
+  { regex: /univeristy|alrajhi-verify/i, ar: 'تهجئة مخادعة أو نطاق خدمة مزيف', en: 'Deceptive typosquatting or fake service domain' }
+];
+
+const KNOWN_BRANDS = ['paypal', 'google', 'microsoft', 'apple', 'github', 'amazon', 'facebook', 'alrajhi'];
+
+function getRootDomain(hostname) {
+  const parts = hostname.toLowerCase().split('.').filter(Boolean);
+  if (parts.length <= 2) return { sub: '', root: hostname.toLowerCase() };
+  const lastTwo = parts.slice(-2).join('.');
+  const multiTlds = new Set(['co.uk', 'com.sa', 'com.eg', 'edu.eg', 'org.uk']);
+  if (parts.length >= 3 && multiTlds.has(lastTwo)) {
+    return { sub: parts.slice(0, -3).join('.'), root: parts.slice(-3).join('.') };
+  }
+  return { sub: parts.slice(0, -2).join('.'), root: lastTwo };
+}
+
+function analyzeUrlSafety(rawInput, lang = 'ar') {
+  const isAr = lang === 'ar';
+  const trimmed = String(rawInput || '').trim();
+  if (!trimmed) return { empty: true };
+  if (/^(javascript|data|vbscript):/i.test(trimmed)) {
+    return {
+      risk: 'high', score: 95,
+      verdict: isAr ? 'خطر عالٍ — بروتوكول تنفيذي غير آمن' : 'High Risk — Unsafe Executable Protocol',
+      hostname: trimmed, sub: '', root: trimmed, protocol: trimmed.split(':')[0].toLowerCase(),
+      checks: [{ ok: false, text: isAr ? 'الرابط يبدأ ببروتوكول تنفيذي (javascript/data) وقد يُستخدم في هجمات XSS.' : 'URL uses an executable scheme (javascript/data) often abused in XSS attacks.' }]
+    };
+  }
+  const hasExplicitProto = /^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(trimmed);
+  let parsed;
+  try {
+    parsed = new URL(hasExplicitProto ? trimmed : `https://${trimmed}`);
+  } catch {
+    return { invalid: true };
+  }
+  const checks = [];
+  let riskPoints = 0;
+  const host = parsed.hostname.toLowerCase();
+  const isIp = /^\d{1,3}(\.\d{1,3}){3}$/.test(host);
+  const { sub, root } = isIp ? { sub: '', root: host } : getRootDomain(host);
+
+  if (!hasExplicitProto) {
+    checks.push({ ok: false, text: isAr ? 'لم تكتب البروتوكول؛ تأكد دائمًا أن الموقع الحقيقي يعمل بـ https://.' : 'Protocol omitted; always confirm legitimate sites enforce https://.' });
+    riskPoints += 10;
+  } else if (parsed.protocol === 'http:') {
+    checks.push({ ok: false, text: isAr ? 'الاتصال غير مشفّر (HTTP) — يمكن اعتراض البيانات على الشبكة.' : 'Unencrypted connection (HTTP) — traffic can be sniffed in transit.' });
+    riskPoints += 35;
+  } else {
+    checks.push({ ok: true, text: isAr ? 'يستخدم تشفير HTTPS (لكن التشفير وحده لا يكفي؛ راجع النطاق).' : 'Uses HTTPS encryption (still verify the actual domain name).' });
+  }
+  if (parsed.username || parsed.password || trimmed.includes('@')) {
+    checks.push({ ok: false, text: isAr ? 'خدعة رمز @ داخل الرابط! المتصفح يتجاهل الجزء الذي قبل @.' : 'URL "@" trick detected! Browsers ignore everything before @.' });
+    riskPoints += 45;
+  }
+  if (isIp) {
+    checks.push({ ok: false, text: isAr ? 'الرابط يستخدم عنوان IP مباشر بدل اسم نطاق رسمي.' : 'URL points to a raw IP address instead of an official domain name.' });
+    riskPoints += 40;
+  }
+  if (host.includes('xn--') || /[^\x00-\x7F]/.test(host)) {
+    checks.push({
+      ok: false,
+      text: isAr
+        ? 'النطاق يحتوي أحرفًا مخادعة غير لاتينية أو Punycode (هجوم Homograph).'
+        : 'Domain contains non-ASCII lookalike characters or Punycode (Homograph spoofing).'
+    });
+    riskPoints += 45;
+  }
+  if (/[?&](redirect|next|url|return|to)=https?(%3A|:)/i.test(trimmed)) {
+    checks.push({
+      ok: false,
+      text: isAr
+        ? 'الرابط يمرّر وجهة خارجية في معامل إعادة توجيه (Open Redirect).'
+        : 'URL passes an external link inside an Open Redirect query parameter.'
+    });
+    riskPoints += 35;
+  }
+  if (URL_SHORTENERS.has(root)) {
+    checks.push({ ok: false, text: isAr ? `رابط مختصر (${root}) يُخفي الوجهة النهائية.` : `Shortened URL (${root}) hides the final destination.` });
+    riskPoints += 30;
+  }
+  for (const pat of BRAND_SPOOF_PATTERNS) {
+    if (pat.regex.test(host)) {
+      checks.push({ ok: false, text: isAr ? pat.ar : pat.en });
+      riskPoints += 45;
+      break;
+    }
+  }
+  if (sub) {
+    const matchedBrand = KNOWN_BRANDS.find((b) => sub.includes(b) && !root.startsWith(`${b}.`));
+    if (matchedBrand) {
+      checks.push({ ok: false, text: isAr ? `خدعة النطاق الفرعي! كلمة "${matchedBrand}" جزء فرعي، والمالك الفعلي هو "${root}".` : `Subdomain trick! "${matchedBrand}" is only a subdomain; the real owner is "${root}".` });
+      riskPoints += 45;
+    }
+  }
+  const fullPath = `${host}${parsed.pathname}${parsed.search}`.toLowerCase();
+  if (/verify|urgent|suspended|free-gift|update\.php|wallet-connect/.test(fullPath) && riskPoints > 0) {
+    checks.push({ ok: false, text: isAr ? 'مسار الرابط يحتوي كلمات استعجال مقترنة بنطاق غير مؤكد.' : 'URL path contains urgency lure keywords combined with an unverified host.' });
+    riskPoints += 15;
+  }
+  if (riskPoints === 0) {
+    checks.push({ ok: true, text: isAr ? `النطاق الأساسي "${root}" لا يظهر به مؤشرات انتحال واضحة.` : `Root domain "${root}" shows no obvious spoofing indicators.` });
+  }
+  const clamped = Math.min(100, riskPoints);
+  let risk = 'low';
+  let verdict = isAr ? 'يبدو سليمًا مبدئيًا (تحقق من الهجاء)' : 'Looks clean initially (still verify spelling)';
+  if (clamped >= 45) {
+    risk = 'high';
+    verdict = isAr ? 'تحذير: رابط مضلّل أو علامات تصيد واضحة' : 'Warning: Deceptive URL or clear phishing signs';
+  } else if (clamped >= 20) {
+    risk = 'medium';
+    verdict = isAr ? 'مشبوه: افحص النطاق الفعلي قبل المتابعة' : 'Suspicious: Inspect the true root domain carefully';
+  }
+  return { risk, score: clamped, verdict, hostname: host, sub, root, protocol: parsed.protocol.replace(':', ''), checks };
+}
+
+async function computeSha256Hex(text) {
+  if (!text) return '';
+  try {
+    if (window.crypto?.subtle?.digest) {
+      const digest = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+      return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, '0')).join('');
+    }
+  } catch {}
+  return syncSha256Hex(text);
+}
+
+function generateSaltString() {
+  const chars = 'abcdef0123456789';
+  const arr = new Uint8Array(12);
+  window.crypto?.getRandomValues?.(arr);
+  return Array.from(arr, (n) => chars[(n || Math.floor(Math.random() * 16)) % chars.length]).join('');
+}
+
+function generateStrongPassword() {
+  const pool = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&*';
+  const arr = new Uint8Array(16);
+  window.crypto?.getRandomValues?.(arr);
+  return Array.from(arr, (n) => pool[(n || Math.floor(Math.random() * pool.length)) % pool.length]).join('');
+}
+
+function evaluatePassword(pwd, lang = 'ar') {
+  const isAr = lang === 'ar';
+  const len = pwd.length;
+  const hasLower = /[a-z]/.test(pwd);
+  const hasUpper = /[A-Z]/.test(pwd);
+  const hasDigit = /\d/.test(pwd);
+  const hasSymbol = /[^A-Za-z0-9]/.test(pwd);
+  const isCommon = COMMON_WEAK_PASSWORDS.has(pwd.toLowerCase());
+  const hasRepeat = /(.)\1{2,}/.test(pwd);
+  const hasKeyboardWalk = /(qwerty|asdf|zxcv|12345|09876|abcdef)/i.test(pwd);
+  const hasDictWord = /(password|admin|welcome|letmein|iloveyou|cyber123)/i.test(pwd);
+  const uniqueChars = new Set(pwd).size;
+  const isLowEntropy = len >= 4 && uniqueChars <= 2;
+
+  if (!len) {
+    return { level: 0, label: isAr ? 'اكتب كلمة مرور تجريبية للفحص' : 'Type a sample password to inspect', crackTime: '—', hasLower, hasUpper, hasDigit, hasSymbol, longEnough: false };
+  }
+
+  let pool = 0;
+  if (hasLower) pool += 26;
+  if (hasUpper) pool += 26;
+  if (hasDigit) pool += 10;
+  if (hasSymbol) pool += 32;
+
+  const isPatternWeak = isCommon || isLowEntropy || hasKeyboardWalk || (hasRepeat && uniqueChars <= 4) || (hasDictWord && len < 14);
+  const seconds = isPatternWeak ? 0.02 : Math.pow(Math.max(pool, 10), Math.min(len, 24)) / 1e10;
+
+  let crackTime = isAr ? 'أقل من ثانية' : 'Under 1 second';
+  if (seconds >= 3.15e10) crackTime = isAr ? 'ملايين السنين' : 'Millions of years';
+  else if (seconds >= 3.15e7) crackTime = `${Math.round(seconds / 3.15e7).toLocaleString()} ${isAr ? 'سنة' : 'years'}`;
+  else if (seconds >= 86400) crackTime = `${Math.round(seconds / 86400)} ${isAr ? 'يوم' : 'days'}`;
+  else if (seconds >= 3600) crackTime = `${Math.round(seconds / 3600)} ${isAr ? 'ساعة' : 'hours'}`;
+  else if (seconds >= 60) crackTime = `${Math.round(seconds / 60)} ${isAr ? 'دقيقة' : 'minutes'}`;
+  else if (seconds >= 1) crackTime = `${Math.round(seconds)} ${isAr ? 'ثانية' : 'seconds'}`;
+
+  const criteriaScore = [len >= 12, hasLower, hasUpper, hasDigit, hasSymbol].filter(Boolean).length;
+  let level = 1;
+  let label = isAr ? 'ضعيفة جدًا' : 'Very Weak';
+
+  if (isCommon || len < 8 || isLowEntropy) {
+    level = 1;
+    label = isCommon
+      ? (isAr ? 'ضعيفة جدًا (مسرّبة وشائعة!)' : 'Very Weak (Common / Leaked!)')
+      : isLowEntropy
+        ? (isAr ? 'ضعيفة جدًا (أحرف مكررة)' : 'Very Weak (Repeated characters)')
+        : (isAr ? 'ضعيفة جدًا (قصيرة)' : 'Very Weak (Too short)');
+  } else if (isPatternWeak || criteriaScore <= 2 || len < 10) {
+    level = 2;
+    label = isPatternWeak
+      ? (isAr ? 'متوسطة/ضعيفة (تحتوي نمطًا أو كلمة شائعة)' : 'Weak Pattern (Predictable sequence/word)')
+      : (isAr ? 'متوسطة — يسهل تخمينها' : 'Moderate — Still guessable');
+  } else if (criteriaScore <= 4) {
+    level = 3;
+    label = isAr ? 'قوية وجيدة' : 'Strong';
+  } else {
+    level = 4;
+    label = isAr ? 'ممتازة وعالية الحماية' : 'Excellent Protection';
+  }
+  return { level, label, crackTime, hasLower, hasUpper, hasDigit, hasSymbol, longEnough: len >= 12 };
+}
+
+function getSessionScopedList(prefix) {
+  const sess = getSession();
+  const key = `${prefix}_${sess?.id || 'guest'}`;
+  try {
+    const raw = window.localStorage.getItem(key);
+    const arr = raw ? JSON.parse(raw) : [];
+    return { key, list: Array.isArray(arr) ? arr : [] };
+  } catch {
+    return { key, list: [] };
+  }
+}
+
+function saveSessionScopedItem(prefix, itemId) {
+  const { key, list } = getSessionScopedList(prefix);
+  if (!list.includes(itemId)) {
+    list.push(itemId);
+    try { window.localStorage.setItem(key, JSON.stringify(list)); } catch {}
+    return true;
+  }
+  return false;
+}
+
+export function createToolsView({ lang = 'ar', initialTool = '', onNavigate } = {}) {
+  const isAr = lang === 'ar';
+  const nextArrow = isAr ? 'arrow-left' : 'arrow-right';
+  const validIds = new Set(SECURITY_TOOLS_META.map((t) => t.id));
+  let activeTool = validIds.has(initialTool) ? initialTool : 'url';
+
+  let activeEmailId = PHISHING_EMAILS[0].id;
+  let activeClueKey = null;
+  const emailVerdictMap = new Map();
+  let mobileNavOpen = false;
+
+  let urlInputValue = 'https://paypa1-secure-login.example/auth';
+  let urlAnalysis = analyzeUrlSafety(urlInputValue, lang);
+  let pwdValue = '';
+  let pwdVisible = false;
+  let useSalt = false;
+  let saltValue = generateSaltString();
+  let hashCopied = false;
+  let showAvalanche = false;
+
+  const root = el('div', { className: 'app-workspace p2-workspace portal-enter-view', dir: isAr ? 'rtl' : 'ltr' });
+
+  const renderMobilePicker = ({ label, value, badgeText }) =>
+    el(
+      'button',
+      {
+        type: 'button',
+        className: mobileNavOpen ? 'calm-mobile-picker calm-mobile-picker--open' : 'calm-mobile-picker',
+        'aria-expanded': mobileNavOpen ? 'true' : 'false',
+        onClick: () => { mobileNavOpen = !mobileNavOpen; draw(); }
+      },
+      el('div', { className: 'calm-mobile-picker__info' }, el('span', { className: 'ret-note-text' }, label), el('strong', { className: 'calm-mobile-picker__val' }, value)),
+      el('div', { className: 'calm-mobile-picker__end' }, el('bdi', { dir: 'ltr', className: 'cyber-badge cyber-badge--neutral text-mono' }, badgeText), el('span', { className: 'calm-mobile-picker__chev' }, createIcon('chevron-left')))
+    );
+
+  const renderPhishingLab = () => {
+    const solvedIds = getSessionScopedList('cyber_lab_phish').list;
+    const mailIdx = Math.max(0, PHISHING_EMAILS.findIndex((m) => m.id === activeEmailId));
+    const mail = PHISHING_EMAILS[mailIdx] || PHISHING_EMAILS[0];
+    const mailInfo = mail[lang] || mail.ar;
+    const nextMail = PHISHING_EMAILS[(mailIdx + 1) % PHISHING_EMAILS.length];
+    const isSolved = solvedIds.includes(mail.id);
+    const localVerdict = emailVerdictMap.get(mail.id);
+
+    const handleJudge = (pickedPhishing) => {
+      if (pickedPhishing === mail.isPhishing) {
+        const added = saveSessionScopedItem('cyber_lab_phish', mail.id);
+        if (added) recordLearningAction({ type: 'ctf', titleAr: `فحص رسالة: ${mail.ar.subject}`, titleEn: `Inspected email: ${mail.en.subject}`, xpGain: 25 });
+        emailVerdictMap.set(mail.id, { ok: true, msg: added ? (isAr ? 'تشخيص صحيح! حصلت على +25 XP.' : 'Correct verdict! +25 XP awarded.') : (isAr ? 'تشخيص صحيح!' : 'Correct verdict!') });
+      } else {
+        emailVerdictMap.set(mail.id, { ok: false, msg: mail.isPhishing ? (isAr ? 'انتبه: هذه الرسالة خبيثة — افحص عنوان المُرسل والرابط.' : 'Careful: this message is malicious — inspect the sender address and link.') : (isAr ? 'راجع الرسالة جيدًا: المُرسل والرابط رسميان والرسالة سليمة.' : 'Look closely: both the sender and URL belong to the official domain.') });
+      }
+      draw();
+    };
+
+    const clueButtons = [
+      { key: 'sender', label: isAr ? 'فحص المُرسل' : 'Inspect Sender', icon: 'mail-warning' },
+      { key: 'link', label: isAr ? 'فحص الرابط' : 'Inspect Link', icon: 'globe' },
+      { key: 'tone', label: isAr ? 'فحص الأسلوب' : 'Inspect Tone', icon: 'info' }
+    ];
+
+    return el(
+      'div',
+      { className: 'lab-phish-grid' },
+      el(
+        'aside',
+        { className: mobileNavOpen ? 'cyber-card calm-nav-card calm-nav-card--open' : 'cyber-card calm-nav-card' },
+        renderMobilePicker({ label: isAr ? 'الرسالة الحالية (اضغط للتبديل):' : 'Current Email (tap to switch):', value: `#${mailIdx + 1} · ${mailInfo.senderName}`, badgeText: `${solvedIds.length}/${PHISHING_EMAILS.length}` }),
+        el('div', { className: 'cyber-card__header calm-nav-desktop-head' }, el('strong', { className: 'ret-section-heading' }, isAr ? 'الرسائل' : 'Inbox'), el('span', { className: 'cyber-badge cyber-badge--neutral' }, `${solvedIds.length}/${PHISHING_EMAILS.length}`)),
+        el('div', { className: 'calm-nav-list' }, PHISHING_EMAILS.map((item, idx) => {
+          const itInfo = item[lang] || item.ar;
+          const done = solvedIds.includes(item.id);
+          return el('button', { type: 'button', className: item.id === mail.id ? 'calm-nav-item calm-nav-item--active' : 'calm-nav-item', onClick: () => { activeEmailId = item.id; activeClueKey = null; mobileNavOpen = false; draw(); } }, el('div', { className: 'calm-nav-item__text' }, el('div', { className: 'lab-mail-item__top' }, el('strong', {}, itInfo.senderName), el('bdi', { dir: 'ltr', className: 'ret-note-text text-mono lab-mail-num' }, done ? '✓' : `#${idx + 1}`)), el('span', { className: 'ret-note-text' }, itInfo.subject)));
+        }))
+      ),
+      el(
+        'section',
+        { className: 'cyber-card lab-mail-viewer' },
+        el('div', { className: 'lab-mail-header' }, el('h3', { className: 'ret-section-heading' }, mailInfo.subject), el('div', { className: 'lab-mail-meta' }, el('span', { className: 'ret-note-text' }, isAr ? 'من: ' : 'From: ', el('strong', {}, mailInfo.senderName)), el('bdi', { dir: 'ltr', className: 'lab-email-pill text-mono' }, mail.senderEmail))),
+        el('p', { className: 'lab-mail-body' }, mailInfo.body),
+        el('div', { className: 'lab-mail-artifact' }, el('div', { className: 'lab-artifact-row' }, el('span', { className: 'ret-note-text' }, isAr ? 'الرابط:' : 'Link:'), el('bdi', { dir: 'ltr', className: 'lab-url-preview text-mono' }, mail.linkUrl)), el('div', { className: 'lab-artifact-row' }, el('span', { className: 'ret-note-text' }, isAr ? 'المرفق:' : 'Attachment:'), el('bdi', { dir: /\.[a-z0-9]{2,5}$/i.test(mailInfo.attachment) ? 'ltr' : (isAr ? 'rtl' : 'ltr'), className: 'text-mono ret-note-text' }, mailInfo.attachment))),
+        el('div', { className: 'lab-clue-bar' }, el('div', { className: 'cluster' }, clueButtons.map((cb) => el('button', { type: 'button', className: activeClueKey === cb.key ? 'cyber-btn cyber-btn--secondary cyber-btn--sm' : 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => { activeClueKey = activeClueKey === cb.key ? null : cb.key; draw(); } }, createIcon(cb.icon), el('span', {}, cb.label)))), activeClueKey ? el('div', { className: 'lab-clue-note', role: 'status' }, mailInfo.clues[activeClueKey]) : null),
+        el('div', { className: 'lab-verdict-bar' }, el('button', { type: 'button', className: 'cyber-btn cyber-btn--danger ret-btn', onClick: () => handleJudge(true) }, createIcon('shield-alert'), el('span', {}, isAr ? 'رسالة تصيد خبيثة' : 'Phishing Threat')), el('button', { type: 'button', className: 'cyber-btn cyber-btn--primary ret-btn', onClick: () => handleJudge(false) }, createIcon('shield-check'), el('span', {}, isAr ? 'رسالة سليمة' : 'Legitimate Email'))),
+        localVerdict ? el('p', { className: localVerdict.ok ? 'ctf-feedback ctf-feedback--ok' : 'ctf-feedback ctf-feedback--err', role: 'status' }, localVerdict.msg) : null,
+        isSolved || localVerdict?.ok
+          ? el('div', { className: 'lab-explain-card' }, el('strong', { className: 'lab-explain-title' }, mail.isPhishing ? (isAr ? 'علامات التصيد:' : 'Phishing Clues:') : (isAr ? 'مؤشرات الأمان:' : 'Safety Indicators:')), el('ul', { className: 'attack-defense-list' }, mailInfo.points.map((pt) => el('li', {}, pt))), el('button', { type: 'button', className: 'cyber-btn cyber-btn--secondary cyber-btn--sm', style: { alignSelf: 'flex-end', marginTop: '0.3rem' }, onClick: () => { activeEmailId = nextMail.id; activeClueKey = null; mobileNavOpen = false; draw(); } }, el('span', {}, isAr ? 'الرسالة التالية' : 'Next Email'), createIcon(nextArrow)))
+          : null
+      )
+    );
+  };
+
+  const renderUrlDetectorLab = () => {
+    const resultSlot = el('div', { className: 'lab-url-result-slot' });
+    const renderUrlResult = (res) => {
+      clearElement(resultSlot);
+      if (res.empty) return;
+      if (res.invalid) {
+        resultSlot.append(el('p', { className: 'ctf-feedback ctf-feedback--err', role: 'alert' }, isAr ? 'اكتب رابطًا صحيحًا (مثال: https://example.com)' : 'Enter a valid URL (e.g., https://example.com)'));
+        return;
+      }
+      const toneCls = res.risk === 'high' ? 'lab-risk-banner lab-risk-banner--high' : res.risk === 'medium' ? 'lab-risk-banner lab-risk-banner--med' : 'lab-risk-banner lab-risk-banner--low';
+      const meterColor = res.risk === 'high' ? '#ff4d6d' : res.risk === 'medium' ? '#ffb800' : '#10e88a';
+      resultSlot.append(
+        el('div', { className: toneCls, role: 'status' }, el('div', { className: 'lab-risk-banner__head' }, createIcon(res.risk === 'low' ? 'shield-check' : 'shield-alert'), el('strong', {}, res.verdict)), el('bdi', { dir: 'ltr', className: 'text-mono' }, `${res.score}/100`)),
+        el('div', { className: 'layer-progress-bar', 'aria-hidden': 'true' }, el('div', { className: 'layer-progress-bar__fill', style: { width: `${Math.max(8, res.score)}%`, background: meterColor } })),
+        el('div', { className: 'lab-domain-anatomy' }, el('span', { className: 'ret-note-text' }, isAr ? 'النطاق الحقيقي للرابط (باللون البارز):' : 'True Root Domain (highlighted):'), el('div', { className: 'lab-anatomy-pills', dir: 'ltr' }, el('span', { className: res.protocol === 'https' ? 'lab-anat-chip lab-anat-chip--ok text-mono' : 'lab-anat-chip lab-anat-chip--warn text-mono' }, `${res.protocol}://`), res.sub ? el('span', { className: 'lab-anat-chip lab-anat-chip--sub text-mono' }, `${res.sub}.`) : null, el('span', { className: 'lab-anat-chip lab-anat-chip--root text-mono' }, res.root))),
+        el('ul', { className: 'lab-check-list' }, res.checks.map((chk) => el('li', { className: chk.ok ? 'lab-check-item lab-check-item--ok' : 'lab-check-item lab-check-item--warn' }, createIcon(chk.ok ? 'check' : 'shield-alert'), el('span', {}, chk.text))))
+      );
+      refreshIcons();
+    };
+
+    const urlInp = el('input', {
+      type: 'text', className: 'ret-daily-input ret-mono', dir: 'ltr', 'aria-label': isAr ? 'أدخل رابطًا لفحصه' : 'Enter a URL to inspect',
+      placeholder: 'https://example.com', value: urlInputValue,
+      onInput: (e) => { urlInputValue = e.target.value; urlAnalysis = analyzeUrlSafety(urlInputValue, lang); renderUrlResult(urlAnalysis); }
+    });
+    renderUrlResult(urlAnalysis);
+
+    return el(
+      'section',
+      { className: 'cyber-card lab-single-panel' },
+      el('div', { className: 'cyber-card__header' }, el('div', {}, el('h3', { className: 'ret-section-heading' }, isAr ? 'فاحص الروابط المشبوهة' : 'Suspicious URL Inspector'), el('p', { className: 'ret-note-text' }, isAr ? 'يحلل الرابط أثناء الكتابة لكشف النطاقات الفرعية المخادعة أو الروابط المنتحلة.' : 'Analyzes URLs as you type to expose subdomain tricks and spoofed brands.'))),
+      el('form', { className: 'ctf-flag-form', onSubmit: (e) => { e.preventDefault(); urlAnalysis = analyzeUrlSafety(urlInp.value, lang); renderUrlResult(urlAnalysis); } }, urlInp, el('button', { type: 'submit', className: 'cyber-btn cyber-btn--primary ret-btn' }, createIcon('search'), el('span', {}, isAr ? 'فحص' : 'Analyze'))),
+      el('div', { className: 'lab-presets-row' }, el('span', { className: 'ret-note-text' }, isAr ? 'أمثلة:' : 'Examples:'), el('div', { className: 'cluster' }, URL_PRESETS.map((preset) => el('button', { type: 'button', className: 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => { urlInputValue = preset.url; urlInp.value = preset.url; urlAnalysis = analyzeUrlSafety(preset.url, lang); renderUrlResult(urlAnalysis); } }, isAr ? preset.ar : preset.en)))),
+      resultSlot
+    );
+  };
+
+  const renderPasswordLab = () => {
+    const resultSlot = el('div', { className: 'lab-pwd-results' });
+    let activeHashToken = 0;
+
+    const updatePwdInPlace = async () => {
+      const token = ++activeHashToken;
+      const metrics = evaluatePassword(pwdValue, lang);
+      const rawToHash = pwdValue ? (useSalt ? `${saltValue}:${pwdValue}` : pwdValue) : '';
+      const digest = rawToHash ? await computeSha256Hex(rawToHash) : '';
+      const av1 = showAvalanche ? await computeSha256Hex('Cyber123') : '';
+      const av2 = showAvalanche ? await computeSha256Hex('cyber123') : '';
+      if (token !== activeHashToken) return;
+
+      clearElement(resultSlot);
+      const segColors = ['#334155', '#ff4d6d', '#ffb800', '#00f0ff', '#10e88a'];
+      const activeColor = segColors[metrics.level] || '#94a3b8';
+      const criteria = [
+        { ok: metrics.longEnough, label: isAr ? '12+ حرف' : '12+ chars' },
+        { ok: metrics.hasUpper, label: isAr ? 'حروف كبيرة' : 'Uppercase' },
+        { ok: metrics.hasLower, label: isAr ? 'حروف صغيرة' : 'Lowercase' },
+        { ok: metrics.hasDigit, label: isAr ? 'أرقام' : 'Numbers' },
+        { ok: metrics.hasSymbol, label: isAr ? 'رموز (!@#)' : 'Symbols (!@#)' }
+      ];
+
+      resultSlot.append(
+        el('div', { className: 'lab-pwd-meter-box' }, el('div', { className: 'lab-pwd-meter-head' }, el('strong', { style: { color: activeColor } }, metrics.label), el('span', { className: 'ret-note-text' }, isAr ? 'زمن التخمين المتوقع: ' : 'Estimated crack time: ', el('strong', {}, metrics.crackTime))), el('div', { className: 'lab-pwd-bars', 'aria-hidden': 'true' }, [1, 2, 3, 4].map((idx) => el('span', { className: idx <= metrics.level ? 'lab-pwd-bar lab-pwd-bar--on' : 'lab-pwd-bar', style: idx <= metrics.level ? { background: activeColor } : null })))),
+        el('div', { className: 'lab-criteria-grid' }, criteria.map((c) => el('div', { className: c.ok ? 'lab-crit-chip lab-crit-chip--ok' : 'lab-crit-chip' }, createIcon(c.ok ? 'check' : 'lock'), el('span', {}, c.label)))),
+        el(
+          'div',
+          { className: 'lab-hash-card' },
+          el('div', { className: 'cyber-card__header' }, el('strong', { className: 'ret-section-heading' }, isAr ? 'بصمة ' : 'Digest ', el('bdi', { dir: 'ltr', className: 'ret-mono' }, 'SHA-256')), el('div', { className: 'cluster' }, el('button', { type: 'button', className: useSalt ? 'cyber-btn cyber-btn--primary cyber-btn--sm' : 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => { useSalt = !useSalt; updatePwdInPlace(); } }, el('span', {}, useSalt ? (isAr ? 'Salt مُفعّل ✓' : 'Salt On ✓') : (isAr ? 'إضافة Salt' : 'Add Salt'))), useSalt ? el('button', { type: 'button', className: 'cyber-btn cyber-btn--secondary cyber-btn--sm', onClick: () => { saltValue = generateSaltString(); updatePwdInPlace(); } }, el('span', {}, isAr ? 'تغيير Salt' : 'New Salt')) : null, el('button', { type: 'button', className: showAvalanche ? 'cyber-btn cyber-btn--secondary cyber-btn--sm' : 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => { showAvalanche = !showAvalanche; updatePwdInPlace(); } }, el('span', {}, isAr ? 'تجربة تغيير حرف واحد' : 'Avalanche Effect')))),
+          useSalt ? el('p', { className: 'ret-note-text' }, el('bdi', { dir: 'ltr', className: 'ret-mono' }, `salt=${saltValue}`)) : null,
+          el('div', { className: 'offer-terminal' }, el('code', { dir: 'ltr', className: 'offer-terminal__code' }, digest || (isAr ? 'اكتب كلمة مرور تجريبية بالأعلى...' : 'Type a sample password above...')), digest ? el('button', { type: 'button', className: hashCopied ? 'offer-copy-btn offer-copy-btn--copied' : 'offer-copy-btn', onClick: async () => { try { await navigator.clipboard?.writeText(digest); } catch {} hashCopied = true; updatePwdInPlace(); window.setTimeout(() => { hashCopied = false; updatePwdInPlace(); }, 1300); } }, createIcon(hashCopied ? 'check' : 'copy'), el('span', {}, hashCopied ? (isAr ? 'تم' : 'Copied') : (isAr ? 'نسخ' : 'Copy'))) : null),
+          showAvalanche ? el('div', { className: 'calm-cmd-preview', dir: 'ltr' }, el('div', {}, `Cyber123 -> ${av1.slice(0, 32)}...`), el('div', {}, `cyber123 -> ${av2.slice(0, 32)}...`)) : null
+        )
+      );
+      refreshIcons();
+    };
+
+    const pwdInput = el('input', {
+      type: pwdVisible ? 'text' : 'password', className: 'ret-daily-input ret-mono', dir: 'ltr',
+      'aria-label': isAr ? 'كلمة مرور تجريبية للفحص' : 'Sample password to evaluate',
+      placeholder: isAr ? 'اكتب كلمة مرور تجريبية...' : 'Type a sample password...', value: pwdValue,
+      onInput: (e) => { pwdValue = e.target.value; updatePwdInPlace(); }
+    });
+
+    const eyeBtn = el('button', {
+      type: 'button', className: 'cyber-btn cyber-btn--ghost ret-btn', 'aria-label': pwdVisible ? (isAr ? 'إخفاء' : 'Hide') : (isAr ? 'إظهار' : 'Show'),
+      onClick: () => { pwdVisible = !pwdVisible; pwdInput.type = pwdVisible ? 'text' : 'password'; clearElement(eyeBtn); eyeBtn.append(createIcon(pwdVisible ? 'eye-off' : 'eye')); refreshIcons(); }
+    }, createIcon(pwdVisible ? 'eye-off' : 'eye'));
+
+    updatePwdInPlace();
+
+    return el(
+      'section',
+      { className: 'cyber-card lab-single-panel' },
+      el('div', { className: 'cyber-card__header' }, el('div', {}, el('h3', { className: 'ret-section-heading' }, isAr ? 'فاحص كلمات المرور و ' : 'Password Strength & ', el('bdi', { dir: 'ltr', className: 'ret-mono' }, 'SHA-256')), el('p', { className: 'ret-note-text' }, isAr ? 'الفحص يتم داخل المتصفح محليًا ولا يُرسل لأي خادم.' : 'Runs 100% locally in your browser — nothing is sent over the network.'))),
+      el('div', { className: 'ctf-flag-form' }, pwdInput, eyeBtn, el('button', { type: 'button', className: 'cyber-btn cyber-btn--secondary ret-btn', onClick: () => { pwdValue = generateStrongPassword(); pwdInput.value = pwdValue; pwdVisible = true; pwdInput.type = 'text'; updatePwdInPlace(); } }, createIcon('sparkles'), el('span', {}, isAr ? 'توليد كلمة قوية' : 'Generate Strong'))),
+      resultSlot
+    );
+  };
+
+  const draw = () => {
+    clearElement(root);
+    const inspectedMails = getSessionScopedList('cyber_lab_phish').list.length;
+    const activeMeta = SECURITY_TOOLS_META.find((t) => t.id === activeTool) || SECURITY_TOOLS_META[0];
+
+    root.append(
+      el(
+        'header',
+        { className: 'cyber-card calm-top-bar' },
+        el(
+          'div',
+          { className: 'calm-top-bar__title' },
+          el(
+            'div',
+            { className: 'cluster' },
+            el('h2', { className: 'ret-page-title' }, isAr ? 'أدوات الفحص والأمان' : 'Security Tools'),
+            el('span', { className: 'cyber-badge cyber-badge--cyan' }, isAr ? `${SECURITY_TOOLS_META.length} أدوات تفاعلية` : `${SECURITY_TOOLS_META.length} Interactive Tools`),
+            el('span', { className: 'cyber-badge cyber-badge--success' }, isAr ? `فحص التصيد: ${inspectedMails}/${PHISHING_EMAILS.length}` : `Phishing Lab: ${inspectedMails}/${PHISHING_EMAILS.length}`)
+          ),
+          el('p', { className: 'ret-note-text' }, isAr ? activeMeta.descAr : activeMeta.descEn)
+        ),
+        el(
+          'div',
+          { className: 'calm-seg-bar tools-seg-bar', role: 'tablist', 'aria-label': isAr ? 'أدوات الفحص' : 'Security tools' },
+          SECURITY_TOOLS_META.map((tool) =>
+            el(
+              'button',
+              {
+                type: 'button',
+                role: 'tab',
+                'aria-selected': activeTool === tool.id ? 'true' : 'false',
+                className: activeTool === tool.id ? 'calm-seg-btn calm-seg-btn--active' : 'calm-seg-btn',
+                onClick: () => {
+                  mobileNavOpen = false;
+                  if (onNavigate) {
+                    onNavigate('tools', tool.id);
+                  } else {
+                    activeTool = tool.id;
+                    draw();
+                  }
+                }
+              },
+              createIcon(tool.icon),
+              el('span', {}, isAr ? tool.ar : tool.en)
+            )
+          )
+        )
+      ),
+      activeTool === 'url'
+        ? renderUrlDetectorLab()
+        : activeTool === 'phishing'
+          ? renderPhishingLab()
+          : activeTool === 'password'
+            ? renderPasswordLab()
+            : activeTool === 'crypto'
+              ? createCyberChefMini({ lang })
+              : activeTool === 'headers'
+                ? createSecurityHeadersLab({ lang, onStateChange: () => draw() })
+                : createSecurityAuditLab({ lang, onStateChange: () => draw() })
+    );
+    refreshIcons();
+  };
+
+  draw();
+  return root;
+}

@@ -24,6 +24,7 @@ import { createCyberCanvasBg } from './components/CyberCanvasBg.js';
 import { createCyberNav } from './layout/CyberNav.js';
 import { createLandingView } from './views/LandingView.js';
 import { createDashboardView } from './views/DashboardView.js';
+import { createToolsView } from './views/ToolsView.js';
 import { createArsenalView } from './views/ArsenalView.js';
 import { createProgressView } from './views/ProgressView.js';
 import { createLeaderboardView } from './views/LeaderboardView.js';
@@ -183,6 +184,12 @@ function renderApp() {
   if (cachedKey !== key || !cachedView) {
     if (appState.currentRoute === 'dashboard') {
       cachedView = createDashboardView({ lang, onNavigate: handleNavigate });
+    } else if (appState.currentRoute === 'tools') {
+      cachedView = createToolsView({
+        lang,
+        initialTool: appState.routeParam,
+        onNavigate: handleNavigate
+      });
     } else if (appState.currentRoute === 'arsenal') {
       cachedView = createArsenalView({ lang, onNavigate: handleNavigate });
     } else if (appState.currentRoute === 'progress') {
@@ -233,6 +240,7 @@ function renderApp() {
   const { dock, modal } = createCyberNav({
     lang,
     currentRoute: appState.currentRoute,
+    routeParam: appState.routeParam,
     cmdOpen: appState.cmdOpen,
     dockMinimized: appState.dockMinimized,
     animateDockIn,

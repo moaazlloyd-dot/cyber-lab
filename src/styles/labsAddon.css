@@ -1038,3 +1038,78 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ==========================================================================
+   Navbar Tools Dropdown + Mobile Sheet Sub-header + Responsive Fit
+   ========================================================================== */
+.cyber-desktop-dd--tools {
+  min-width: 280px;
+}
+
+.cyber-desktop-dd__item--all {
+  border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+  margin-bottom: 0.25rem;
+  padding-bottom: 0.65rem;
+  color: var(--color-green-500);
+}
+
+.cyber-desktop-dd__text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.08rem;
+  min-width: 0;
+}
+
+.cyber-desktop-dd__text strong {
+  font-size: 0.84rem;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.cyber-desktop-dd__text small {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
+.cyber-mobile-sheet__sub {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--text-secondary);
+  padding-top: 0.35rem;
+  border-top: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+.tools-seg-bar {
+  width: 100%;
+}
+
+@media (max-width: 1180px) and (min-width: 961px) {
+  .cyber-bar__link {
+    padding: 0.4rem 0.48rem;
+    font-size: 0.75rem;
+  }
+
+  .cyber-bar__link > .cyber-icon:not(.cyber-nav-dd-chev) {
+    display: none !important;
+  }
+}
+
+@media (max-width: 960px) {
+  .tools-seg-bar {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .tools-seg-bar .calm-seg-btn {
+    padding: 0.5rem 0.4rem;
+    font-size: 0.78rem;
+  }
+}
+
+@media (max-width: 560px) {
+  .tools-seg-bar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
