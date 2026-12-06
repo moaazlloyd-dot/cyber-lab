@@ -163,6 +163,12 @@ const BRAND_SPOOF_PATTERNS = [
 
 const KNOWN_BRANDS = ['paypal', 'google', 'microsoft', 'apple', 'github', 'amazon', 'facebook', 'alrajhi'];
 
+const PASSPHRASE_WORDS = [
+  'River', 'Mango', 'Cyber', 'Shield', 'Falcon', 'Cloud', 'Cedar', 'Coral',
+  'Orbit', 'Beacon', 'Delta', 'Amber', 'Summit', 'Atlas', 'Radar', 'Signal',
+  'Cipher', 'Frost', 'Anchor', 'Spark'
+];
+
 function getRootDomain(hostname) {
   const parts = hostname.toLowerCase().split('.').filter(Boolean);
   if (parts.length <= 2) return { sub: '', root: hostname.toLowerCase() };
@@ -298,6 +304,19 @@ function generateStrongPassword() {
   return Array.from(arr, (n) => pool[(n || Math.floor(Math.random() * pool.length)) % pool.length]).join('');
 }
 
+function generatePassphrase() {
+  const arr = new Uint8Array(4);
+  window.crypto?.getRandomValues?.(arr);
+  const pick = (i) => PASSPHRASE_WORDS[(arr[i] || Math.floor(Math.random() * PASSPHRASE_WORDS.length)) % PASSPHRASE_WORDS.length];
+  const w1 = pick(0);
+  let w2 = pick(1);
+  if (w2 === w1) w2 = PASSPHRASE_WORDS[(PASSPHRASE_WORDS.indexOf(w1) + 3) % PASSPHRASE_WORDS.length];
+  let w3 = pick(2);
+  if (w3 === w2 || w3 === w1) w3 = PASSPHRASE_WORDS[(PASSPHRASE_WORDS.indexOf(w2) + 5) % PASSPHRASE_WORDS.length];
+  const num = 10 + ((arr[3] || Math.floor(Math.random() * 89)) % 89);
+  return `${w1}-${w2}-${w3}-${num}!`;
+}
+
 function evaluatePassword(pwd, lang = 'ar') {
   const isAr = lang === 'ar';
   const len = pwd.length;
@@ -395,6 +414,7 @@ export function createToolsView({ lang = 'ar', initialTool = '', onNavigate } = 
 
   let urlInputValue = '';
   let urlAnalysis = { empty: true };
+  let reportCopied = false;
   let pwdValue = '';
   let pwdVisible = false;
   let useSalt = false;
@@ -421,9 +441,6 @@ export function createToolsView({ lang = 'ar', initialTool = '', onNavigate } = 
       el('div', { className: 'calm-mobile-picker__end' }, el('bdi', { dir: 'ltr', className: 'cyber-badge cyber-badge--neutral text-mono' }, badgeText), el('span', { className: 'calm-mobile-picker__chev' }, createIcon('chevron-left')))
     );
 
-  // =========================================================================
-  // 1. Clean Tools Directory Hub (#/tools)
-  // =========================================================================
   const renderToolsHub = () => {
     const inspectedMails = getSessionScopedList('cyber_lab_phish').list.length;
 
@@ -483,9 +500,6 @@ export function createToolsView({ lang = 'ar', initialTool = '', onNavigate } = 
     );
   };
 
-  // =========================================================================
-  // 2. Standalone Tool: URL Scanner (#/tools/url)
-  // =========================================================================
   const renderUrlDetectorLab = () => {
     const resultSlot = el('div', { className: 'lab-url-result-slot' });
     const clearBtn = el(
@@ -499,6 +513,7 @@ export function createToolsView({ lang = 'ar', initialTool = '', onNavigate } = 
           urlInputValue = '';
           urlInp.value = '';
           clearBtn.hidden = true;
+          reportCopied = false;
           urlAnalysis = { empty: true };
           renderUrlResult(urlAnalysis);
           urlInp.focus();
@@ -544,8 +559,41 @@ export function createToolsView({ lang = 'ar', initialTool = '', onNavigate } = 
       }
       const toneCls = res.risk === 'high' ? 'lab-risk-banner lab-risk-banner--high' : res.risk === 'medium' ? 'lab-risk-banner lab-risk-banner--med' : 'lab-risk-banner lab-risk-banner--low';
       const meterColor = res.risk === 'high' ? '#ff4d6d' : res.risk === 'medium' ? '#ffb800' : '#10e88a';
+
+      const copyReportBtn = el(
+        'button',
+        {
+          type: 'button',
+          className: reportCopied ? 'cheat-copy-btn cheat-copy-btn--done' : 'cheat-copy-btn',
+          onClick: async () => {
+            const reportText = [
+              'CYBER LAB — URL Inspection Report',
+              `URL: ${urlInputValue}`,
+              `Risk Score: ${res.score}/100 (${res.verdict})`,
+              `Root Domain: ${res.root}`,
+              'Checks:',
+              ...res.checks.map((c) => `- [${c.ok ? 'OK' : 'WARN'}] ${c.text}`)
+            ].join('\n');
+            try { await navigator.clipboard?.writeText(reportText); } catch {}
+            reportCopied = true;
+            renderUrlResult(res);
+            window.setTimeout(() => {
+              reportCopied = false;
+              if (resultSlot.isConnected) renderUrlResult(urlAnalysis);
+            }, 1400);
+          }
+        },
+        createIcon(reportCopied ? 'check' : 'copy'),
+        el('span', {}, reportCopied ? (isAr ? 'تم نسخ التقرير ✓' : 'Report Copied ✓') : (isAr ? 'نسخ التقرير' : 'Copy Report'))
+      );
+
       resultSlot.append(
-        el('div', { className: toneCls, role: 'status' }, el('div', { className: 'lab-risk-banner__head' }, createIcon(res.risk === 'low' ? 'shield-check' : 'shield-alert'), el('strong', {}, res.verdict)), el('bdi', { dir: 'ltr', className: 'text-mono' }, `${res.score}/100`)),
+        el(
+          'div',
+          { className: toneCls, role: 'status' },
+          el('div', { className: 'lab-risk-banner__head' }, createIcon(res.risk === 'low' ? 'shield-check' : 'shield-alert'), el('strong', {}, res.verdict)),
+          el('div', { className: 'cluster' }, el('bdi', { dir: 'ltr', className: 'text-mono' }, `${res.score}/100`), copyReportBtn)
+        ),
         el('div', { className: 'layer-progress-bar', 'aria-hidden': 'true' }, el('div', { className: 'layer-progress-bar__fill', style: { width: `${Math.max(8, res.score)}%`, background: meterColor } })),
         el('div', { className: 'lab-domain-anatomy' }, el('span', { className: 'ret-note-text' }, isAr ? 'النطاق الحقيقي للرابط (باللون البارز):' : 'True Root Domain (highlighted):'), el('div', { className: 'lab-anatomy-pills', dir: 'ltr' }, el('span', { className: res.protocol === 'https' ? 'lab-anat-chip lab-anat-chip--ok text-mono' : 'lab-anat-chip lab-anat-chip--warn text-mono' }, `${res.protocol}://`), res.sub ? el('span', { className: 'lab-anat-chip lab-anat-chip--sub text-mono' }, `${res.sub}.`) : null, el('span', { className: 'lab-anat-chip lab-anat-chip--root text-mono' }, res.root))),
         el('ul', { className: 'lab-check-list' }, res.checks.map((chk) => el('li', { className: chk.ok ? 'lab-check-item lab-check-item--ok' : 'lab-check-item lab-check-item--warn' }, createIcon(chk.ok ? 'check' : 'shield-alert'), el('span', {}, chk.text))))
@@ -563,6 +611,7 @@ export function createToolsView({ lang = 'ar', initialTool = '', onNavigate } = 
       onInput: (e) => {
         urlInputValue = e.target.value;
         clearBtn.hidden = !urlInputValue;
+        reportCopied = false;
         urlAnalysis = analyzeUrlSafety(urlInputValue, lang);
         renderUrlResult(urlAnalysis);
       }
@@ -602,6 +651,7 @@ export function createToolsView({ lang = 'ar', initialTool = '', onNavigate } = 
                   urlInputValue = preset.url;
                   urlInp.value = preset.url;
                   clearBtn.hidden = false;
+                  reportCopied = false;
                   urlAnalysis = analyzeUrlSafety(preset.url, lang);
                   renderUrlResult(urlAnalysis);
                 }
@@ -615,9 +665,6 @@ export function createToolsView({ lang = 'ar', initialTool = '', onNavigate } = 
     );
   };
 
-  // =========================================================================
-  // 3. Standalone Tool: Phishing Inbox Lab (#/tools/phishing)
-  // =========================================================================
   const renderPhishingLab = () => {
     const solvedIds = getSessionScopedList('cyber_lab_phish').list;
     const mailIdx = Math.max(0, PHISHING_EMAILS.findIndex((m) => m.id === activeEmailId));
@@ -674,9 +721,6 @@ export function createToolsView({ lang = 'ar', initialTool = '', onNavigate } = 
     );
   };
 
-  // =========================================================================
-  // 4. Standalone Tool: Password Strength & SHA-256 (#/tools/password)
-  // =========================================================================
   const renderPasswordLab = () => {
     const resultSlot = el('div', { className: 'lab-pwd-results' });
     let activeHashToken = 0;
@@ -733,14 +777,51 @@ export function createToolsView({ lang = 'ar', initialTool = '', onNavigate } = 
     return el(
       'section',
       { className: 'cyber-card lab-single-panel' },
-      el('div', { className: 'ctf-flag-form' }, pwdInput, eyeBtn, el('button', { type: 'button', className: 'cyber-btn cyber-btn--secondary ret-btn', onClick: () => { pwdValue = generateStrongPassword(); pwdInput.value = pwdValue; pwdVisible = true; pwdInput.type = 'text'; updatePwdInPlace(); } }, createIcon('sparkles'), el('span', {}, isAr ? 'توليد كلمة قوية' : 'Generate Strong'))),
+      el('div', { className: 'ctf-flag-form' }, pwdInput, eyeBtn),
+      el(
+        'div',
+        { className: 'lab-presets-row' },
+        el(
+          'button',
+          {
+            type: 'button',
+            className: 'cyber-btn cyber-btn--primary cyber-btn--sm',
+            onClick: () => {
+              pwdValue = generatePassphrase();
+              pwdInput.value = pwdValue;
+              pwdVisible = true;
+              pwdInput.type = 'text';
+              clearElement(eyeBtn);
+              eyeBtn.append(createIcon('eye-off'));
+              updatePwdInPlace();
+            }
+          },
+          createIcon('shield-check'),
+          el('span', {}, isAr ? 'توليد عبارة سرية (سهلة الحفظ)' : 'Generate Passphrase')
+        ),
+        el(
+          'button',
+          {
+            type: 'button',
+            className: 'cyber-btn cyber-btn--secondary cyber-btn--sm',
+            onClick: () => {
+              pwdValue = generateStrongPassword();
+              pwdInput.value = pwdValue;
+              pwdVisible = true;
+              pwdInput.type = 'text';
+              clearElement(eyeBtn);
+              eyeBtn.append(createIcon('eye-off'));
+              updatePwdInPlace();
+            }
+          },
+          createIcon('sparkles'),
+          el('span', {}, isAr ? 'توليد كلمة عشوائية (16 خانة)' : 'Generate Random (16)')
+        )
+      ),
       resultSlot
     );
   };
 
-  // =========================================================================
-  // 5. Focused Single-Tool Workspace (#/tools/<toolId>)
-  // =========================================================================
   const renderStandaloneTool = (toolId) => {
     const meta = SECURITY_TOOLS_META.find((t) => t.id === toolId) || SECURITY_TOOLS_META[0];
     const theme = TOOL_THEME[meta.id] || { color: '#00f0ff', badgeAr: '', badgeEn: '' };

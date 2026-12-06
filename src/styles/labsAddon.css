@@ -1743,3 +1743,17 @@
     width: 100%;
   }
 }
+
+.term-pro-task-pills {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.cheat-try-btn {
+  border-color: rgba(0, 240, 255, 0.36);
+  color: var(--color-cyan-400);
+  background: rgba(0, 240, 255, 0.08);
+}
+
+.cheat-try-btn:hover {
+  background: rgba(0, 240, 255, 0.2);
+}
