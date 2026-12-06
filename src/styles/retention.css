@@ -115,58 +115,25 @@
   min-width: min(100%, 240px);
 }
 
-.ret-hero-card__main {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-}
-
-.ret-hero-card__info {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.45rem;
-  min-width: 0;
-  flex: 1 1 240px;
-}
-
 .ret-title-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.65rem;
-}
-
-.ret-next-line {
-  font-size: 0.98rem;
-  line-height: 1.65;
-  color: var(--text-secondary);
-}
-
-.ret-next-line strong {
-  color: var(--color-green-500);
+  gap: 0.55rem;
 }
 
 .ret-guest-note {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  padding: 0.36rem 0.75rem;
+  padding: 0.34rem 0.72rem;
   border-radius: var(--radius-sm);
   background: rgba(255, 184, 0, 0.08);
   border: 1px solid rgba(255, 184, 0, 0.28);
-  font-size: 0.84rem;
+  font-size: 0.82rem;
   font-weight: 600;
   color: var(--color-amber-400);
   line-height: 1.5;
-}
-
-.ret-hero-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.65rem;
 }
 
 .ret-migration-banner {
@@ -185,6 +152,169 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.6rem;
+}
+
+/* ==========================================================================
+   Progress Redesign: Hero + Active Mission Focus Card
+   ========================================================================== */
+.prog-hero-card {
+  background:
+    radial-gradient(circle at 12% 20%, rgba(0, 240, 255, 0.12), transparent 46%),
+    radial-gradient(circle at 88% 80%, rgba(16, 232, 138, 0.08), transparent 46%),
+    linear-gradient(155deg, rgba(12, 22, 46, 0.96) 0%, rgba(5, 10, 22, 0.99) 100%) !important;
+  gap: 1rem;
+}
+
+.prog-hero-grid {
+  display: grid;
+  grid-template-columns: 1.06fr 0.94fr;
+  align-items: center;
+  gap: 1.15rem;
+}
+
+.prog-hero-identity {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.prog-avatar-wrap {
+  position: relative;
+  width: 68px;
+  height: 68px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.prog-avatar-ring-svg {
+  position: absolute;
+  inset: 0;
+  width: 68px;
+  height: 68px;
+  display: block;
+}
+
+.prog-avatar-core {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 35% 30%, rgba(0, 240, 255, 0.24), #060d20);
+  color: #ffffff;
+}
+
+.prog-avatar-char {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.prog-avatar-lvl {
+  position: absolute;
+  bottom: -6px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.06rem 0.45rem;
+  border-radius: var(--radius-full);
+  background: var(--color-cyan-400);
+  color: #030712;
+  border: 2px solid #081227;
+  font-size: 0.66rem;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.prog-identity-meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.42rem;
+}
+
+.prog-account-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+  margin-top: 0.1rem;
+}
+
+.prog-mission-card {
+  padding: 1.05rem 1.15rem;
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(circle at 85% 20%, color-mix(in srgb, var(--mission-accent, #10e88a) 14%, transparent), transparent 55%),
+    rgba(3, 7, 18, 0.88);
+  border: 1.5px solid color-mix(in srgb, var(--mission-accent, #10e88a) 44%, transparent);
+  border-inline-start: 4px solid var(--mission-accent, #10e88a);
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  min-width: 0;
+}
+
+.prog-mission-card--mastered {
+  --mission-accent: #fbbf24;
+}
+
+.prog-mission-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+}
+
+.prog-mission-kicker {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--mission-accent, #10e88a);
+}
+
+.prog-mission-title {
+  font-family: var(--font-display);
+  font-size: 1.06rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 1.35;
+}
+
+.prog-mission-lesson {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--color-cyan-400);
+  line-height: 1.45;
+}
+
+.prog-mission-lesson .cyber-icon {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.prog-mission-meter {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.prog-mission-meter .layer-progress-bar {
+  flex: 1;
+}
+
+.prog-mission-cta {
+  width: 100%;
+  justify-content: center;
+  margin-top: 0.15rem;
 }
 
 /* KPI Grid */
@@ -246,7 +376,7 @@
 
 .ret-level-track {
   width: 100%;
-  height: 8px;
+  height: 7px;
   border-radius: var(--radius-full);
   background: rgba(3, 7, 18, 0.85);
   border: 1px solid rgba(168, 85, 247, 0.25);
@@ -261,10 +391,20 @@
   transition: width var(--transition-base);
 }
 
-/* Balanced 2-Column Workspace (Equal Height Alignment!) */
+.prog-streak-pill {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.prog-streak-pill--on {
+  color: var(--color-green-500);
+}
+
+/* Balanced 2-Column Workspace */
 .ret-progress-columns {
   display: grid;
-  grid-template-columns: 1.12fr 0.88fr;
+  grid-template-columns: 1.08fr 0.92fr;
   align-items: stretch;
   gap: 1rem;
 }
@@ -281,6 +421,140 @@
   flex: 1;
 }
 
+/* Stage Progress Breakdown + Certificate Goal */
+.prog-phases-card {
+  gap: 0.9rem;
+}
+
+.prog-phases-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.prog-phase-row {
+  width: 100%;
+  padding: 0.72rem 0.9rem;
+  border-radius: var(--radius-md);
+  background: rgba(3, 7, 18, 0.78);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  border-inline-start: 3px solid var(--phase-c, #00f0ff);
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  text-align: start;
+  transition: transform var(--transition-fast), border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.prog-phase-row:hover {
+  transform: translateY(-1px);
+  border-color: var(--phase-c, #00f0ff);
+  background: rgba(9, 18, 38, 0.94);
+}
+
+.prog-phase-row--done {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--phase-c, #10e88a) 10%, #050b18), rgba(3, 7, 18, 0.85));
+}
+
+.prog-phase-row__top {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-width: 0;
+}
+
+.prog-phase-num {
+  padding: 0.12rem 0.42rem;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--phase-c, #00f0ff) 16%, #030712);
+  color: var(--phase-c, #00f0ff);
+  font-size: 0.72rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.prog-phase-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.prog-phase-stat {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--phase-c, #00f0ff);
+  flex-shrink: 0;
+}
+
+.prog-cert-goal {
+  padding: 0.88rem 0.98rem;
+  border-radius: var(--radius-md);
+  background:
+    radial-gradient(circle at 80% 20%, rgba(255, 184, 0, 0.11), transparent 60%),
+    rgba(3, 7, 18, 0.86);
+  border: 1px solid rgba(255, 184, 0, 0.34);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.prog-cert-goal--ready {
+  border-color: rgba(16, 232, 138, 0.5);
+  background:
+    radial-gradient(circle at 80% 20%, rgba(16, 232, 138, 0.14), transparent 60%),
+    rgba(3, 7, 18, 0.9);
+}
+
+/* Smart Collapsed Daily Challenge Banner */
+.prog-daily-done-card {
+  border-top: 2.5px solid var(--color-green-500) !important;
+  background:
+    radial-gradient(circle at 85% 20%, rgba(16, 232, 138, 0.14), transparent 55%),
+    linear-gradient(155deg, rgba(12, 26, 46, 0.95) 0%, rgba(5, 11, 24, 0.98) 100%) !important;
+}
+
+.prog-daily-done-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.prog-daily-done-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: var(--color-green-soft);
+  border: 1px solid rgba(16, 232, 138, 0.45);
+  color: var(--color-green-500);
+  flex-shrink: 0;
+}
+
+.prog-daily-done-text {
+  flex: 1 1 180px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+}
+
+.prog-daily-done-text strong {
+  font-size: 0.94rem;
+  font-weight: 800;
+  color: var(--color-green-500);
+}
+
+/* Daily Challenge Expanded */
 .ret-daily-meta-line {
   display: flex;
   flex-wrap: wrap;
@@ -345,6 +619,38 @@
   flex: 1 1 180px;
 }
 
+/* Motivational Board Nudge & Filter Banner */
+.prog-board-nudge {
+  padding: 0.62rem 0.85rem;
+  border-radius: var(--radius-sm);
+  background: rgba(0, 240, 255, 0.08);
+  border: 1px solid rgba(0, 240, 255, 0.28);
+  color: var(--color-cyan-400);
+  font-size: 0.84rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.prog-board-nudge .cyber-icon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.prog-filter-banner {
+  padding: 0.45rem 0.75rem;
+  border-radius: var(--radius-sm);
+  background: rgba(0, 240, 255, 0.08);
+  border: 1px solid rgba(0, 240, 255, 0.28);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
 /* Full-Width Symmetrical 3x2 Badges Shelf */
 .ret-badges-grid--3col {
   display: grid;
@@ -362,14 +668,14 @@
   flex-direction: column;
   align-items: flex-start;
   gap: 0.42rem;
-  opacity: 0.78;
+  opacity: 0.74;
   transition: transform var(--transition-fast), opacity var(--transition-fast), border-color var(--transition-fast);
 }
 
 .ret-badge-tile--unlocked {
   opacity: 1;
-  background: linear-gradient(155deg, color-mix(in srgb, var(--badge-accent, #00f0ff) 12%, #081226), #040916);
-  border-color: color-mix(in srgb, var(--badge-accent, #00f0ff) 45%, transparent);
+  background: linear-gradient(155deg, color-mix(in srgb, var(--badge-accent, #00f0ff) 14%, #081226), #040916);
+  border-color: color-mix(in srgb, var(--badge-accent, #00f0ff) 48%, transparent);
   border-top-color: var(--badge-accent, #00f0ff);
   box-shadow: 0 8px 20px rgba(2, 6, 18, 0.55);
 }
@@ -519,18 +825,6 @@
 }
 
 /* Certificate Mini Preview */
-.ret-cert-mini-preview {
-  padding: 0.9rem 1rem;
-  border-radius: var(--radius-md);
-  background:
-    radial-gradient(circle at 80% 20%, rgba(255, 184, 0, 0.12), transparent 60%),
-    rgba(3, 7, 18, 0.86);
-  border: 1px solid rgba(255, 184, 0, 0.35);
-  display: flex;
-  align-items: center;
-  gap: 0.8rem;
-}
-
 .ret-cert-mini-icon {
   width: 42px;
   height: 42px;
@@ -544,6 +838,7 @@
 }
 
 .ret-cert-mini-text {
+  flex: 1 1 160px;
   display: flex;
   flex-direction: column;
   gap: 0.12rem;
@@ -766,6 +1061,10 @@
 }
 
 @media (max-width: 960px) {
+  .prog-hero-grid {
+    grid-template-columns: 1fr;
+  }
+
   .ret-kpi-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -780,13 +1079,16 @@
 }
 
 @media (max-width: 560px) {
+  .prog-hero-identity {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
   .ret-badges-grid--3col,
   .ret-cert-footer {
     grid-template-columns: 1fr;
   }
 
-  .ret-hero-actions,
-  .ret-hero-actions .cyber-btn,
   .ret-daily-btns,
   .ret-daily-btns .cyber-btn,
   .ret-b64-row .cyber-btn,
@@ -804,10 +1106,6 @@
 }
 
 @media (max-width: 420px) {
-  .ret-hero-card__info {
-    flex: 1 1 100%;
-  }
-
   .ret-kpi-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.65rem;
