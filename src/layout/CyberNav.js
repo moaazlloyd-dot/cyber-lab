@@ -8,6 +8,7 @@ import { createBrandLogoSvg } from '../components/BrandLogo.js';
 import { createSoundToggleBtn } from '../core/soundFx.js';
 
 const MOBILE_PRIMARY_IDS = ['paths', 'arsenal', 'terminal', 'progress'];
+const DESKTOP_PRIMARY_IDS = ['paths', 'arsenal', 'terminal', 'progress', 'leaderboard'];
 
 const SHORT_LABELS = {
   ar: {
@@ -98,6 +99,68 @@ export function createCyberNav({
   window.addEventListener('cyberlab:retention-update', onRetentionSync);
   window.__cyberNavStreakCleanup = () => window.removeEventListener('cyberlab:retention-update', onRetentionSync);
 
+  const desktopDropdownRoutes = [
+    { id: 'glossary', icon: 'book-open', label: copy.nav.glossary },
+    { id: 'careers', icon: 'shield-check', label: copy.nav.careers },
+    { id: 'quiz', icon: 'target', label: copy.nav.quiz },
+    { id: 'network', icon: 'network', label: copy.nav.network },
+    { id: 'achievements', icon: 'award', label: copy.nav.achievements }
+  ];
+  const isDdActive = desktopDropdownRoutes.some((r) => r.id === effectiveRoute);
+  let desktopDdBtn = null;
+
+  const desktopDdMenu = el(
+    'div',
+    { className: 'cyber-desktop-dd', role: 'menu', hidden: true },
+    desktopDropdownRoutes.map((item) =>
+      el(
+        'button',
+        {
+          type: 'button',
+          role: 'menuitem',
+          className: effectiveRoute === item.id ? 'cyber-desktop-dd__item cyber-desktop-dd__item--active' : 'cyber-desktop-dd__item',
+          onClick: () => {
+            desktopDdMenu.hidden = true;
+            desktopDdBtn?.setAttribute('aria-expanded', 'false');
+            onNavigate(item.id);
+          }
+        },
+        createIcon(item.icon),
+        el('span', {}, item.label)
+      )
+    )
+  );
+
+  desktopDdBtn = el(
+    'button',
+    {
+      type: 'button',
+      className: isDdActive ? 'cyber-bar__link cyber-bar__link--active cyber-nav-dd-trigger' : 'cyber-bar__link cyber-nav-dd-trigger',
+      'aria-haspopup': 'menu',
+      'aria-expanded': 'false',
+      onClick: (e) => {
+        e.stopPropagation();
+        const nextOpen = desktopDdMenu.hidden;
+        desktopDdMenu.hidden = !nextOpen;
+        desktopDdBtn.setAttribute('aria-expanded', String(nextOpen));
+        if (nextOpen) {
+          const rect = desktopDdBtn.getBoundingClientRect();
+          desktopDdMenu.style.top = `${Math.round(rect.bottom + 8)}px`;
+          if (lang === 'ar') {
+            desktopDdMenu.style.right = `${Math.max(8, Math.round(window.innerWidth - rect.right))}px`;
+            desktopDdMenu.style.left = 'auto';
+          } else {
+            desktopDdMenu.style.left = `${Math.max(8, Math.round(rect.left))}px`;
+            desktopDdMenu.style.right = 'auto';
+          }
+        }
+      }
+    },
+    createIcon('book-open'),
+    el('span', {}, lang === 'ar' ? 'المراجع' : 'Study Hub'),
+    createIcon('chevron-left', 'cyber-nav-dd-chev')
+  );
+
   const topbar = el(
     'header',
     { className: 'cyber-bar-wrap' },
@@ -134,7 +197,9 @@ export function createCyberNav({
           className: 'cyber-bar__nav',
           'aria-label': lang === 'ar' ? 'التنقل الرئيسي' : 'Main Navigation'
         },
-        APP_ROUTES.map((route) => {
+        DESKTOP_PRIMARY_IDS.map((id) => {
+          const route = APP_ROUTES.find((r) => r.id === id);
+          if (!route) return null;
           const active = effectiveRoute === route.id;
           return el(
             'button',
@@ -147,7 +212,8 @@ export function createCyberNav({
             createIcon(route.icon),
             el('span', {}, shortMap[route.id] || copy.nav[route.id])
           );
-        })
+        }),
+        desktopDdBtn
       ),
 
       el(
@@ -201,6 +267,17 @@ export function createCyberNav({
           'button',
           {
             type: 'button',
+            className: effectiveRoute === 'profile' ? 'cyber-bar__icon-btn cyber-bar__link--active' : 'cyber-bar__icon-btn',
+            title: copy.nav.profile,
+            'aria-label': copy.nav.profile,
+            onClick: () => onNavigate('profile')
+          },
+          createIcon('user')
+        ),
+        el(
+          'button',
+          {
+            type: 'button',
             className: 'cyber-bar__icon-btn cyber-bar__icon-btn--globe',
             title: copy.nav.landing,
             'aria-label': copy.nav.landing,
@@ -209,7 +286,8 @@ export function createCyberNav({
           createIcon('globe')
         )
       )
-    )
+    ),
+    desktopDdMenu
   );
 
   const mobilePrimarySet = new Set(MOBILE_PRIMARY_IDS);
@@ -288,11 +366,21 @@ export function createCyberNav({
       moreMenu.hidden = true;
       moreBtn.setAttribute('aria-expanded', 'false');
     }
+    if (!desktopDdMenu.hidden && !desktopDdMenu.contains(e.target) && !desktopDdBtn.contains(e.target)) {
+      desktopDdMenu.hidden = true;
+      desktopDdBtn.setAttribute('aria-expanded', 'false');
+    }
   };
   const onEscMenu = (e) => {
-    if (e.key === 'Escape' && !moreMenu.hidden) {
-      moreMenu.hidden = true;
-      moreBtn.setAttribute('aria-expanded', 'false');
+    if (e.key === 'Escape') {
+      if (!moreMenu.hidden) {
+        moreMenu.hidden = true;
+        moreBtn.setAttribute('aria-expanded', 'false');
+      }
+      if (!desktopDdMenu.hidden) {
+        desktopDdMenu.hidden = true;
+        desktopDdBtn.setAttribute('aria-expanded', 'false');
+      }
     }
   };
   document.addEventListener('click', onOutsideClick);

@@ -300,10 +300,10 @@ export function createIntroStoryOverlay({ lang = 'ar', onFinish }) {
   const arrowIcon = isAr ? 'arrow-left' : 'arrow-right';
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  const T1 = 4000;
-  const T2 = 8200;
-  const T3 = 12800;
-  const TOTAL_MS = 16000;
+  const T1 = 2800;
+  const T2 = 5800;
+  const T3 = 9200;
+  const TOTAL_MS = 12000;
 
   let animId = null;
   let closed = false;
@@ -368,10 +368,35 @@ export function createIntroStoryOverlay({ lang = 'ar', onFinish }) {
     stageLabelEl
   );
 
-  const stepDots = copy.stages.map((_, idx) =>
-    el('span', {
+  const jumpToScene = (idx) => {
+    const offsets = [0, T1, T2, T3];
+    forceReplay = true;
+    startTime = performance.now() - (offsets[idx] || 0);
+    lastFrameTime = performance.now();
+    lastSceneIdx = -1;
+    if (idx < 3) {
+      cinemaStage.classList.remove('intro-cinema-stage--dim');
+      finalCard.classList.remove('intro-story-card--show');
+      attackerNode.classList.remove('is-defeated');
+    }
+    if (idx < 2) {
+      defenderNode.classList.remove('is-visible', 'is-shielding');
+      firewallNode.classList.add('is-broken');
+      firewallNode.classList.remove('is-patched');
+      firewallLabelEl.textContent = copy.firewallOpen;
+      serverNode.classList.remove('is-secured');
+    }
+    if (animId) window.cancelAnimationFrame(animId);
+    animId = window.requestAnimationFrame(renderFrame);
+  };
+
+  const stepDots = copy.stages.map((st, idx) =>
+    el('button', {
+      type: 'button',
+      title: st.label,
+      'aria-label': st.label,
       className: idx === 0 ? 'intro-story-step-dot intro-story-step-dot--active' : 'intro-story-step-dot',
-      'aria-hidden': 'true'
+      onClick: () => jumpToScene(idx)
     })
   );
 

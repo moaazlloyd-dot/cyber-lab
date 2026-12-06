@@ -782,3 +782,34 @@ export function enableReviewerDemoMode() {
   issueCertificate({ isPreview: false });
   return getProgress();
 }
+
+export function exportLocalBackup() {
+  return JSON.stringify(
+    {
+      app: 'CYBER_LAB',
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      session: getSession(),
+      progress: getProgress()
+    },
+    null,
+    2
+  );
+}
+
+export function importLocalBackup(rawJsonText) {
+  try {
+    const parsed = JSON.parse(String(rawJsonText || ''));
+    const rawProgress = parsed?.app === 'CYBER_LAB' && parsed.progress ? parsed.progress : parsed;
+    if (!rawProgress || typeof rawProgress !== 'object' || !Array.isArray(rawProgress.unlockedUnits)) {
+      return { ok: false };
+    }
+    if (parsed?.session && parsed.session.id && !parsed.session.isGuest && parsed.session.displayName) {
+      writeJson(SESSION_KEY, sanitizeSessionAccount(parsed.session));
+    }
+    const saved = saveProgress(rawProgress);
+    return { ok: true, progress: saved };
+  } catch {
+    return { ok: false };
+  }
+}

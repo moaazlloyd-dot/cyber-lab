@@ -22,7 +22,9 @@ import {
   getLevelInfo,
   resetProgressStore,
   enableReviewerDemoMode,
-  issueCertificate
+  issueCertificate,
+  exportLocalBackup,
+  importLocalBackup
 } from '../core/dataStore.js';
 import { el, svgEl, clearElement } from '../core/dom.js';
 import { createIcon, refreshIcons } from '../core/icons.js';
@@ -2078,7 +2080,7 @@ function renderNetworkLabPage(lang, onNavigate) {
   return root;
 }
 
-function renderAchievementsPage(lang) {
+function renderAchievementsPage(lang, onNavigate) {
   const isRtl = lang === 'ar';
   const jState = loadJourneyState();
   const unlockedCount = MOCK_ACHIEVEMENTS.filter((a) => isAchievementUnlocked(a, jState)).length;
@@ -2089,7 +2091,12 @@ function renderAchievementsPage(lang) {
     el(
       'section',
       { className: 'cyber-card' },
-      el('div', { className: 'cyber-card__header' }, el('h2', { className: 'text-heading-md' }, isRtl ? 'الإنجازات والأوسمة' : 'Achievements'), createStatusBadge({ label: `${unlockedCount} / ${MOCK_ACHIEVEMENTS.length}`, variant: 'purple', icon: 'award' })),
+      el(
+        'div',
+        { className: 'cyber-card__header' },
+        el('div', { className: 'cluster' }, el('h2', { className: 'text-heading-md' }, isRtl ? 'أوسمة المراحل' : 'Stage Achievements'), createStatusBadge({ label: `${unlockedCount} / ${MOCK_ACHIEVEMENTS.length}`, variant: 'purple', icon: 'award' })),
+        el('button', { type: 'button', className: 'cyber-btn cyber-btn--secondary cyber-btn--sm', onClick: () => onNavigate('progress') }, createIcon('activity'), el('span', {}, isRtl ? 'عرض كل الأوسمة وتحدي اليوم' : 'All Badges & Progress'))
+      ),
       el(
         'div',
         { className: 'achievements-grid' },
@@ -2153,12 +2160,49 @@ function renderProfilePage(lang, onNavigate) {
       el(
         'section',
         { className: 'cyber-card' },
-        el('h3', { className: 'text-heading-md' }, isRtl ? 'إدارة التقدّم المحلي' : 'Local Progress Controls'),
-        el('p', { className: 'text-caption' }, isRtl ? 'يُحفظ تقدّمك محليًا على متصفحك. يمكنك فتح المعاينة الكاملة للتقييم أو إعادة البدء من الصفر.' : 'Saved locally in your browser. Unlock Demo mode for review or reset progress.'),
+        el('h3', { className: 'text-heading-md' }, isRtl ? 'النسخ الاحتياطي وإدارة التقدّم' : 'Backup & Local Controls'),
+        el('p', { className: 'text-caption' }, isRtl ? 'احفظ نسخة احتياطية من نقاطك وشهاداتك كملف JSON أو استرجعها في أي جهاز آخر.' : 'Export a JSON backup of your XP & certificates or restore it on another device.'),
         el(
           'div',
           { className: 'cluster' },
-          el('button', { type: 'button', className: 'cyber-btn cyber-btn--secondary cyber-btn--sm', onClick: () => { enableReviewerDemoMode(); onNavigate('progress'); } }, createIcon('sparkles'), el('span', {}, isRtl ? 'تفعيل وضع المعاينة (فتح كل الوحدات)' : 'Unlock Demo Mode')),
+          el(
+            'button',
+            {
+              type: 'button',
+              className: 'cyber-btn cyber-btn--primary cyber-btn--sm',
+              onClick: () => {
+                const blob = new Blob([exportLocalBackup()], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = el('a', { href: url, download: `cyber-lab-backup-${new Date().toISOString().slice(0, 10)}.json` });
+                document.body.append(a);
+                a.click();
+                a.remove();
+                URL.revokeObjectURL(url);
+              }
+            },
+            createIcon('copy'),
+            el('span', {}, isRtl ? 'تصدير نسخة احتياطية' : 'Export Backup')
+          ),
+          el(
+            'label',
+            { className: 'cyber-btn cyber-btn--ghost cyber-btn--sm', style: { cursor: 'pointer' } },
+            createIcon('inbox'),
+            el('span', {}, isRtl ? 'استيراد نسخة' : 'Import Backup'),
+            el('input', {
+              type: 'file',
+              accept: '.json,application/json',
+              className: 'backup-file-input',
+              onChange: async (e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                const text = await file.text();
+                const res = importLocalBackup(text);
+                if (res.ok) onNavigate('progress');
+                else window.alert(isRtl ? 'ملف النسخة الاحتياطية غير صالح.' : 'Invalid backup file.');
+              }
+            })
+          ),
+          el('button', { type: 'button', className: 'cyber-btn cyber-btn--secondary cyber-btn--sm', onClick: () => { enableReviewerDemoMode(); onNavigate('progress'); } }, createIcon('sparkles'), el('span', {}, isRtl ? 'وضع المعاينة الكامل' : 'Demo Mode')),
           el('button', { type: 'button', className: 'cyber-btn cyber-btn--danger cyber-btn--sm', onClick: () => { if (window.confirm(isRtl ? 'هل تريد تصفير كل نقاطك وتقدّمك؟' : 'Reset all local progress?')) { resetProgressStore(); onNavigate('paths'); } } }, createIcon('shield-alert'), el('span', {}, isRtl ? 'تصفير التقدّم' : 'Reset Progress'))
         )
       )

@@ -366,3 +366,119 @@
     flex: 1 1 calc(50% - 0.35rem);
   }
 }
+
+/* ==========================================================================
+   UX Polish: Unified Card Borders + Desktop Dropdown + Interactive Story Dots
+   ========================================================================== */
+.p2-header-bar,
+.calm-top-bar,
+.calm-nav-item,
+.calm-vs-box,
+.p2-task-btn,
+.p2-glossary-card,
+.p2-flashcard-box,
+.p2-career-detail,
+.p2-career-box,
+.p2-career-unit-card {
+  clip-path: none !important;
+  border-radius: var(--radius-md);
+}
+
+.p2-header-bar,
+.calm-top-bar,
+.p2-flashcard-box,
+.p2-career-detail {
+  border-radius: var(--radius-lg);
+}
+
+.cyber-nav-dd-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.cyber-nav-dd-trigger .cyber-nav-dd-chev {
+  width: 14px;
+  height: 14px;
+  transform: rotate(-90deg);
+  transition: transform var(--transition-fast);
+}
+
+.cyber-nav-dd-trigger[aria-expanded='true'] .cyber-nav-dd-chev {
+  transform: rotate(90deg);
+}
+
+.cyber-desktop-dd {
+  position: fixed;
+  z-index: calc(var(--z-overlay) + 10);
+  min-width: 225px;
+  padding: 0.45rem;
+  border-radius: 14px;
+  background: rgba(7, 14, 30, 0.98);
+  backdrop-filter: blur(18px);
+  border: 1px solid rgba(0, 240, 255, 0.38);
+  box-shadow: 0 16px 38px rgba(2, 6, 18, 0.88);
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.cyber-desktop-dd__item {
+  width: 100%;
+  padding: 0.56rem 0.78rem;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  text-align: start;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.cyber-desktop-dd__item .cyber-icon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.cyber-desktop-dd__item:hover {
+  background: rgba(0, 240, 255, 0.1);
+  color: var(--text-primary);
+}
+
+.cyber-desktop-dd__item--active {
+  background: rgba(0, 240, 255, 0.16);
+  color: var(--color-cyan-400);
+}
+
+.intro-story-step-dot {
+  cursor: pointer;
+  padding: 0;
+  border: none;
+}
+
+.intro-story-step-dot:hover {
+  transform: scaleY(1.35);
+}
+
+.backup-file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (max-width: 1240px) and (min-width: 961px) {
+  .cyber-bar__nav {
+    flex: 0 1 auto;
+    overflow-x: visible;
+    justify-content: center;
+  }
+
+  .cyber-bar__link .cyber-icon {
+    display: inline-block !important;
+  }
+}
