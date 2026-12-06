@@ -2417,3 +2417,303 @@
     min-width: 92px;
   }
 }
+
+/* ==========================================================================
+   Part 2: SOC Incident Response Simulator & Mini Wireshark Viewer
+   ========================================================================== */
+.soc-lab-root {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.soc-case-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.soc-case-card {
+  padding: 1rem 1.15rem;
+  border-radius: var(--radius-lg);
+  background: rgba(7, 14, 30, 0.9);
+  border: 1px solid rgba(56, 189, 248, 0.22);
+  border-inline-start: 3px solid var(--color-cyan-400);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: start;
+  gap: 0.45rem;
+  transition: transform var(--transition-fast), border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.soc-case-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--color-cyan-400);
+}
+
+.soc-case-card--active {
+  background: linear-gradient(135deg, rgba(0, 240, 255, 0.14), rgba(10, 18, 38, 0.96));
+  border-color: var(--color-cyan-400);
+  box-shadow: 0 12px 28px rgba(2, 6, 18, 0.72), 0 0 20px rgba(0, 240, 255, 0.14);
+}
+
+.soc-case-card__top {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.soc-case-card__title {
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.soc-layout {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  align-items: start;
+  gap: 1rem;
+}
+
+.soc-evidence-card {
+  border-top: 2.5px solid var(--color-cyan-400) !important;
+  gap: 0.9rem;
+}
+
+.soc-decision-card {
+  border-top: 2.5px solid var(--color-purple-400) !important;
+  gap: 0.9rem;
+}
+
+.soc-steps-rail {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+
+.soc-step-dot {
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: rgba(148, 163, 184, 0.18);
+}
+
+.soc-step-dot--done {
+  background: var(--color-green-500);
+  box-shadow: 0 0 8px rgba(16, 232, 138, 0.45);
+}
+
+.soc-step-dot--active {
+  background: var(--color-cyan-400);
+  box-shadow: 0 0 10px rgba(0, 240, 255, 0.55);
+}
+
+/* SIEM Logs Stack */
+.soc-logs-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.48rem;
+  text-align: left;
+}
+
+.soc-log-line {
+  padding: 0.58rem 0.78rem;
+  border-radius: var(--radius-sm);
+  background: #02050e;
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  font-size: 0.78rem;
+  line-height: 1.55;
+}
+
+.soc-log-line--crit {
+  border-color: rgba(255, 77, 109, 0.48);
+  background: rgba(255, 77, 109, 0.08);
+  color: #fda4af;
+}
+
+.soc-log-line--warn {
+  border-color: rgba(255, 184, 0, 0.42);
+  background: rgba(255, 184, 0, 0.07);
+  color: #fcd34d;
+}
+
+.soc-log-line--info {
+  border-color: rgba(0, 240, 255, 0.32);
+  color: #7dd3fc;
+}
+
+.soc-log-tag {
+  padding: 0.08rem 0.4rem;
+  border-radius: 4px;
+  background: rgba(3, 7, 18, 0.88);
+  font-weight: 800;
+  font-size: 0.7rem;
+  flex-shrink: 0;
+}
+
+.soc-log-msg {
+  word-break: break-word;
+}
+
+/* Mini Wireshark Packet Table */
+.soc-wireshark-box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.soc-pkt-table {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.55rem;
+  border-radius: var(--radius-md);
+  background: #02050e;
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  overflow-x: auto;
+}
+
+.soc-pkt-row {
+  width: 100%;
+  padding: 0.5rem 0.65rem;
+  border-radius: 6px;
+  display: grid;
+  grid-template-columns: 32px 68px 180px 1fr;
+  align-items: center;
+  gap: 0.55rem;
+  text-align: left;
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+  border: 1px solid transparent;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.soc-pkt-row:hover {
+  background: rgba(0, 240, 255, 0.08);
+}
+
+.soc-pkt-row--warn {
+  color: #fda4af;
+  background: rgba(255, 77, 109, 0.06);
+}
+
+.soc-pkt-row--active {
+  background: rgba(0, 240, 255, 0.14);
+  border-color: rgba(0, 240, 255, 0.48);
+  color: var(--text-primary);
+}
+
+.soc-pkt-proto {
+  font-weight: 800;
+  color: var(--color-cyan-400);
+}
+
+.soc-pkt-row--warn .soc-pkt-proto {
+  color: #ff4d6d;
+}
+
+.soc-pkt-addr,
+.soc-pkt-info {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.soc-pkt-payload {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+/* Closure Report */
+.soc-closure-card {
+  border-top: 3px solid var(--color-green-500) !important;
+  gap: 1rem;
+}
+
+.soc-closure-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.9rem;
+}
+
+.soc-closure-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 13px;
+  display: grid;
+  place-items: center;
+  background: var(--color-green-soft);
+  border: 1.5px solid var(--color-green-500);
+  color: var(--color-green-500);
+  flex-shrink: 0;
+}
+
+.soc-grade-pill {
+  padding: 0.48rem 0.95rem;
+  border-radius: var(--radius-md);
+  background: rgba(16, 232, 138, 0.12);
+  border: 1px solid rgba(16, 232, 138, 0.42);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.soc-grade-pill strong {
+  font-size: 1.05rem;
+  color: var(--color-green-500);
+}
+
+.soc-timeline-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+}
+
+.soc-tl-row {
+  padding: 0.55rem 0.8rem;
+  border-radius: var(--radius-sm);
+  background: rgba(3, 7, 18, 0.78);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.86rem;
+}
+
+.soc-tl-row .cyber-icon {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.soc-tl-row--ok { border-inline-start: 3px solid var(--color-green-500); color: #6ee7b7; }
+.soc-tl-row--warn { border-inline-start: 3px solid var(--color-amber-400); color: #fcd34d; }
+
+@media (max-width: 960px) {
+  .soc-case-grid,
+  .soc-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .soc-pkt-row {
+    grid-template-columns: 28px 56px 1fr;
+  }
+
+  .soc-pkt-info {
+    grid-column: 1 / -1;
+    color: var(--text-secondary);
+  }
+}

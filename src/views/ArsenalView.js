@@ -14,11 +14,12 @@ import { el, clearElement } from '../core/dom.js';
 import { createIcon, refreshIcons } from '../core/icons.js';
 import { createStatusBadge } from '../components/StatusBadge.js';
 import { createInteractiveExploitLab } from '../components/InteractiveExploitLab.js';
+import { createSocIncidentLab } from '../components/SocIncidentLab.js';
 
 let pendingInitialTab = 'attacks';
 
 export function setArsenalInitialTab(tabId) {
-  if (tabId === 'attacks' || tabId === 'sandbox' || tabId === 'inspector' || tabId === 'cheatsheets' || tabId === 'ctf') {
+  if (tabId === 'attacks' || tabId === 'sandbox' || tabId === 'soc' || tabId === 'inspector' || tabId === 'cheatsheets' || tabId === 'ctf') {
     pendingInitialTab = tabId;
   }
 }
@@ -1536,6 +1537,7 @@ export function createArsenalView({ lang = 'ar' } = {}) {
     const tabs = [
       { id: 'attacks', icon: 'shield-alert', label: isAr ? 'الهجمات' : 'Attacks' },
       { id: 'sandbox', icon: 'code', label: isAr ? 'مختبر حي' : 'Live Lab' },
+      { id: 'soc', icon: 'activity', label: isAr ? 'قضايا SOC' : 'SOC Cases' },
       { id: 'inspector', icon: 'shield-check', label: isAr ? 'أدوات الفحص' : 'Inspectors' },
       { id: 'cheatsheets', icon: 'file-text', label: isAr ? 'الأوامر' : 'Cheat Sheets' },
       { id: 'ctf', icon: 'flag', label: `CTF (${solvedCount}/${MINI_CTFS.length})` }
@@ -1562,11 +1564,13 @@ export function createArsenalView({ lang = 'ar' } = {}) {
         ? renderAttacksTab()
         : activeTab === 'sandbox'
           ? createInteractiveExploitLab({ lang, onStateChange: () => draw() })
-          : activeTab === 'inspector'
-            ? renderInspectorTab()
-            : activeTab === 'cheatsheets'
-              ? renderCheatSheetsTab()
-              : renderCtfTab(progress)
+          : activeTab === 'soc'
+            ? createSocIncidentLab({ lang, onStateChange: () => draw() })
+            : activeTab === 'inspector'
+              ? renderInspectorTab()
+              : activeTab === 'cheatsheets'
+                ? renderCheatSheetsTab()
+                : renderCtfTab(progress)
     );
     refreshIcons();
   };
