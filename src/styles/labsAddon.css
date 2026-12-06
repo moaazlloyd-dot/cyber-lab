@@ -1,0 +1,368 @@
+/* ==========================================================================
+   CyberChef / JWT / Exif + Security Audit + SOC Filters + SIEM + IDOR
+   ========================================================================== */
+.chef-root,
+.chef-panel,
+.audit-root {
+  display: flex;
+  flex-direction: column;
+  gap: 0.95rem;
+  min-width: 0;
+}
+
+.chef-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+}
+
+.chef-shift-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.65rem 0.9rem;
+  border-radius: var(--radius-sm);
+  background: rgba(3, 7, 18, 0.78);
+  border: 1px solid rgba(56, 189, 248, 0.22);
+}
+
+.chef-range {
+  flex: 1 1 180px;
+  accent-color: var(--color-cyan-400);
+}
+
+.chef-io-grid,
+.chef-jwt-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.chef-io-box,
+.chef-jwt-box {
+  padding: 0.85rem;
+  border-radius: var(--radius-md);
+  background: rgba(3, 7, 18, 0.86);
+  border: 1px solid rgba(56, 189, 248, 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  min-width: 0;
+}
+
+.chef-jwt-box--head { border-top: 2px solid #f472b6; }
+.chef-jwt-box--pay { border-top: 2px solid #a855f7; }
+
+.chef-jwt-box pre {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.55;
+  color: var(--text-primary);
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.chef-textarea {
+  width: 100%;
+  min-height: 96px;
+  padding: 0.72rem 0.85rem;
+  border-radius: var(--radius-sm);
+  background: #02050e;
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  color: var(--text-primary);
+  font-size: 0.86rem;
+  line-height: 1.55;
+  resize: vertical;
+}
+
+.chef-textarea:focus {
+  outline: none;
+  border-color: var(--color-cyan-400);
+  box-shadow: 0 0 0 3px rgba(0, 240, 255, 0.12);
+}
+
+.chef-output {
+  margin: 0;
+  min-height: 96px;
+  padding: 0.75rem 0.85rem;
+  border-radius: var(--radius-sm);
+  background: #01030a;
+  border: 1px solid rgba(16, 232, 138, 0.3);
+  color: #6ee7b7;
+  font-size: 0.84rem;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-word;
+  text-align: left;
+}
+
+.chef-output--err {
+  border-color: rgba(255, 77, 109, 0.48);
+  color: #fda4af;
+}
+
+.jwt-visual-strip {
+  padding: 0.75rem 0.9rem;
+  border-radius: var(--radius-sm);
+  background: #02050e;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  font-size: 0.78rem;
+  line-height: 1.65;
+  word-break: break-all;
+  text-align: left;
+}
+
+.jwt-seg--head { color: #f472b6; font-weight: 700; }
+.jwt-seg--pay { color: #c084fc; font-weight: 700; }
+.jwt-seg--sig { color: #38bdf8; }
+.jwt-seg--miss { color: #ff4d6d; font-weight: 800; }
+.jwt-dot { color: var(--text-muted); margin-inline: 2px; }
+
+.chef-file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.chef-exif-card {
+  padding: 0.95rem 1rem;
+  border-radius: var(--radius-md);
+  background: rgba(3, 7, 18, 0.84);
+  border: 1px solid rgba(56, 189, 248, 0.24);
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.chef-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  gap: 0.55rem;
+}
+
+.chef-meta-item {
+  padding: 0.58rem 0.75rem;
+  border-radius: var(--radius-sm);
+  background: rgba(11, 20, 42, 0.88);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.chef-meta-item strong {
+  font-size: 0.8rem;
+  color: var(--color-cyan-400);
+  word-break: break-word;
+}
+
+/* Personal Security Audit */
+.audit-hero-card {
+  border-top: 2.5px solid var(--audit-color, var(--color-cyan-400)) !important;
+}
+
+.audit-score-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.1rem;
+}
+
+.audit-ring-box {
+  position: relative;
+  width: 84px;
+  height: 84px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.audit-ring-svg {
+  width: 84px;
+  height: 84px;
+  display: block;
+}
+
+.audit-ring-num {
+  position: absolute;
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.audit-score-info {
+  flex: 1 1 240px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.audit-list-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 0.58rem;
+}
+
+.audit-item-card {
+  width: 100%;
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius-md);
+  background: rgba(5, 11, 24, 0.9);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  text-align: start;
+  transition: border-color var(--transition-fast), background-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.audit-item-card:hover {
+  border-color: var(--color-cyan-400);
+  transform: translateY(-1px);
+}
+
+.audit-item-card--on {
+  background: linear-gradient(90deg, rgba(16, 232, 138, 0.1), rgba(5, 11, 24, 0.95));
+  border-color: rgba(16, 232, 138, 0.45);
+}
+
+.audit-check {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  background: rgba(15, 24, 46, 0.92);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.audit-check--on {
+  background: var(--color-green-soft);
+  border-color: var(--color-green-500);
+  color: var(--color-green-500);
+}
+
+.audit-item-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.audit-item-text strong {
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+/* Sound Toggle Button */
+.cyber-sound-btn--on {
+  border-color: rgba(16, 232, 138, 0.45) !important;
+  color: var(--color-green-500) !important;
+  background: rgba(16, 232, 138, 0.1) !important;
+}
+
+/* SOC Wireshark Filter & MITRE Kill-Chain */
+.soc-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.55rem 0.72rem;
+  border-radius: var(--radius-sm);
+  background: rgba(3, 7, 18, 0.85);
+  border: 1px solid rgba(56, 189, 248, 0.22);
+}
+
+.soc-mitre-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+  gap: 0.55rem;
+}
+
+.soc-mitre-step {
+  padding: 0.65rem 0.78rem;
+  border-radius: var(--radius-sm);
+  background: rgba(5, 11, 24, 0.88);
+  border: 1px solid rgba(168, 85, 247, 0.34);
+  border-top: 2px solid var(--color-purple-400);
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+}
+
+.soc-mitre-step span {
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: var(--color-purple-400);
+}
+
+.soc-mitre-step strong {
+  font-size: 0.84rem;
+  color: var(--text-primary);
+}
+
+/* Live SIEM Box + Cookie Jar + IDOR Repeater */
+.exp-switcher--4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.exp-siem-box,
+.exp-cookie-jar {
+  padding: 0.78rem 0.92rem;
+  border-radius: var(--radius-md);
+  background: rgba(2, 5, 14, 0.92);
+  border: 1px solid rgba(255, 184, 0, 0.28);
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+}
+
+.exp-siem-box--alert {
+  border-color: rgba(255, 77, 109, 0.55);
+  background: rgba(255, 77, 109, 0.08);
+}
+
+.exp-cookie-pill {
+  padding: 0.32rem 0.62rem;
+  border-radius: 6px;
+  background: rgba(15, 24, 46, 0.9);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  font-size: 0.76rem;
+  color: #fcd34d;
+  word-break: break-all;
+}
+
+@media (max-width: 960px) {
+  .exp-switcher--4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .chef-io-grid,
+  .chef-jwt-grid,
+  .exp-switcher--4 {
+    grid-template-columns: 1fr;
+  }
+
+  .calm-seg-bar--5 {
+    display: flex !important;
+    flex-wrap: wrap;
+    width: 100%;
+  }
+
+  .calm-seg-bar--5 .calm-seg-btn {
+    flex: 1 1 calc(50% - 0.35rem);
+  }
+}
