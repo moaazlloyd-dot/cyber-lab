@@ -24,8 +24,16 @@ import {
   enableReviewerDemoMode,
   issueCertificate,
   exportLocalBackup,
-  importLocalBackup
+  importLocalBackup,
+  getSession,
+  logOut,
+  getEffectiveStreak,
+  getLeaderboard,
+  getUserCertificates,
+  isBadgeUnlocked
 } from '../core/dataStore.js';
+import { BADGE_DEFINITIONS } from '../core/retentionConfig.js';
+import { createAuthModal } from '../components/AuthModal.js';
 import { el, svgEl, clearElement } from '../core/dom.js';
 import { createIcon, refreshIcons } from '../core/icons.js';
 import { createStatusBadge, createComingSoonBadge } from '../components/StatusBadge.js';
@@ -2118,96 +2126,256 @@ function renderAchievementsPage(lang, onNavigate) {
 
 function renderProfilePage(lang, onNavigate) {
   const isRtl = lang === 'ar';
-  const jState = loadJourneyState();
-  const lvl = getLevelInfo(jState.xp);
-  const doneSet = new Set(jState.completedUnits || []);
-  const calcGroupPct = (unitNums, extraDone = 0, extraTotal = 0) => {
-    const done = unitNums.filter((n) => doneSet.has(n)).length + extraDone;
-    return Math.min(100, Math.round((done / Math.max(1, unitNums.length + extraTotal)) * 100));
-  };
+  const root = el('div', { className: 'app-workspace prof-workspace portal-enter-view', dir: isRtl ? 'rtl' : 'ltr' });
 
-  const skills = [
-    { label: isRtl ? 'الأساسيات و Linux' : 'Foundations & Linux', color: '#10e88a', pct: calcGroupPct([1, 3, 4], (jState.terminalLabsSolved || []).length, 3) },
-    { label: isRtl ? 'أمن الشبكات والدفاع' : 'Networking & Defense', color: '#00f0ff', pct: calcGroupPct([2, 5, 11]) },
-    { label: isRtl ? 'الويب والتشفير و CTF' : 'Web, Crypto & CTF', color: '#3b82f6', pct: calcGroupPct([6, 7], (jState.solvedCtfs || []).length, 5) },
-    { label: isRtl ? 'التحليل الجنائي و SOC' : 'DFIR & SOC Ops', color: '#a855f7', pct: calcGroupPct([8, 9, 10, 12, 13, 14, 15]) }
-  ];
+  const drawProfile = () => {
+    clearElement(root);
+    const session = getSession();
+    const jState = loadJourneyState();
+    const lvl = getLevelInfo(jState.xp);
+    const streak = getEffectiveStreak(jState);
+    const board = getLeaderboard('alltime');
+    const myRank = board.find((r) => r.isCurrentUser)?.rank || board.length;
+    const certs = getUserCertificates();
+    const doneSet = new Set(jState.completedUnits || []);
+    const doneUnitsCount = (jState.completedUnits || []).filter((n) => n >= 1).length;
 
-  return el(
-    'div',
-    { className: 'app-workspace portal-enter-view', dir: isRtl ? 'rtl' : 'ltr' },
-    el(
-      'section',
-      { className: 'profile-hero cyber-card' },
-      el('div', { className: 'profile-avatar' }, createIcon('user')),
-      el(
-        'div',
-        { className: 'profile-meta' },
-        el('div', { className: 'cluster' }, el('h2', { className: 'text-display' }, MOCK_ANALYST.name[lang]), createStatusBadge({ label: isRtl ? lvl.titleAr : lvl.titleEn, variant: 'amber', icon: 'award' })),
-        el('span', { className: 'text-mono text-caption', dir: 'ltr' }, `Level ${lvl.level}/8 • ${doneSet.size} Units Completed`),
-        el('div', { className: 'cluster', style: { marginTop: '0.35rem' } }, createStatusBadge({ label: `${jState.xp} XP`, variant: 'purple', icon: 'zap' }), createStatusBadge({ label: `${jState.streak?.currentStreak || 0}d`, variant: 'amber', icon: 'flame' }))
-      )
-    ),
-    el(
-      'div',
-      { className: 'profile-grid' },
+    const calcSkill = (unitNums, extraDone = 0, extraTotal = 0) => {
+      const done = unitNums.filter((n) => doneSet.has(n)).length + extraDone;
+      const total = Math.max(1, unitNums.length + extraTotal);
+      return { done, total, pct: Math.min(100, Math.round((done / total) * 100)) };
+    };
+
+    const skills = [
+      { label: isRtl ? 'الأساسيات و Linux' : 'Foundations & Linux', color: '#10e88a', ...calcSkill([1, 3, 4], (jState.terminalLabsSolved || []).length, 3) },
+      { label: isRtl ? 'أمن الشبكات والدفاع' : 'Networking & Defense', color: '#00f0ff', ...calcSkill([2, 5, 11]) },
+      { label: isRtl ? 'الويب والتشفير و CTF' : 'Web, Crypto & CTF', color: '#3b82f6', ...calcSkill([6, 7], (jState.solvedCtfs || []).length, 5) },
+      { label: isRtl ? 'التحليل الجنائي و SOC' : 'DFIR & SOC Ops', color: '#a855f7', ...calcSkill([8, 9, 10, 12, 13, 14, 15]) }
+    ];
+
+    const displayName = session.isGuest ? (isRtl ? 'متدرّب (ضيف)' : 'Trainee (Guest)') : session.displayName;
+    const initialChar = (displayName || 'C').replace(/[^\p{L}\p{N}]/gu, '').charAt(0).toUpperCase() || 'C';
+    const unlockedBadgesCount = BADGE_DEFINITIONS.filter((b) => isBadgeUnlocked(b, jState)).length;
+
+    const openAuth = () => {
+      const modal = createAuthModal({
+        lang,
+        initialMode: 'register',
+        onClose: () => {},
+        onSuccess: () => drawProfile()
+      });
+      document.body.append(modal);
+      refreshIcons();
+    };
+
+    root.append(
+      // 1. Hero Operative Dossier
       el(
         'section',
-        { className: 'cyber-card' },
-        el('h3', { className: 'text-heading-md' }, isRtl ? 'توزيع المهارات الفعلي' : 'Skill Breakdown'),
-        el('div', { className: 'profile-skills-list' }, skills.map((s) => el('div', { className: 'profile-skill-row' }, el('div', { className: 'profile-skill-row__head' }, el('span', { style: { color: s.color, fontWeight: 700 } }, s.label), el('span', { className: 'text-mono text-caption', dir: 'ltr' }, `${s.pct}%`)), el('div', { className: 'layer-progress-bar' }, el('div', { className: 'layer-progress-bar__fill', style: { width: `${s.pct}%`, background: s.color } })))))
-      ),
-      el(
-        'section',
-        { className: 'cyber-card' },
-        el('h3', { className: 'text-heading-md' }, isRtl ? 'النسخ الاحتياطي وإدارة التقدّم' : 'Backup & Local Controls'),
-        el('p', { className: 'text-caption' }, isRtl ? 'احفظ نسخة احتياطية من نقاطك وشهاداتك كملف JSON أو استرجعها في أي جهاز آخر.' : 'Export a JSON backup of your XP & certificates or restore it on another device.'),
+        { className: 'cyber-card prof-hero' },
         el(
           'div',
-          { className: 'cluster' },
+          { className: 'prof-hero__top' },
           el(
-            'button',
-            {
-              type: 'button',
-              className: 'cyber-btn cyber-btn--primary cyber-btn--sm',
-              onClick: () => {
-                const blob = new Blob([exportLocalBackup()], { type: 'application/json' });
-                const url = URL.createObjectURL(blob);
-                const a = el('a', { href: url, download: `cyber-lab-backup-${new Date().toISOString().slice(0, 10)}.json` });
-                document.body.append(a);
-                a.click();
-                a.remove();
-                URL.revokeObjectURL(url);
-              }
-            },
-            createIcon('copy'),
-            el('span', {}, isRtl ? 'تصدير نسخة احتياطية' : 'Export Backup')
+            'div',
+            { className: 'prof-identity' },
+            el(
+              'div',
+              { className: 'prof-avatar-ring' },
+              session.isGuest ? createIcon('user') : el('span', { className: 'prof-avatar-char' }, initialChar),
+              el('bdi', { dir: 'ltr', className: 'prof-avatar-lvl text-mono' }, `L${lvl.level}`)
+            ),
+            el(
+              'div',
+              { className: 'prof-identity__text' },
+              el(
+                'div',
+                { className: 'prof-name-row' },
+                el('h2', { className: 'prof-name' }, displayName),
+                createStatusBadge({ label: isRtl ? lvl.titleAr : lvl.titleEn, variant: 'amber', icon: 'award' }),
+                session.isGuest
+                  ? createStatusBadge({ label: isRtl ? 'وضع الضيف' : 'Guest Mode', variant: 'neutral' })
+                  : createStatusBadge({ label: isRtl ? 'حساب محلي موثّق' : 'Verified Local', variant: 'success', dot: true })
+              ),
+              el(
+                'div',
+                { className: 'prof-sub-row' },
+                el('span', {}, session.isGuest ? (isRtl ? 'التقدّم محفوظ محليًا على هذا المتصفح' : 'Saved locally on this browser') : el('bdi', { dir: 'ltr', className: 'text-mono' }, session.email)),
+                el('span', {}, '•'),
+                el('span', {}, isRtl ? `أكملت ${doneUnitsCount} من 15 وحدة` : `${doneUnitsCount} / 15 units completed`)
+              )
+            )
           ),
           el(
-            'label',
-            { className: 'cyber-btn cyber-btn--ghost cyber-btn--sm', style: { cursor: 'pointer' } },
-            createIcon('inbox'),
-            el('span', {}, isRtl ? 'استيراد نسخة' : 'Import Backup'),
-            el('input', {
-              type: 'file',
-              accept: '.json,application/json',
-              className: 'backup-file-input',
-              onChange: async (e) => {
-                const file = e.target.files?.[0];
-                if (!file) return;
-                const text = await file.text();
-                const res = importLocalBackup(text);
-                if (res.ok) onNavigate('progress');
-                else window.alert(isRtl ? 'ملف النسخة الاحتياطية غير صالح.' : 'Invalid backup file.');
-              }
-            })
+            'div',
+            { className: 'prof-hero__actions' },
+            session.isGuest
+              ? el('button', { type: 'button', className: 'cyber-btn cyber-btn--primary cyber-btn--sm', onClick: openAuth }, createIcon('log-in'), el('span', {}, isRtl ? 'حفظ الحساب باسمي' : 'Save Account'))
+              : el('button', { type: 'button', className: 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => { logOut(); drawProfile(); } }, createIcon('log-in'), el('span', {}, isRtl ? 'تسجيل الخروج' : 'Sign Out')),
+            el('button', { type: 'button', className: 'cyber-btn cyber-btn--secondary cyber-btn--sm', onClick: () => onNavigate('certificate') }, createIcon('award'), el('span', {}, isRtl ? 'الشهادة' : 'Certificate'))
+          )
+        ),
+        el(
+          'div',
+          { className: 'prof-xp-bar-box' },
+          el(
+            'div',
+            { className: 'prof-xp-bar-head' },
+            el('span', {}, isRtl ? `التقدّم نحو المستوى ${Math.min(8, lvl.level + 1)}` : `Progress to Level ${Math.min(8, lvl.level + 1)}`),
+            el('strong', { className: 'text-mono', dir: 'ltr' }, lvl.remainingXp > 0 ? `${jState.xp.toLocaleString()} / ${lvl.nextXp.toLocaleString()} XP (${lvl.pct}%)` : `${jState.xp.toLocaleString()} XP (MAX)`)
           ),
-          el('button', { type: 'button', className: 'cyber-btn cyber-btn--secondary cyber-btn--sm', onClick: () => { enableReviewerDemoMode(); onNavigate('progress'); } }, createIcon('sparkles'), el('span', {}, isRtl ? 'وضع المعاينة الكامل' : 'Demo Mode')),
-          el('button', { type: 'button', className: 'cyber-btn cyber-btn--danger cyber-btn--sm', onClick: () => { if (window.confirm(isRtl ? 'هل تريد تصفير كل نقاطك وتقدّمك؟' : 'Reset all local progress?')) { resetProgressStore(); onNavigate('paths'); } } }, createIcon('shield-alert'), el('span', {}, isRtl ? 'تصفير التقدّم' : 'Reset Progress'))
+          el('div', { className: 'layer-progress-bar' }, el('div', { className: 'layer-progress-bar__fill', style: { width: `${lvl.pct}%`, background: 'linear-gradient(90deg, #10e88a, #00f0ff)' } }))
+        )
+      ),
+
+      // 2. 4-Column KPI Ribbon
+      el(
+        'section',
+        { className: 'prof-kpi-grid' },
+        el('article', { className: 'prof-kpi-card', style: { '--kpi-c': '#a855f7' } }, el('span', { className: 'prof-kpi-label' }, isRtl ? 'إجمالي النقاط' : 'Total XP'), el('bdi', { dir: 'ltr', className: 'prof-kpi-val' }, `${jState.xp.toLocaleString()} XP`), el('span', { className: 'prof-kpi-sub' }, isRtl ? `هذا الأسبوع: +${jState.weeklyXp || 0}` : `This week: +${jState.weeklyXp || 0}`)),
+        el('article', { className: 'prof-kpi-card', style: { '--kpi-c': '#10e88a' } }, el('span', { className: 'prof-kpi-label' }, isRtl ? 'الوحدات المكتملة' : 'Units Done'), el('bdi', { dir: 'ltr', className: 'prof-kpi-val' }, `${doneUnitsCount} / 15`), el('span', { className: 'prof-kpi-sub' }, `${Math.round((doneUnitsCount / 15) * 100)}%`)),
+        el('article', { className: 'prof-kpi-card', style: { '--kpi-c': '#00f0ff' } }, el('span', { className: 'prof-kpi-label' }, isRtl ? 'ترتيبك العام' : 'Leaderboard Rank'), el('bdi', { dir: 'ltr', className: 'prof-kpi-val' }, `#${myRank}`), el('span', { className: 'prof-kpi-sub' }, isRtl ? `من ${board.length} متدرب` : `of ${board.length} learners`)),
+        el('article', { className: 'prof-kpi-card', style: { '--kpi-c': '#ffb800' } }, el('span', { className: 'prof-kpi-label' }, isRtl ? 'سلسلة الأيام' : 'Daily Streak'), el('bdi', { dir: 'ltr', className: 'prof-kpi-val' }, `${streak.current}d`), el('span', { className: 'prof-kpi-sub' }, isRtl ? `الأطول: ${streak.longest} أيام` : `Best: ${streak.longest} days`))
+      ),
+
+      // 3. Main 2-Column Workspace
+      el(
+        'div',
+        { className: 'prof-main-grid' },
+        // Primary Column: Skills + Badges
+        el(
+          'div',
+          { className: 'prof-col' },
+          el(
+            'section',
+            { className: 'cyber-card' },
+            el('div', { className: 'cyber-card__header' }, el('h3', { className: 'ret-section-heading' }, isRtl ? 'مصفوفة المهارات التخصصية' : 'Domain Skill Matrix'), el('span', { className: 'cyber-badge cyber-badge--cyan' }, isRtl ? 'مباشر من إنجازاتك' : 'Live Sync')),
+            el(
+              'div',
+              { className: 'profile-skills-list' },
+              skills.map((s) =>
+                el(
+                  'div',
+                  { className: 'prof-skill-item' },
+                  el('div', { className: 'prof-skill-head' }, el('strong', {}, s.label), el('bdi', { dir: 'ltr', className: 'text-mono', style: { color: s.color, fontWeight: 800 } }, `${s.done}/${s.total} · ${s.pct}%`)),
+                  el('div', { className: 'layer-progress-bar' }, el('div', { className: 'layer-progress-bar__fill', style: { width: `${s.pct}%`, background: s.color } }))
+                )
+              )
+            )
+          ),
+          el(
+            'section',
+            { className: 'cyber-card' },
+            el('div', { className: 'cyber-card__header' }, el('h3', { className: 'ret-section-heading' }, isRtl ? 'الأوسمة والشهادات' : 'Badges & Certificates'), el('bdi', { dir: 'ltr', className: 'cyber-badge cyber-badge--purple text-mono' }, `${unlockedBadgesCount}/${BADGE_DEFINITIONS.length}`)),
+            el(
+              'div',
+              { className: 'prof-badges-mini' },
+              BADGE_DEFINITIONS.map((b) => {
+                const on = isBadgeUnlocked(b, jState);
+                return el(
+                  'div',
+                  { className: on ? 'prof-badge-chip prof-badge-chip--on' : 'prof-badge-chip', style: { '--b-c': b.accent } },
+                  el('span', { className: 'prof-badge-chip__ico' }, createIcon(on ? b.icon : 'lock')),
+                  el('span', { className: 'prof-badge-chip__txt' }, isRtl ? b.titleAr : b.titleEn)
+                );
+              })
+            ),
+            el(
+              'div',
+              { className: 'cyber-card__footer' },
+              el('span', { className: 'ret-note-text' }, certs[0] ? (isRtl ? `آخر رمز شهادة: ${certs[0].code}` : `Latest Cert: ${certs[0].code}`) : (isRtl ? 'أنهِ 15 وحدة لإصدار الشهادة الرسمية' : 'Complete 15 units for final certificate')),
+              el('button', { type: 'button', className: 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => onNavigate('progress') }, isRtl ? 'عرض التفاصيل' : 'Full Progress')
+            )
+          )
+        ),
+
+        // Secondary Column: Lab Counters + Backup & Vault Controls
+        el(
+          'div',
+          { className: 'prof-col' },
+          el(
+            'section',
+            { className: 'cyber-card' },
+            el('h3', { className: 'ret-section-heading' }, isRtl ? 'إحصائيات الميدان والمختبرات' : 'Hands-On Lab Stats'),
+            el(
+              'div',
+              { className: 'prof-lab-stats' },
+              el('div', { className: 'prof-lab-stat' }, el('span', { className: 'ret-note-text' }, isRtl ? 'تحديات CTF' : 'Mini CTFs'), el('strong', { className: 'text-mono', dir: 'ltr' }, `${(jState.solvedCtfs || []).length} / 5`)),
+              el('div', { className: 'prof-lab-stat' }, el('span', { className: 'ret-note-text' }, isRtl ? 'مهام الطرفية' : 'Terminal Labs'), el('strong', { className: 'text-mono', dir: 'ltr' }, `${(jState.terminalLabsSolved || []).length} / 3`)),
+              el('div', { className: 'prof-lab-stat' }, el('span', { className: 'ret-note-text' }, isRtl ? 'اختبارات المراحل' : 'Stage Bosses'), el('strong', { className: 'text-mono', dir: 'ltr' }, `${(jState.completedBosses || []).length} / 3`)),
+              el('div', { className: 'prof-lab-stat' }, el('span', { className: 'ret-note-text' }, isRtl ? 'التحدي اليومي' : 'Daily Solved'), el('strong', { className: 'text-mono', dir: 'ltr' }, `${(jState.dailySolvedDates || []).length}`))
+            )
+          ),
+          el(
+            'section',
+            { className: 'cyber-card' },
+            el('h3', { className: 'ret-section-heading' }, isRtl ? 'النسخ الاحتياطي وإدارة الحساب' : 'Backup & Account Vault'),
+            el(
+              'div',
+              { className: 'prof-vault-group' },
+              el(
+                'div',
+                { className: 'prof-backup-row' },
+                el(
+                  'button',
+                  {
+                    type: 'button',
+                    className: 'cyber-btn cyber-btn--primary cyber-btn--sm',
+                    onClick: () => {
+                      const blob = new Blob([exportLocalBackup()], { type: 'application/json' });
+                      const url = URL.createObjectURL(blob);
+                      const a = el('a', { href: url, download: `cyber-lab-backup-${new Date().toISOString().slice(0, 10)}.json` });
+                      document.body.append(a);
+                      a.click();
+                      a.remove();
+                      URL.revokeObjectURL(url);
+                    }
+                  },
+                  createIcon('copy'),
+                  el('span', {}, isRtl ? 'تصدير نسخة (.json)' : 'Export Backup')
+                ),
+                el(
+                  'label',
+                  { className: 'cyber-btn cyber-btn--ghost cyber-btn--sm', style: { cursor: 'pointer' } },
+                  createIcon('inbox'),
+                  el('span', {}, isRtl ? 'استيراد نسخة' : 'Import Backup'),
+                  el('input', {
+                    type: 'file',
+                    accept: '.json,application/json',
+                    className: 'backup-file-input',
+                    onChange: async (e) => {
+                      const file = e.target.files?.[0];
+                      if (!file) return;
+                      const text = await file.text();
+                      const res = importLocalBackup(text);
+                      if (res.ok) drawProfile();
+                      else window.alert(isRtl ? 'ملف النسخة الاحتياطية غير صالح.' : 'Invalid backup file.');
+                    }
+                  })
+                )
+              ),
+              el(
+                'div',
+                { className: 'prof-demo-box' },
+                el('span', { className: 'ret-note-text' }, isRtl ? 'تريد تجربة المنصة والشهادة كاملة فورًا دون انتظار إنهاء 15 وحدة؟' : 'Want to unlock all 15 units & certificates immediately for preview?'),
+                el('button', { type: 'button', className: 'cyber-btn cyber-btn--secondary cyber-btn--sm', onClick: () => { enableReviewerDemoMode(); drawProfile(); } }, createIcon('sparkles'), el('span', {}, isRtl ? 'تفعيل وضع المعاينة الكامل' : 'Unlock Full Demo Mode'))
+              ),
+              el(
+                'div',
+                { className: 'prof-danger-zone' },
+                el('span', { className: 'ret-note-text' }, isRtl ? 'حذف كل النقاط والبدء من الصفر' : 'Wipe local XP and restart'),
+                el('button', { type: 'button', className: 'cyber-btn cyber-btn--danger cyber-btn--sm', onClick: () => { if (window.confirm(isRtl ? 'هل تريد تصفير كل نقاطك وتقدّمك نهائيًا؟' : 'Reset all local progress?')) { resetProgressStore(); drawProfile(); } } }, createIcon('shield-alert'), el('span', {}, isRtl ? 'تصفير التقدّم' : 'Reset All'))
+              )
+            )
+          )
         )
       )
-    )
-  );
+    );
+    refreshIcons();
+  };
+
+  drawProfile();
+  return root;
 }
 
 export function createPageShellView({ lang, routeId, onNavigate }) {
