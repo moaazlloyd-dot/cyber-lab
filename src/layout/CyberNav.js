@@ -5,6 +5,7 @@ import { getEffectiveStreak, getLevelInfo, getProgress } from '../core/dataStore
 import { el, svgEl, clearElement } from '../core/dom.js';
 import { createIcon, refreshIcons } from '../core/icons.js';
 import { createBrandLogoSvg } from '../components/BrandLogo.js';
+import { createSoundToggleBtn } from '../core/soundFx.js';
 
 const MOBILE_PRIMARY_IDS = ['paths', 'arsenal', 'terminal', 'progress'];
 
@@ -174,6 +175,7 @@ export function createCyberNav({
           createStreakFlameSvg(),
           streakCountTop
         ),
+        createSoundToggleBtn(lang),
         el(
           'button',
           {
@@ -219,7 +221,8 @@ export function createCyberNav({
     })),
     { id: 'network', icon: 'network', label: copy.nav.network },
     { id: 'certificate', icon: 'award', label: copy.nav.certificate },
-    { id: 'verify', icon: 'shield-check', label: copy.nav.verify }
+    { id: 'verify', icon: 'shield-check', label: copy.nav.verify },
+    { id: 'profile', icon: 'user', label: copy.nav.profile }
   ];
 
   const isMoreActive = mobileExtraRoutes.some((r) => r.id === effectiveRoute);
@@ -336,7 +339,8 @@ export function createCyberNav({
       ...APP_ROUTES,
       { id: 'network', icon: 'network' },
       { id: 'certificate', icon: 'award' },
-      { id: 'verify', icon: 'shield-check' }
+      { id: 'verify', icon: 'shield-check' },
+      { id: 'profile', icon: 'user' }
     ];
 
     const updateList = (q = '') => {

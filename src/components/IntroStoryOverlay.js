@@ -309,6 +309,7 @@ export function createIntroStoryOverlay({ lang = 'ar', onFinish }) {
   let closed = false;
   let lastSceneIdx = -1;
   let lastDefSub = -1;
+  let forceReplay = false;
   let startTime = performance.now();
   let lastFrameTime = startTime;
   let attackTimer = 0;
@@ -426,8 +427,11 @@ export function createIntroStoryOverlay({ lang = 'ar', onFinish }) {
     firewallLabelEl.textContent = copy.firewallOpen;
     defenderNode.classList.remove('is-visible', 'is-shielding');
     serverNode.classList.remove('is-under-attack', 'is-secured');
+  forceReplay = true;
     startTime = performance.now();
     lastFrameTime = startTime;
+    if (animId) window.cancelAnimationFrame(animId);
+    animId = window.requestAnimationFrame(renderFrame);
   };
 
   const skipBtn = el(
@@ -579,8 +583,7 @@ export function createIntroStoryOverlay({ lang = 'ar', onFinish }) {
 
     const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
     lastFrameTime = now;
-    const elapsed = reducedMotion ? TOTAL_MS : now - startTime;
-
+   const elapsed = reducedMotion && !forceReplay ? TOTAL_MS : now - startTime;
     let sceneIdx = 0;
     if (elapsed >= T3) sceneIdx = 3;
     else if (elapsed >= T2) sceneIdx = 2;

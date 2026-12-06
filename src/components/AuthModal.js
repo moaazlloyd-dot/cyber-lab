@@ -220,8 +220,8 @@ export function createAuthModal({ lang = 'ar', initialMode = 'login', onClose, o
           e.preventDefault();
           errorMsg = '';
           const res = isLogin
-            ? logIn({ email: emailInput.value })
-            : signUp({ displayName: nameInput.value, email: emailInput.value });
+            ? logIn({ email: emailInput.value, password: passwordInput.value, lang })
+            : signUp({ displayName: nameInput.value, email: emailInput.value, password: passwordInput.value, lang });
           passwordVal = '';
           passwordInput.value = '';
           if (!res.ok) {

@@ -9,6 +9,7 @@ import './styles/layout.css';
 import './styles/pages.css';
 import './styles/retention.css';
 import './styles/phase2.css';
+import './styles/labsAddon.css';
 
 import { APP_CONFIG } from './core/config.js';
 import { el, clearElement } from './core/dom.js';
@@ -17,6 +18,7 @@ import { parseRouteDetails, navigateTo } from './core/router.js';
 import { markWelcomeSeen } from './core/mockBlueprint.js';
 import { getSession, getProgress } from './core/dataStore.js';
 import { BADGE_DEFINITIONS } from './core/retentionConfig.js';
+import { playSuccessFx } from './core/soundFx.js';
 import { createAppCyberBackdrop } from './components/AppCyberBackdrop.js';
 import { createCyberCanvasBg } from './components/CyberCanvasBg.js';
 import { createCyberNav } from './layout/CyberNav.js';
@@ -265,9 +267,7 @@ function renderApp() {
 
 window.addEventListener('hashchange', () => {
   const details = parseRouteDetails();
-  if (details.routeId !== appState.currentRoute) {
-    window.scrollTo({ top: 0 });
-  }
+  window.scrollTo({ top: 0 });
   appState.currentRoute = details.routeId;
   appState.routeParam = details.param;
   appState.cmdOpen = false;
@@ -292,6 +292,7 @@ window.addEventListener('cyberlab:retention-update', () => {
 
   const xpGain = p.xp - lastXpSnapshot;
   if (xpGain > 0 && xpGain <= 1000) {
+    playSuccessFx();
     showCyberToast({
       title: appState.lang === 'ar' ? 'أحسنت! تقدّم جديد' : 'Progress Recorded!',
       badgeText: `+${xpGain} XP`,

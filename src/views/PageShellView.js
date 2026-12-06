@@ -16,7 +16,14 @@ import {
 import MODULE_QUIZZES from '../data/moduleQuizzes.json';
 import { GLOSSARY_TERMS } from '../data/glossaryData.js';
 import { UNIT_LESSON_CONTENT, LESSON_CONTENT_BY_ID } from '../data/lessonContent.js';
-import { saveModuleQuizResult, completeBossCheckpoint } from '../core/dataStore.js';
+import {
+  saveModuleQuizResult,
+  completeBossCheckpoint,
+  getLevelInfo,
+  resetProgressStore,
+  enableReviewerDemoMode,
+  issueCertificate
+} from '../core/dataStore.js';
 import { el, svgEl, clearElement } from '../core/dom.js';
 import { createIcon, refreshIcons } from '../core/icons.js';
 import { createStatusBadge, createComingSoonBadge } from '../components/StatusBadge.js';
@@ -353,13 +360,19 @@ function renderPathsPage(lang, onNavigate) {
     window.setTimeout(() => onNavigate(lessonId ? 'lesson' : 'course'), 280);
   };
 
-  const scrollToUnit = (unitNum) => {
+ const scrollToUnit = (unitNum) => {
     expandedUnitNum = unitNum;
     focusedUnitNum = unitNum;
     draw();
     window.requestAnimationFrame(() => {
-      unitElMap.get(unitNum)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      window.setTimeout(() => { if (focusedUnitNum === unitNum) focusedUnitNum = null; }, 1500);
+      const cardEl = unitElMap.get(unitNum);
+      cardEl?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      window.setTimeout(() => {
+        if (focusedUnitNum === unitNum) {
+          focusedUnitNum = null;
+          cardEl?.classList.remove('roadmap-v-card--focused');
+        }
+      }, 1500);
     });
   };
 
@@ -1011,8 +1024,25 @@ function renderCoursePage(lang, onNavigate) {
           el('span', { className: 'text-caption' }, `+${unit.exam.xp} XP`),
           !quizSubmitted
             ? el('button', { type: 'button', className: 'cyber-btn cyber-btn--primary cyber-btn--sm', disabled: !allAnswered, onClick: () => { quizSubmitted = true; const finalPass = score >= passMark; saveModuleQuizResult(unit.num, score, questions.length, finalPass); if (finalPass) completeJourneyUnitExam(unit.num, unit.exam.xp); draw(); } }, createIcon('check'), el('span', {}, isRtl ? 'تصحيح الإجابات' : 'Submit Answers'))
-            : passed
-              ? el('button', { type: 'button', className: 'cyber-btn cyber-btn--primary cyber-btn--sm', onClick: () => { closeExamModal(); onNavigate('paths'); } }, el('span', {}, nextUnit ? (isRtl ? `الانتقال إلى الوحدة ${nextUnit.num}` : `Go to Unit ${nextUnit.num}`) : (isRtl ? 'العودة للخريطة' : 'Back to Map')), createIcon(arrowIcon))
+           : passed
+              ? el(
+                  'button',
+                  {
+                    type: 'button',
+                    className: 'cyber-btn cyber-btn--primary cyber-btn--sm',
+                    onClick: () => {
+                      closeExamModal();
+                      if (!nextUnit) {
+                        issueCertificate({ isPreview: false });
+                        onNavigate('certificate');
+                      } else {
+                        onNavigate('paths');
+                      }
+                    }
+                  },
+                  el('span', {}, nextUnit ? (isRtl ? `الانتقال إلى الوحدة ${nextUnit.num}` : `Go to Unit ${nextUnit.num}`) : (isRtl ? 'استلام شهادة التخرج' : 'Claim Certificate')),
+                  createIcon(arrowIcon)
+                )
               : el('button', { type: 'button', className: 'cyber-btn cyber-btn--secondary cyber-btn--sm', onClick: () => { quizAnswers = []; quizSubmitted = false; draw(); } }, el('span', {}, isRtl ? 'إعادة المحاولة' : 'Try Again'))
         )
       )
@@ -1277,13 +1307,20 @@ function renderLessonPage(lang, onNavigate) {
       );
     }
 
-    if (type === 'threats') {
-      const threats = [
-        { id: 'phishing', title: 'التصيد (Phishing)', surface: 'البريد الإلكتروني / رسائل واتساب', attack: 'المهاجم يبعث رابط paypa1.example ويخوّفك إن حسابك هيتقفل خلال ساعة.', defense: 'افحص اسم النطاق حرفًا بحرف + فعّل المصادقة الثنائية 2FA لوقف الدخول حتى لو اتسرقت الكلمة.' },
-        { id: 'malware', title: 'البرمجيات الخبيثة (Malware)', surface: 'مرفقات مجهولة / كراكات برامج', attack: 'برنامج مقرصن يزرع أداة تجسس أو تشفير فدية (Ransomware) في الخلفية.', defense: 'التحميل من المصادر الرسمية فقط + فحص الملفات المشبوهة في Sandbox + نسخ احتياطي.' },
-        { id: 'bruteforce', title: 'التخمين الآلي (Brute Force)', surface: 'صفحة تسجيل الدخول', attack: 'بوت يجرب 500 كلمة سر شائعة في الدقيقة مثل 123456 وadmin123.', defense: 'كلمة مرور 12+ حرف + حظر بعد 5 محاولات (Rate Limiting) + 2FA.' },
-        { id: 'ddos', title: 'تعطيل الخدمة (DDoS)', surface: 'خادم الموقع على الإنترنت', attack: 'إغراق الخادم بملايين الطلبات الوهمية لتعطيله ومنع الزوار الحقيقيين (خطأ 503).', defense: 'جدار حماية التطبيقات WAF + شبكة توزيع المحتوى CDN لتصفية الطلبات الآلية.' }
-      ];
+   if (type === 'threats') {
+      const threats = isRtl
+        ? [
+            { id: 'phishing', title: 'التصيد (Phishing)', surface: 'البريد الإلكتروني / رسائل واتساب', attack: 'المهاجم يبعث رابط paypa1.example ويخوّفك إن حسابك هيتقفل خلال ساعة.', defense: 'افحص اسم النطاق حرفًا بحرف + فعّل المصادقة الثنائية 2FA لوقف الدخول حتى لو اتسرقت الكلمة.' },
+            { id: 'malware', title: 'البرمجيات الخبيثة (Malware)', surface: 'مرفقات مجهولة / كراكات برامج', attack: 'برنامج مقرصن يزرع أداة تجسس أو تشفير فدية (Ransomware) في الخلفية.', defense: 'التحميل من المصادر الرسمية فقط + فحص الملفات المشبوهة في Sandbox + نسخ احتياطي.' },
+            { id: 'bruteforce', title: 'التخمين الآلي (Brute Force)', surface: 'صفحة تسجيل الدخول', attack: 'بوت يجرب 500 كلمة سر شائعة في الدقيقة مثل 123456 وadmin123.', defense: 'كلمة مرور 12+ حرف + حظر بعد 5 محاولات (Rate Limiting) + 2FA.' },
+            { id: 'ddos', title: 'تعطيل الخدمة (DDoS)', surface: 'خادم الموقع على الإنترنت', attack: 'إغراق الخادم بملايين الطلبات الوهمية لتعطيله ومنع الزوار الحقيقيين (خطأ 503).', defense: 'جدار حماية التطبيقات WAF + شبكة توزيع المحتوى CDN لتصفية الطلبات الآلية.' }
+          ]
+        : [
+            { id: 'phishing', title: 'Phishing', surface: 'Email / Messaging Apps', attack: 'Attacker sends lookalike link paypa1.example with false urgency.', defense: 'Verify root domain spelling character by character + enforce 2FA.' },
+            { id: 'malware', title: 'Malware & Ransomware', surface: 'Unknown attachments / cracked apps', attack: 'Trojanized app steals browser cookies or encrypts files for ransom.', defense: 'Install only from trusted sources + test files in Sandbox + maintain backups.' },
+            { id: 'bruteforce', title: 'Brute Force', surface: 'Login Endpoint', attack: 'Automated bot tries 500 common passwords per minute.', defense: '12+ char passphrase + server Rate Limiting + 2FA.' },
+            { id: 'ddos', title: 'DDoS Flood', surface: 'Public Web Server', attack: 'Botnet overwhelms server CPU/bandwidth causing HTTP 503 downtime.', defense: 'Edge CDN + WAF traffic filtering and rate limiting.' }
+          ];
       const cur = threats[activeThreatIdx] || threats[0];
 
       return el(
@@ -1292,7 +1329,7 @@ function renderLessonPage(lang, onNavigate) {
         el(
           'div',
           { className: 'cyber-card__header' },
-          el('strong', {}, 'مستكشف التهديدات وأسطح الهجوم:'),
+          el('strong', {}, isRtl ? 'مستكشف التهديدات وأسطح الهجوم:' : 'Threat & Attack Surface Explorer:'),
           el(
             'button',
             {
@@ -1301,11 +1338,11 @@ function renderLessonPage(lang, onNavigate) {
               onClick: () => { threatDefenseOn = !threatDefenseOn; draw(); }
             },
             createIcon(threatDefenseOn ? 'shield-check' : 'shield-alert'),
-            el('span', {}, threatDefenseOn ? 'الحماية مُفعّلة ✓' : 'وضع بدون حماية')
+            el('span', {}, threatDefenseOn ? (isRtl ? 'الحماية مُفعّلة ✓' : 'Defense Active ✓') : (isRtl ? 'وضع بدون حماية' : 'Unprotected Mode'))
           )
         ),
         el('div', { className: 'cluster' }, threats.map((item, idx) => el('button', { type: 'button', className: idx === activeThreatIdx ? 'cyber-btn cyber-btn--secondary cyber-btn--sm' : 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => { activeThreatIdx = idx; draw(); } }, item.title))),
-        el('div', { className: threatDefenseOn ? 'calm-sim-screen calm-sim-screen--defense' : 'calm-sim-screen calm-sim-screen--attack' }, el('span', { className: 'text-caption' }, `سطح الهجوم المستهدف: ${cur.surface}`), el('p', { className: 'calm-sim-outcome' }, threatDefenseOn ? `الدفاع الناجح: ${cur.defense}` : `كيف يقع الاختراق: ${cur.attack}`))
+        el('div', { className: threatDefenseOn ? 'calm-sim-screen calm-sim-screen--defense' : 'calm-sim-screen calm-sim-screen--attack' }, el('span', { className: 'text-caption' }, `${isRtl ? 'سطح الهجوم المستهدف:' : 'Target Attack Surface:'} ${cur.surface}`), el('p', { className: 'calm-sim-outcome' }, threatDefenseOn ? `${isRtl ? 'الدفاع الناجح:' : 'Active Defense:'} ${cur.defense}` : `${isRtl ? 'كيف يقع الاختراق:' : 'Attack Impact:'} ${cur.attack}`))
       );
     }
 
@@ -1320,21 +1357,21 @@ function renderLessonPage(lang, onNavigate) {
         const breachedOnSiteA = !isStrong || demoReused;
         const breachedOnGmail = (demoReused || !isStrong) && !demo2FA;
 
-        resultSlot.append(
+      resultSlot.append(
           el(
             'div',
             { className: breachedOnGmail ? 'calm-sim-screen calm-sim-screen--attack' : 'calm-sim-screen calm-sim-screen--defense' },
-            el('strong', {}, `طول الكلمة: ${demoPwd.length} خانة — ${isStrong ? 'قوية ومناسبة' : 'قصيرة أو يسهل تخمينها'}`),
+            el('strong', {}, isRtl ? `طول الكلمة: ${demoPwd.length} خانة — ${isStrong ? 'قوية ومناسبة' : 'قصيرة أو يسهل تخمينها'}` : `Length: ${demoPwd.length} chars — ${isStrong ? 'Strong' : 'Short / Guessable'}`),
             el(
               'p',
               { className: 'calm-sim-outcome' },
               breachedOnGmail
                 ? demoReused
-                  ? 'نتيجة المحاكاة: تسرب موقع قديم كشف كلمتك، ولأنك مكررها وبدون 2FA قدر المهاجم يدخل بريدك الرئيسي!'
-                  : 'نتيجة المحاكاة: كلمة المرور قصيرة وسهلة التخمين ولا توجد مصادقة ثنائية 2FA، فالحساب معرض للاختراق.'
+                  ? (isRtl ? 'نتيجة المحاكاة: تسرب موقع قديم كشف كلمتك، ولأنك مكررها وبدون 2FA قدر المهاجم يدخل بريدك الرئيسي!' : 'Result: A small breach leaked your reused password, and without 2FA your primary email was compromised!')
+                  : (isRtl ? 'نتيجة المحاكاة: كلمة المرور قصيرة وسهلة التخمين ولا توجد مصادقة ثنائية 2FA، فالحساب معرض للاختراق.' : 'Result: Password is short/guessable and 2FA is off — account at high risk.')
                 : breachedOnSiteA
-                  ? 'نتيجة المحاكاة: حتى لو تسرب موقع صغير، بريدك الرئيسي محمي لأن كلمته مختلفة و2FA مفعّل!'
-                  : 'نتيجة المحاكاة: أمان ممتاز! عبارة سرية طويلة + كلمة فريدة + تطبيق 2FA.'
+                  ? (isRtl ? 'نتيجة المحاكاة: حتى لو تسرب موقع صغير، بريدك الرئيسي محمي لأن كلمته مختلفة و2FA مفعّل!' : 'Result: Even if a minor site leaks, your primary email stays safe thanks to unique passwords + 2FA!')
+                  : (isRtl ? 'نتيجة المحاكاة: أمان ممتاز! عبارة سرية طويلة + كلمة فريدة + تطبيق 2FA.' : 'Result: Excellent hygiene! Long passphrase + unique password + App 2FA.')
             )
           )
         );
@@ -1345,7 +1382,7 @@ function renderLessonPage(lang, onNavigate) {
         className: 'ret-daily-input ret-mono',
         dir: 'ltr',
         value: demoPwd,
-        'aria-label': 'تجربة كلمة مرور',
+        'aria-label': isRtl ? 'تجربة كلمة مرور' : 'Sample password',
         onInput: (e) => {
           demoPwd = e.target.value;
           updateAccountLab();
@@ -1357,14 +1394,14 @@ function renderLessonPage(lang, onNavigate) {
       return el(
         'div',
         { className: 'p2-inline-lab' },
-        el('strong', {}, 'مختبر أمان الحسابات (جرّب تأثير الكلمة + التكرار + 2FA):'),
+        el('strong', {}, isRtl ? 'مختبر أمان الحسابات (جرّب تأثير الكلمة + التكرار + 2FA):' : 'Account Hygiene Lab (Password + Reuse + 2FA):'),
         el('div', { className: 'cluster' }, presets.map((p) => el('button', { type: 'button', className: demoPwd === p ? 'cyber-btn cyber-btn--secondary cyber-btn--sm ret-mono' : 'cyber-btn cyber-btn--ghost cyber-btn--sm ret-mono', dir: 'ltr', onClick: () => { demoPwd = p; pwdInput.value = p; draw(); } }, p))),
         pwdInput,
         el(
           'div',
           { className: 'cluster' },
-          el('button', { type: 'button', className: demoReused ? 'cyber-btn cyber-btn--danger cyber-btn--sm' : 'cyber-btn cyber-btn--primary cyber-btn--sm', onClick: () => { demoReused = !demoReused; draw(); } }, demoReused ? 'نفس الكلمة في كل المواقع (خطر!)' : 'كلمة فريدة لكل موقع ✓'),
-          el('button', { type: 'button', className: demo2FA ? 'cyber-btn cyber-btn--primary cyber-btn--sm' : 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => { demo2FA = !demo2FA; draw(); } }, demo2FA ? 'تطبيق المصادقة 2FA مفعّل ✓' : 'تفعيل تطبيق المصادقة 2FA')
+          el('button', { type: 'button', className: demoReused ? 'cyber-btn cyber-btn--danger cyber-btn--sm' : 'cyber-btn cyber-btn--primary cyber-btn--sm', onClick: () => { demoReused = !demoReused; draw(); } }, demoReused ? (isRtl ? 'نفس الكلمة في كل المواقع (خطر!)' : 'Password Reused Everywhere (Risk!)') : (isRtl ? 'كلمة فريدة لكل موقع ✓' : 'Unique Password Per Site ✓')),
+          el('button', { type: 'button', className: demo2FA ? 'cyber-btn cyber-btn--primary cyber-btn--sm' : 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => { demo2FA = !demo2FA; draw(); } }, demo2FA ? (isRtl ? 'تطبيق المصادقة 2FA مفعّل ✓' : 'Authenticator 2FA On ✓') : (isRtl ? 'تفعيل تطبيق المصادقة 2FA' : 'Enable Authenticator 2FA'))
         ),
         resultSlot
       );
@@ -1831,7 +1868,7 @@ function renderLessonPage(lang, onNavigate) {
         { className: 'p2-lesson-glossary-bar' },
         el('span', { className: 'ret-note-text' }, isRtl ? 'مصطلحات مرتبطة بالدرس (اضغط للشرح):' : 'Related terms:'),
         el('div', { className: 'cluster' }, lessonGlossaryTerms.map(renderTooltipChip)),
-        activeTerm ? el('div', { className: 'p2-tip-panel', role: 'status', dir: 'rtl' }, el('strong', {}, `${activeTerm.termAr} (${activeTerm.termEn}): `), el('span', {}, activeTerm.descAr || activeTerm.shortAr)) : null
+     activeTerm ? el('div', { className: 'p2-tip-panel', role: 'status', dir: isRtl ? 'rtl' : 'ltr' }, el('strong', {}, isRtl ? `${activeTerm.termAr} (${activeTerm.termEn}): ` : `${activeTerm.termEn} (${activeTerm.termAr}): `), el('span', {}, isRtl ? (activeTerm.descAr || activeTerm.shortAr) : (activeTerm.descEn || activeTerm.shortEn))) : null
       ),
       stageSpecificBody
     );
@@ -1882,6 +1919,7 @@ function renderNetworkLabPage(lang, onNavigate) {
   const isRtl = lang === 'ar';
   let scenarioId = 'https_ok';
   let selectedNodeId = 'firewall';
+  const fwRules = { 22: 'RATE_LIMIT', 80: 'REDIRECT_443', 443: 'ALLOW', 3306: 'DENY' };
 
   const scenarios = {
     https_ok: {
@@ -1995,8 +2033,41 @@ function renderNetworkLabPage(lang, onNavigate) {
           { className: 'net-inspector-panel', style: { '--net-color': sc.color } },
           el('div', { className: 'cyber-card__header' }, el('strong', { className: 'ret-section-heading' }, `${isRtl ? 'تفاصيل العقدة:' : 'Node Telemetry:'} ${activeNodeObj.name}`), el('bdi', { dir: 'ltr', className: 'cyber-badge cyber-badge--cyan text-mono' }, activeNodeInfo.sub)),
           el('p', { className: 'ret-body-text', style: { color: 'var(--text-primary)' } }, isRtl ? activeNodeInfo.ar : activeNodeInfo.en),
-          el('pre', { className: 'arsenal-code text-mono', dir: 'ltr' }, sc.packet),
+        el('pre', { className: 'arsenal-code text-mono', dir: 'ltr' }, sc.packet),
           el('p', { className: sc.blocked || scenarioId === 'https_ok' ? 'ctf-feedback ctf-feedback--ok' : 'ctf-feedback ctf-feedback--err' }, isRtl ? sc.verdictAr : sc.verdictEn)
+        )
+      ),
+      el(
+        'section',
+        { className: 'cyber-card' },
+        el('div', { className: 'cyber-card__header' }, el('h3', { className: 'ret-section-heading' }, isRtl ? 'مختبر ضبط سياسة الجدار الناري (UFW Policy Builder)' : 'Interactive Firewall Policy Builder'), el('span', { className: fwRules[443] === 'ALLOW' && fwRules[3306] === 'DENY' && fwRules[22] !== 'ALLOW_ALL' ? 'cyber-badge cyber-badge--success' : 'cyber-badge cyber-badge--amber' }, fwRules[443] === 'ALLOW' && fwRules[3306] === 'DENY' && fwRules[22] !== 'ALLOW_ALL' ? (isRtl ? 'سياسة متزنة ✓' : 'Hardened ✓') : (isRtl ? 'تحتاج مراجعة' : 'Needs Tuning'))),
+        el(
+          'div',
+          { className: 'p2-domain-stats-grid' },
+          [
+            { port: 443, name: 'HTTPS (:443)', opts: ['ALLOW', 'DENY'] },
+            { port: 3306, name: 'MySQL DB (:3306)', opts: ['DENY', 'ALLOW'] },
+            { port: 22, name: 'SSH (:22)', opts: ['RATE_LIMIT', 'ALLOW_ALL', 'DENY'] },
+            { port: 80, name: 'HTTP (:80)', opts: ['REDIRECT_443', 'ALLOW', 'DENY'] }
+          ].map((rule) =>
+            el(
+              'div',
+              { className: 'p2-domain-stat-item' },
+              el('div', { className: 'p2-domain-stat-item__head' }, el('bdi', { dir: 'ltr', className: 'text-mono' }, rule.name), el('bdi', { dir: 'ltr', className: 'cyber-badge cyber-badge--cyan text-mono' }, fwRules[rule.port])),
+              el('div', { className: 'cluster' }, rule.opts.map((opt) => el('button', { type: 'button', className: fwRules[rule.port] === opt ? 'cyber-btn cyber-btn--primary cyber-btn--sm text-mono' : 'cyber-btn cyber-btn--ghost cyber-btn--sm text-mono', onClick: () => { fwRules[rule.port] = opt; draw(); } }, opt)))
+            )
+          )
+        ),
+        el(
+          'p',
+          { className: fwRules[443] === 'ALLOW' && fwRules[3306] === 'DENY' && fwRules[22] !== 'ALLOW_ALL' ? 'ctf-feedback ctf-feedback--ok' : 'ctf-feedback ctf-feedback--err', role: 'status' },
+          fwRules[443] === 'DENY'
+            ? (isRtl ? 'خطأ توافر (Availability): أغلقت المنفذ 443 فتوقف الموقع عن الزوار!' : 'Availability Break: Blocking port 443 took the website offline!')
+            : fwRules[3306] === 'ALLOW'
+              ? (isRtl ? 'خطر جسيم: كشفت منفذ قاعدة البيانات 3306 للإنترنت!' : 'Critical Risk: Database port 3306 is exposed to the public internet!')
+              : fwRules[22] === 'ALLOW_ALL'
+                ? (isRtl ? 'تحذير: ترك SSH مفتوحًا بلا Rate Limit يعرّضه لهجمات التخمين Brute Force.' : 'Warning: Unrestricted SSH exposes server to Brute Force.')
+                : (isRtl ? 'إعداد مثالي! الموقع يعمل بـ HTTPS، وقاعدة البيانات محجوبة عن العامة، وSSH محمي بـ Rate Limit.' : 'Optimal Firewall Policy! HTTPS open, MySQL isolated, and SSH rate-limited.')
         )
       )
     );
@@ -2038,22 +2109,59 @@ function renderAchievementsPage(lang) {
   );
 }
 
-function renderProfilePage(lang) {
+function renderProfilePage(lang, onNavigate) {
   const isRtl = lang === 'ar';
   const jState = loadJourneyState();
-  const doneTotal = jState.completedUnits.filter((n) => n >= 1).length;
-  const pct = Math.round((doneTotal / 15) * 100);
-  const skills = [{ pillar: PILLARS[0], pct }, { pillar: PILLARS[1], pct }, { pillar: PILLARS[2], pct }, { pillar: PILLARS[3], pct }];
+  const lvl = getLevelInfo(jState.xp);
+  const doneSet = new Set(jState.completedUnits || []);
+  const calcGroupPct = (unitNums, extraDone = 0, extraTotal = 0) => {
+    const done = unitNums.filter((n) => doneSet.has(n)).length + extraDone;
+    return Math.min(100, Math.round((done / Math.max(1, unitNums.length + extraTotal)) * 100));
+  };
+
+  const skills = [
+    { label: isRtl ? 'الأساسيات و Linux' : 'Foundations & Linux', color: '#10e88a', pct: calcGroupPct([1, 3, 4], (jState.terminalLabsSolved || []).length, 3) },
+    { label: isRtl ? 'أمن الشبكات والدفاع' : 'Networking & Defense', color: '#00f0ff', pct: calcGroupPct([2, 5, 11]) },
+    { label: isRtl ? 'الويب والتشفير و CTF' : 'Web, Crypto & CTF', color: '#3b82f6', pct: calcGroupPct([6, 7], (jState.solvedCtfs || []).length, 5) },
+    { label: isRtl ? 'التحليل الجنائي و SOC' : 'DFIR & SOC Ops', color: '#a855f7', pct: calcGroupPct([8, 9, 10, 12, 13, 14, 15]) }
+  ];
 
   return el(
     'div',
     { className: 'app-workspace portal-enter-view', dir: isRtl ? 'rtl' : 'ltr' },
-    el('section', { className: 'profile-hero cyber-card' }, el('div', { className: 'profile-avatar' }, createIcon('user')), el('div', { className: 'profile-meta' }, el('div', { className: 'cluster' }, el('h2', { className: 'text-display' }, MOCK_ANALYST.name[lang]), createStatusBadge({ label: MOCK_ANALYST.rank[lang], variant: 'amber', icon: 'award' })), el('span', { className: 'text-mono text-caption', dir: 'ltr' }, `${MOCK_ANALYST.handle} • Level ${Math.max(...jState.unlockedUnits, 1)}/15`), el('div', { className: 'cluster', style: { marginTop: '0.35rem' } }, createStatusBadge({ label: `${jState.xp} XP`, variant: 'purple', icon: 'zap' }), createStatusBadge({ label: `${MOCK_ANALYST.streakDays}d`, variant: 'amber', icon: 'flame' })))),
+    el(
+      'section',
+      { className: 'profile-hero cyber-card' },
+      el('div', { className: 'profile-avatar' }, createIcon('user')),
+      el(
+        'div',
+        { className: 'profile-meta' },
+        el('div', { className: 'cluster' }, el('h2', { className: 'text-display' }, MOCK_ANALYST.name[lang]), createStatusBadge({ label: isRtl ? lvl.titleAr : lvl.titleEn, variant: 'amber', icon: 'award' })),
+        el('span', { className: 'text-mono text-caption', dir: 'ltr' }, `Level ${lvl.level}/8 • ${doneSet.size} Units Completed`),
+        el('div', { className: 'cluster', style: { marginTop: '0.35rem' } }, createStatusBadge({ label: `${jState.xp} XP`, variant: 'purple', icon: 'zap' }), createStatusBadge({ label: `${jState.streak?.currentStreak || 0}d`, variant: 'amber', icon: 'flame' }))
+      )
+    ),
     el(
       'div',
       { className: 'profile-grid' },
-      el('section', { className: 'cyber-card' }, el('h3', { className: 'text-heading-md' }, isRtl ? 'توزيع المهارات' : 'Skill Breakdown'), el('div', { className: 'profile-skills-list' }, skills.map((s) => el('div', { className: 'profile-skill-row' }, el('div', { className: 'profile-skill-row__head' }, el('span', { style: { color: s.pillar.color, fontWeight: 700 } }, s.pillar[lang].title), el('span', { className: 'text-mono text-caption', dir: 'ltr' }, `${s.pct}%`)), el('div', { className: 'layer-progress-bar' }, el('div', { className: 'layer-progress-bar__fill', style: { width: `${s.pct}%`, background: s.pillar.color } })))))),
-      el('section', { className: 'cyber-card' }, el('div', { className: 'cyber-card__header' }, el('h3', { className: 'text-heading-md' }, isRtl ? 'حالة الحساب' : 'Account Status'), createComingSoonBadge(lang)), el('p', { className: 'text-caption' }, isRtl ? 'المزامنة السحابية قريبًا.' : 'Cloud sync coming soon.'))
+      el(
+        'section',
+        { className: 'cyber-card' },
+        el('h3', { className: 'text-heading-md' }, isRtl ? 'توزيع المهارات الفعلي' : 'Skill Breakdown'),
+        el('div', { className: 'profile-skills-list' }, skills.map((s) => el('div', { className: 'profile-skill-row' }, el('div', { className: 'profile-skill-row__head' }, el('span', { style: { color: s.color, fontWeight: 700 } }, s.label), el('span', { className: 'text-mono text-caption', dir: 'ltr' }, `${s.pct}%`)), el('div', { className: 'layer-progress-bar' }, el('div', { className: 'layer-progress-bar__fill', style: { width: `${s.pct}%`, background: s.color } })))))
+      ),
+      el(
+        'section',
+        { className: 'cyber-card' },
+        el('h3', { className: 'text-heading-md' }, isRtl ? 'إدارة التقدّم المحلي' : 'Local Progress Controls'),
+        el('p', { className: 'text-caption' }, isRtl ? 'يُحفظ تقدّمك محليًا على متصفحك. يمكنك فتح المعاينة الكاملة للتقييم أو إعادة البدء من الصفر.' : 'Saved locally in your browser. Unlock Demo mode for review or reset progress.'),
+        el(
+          'div',
+          { className: 'cluster' },
+          el('button', { type: 'button', className: 'cyber-btn cyber-btn--secondary cyber-btn--sm', onClick: () => { enableReviewerDemoMode(); onNavigate('progress'); } }, createIcon('sparkles'), el('span', {}, isRtl ? 'تفعيل وضع المعاينة (فتح كل الوحدات)' : 'Unlock Demo Mode')),
+          el('button', { type: 'button', className: 'cyber-btn cyber-btn--danger cyber-btn--sm', onClick: () => { if (window.confirm(isRtl ? 'هل تريد تصفير كل نقاطك وتقدّمك؟' : 'Reset all local progress?')) { resetProgressStore(); onNavigate('paths'); } } }, createIcon('shield-alert'), el('span', {}, isRtl ? 'تصفير التقدّم' : 'Reset Progress'))
+        )
+      )
     )
   );
 }

@@ -96,10 +96,20 @@ const CONSOLE_PREVIEWS = {
       code: `ROLE: SOC Analyst (محلل عمليات الأمن)\nSKILLS: SIEM Triage • Ports • Forensics\nUNITS: [01] -> [02] -> [03] -> [09] -> [12]`,
       note: 'اربط ما تتعلمه بالمسار الوظيفي المناسب في سوق العمل.'
     },
-    {
+ {
       id: 'verify', tab: 'الشهادة', accent: '#ffb800', badge: 'CERT VERIFY · LOCAL',
       code: `HOLDER: متدرّب CYBER LAB\nTRACK:  15-Unit Defense Track\nCODE:   CL-2026-CYBR-9041 [VERIFIED]`,
       note: 'شهادة قابلة للطباعة مع رمز تحقق مخصص عند إنهاء المسار.'
+    },
+    {
+      id: 'quiz', tab: 'الأسئلة', accent: '#ffb800', badge: 'PREP BANK · SECURITY+',
+      code: `Q: ما أفضل دفاع ضد هجمات Brute Force؟\n[A] إلغاء HTTPS   [B] Rate Limit + MFA ✓\nEXPLAIN: تقييد المحاولات يوقف التخمين الآلي.`,
+      note: 'اختبر جاهزيتك بمفاهيم Security+ مع شرح فوري لكل إجابة.'
+    },
+    {
+      id: 'leaderboard', tab: 'المتصدرون', accent: '#3b82f6', badge: 'TOP DEFENDERS · LIVE',
+      code: `#1 سارة محمود  · 1,840 XP · 11d 🔥\n#2 عمر يوسف   · 1,290 XP ·  7d 🔥\n#3 نور الدين  ·   840 XP ·  5d 🔥`,
+      note: 'حافظ على سلسلتك اليومية وتقدّم في لوحة المتصدرين.'
     }
   ],
   en: [
@@ -135,8 +145,8 @@ const LANDING_ECOSYSTEM = {
       { previewIdx: 0, icon: 'terminal', color: '#00f0ff', count: 3, countSuffix: ' مهام', title: 'محاكي الطرفية الآمن', desc: 'تدريب عملي على أوامر Linux وNmap وفحص السجلات.' },
       { previewIdx: 1, icon: 'book-open', color: '#a855f7', count: 16, countSuffix: ' مصطلحًا', title: 'القاموس السيبراني الثنائي', desc: 'أهم مصطلحات المجال مشروحة بالعربية ومقابلها الإنجليزي.' },
       { previewIdx: 2, icon: 'shield-check', color: '#10e88a', count: 3, countSuffix: ' مسارات', title: 'خرائط المسارات المهنية', desc: 'تعرّف على وظائف SOC ومختبر الاختراق وأمن السحابة.' },
-      { previewIdx: 0, icon: 'target', color: '#ffb800', count: 12, countSuffix: ' سؤالًا', title: 'بنك أسئلة التحضير للشهادات', desc: 'اختبر جاهزيتك بمفاهيم Security+ مع شرح لكل إجابة.' },
-      { previewIdx: 2, icon: 'trophy', color: '#3b82f6', count: 8, countSuffix: ' مستويات', title: 'سلسلة الأيام ولوحة المتصدرين', desc: 'حافظ على نشاطك اليومي، اجمع الأوسمة، وتابع ترتيبك.' },
+     { previewIdx: 4, icon: 'target', color: '#ffb800', count: 12, countSuffix: ' سؤالًا', title: 'بنك أسئلة التحضير للشهادات', desc: 'اختبر جاهزيتك بمفاهيم Security+ مع شرح لكل إجابة.' },
+      { previewIdx: 5, icon: 'trophy', color: '#3b82f6', count: 8, countSuffix: ' مستويات', title: 'سلسلة الأيام ولوحة المتصدرين', desc: 'حافظ على نشاطك اليومي، اجمع الأوسمة، وتابع ترتيبك.' },
       { previewIdx: 3, icon: 'award', color: '#ff4d6d', count: 100, countSuffix: '%', title: 'شهادة إتمام مع رمز تحقق', desc: 'اطبع شهادة المسار أو تحقّق من رمز الشهادة عبر المنصة.' }
     ]
   },

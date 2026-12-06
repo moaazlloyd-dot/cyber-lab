@@ -15,11 +15,20 @@ import { createIcon, refreshIcons } from '../core/icons.js';
 import { createStatusBadge } from '../components/StatusBadge.js';
 import { createInteractiveExploitLab } from '../components/InteractiveExploitLab.js';
 import { createSocIncidentLab } from '../components/SocIncidentLab.js';
+import { createCyberChefMini } from '../components/CyberChefMini.js';
+import { createSecurityAuditLab } from '../components/SecurityAuditLab.js';
 
 let pendingInitialTab = 'attacks';
 
 export function setArsenalInitialTab(tabId) {
-  if (tabId === 'attacks' || tabId === 'sandbox' || tabId === 'soc' || tabId === 'inspector' || tabId === 'cheatsheets' || tabId === 'ctf') {
+  if (
+    tabId === 'attacks' ||
+    tabId === 'sandbox' ||
+    tabId === 'soc' ||
+    tabId === 'inspector' ||
+    tabId === 'cheatsheets' ||
+    tabId === 'ctf'
+  ) {
     pendingInitialTab = tabId;
   }
 }
@@ -376,7 +385,6 @@ function analyzeUrlSafety(rawInput, lang = 'ar') {
   const isAr = lang === 'ar';
   const trimmed = String(rawInput || '').trim();
   if (!trimmed) return { empty: true };
-
   if (/^(javascript|data|vbscript):/i.test(trimmed)) {
     return {
       risk: 'high', score: 95,
@@ -385,7 +393,6 @@ function analyzeUrlSafety(rawInput, lang = 'ar') {
       checks: [{ ok: false, text: isAr ? 'الرابط يبدأ ببروتوكول تنفيذي (javascript/data) وقد يُستخدم في هجمات XSS.' : 'URL uses an executable scheme (javascript/data) often abused in XSS attacks.' }]
     };
   }
-
   const hasExplicitProto = /^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(trimmed);
   let parsed;
   try {
@@ -393,7 +400,6 @@ function analyzeUrlSafety(rawInput, lang = 'ar') {
   } catch {
     return { invalid: true };
   }
-
   const checks = [];
   let riskPoints = 0;
   const host = parsed.hostname.toLowerCase();
@@ -409,7 +415,6 @@ function analyzeUrlSafety(rawInput, lang = 'ar') {
   } else {
     checks.push({ ok: true, text: isAr ? 'يستخدم تشفير HTTPS (لكن التشفير وحده لا يكفي؛ راجع النطاق).' : 'Uses HTTPS encryption (still verify the actual domain name).' });
   }
-
   if (parsed.username || parsed.password || trimmed.includes('@')) {
     checks.push({ ok: false, text: isAr ? 'خدعة رمز @ داخل الرابط! المتصفح يتجاهل الجزء الذي قبل @.' : 'URL "@" trick detected! Browsers ignore everything before @.' });
     riskPoints += 45;
@@ -418,9 +423,23 @@ function analyzeUrlSafety(rawInput, lang = 'ar') {
     checks.push({ ok: false, text: isAr ? 'الرابط يستخدم عنوان IP مباشر بدل اسم نطاق رسمي.' : 'URL points to a raw IP address instead of an official domain name.' });
     riskPoints += 40;
   }
-  if (host.includes('xn--')) {
-    checks.push({ ok: false, text: isAr ? 'النطاق يحتوي ترميز Punycode (xn--) الذي قد يُستغل للتمويه.' : 'Domain contains Punycode (xn--) which can hide homograph spoofing.' });
-    riskPoints += 40;
+ if (host.includes('xn--') || /[^\x00-\x7F]/.test(host)) {
+    checks.push({
+      ok: false,
+      text: isAr
+        ? 'النطاق يحتوي أحرفًا مخادعة غير لاتينية أو Punycode (هجوم Homograph).'
+        : 'Domain contains non-ASCII lookalike characters or Punycode (Homograph spoofing).'
+    });
+    riskPoints += 45;
+  }
+  if (/[?&](redirect|next|url|return|to)=https?(%3A|:)/i.test(trimmed)) {
+    checks.push({
+      ok: false,
+      text: isAr
+        ? 'الرابط يمرّر وجهة خارجية في معامل إعادة توجيه (Open Redirect).'
+        : 'URL passes an external link inside an Open Redirect query parameter.'
+    });
+    riskPoints += 35;
   }
   if (URL_SHORTENERS.has(root)) {
     checks.push({ ok: false, text: isAr ? `رابط مختصر (${root}) يُخفي الوجهة النهائية.` : `Shortened URL (${root}) hides the final destination.` });
@@ -448,7 +467,6 @@ function analyzeUrlSafety(rawInput, lang = 'ar') {
   if (riskPoints === 0) {
     checks.push({ ok: true, text: isAr ? `النطاق الأساسي "${root}" لا يظهر به مؤشرات انتحال واضحة.` : `Root domain "${root}" shows no obvious spoofing indicators.` });
   }
-
   const clamped = Math.min(100, riskPoints);
   let risk = 'low';
   let verdict = isAr ? 'يبدو سليمًا مبدئيًا (تحقق من الهجاء)' : 'Looks clean initially (still verify spelling)';
@@ -459,7 +477,6 @@ function analyzeUrlSafety(rawInput, lang = 'ar') {
     risk = 'medium';
     verdict = isAr ? 'مشبوه: افحص النطاق الفعلي قبل المتابعة' : 'Suspicious: Inspect the true root domain carefully';
   }
-
   return { risk, score: clamped, verdict, hostname: host, sub, root, protocol: parsed.protocol.replace(':', ''), checks };
 }
 
@@ -543,21 +560,24 @@ function evaluatePassword(pwd, lang = 'ar') {
   const hasDigit = /\d/.test(pwd);
   const hasSymbol = /[^A-Za-z0-9]/.test(pwd);
   const isCommon = COMMON_WEAK_PASSWORDS.has(pwd.toLowerCase());
+  const hasRepeat = /(.)\1{2,}/.test(pwd);
+  const hasKeyboardWalk = /(qwerty|asdf|zxcv|12345|09876|abcdef)/i.test(pwd);
+  const hasDictWord = /(password|admin|welcome|letmein|iloveyou|cyber123)/i.test(pwd);
+  const uniqueChars = new Set(pwd).size;
+  const isLowEntropy = len >= 4 && uniqueChars <= 2;
 
   if (!len) {
-    return {
-      level: 0,
-      label: isAr ? 'اكتب كلمة مرور تجريبية للفحص' : 'Type a sample password to inspect',
-      crackTime: '—',
-      hasLower, hasUpper, hasDigit, hasSymbol, longEnough: false
-    };
+    return { level: 0, label: isAr ? 'اكتب كلمة مرور تجريبية للفحص' : 'Type a sample password to inspect', crackTime: '—', hasLower, hasUpper, hasDigit, hasSymbol, longEnough: false };
   }
+
   let pool = 0;
   if (hasLower) pool += 26;
   if (hasUpper) pool += 26;
   if (hasDigit) pool += 10;
   if (hasSymbol) pool += 32;
-  const seconds = isCommon ? 0.001 : Math.pow(Math.max(pool, 10), Math.min(len, 24)) / 1e10;
+
+  const isPatternWeak = isCommon || isLowEntropy || hasKeyboardWalk || (hasRepeat && uniqueChars <= 4) || (hasDictWord && len < 14);
+  const seconds = isPatternWeak ? 0.02 : Math.pow(Math.max(pool, 10), Math.min(len, 24)) / 1e10;
 
   let crackTime = isAr ? 'أقل من ثانية' : 'Under 1 second';
   if (seconds >= 3.15e10) crackTime = isAr ? 'ملايين السنين' : 'Millions of years';
@@ -570,14 +590,19 @@ function evaluatePassword(pwd, lang = 'ar') {
   const criteriaScore = [len >= 12, hasLower, hasUpper, hasDigit, hasSymbol].filter(Boolean).length;
   let level = 1;
   let label = isAr ? 'ضعيفة جدًا' : 'Very Weak';
-  if (isCommon || len < 8) {
+
+  if (isCommon || len < 8 || isLowEntropy) {
     level = 1;
     label = isCommon
       ? (isAr ? 'ضعيفة جدًا (مسرّبة وشائعة!)' : 'Very Weak (Common / Leaked!)')
-      : (isAr ? 'ضعيفة جدًا (قصيرة)' : 'Very Weak (Too short)');
-  } else if (criteriaScore <= 2 || len < 10) {
+      : isLowEntropy
+        ? (isAr ? 'ضعيفة جدًا (أحرف مكررة)' : 'Very Weak (Repeated characters)')
+        : (isAr ? 'ضعيفة جدًا (قصيرة)' : 'Very Weak (Too short)');
+  } else if (isPatternWeak || criteriaScore <= 2 || len < 10) {
     level = 2;
-    label = isAr ? 'متوسطة — يسهل تخمينها' : 'Moderate — Still guessable';
+    label = isPatternWeak
+      ? (isAr ? 'متوسطة/ضعيفة (تحتوي نمطًا أو كلمة شائعة)' : 'Weak Pattern (Predictable sequence/word)')
+      : (isAr ? 'متوسطة — يسهل تخمينها' : 'Moderate — Still guessable');
   } else if (criteriaScore <= 4) {
     level = 3;
     label = isAr ? 'قوية وجيدة' : 'Strong';
@@ -585,7 +610,6 @@ function evaluatePassword(pwd, lang = 'ar') {
     level = 4;
     label = isAr ? 'ممتازة وعالية الحماية' : 'Excellent Protection';
   }
-
   return { level, label, crackTime, hasLower, hasUpper, hasDigit, hasSymbol, longEnough: len >= 12 };
 }
 
@@ -643,66 +667,26 @@ const MINI_CTFS = [
   {
     id: 'ctf-1', xp: 50, diffTone: 'success', flag: 'CYBER{BASE64}',
     code: 'Q1lCRVJ7QkFTRTY0fQ==', hasBase64Tool: true,
-    ar: {
-      difficulty: 'سهل', category: 'تشفير Base64', title: 'الرسالة المعترضة',
-      prompt: 'فك ترميز الرسالة التالية (Base64) لاستخراج العلم:',
-      hints: ['وجود == في النهاية يدل على ترميز Base64.', 'استخدم أداة الفك أدناه أو أمر base64 -d في الطرفية.', 'بداية الناتج هي CYBER{BASE...'],
-      writeup: 'النص Q1lCRVJ7QkFTRTY0fQ== هو ترميز Base64 وعند فكه ينتج CYBER{BASE64}. تذكر أن Base64 ترميز وليس تشفيرًا.'
-    },
-    en: {
-      difficulty: 'Easy', category: 'Base64 Encoding', title: 'The Intercepted Message',
-      prompt: 'Decode the Base64 string below to extract the flag:',
-      hints: ['The == padding at the end indicates Base64 encoding.', 'Use the decoder tool below or base64 -d in Terminal.', 'The decoded text starts with CYBER{BASE...'],
-      writeup: 'Q1lCRVJ7QkFTRTY0fQ== decodes from Base64 to CYBER{BASE64}. Remember Base64 is encoding, not encryption.'
-    }
+    ar: { difficulty: 'سهل', category: 'تشفير Base64', title: 'الرسالة المعترضة', prompt: 'فك ترميز الرسالة التالية (Base64) لاستخراج العلم:', hints: ['وجود == في النهاية يدل على ترميز Base64.', 'استخدم أداة الفك أدناه أو أمر base64 -d في الطرفية.', 'بداية الناتج هي CYBER{BASE...'], writeup: 'النص Q1lCRVJ7QkFTRTY0fQ== هو ترميز Base64 وعند فكه ينتج CYBER{BASE64}.' },
+    en: { difficulty: 'Easy', category: 'Base64 Encoding', title: 'The Intercepted Message', prompt: 'Decode the Base64 string below to extract the flag:', hints: ['The == padding indicates Base64 encoding.', 'Use the decoder tool below or base64 -d in Terminal.', 'The decoded text starts with CYBER{BASE...'], writeup: 'Q1lCRVJ7QkFTRTY0fQ== decodes from Base64 to CYBER{BASE64}.' }
   },
   {
     id: 'ctf-2', xp: 60, diffTone: 'success', flag: 'CYBER{HTML_VIEW}',
     code: `<form action="/login" method="POST">\n  <input type="text" name="username" />\n  <!-- DEBUG_FLAG: CYBER{HTML_VIEW} -->\n</form>`,
-    ar: {
-      difficulty: 'سهل', category: 'فحص الويب', title: 'سر المبرمج المنسي',
-      prompt: 'نسي المطور رمزًا سريًا داخل تعليق HTML. استخرج العلم من الكود:',
-      hints: ['ابحث عن تعليقات HTML المخفية.', 'التعليق يبدأ بـ <!-- وينتهي بـ -->.', 'انظر للسطر الثالث في الكود.'],
-      writeup: 'تعليقات HTML تصل لمتصفح الزائر عبر View Source، لذلك يجب حذف الأسرار قبل النشر.'
-    },
-    en: {
-      difficulty: 'Easy', category: 'Web Inspection', title: 'Forgotten Developer Comment',
-      prompt: 'A developer left a secret token inside an HTML comment. Extract the flag:',
-      hints: ['Look for hidden HTML comments.', 'HTML comments start with <!-- and end with -->.', 'Check line 3 in the snippet.'],
-      writeup: 'HTML comments are sent to every browser via View Source—never leave secrets in frontend markup.'
-    }
+    ar: { difficulty: 'سهل', category: 'فحص الويب', title: 'سر المبرمج المنسي', prompt: 'نسي المطور رمزًا سريًا داخل تعليق HTML. استخرج العلم من الكود:', hints: ['ابحث عن تعليقات HTML المخفية.', 'التعليق يبدأ بـ <!-- وينتهي بـ -->.', 'انظر للسطر الثالث في الكود.'], writeup: 'تعليقات HTML تصل لمتصفح الزائر عبر View Source، لذلك يجب حذف الأسرار قبل النشر.' },
+    en: { difficulty: 'Easy', category: 'Web Inspection', title: 'Forgotten Developer Comment', prompt: 'A developer left a secret token inside an HTML comment. Extract the flag:', hints: ['Look for hidden HTML comments.', 'HTML comments start with <!-- and end with -->.', 'Check line 3 in the snippet.'], writeup: 'HTML comments are sent to every browser via View Source.' }
   },
   {
     id: 'ctf-3', xp: 70, diffTone: 'amber', flag: 'CYBER{LOG_HUNT}',
     code: `198.51.100.12 | LOGIN_OK   | user=omar\n198.51.100.44 | LOGIN_FAIL | attempts=420 (BRUTE_FORCE)\n203.0.113.9   | LOGIN_OK   | user=sara\n198.51.100.44 | PAYLOAD    | CYBER{LOG_HUNT}`,
-    ar: {
-      difficulty: 'متوسط', category: 'تحليل السجلات', title: 'تتبّع المهاجم في السجلات',
-      prompt: 'افحص السجل واستخرج العلم المرتبط بعنوان IP صاحب هجوم التخمين:',
-      hints: ['ابحث عن العنوان صاحب أكبر عدد محاولات فاشلة.', 'العنوان المشبوه هو 198.51.100.44.', 'انظر لنفس العنوان في السطر الأخير.'],
-      writeup: 'تصفية السجلات وفق العنوان المشبوه (198.51.100.44) تكشف حقل PAYLOAD في السطر الأخير.'
-    },
-    en: {
-      difficulty: 'Medium', category: 'Log Analysis', title: 'Hunting the Attacker IP',
-      prompt: 'Inspect the server log and extract the flag linked to the brute-force IP:',
-      hints: ['Look for the IP with the highest failed login count.', 'The suspicious IP is 198.51.100.44.', 'Check the last line for that same IP.'],
-      writeup: 'Filtering logs by the abusive IP (198.51.100.44) reveals the PAYLOAD entry on the final line.'
-    }
+    ar: { difficulty: 'متوسط', category: 'تحليل السجلات', title: 'تتبّع المهاجم في السجلات', prompt: 'افحص السجل واستخرج العلم المرتبط بعنوان IP صاحب هجوم التخمين:', hints: ['ابحث عن العنوان صاحب أكبر عدد محاولات فاشلة.', 'العنوان المشبوه هو 198.51.100.44.', 'انظر لنفس العنوان في السطر الأخير.'], writeup: 'تصفية السجلات وفق العنوان المشبوه (198.51.100.44) تكشف حقل PAYLOAD في السطر الأخير.' },
+    en: { difficulty: 'Medium', category: 'Log Analysis', title: 'Hunting the Attacker IP', prompt: 'Inspect the server log and extract the flag linked to the brute-force IP:', hints: ['Look for the IP with the highest failed login count.', 'The suspicious IP is 198.51.100.44.', 'Check the last line for that same IP.'], writeup: 'Filtering logs by 198.51.100.44 reveals the PAYLOAD entry on the final line.' }
   },
   {
     id: 'ctf-4', xp: 80, diffTone: 'amber', flag: 'CYBER{CHMOD_750}',
     code: '-rwxr-x--- 1 root sec_team 4096 vault.sh',
-    ar: {
-      difficulty: 'متوسط', category: 'صلاحيات Linux', title: 'لغز صلاحيات Linux',
-      prompt: 'ما الرقم الثلاثي المكافئ للصلاحية rwxr-x---؟ اكتبه بصيغة CYBER{CHMOD_XXX}:',
-      hints: ['القيم: r=4 و w=2 و x=1 و -=0.', 'المالك rwx = 7 والمجموعة r-x = 5.', 'آخر 3 خانات --- تساوي 0، فالرقم 750.'],
-      writeup: 'بجمع القيم لكل مجموعة من 3 خانات: rwx=7، r-x=5، ---=0، إذن CYBER{CHMOD_750}.'
-    },
-    en: {
-      difficulty: 'Medium', category: 'Linux Permissions', title: 'Linux Permission Puzzle',
-      prompt: 'Convert rwxr-x--- into its 3-digit chmod number in format CYBER{CHMOD_XXX}:',
-      hints: ['Weights: r=4, w=2, x=1, -=0.', 'Owner rwx = 7 and Group r-x = 5.', 'Last group --- equals 0, giving 750.'],
-      writeup: 'Summing each triad gives rwx=7, r-x=5, ---=0 -> CYBER{CHMOD_750}.'
-    }
+    ar: { difficulty: 'متوسط', category: 'صلاحيات Linux', title: 'لغز صلاحيات Linux', prompt: 'ما الرقم الثلاثي المكافئ للصلاحية rwxr-x---؟ اكتبه بصيغة CYBER{CHMOD_XXX}:', hints: ['القيم: r=4 و w=2 و x=1 و -=0.', 'المالك rwx = 7 والمجموعة r-x = 5.', 'آخر 3 خانات --- تساوي 0، فالرقم 750.'], writeup: 'بجمع القيم لكل مجموعة من 3 خانات: rwx=7، r-x=5، ---=0، إذن CYBER{CHMOD_750}.' },
+    en: { difficulty: 'Medium', category: 'Linux Permissions', title: 'Linux Permission Puzzle', prompt: 'Convert rwxr-x--- into its 3-digit chmod number in format CYBER{CHMOD_XXX}:', hints: ['Weights: r=4, w=2, x=1, -=0.', 'Owner rwx = 7 and Group r-x = 5.', 'Last group --- equals 0, giving 750.'], writeup: 'Summing each triad gives rwx=7, r-x=5, ---=0 -> CYBER{CHMOD_750}.' }
   },
   {
     id: 'ctf-5', xp: 90, diffTone: 'danger', flag: 'CYBER{N0_PH1SH}',
@@ -711,18 +695,8 @@ const MINI_CTFS = [
       { url: 'https://paypa1-verify.example/auth', malicious: true },
       { url: 'https://github.com/login', malicious: false }
     ],
-    ar: {
-      difficulty: 'متقدم', category: 'كشف التصيد', title: 'اصطياد الرابط المزيف',
-      prompt: 'اضغط على الرابط المزيف من الثلاثة لاستخراج العلم وإرساله:',
-      hints: ['راجع تهجئة اسم الشركة في كل رابط.', 'انتبه لاستخدام رقم 1 بدل حرف l.', 'افحص رابط paypa1-verify.example.'],
-      writeup: 'الرابط المزيف استبدل حرف l برقم 1 مع نطاق غريب .example لخداع العين.'
-    },
-    en: {
-      difficulty: 'Advanced', category: 'Phishing Detection', title: 'Spot the Fake Link',
-      prompt: 'Click the malicious phishing URL below to reveal the flag, then submit it:',
-      hints: ['Check brand spelling in each URL carefully.', 'Watch for digit "1" replacing letter "l".', 'Inspect paypa1-verify.example.'],
-      writeup: 'The spoofed link swapped "l" with digit "1" and used an unrelated .example domain.'
-    }
+    ar: { difficulty: 'متقدم', category: 'كشف التصيد', title: 'اصطياد الرابط المزيف', prompt: 'اضغط على الرابط المزيف من الثلاثة لاستخراج العلم وإرساله:', hints: ['راجع تهجئة اسم الشركة في كل رابط.', 'انتبه لاستخدام رقم 1 بدل حرف l.', 'افحص رابط paypa1-verify.example.'], writeup: 'الرابط المزيف استبدل حرف l برقم 1 مع نطاق غريب .example لخداع العين.' },
+    en: { difficulty: 'Advanced', category: 'Phishing Detection', title: 'Spot the Fake Link', prompt: 'Click the malicious phishing URL below to reveal the flag, then submit it:', hints: ['Check brand spelling carefully.', 'Watch for digit "1" replacing letter "l".', 'Inspect paypa1-verify.example.'], writeup: 'The spoofed link swapped "l" with digit "1" and used an unrelated .example domain.' }
   }
 ];
 
@@ -796,18 +770,8 @@ export function createArsenalView({ lang = 'ar' } = {}) {
         'aria-expanded': mobileNavOpen ? 'true' : 'false',
         onClick: () => { mobileNavOpen = !mobileNavOpen; draw(); }
       },
-      el(
-        'div',
-        { className: 'calm-mobile-picker__info' },
-        el('span', { className: 'ret-note-text' }, label),
-        el('strong', { className: 'calm-mobile-picker__val' }, value)
-      ),
-      el(
-        'div',
-        { className: 'calm-mobile-picker__end' },
-        el('bdi', { dir: 'ltr', className: 'cyber-badge cyber-badge--neutral text-mono' }, badgeText),
-        el('span', { className: 'calm-mobile-picker__chev' }, createIcon('chevron-left'))
-      )
+      el('div', { className: 'calm-mobile-picker__info' }, el('span', { className: 'ret-note-text' }, label), el('strong', { className: 'calm-mobile-picker__val' }, value)),
+      el('div', { className: 'calm-mobile-picker__end' }, el('bdi', { dir: 'ltr', className: 'cyber-badge cyber-badge--neutral text-mono' }, badgeText), el('span', { className: 'calm-mobile-picker__chev' }, createIcon('chevron-left')))
     );
 
   const ensureCooldownRefresh = (anyLocked, ctfId, textNode) => {
@@ -817,21 +781,10 @@ export function createArsenalView({ lang = 'ar' } = {}) {
     }
     if (!anyLocked) return;
     cooldownTicker = window.setInterval(() => {
-      if (!root.isConnected) {
-        window.clearInterval(cooldownTicker);
-        cooldownTicker = null;
-        return;
-      }
+      if (!root.isConnected) { window.clearInterval(cooldownTicker); cooldownTicker = null; return; }
       const rl = getCtfRateLimitState(ctfId);
-      if (!rl.locked) {
-        window.clearInterval(cooldownTicker);
-        cooldownTicker = null;
-        draw();
-        return;
-      }
-      if (textNode) {
-        textNode.textContent = isAr ? `انتظر ${rl.secondsLeft}ث` : `Wait ${rl.secondsLeft}s`;
-      }
+      if (!rl.locked) { window.clearInterval(cooldownTicker); cooldownTicker = null; draw(); return; }
+      if (textNode) textNode.textContent = isAr ? `انتظر ${rl.secondsLeft}ث` : `Wait ${rl.secondsLeft}s`;
     }, 1000);
   };
 
@@ -857,77 +810,22 @@ export function createArsenalView({ lang = 'ar' } = {}) {
       el(
         'aside',
         { className: mobileNavOpen ? 'cyber-card calm-nav-card calm-nav-card--open' : 'cyber-card calm-nav-card' },
-        renderMobilePicker({
-          label: isAr ? 'اختر الهجمة (اضغط للتبديل):' : 'Select Attack (tap to switch):',
-          value: info.title,
-          badgeText: `${testedList.length}/${ATTACK_GUIDES.length}`
-        }),
+        renderMobilePicker({ label: isAr ? 'اختر الهجمة (اضغط للتبديل):' : 'Select Attack (tap to switch):', value: info.title, badgeText: `${testedList.length}/${ATTACK_GUIDES.length}` }),
         el('div', { className: 'cyber-card__header calm-nav-desktop-head' }, el('strong', { className: 'ret-section-heading' }, isAr ? 'اختر الهجمة' : 'Select Attack'), el('span', { className: 'cyber-badge cyber-badge--neutral' }, `${testedList.length}/${ATTACK_GUIDES.length}`)),
-        el(
-          'div',
-          { className: 'calm-nav-list', role: 'tablist', 'aria-label': isAr ? 'قائمة الهجمات' : 'Attacks list' },
-          ATTACK_GUIDES.map((atk) => {
-            const aInfo = atk[lang] || atk.ar;
-            const isSel = atk.id === selected.id;
-            const done = testedList.includes(atk.id);
-            return el(
-              'button',
-              {
-                type: 'button', role: 'tab', 'aria-selected': isSel ? 'true' : 'false',
-                className: isSel ? 'calm-nav-item calm-nav-item--active' : 'calm-nav-item',
-                onClick: () => { activeAttackId = atk.id; mobileNavOpen = false; draw(); }
-              },
-              el('span', { className: 'calm-nav-item__icon' }, createIcon(atk.icon)),
-              el('div', { className: 'calm-nav-item__text' }, el('strong', {}, done ? `${aInfo.title} ✓` : aInfo.title), el('span', { className: 'ret-note-text' }, done ? `${aInfo.tag} • ${isAr ? 'تمت التجربة ✓' : 'Tested ✓'}` : aInfo.tag))
-            );
-          })
-        )
+        el('div', { className: 'calm-nav-list', role: 'tablist', 'aria-label': isAr ? 'قائمة الهجمات' : 'Attacks list' }, ATTACK_GUIDES.map((atk) => {
+          const aInfo = atk[lang] || atk.ar;
+          const isSel = atk.id === selected.id;
+          const done = testedList.includes(atk.id);
+          return el('button', { type: 'button', role: 'tab', 'aria-selected': isSel ? 'true' : 'false', className: isSel ? 'calm-nav-item calm-nav-item--active' : 'calm-nav-item', onClick: () => { activeAttackId = atk.id; mobileNavOpen = false; draw(); } }, el('span', { className: 'calm-nav-item__icon' }, createIcon(atk.icon)), el('div', { className: 'calm-nav-item__text' }, el('strong', {}, done ? `${aInfo.title} ✓` : aInfo.title), el('span', { className: 'ret-note-text' }, done ? `${aInfo.tag} • ${isAr ? 'تمت التجربة ✓' : 'Tested ✓'}` : aInfo.tag)));
+        }))
       ),
       el(
         'article',
         { className: 'cyber-card calm-detail-card' },
-        el(
-          'div',
-          { className: 'cyber-card__header' },
-          el('div', { className: 'cyber-card__title-group' }, el('div', { className: 'cyber-card__icon' }, createIcon(selected.icon)), el('div', {}, el('span', { className: 'ret-note-text' }, info.tag), el('h3', { className: 'ret-section-heading' }, info.title))),
-          isTested ? createStatusBadge({ label: isAr ? 'تم اختبار الدفاع ✓' : 'Defense Tested ✓', variant: 'success' }) : createStatusBadge({ label: isAr ? '+10 XP للتجربة' : '+10 XP to Test', variant: 'cyan' })
-        ),
+        el('div', { className: 'cyber-card__header' }, el('div', { className: 'cyber-card__title-group' }, el('div', { className: 'cyber-card__icon' }, createIcon(selected.icon)), el('div', {}, el('span', { className: 'ret-note-text' }, info.tag), el('h3', { className: 'ret-section-heading' }, info.title))), isTested ? createStatusBadge({ label: isAr ? 'تم اختبار الدفاع ✓' : 'Defense Tested ✓', variant: 'success' }) : createStatusBadge({ label: isAr ? '+10 XP للتجربة' : '+10 XP to Test', variant: 'cyan' })),
         el('p', { className: 'ret-body-text' }, info.summary),
-        el(
-          'div',
-          { className: 'calm-sim-box' },
-          el(
-            'div',
-            { className: 'calm-sim-bar' },
-            el('span', { className: 'ret-note-text' }, isAr ? 'جرّب الفرق بين الهجوم والحماية:' : 'Compare Attack vs Defense live:'),
-            el(
-              'div',
-              { className: 'cluster' },
-              el('button', { type: 'button', className: simMode === 'attack' ? 'cyber-btn cyber-btn--danger cyber-btn--sm' : 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => { attackSimState.set(selected.id, 'attack'); draw(); } }, createIcon('play'), el('span', {}, isAr ? 'تشغيل الهجوم' : 'Simulate Attack')),
-              el('button', { type: 'button', className: simMode === 'defense' ? 'cyber-btn cyber-btn--primary cyber-btn--sm' : 'cyber-btn cyber-btn--secondary cyber-btn--sm', onClick: runDefenseSim }, createIcon('shield-check'), el('span', {}, isAr ? 'تفعيل الحماية' : 'Enable Defense'))
-            )
-          ),
-          el(
-            'div',
-            { className: simMode === 'attack' ? 'calm-sim-screen calm-sim-screen--attack' : simMode === 'defense' ? 'calm-sim-screen calm-sim-screen--defense' : 'calm-sim-screen', role: 'status' },
-            el('code', { dir: 'ltr', className: 'text-mono calm-sim-cmd' }, simMode === 'attack' ? selected.sim.attackLabel : simMode === 'defense' ? selected.sim.defenseLabel : selected.sim.example),
-            el(
-              'p',
-              { className: 'calm-sim-outcome' },
-              simMode === 'attack'
-                ? simLang.attackResult
-                : simMode === 'defense'
-                  ? simLang.defenseResult
-                  : (isAr ? 'اضغط "تشغيل الهجوم" لترى الأثر بدون حماية، ثم "تفعيل الحماية" لإيقافه.' : 'Click "Simulate Attack" to see the impact, then "Enable Defense" to stop it.')
-            )
-          )
-        ),
-        el(
-          'div',
-          { className: 'p2-vs-grid' },
-          el('div', { className: 'calm-vs-box calm-vs-box--attack' }, el('strong', { className: 'calm-vs-title' }, isAr ? 'كيف تتم الهجمة' : 'How the Attack Works'), el('ul', { className: 'attack-defense-list' }, info.attackSide.map((step) => el('li', {}, step)))),
-          el('div', { className: 'calm-vs-box calm-vs-box--defense' }, el('strong', { className: 'calm-vs-title' }, isAr ? 'كيف تحمي نفسك' : 'How to Defend'), el('ul', { className: 'attack-defense-list' }, info.defenseSide.map((d) => el('li', {}, d))))
-        )
+        el('div', { className: 'calm-sim-box' }, el('div', { className: 'calm-sim-bar' }, el('span', { className: 'ret-note-text' }, isAr ? 'جرّب الفرق بين الهجوم والحماية:' : 'Compare Attack vs Defense live:'), el('div', { className: 'cluster' }, el('button', { type: 'button', className: simMode === 'attack' ? 'cyber-btn cyber-btn--danger cyber-btn--sm' : 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => { attackSimState.set(selected.id, 'attack'); draw(); } }, createIcon('play'), el('span', {}, isAr ? 'تشغيل الهجوم' : 'Simulate Attack')), el('button', { type: 'button', className: simMode === 'defense' ? 'cyber-btn cyber-btn--primary cyber-btn--sm' : 'cyber-btn cyber-btn--secondary cyber-btn--sm', onClick: runDefenseSim }, createIcon('shield-check'), el('span', {}, isAr ? 'تفعيل الحماية' : 'Enable Defense')))), el('div', { className: simMode === 'attack' ? 'calm-sim-screen calm-sim-screen--attack' : simMode === 'defense' ? 'calm-sim-screen calm-sim-screen--defense' : 'calm-sim-screen', role: 'status' }, el('code', { dir: 'ltr', className: 'text-mono calm-sim-cmd' }, simMode === 'attack' ? selected.sim.attackLabel : simMode === 'defense' ? selected.sim.defenseLabel : selected.sim.example), el('p', { className: 'calm-sim-outcome' }, simMode === 'attack' ? simLang.attackResult : simMode === 'defense' ? simLang.defenseResult : (isAr ? 'اضغط "تشغيل الهجوم" لترى الأثر بدون حماية، ثم "تفعيل الحماية" لإيقافه.' : 'Click "Simulate Attack" to see impact, then "Enable Defense" to stop it.')))),
+        el('div', { className: 'p2-vs-grid' }, el('div', { className: 'calm-vs-box calm-vs-box--attack' }, el('strong', { className: 'calm-vs-title' }, isAr ? 'كيف تتم الهجمة' : 'How the Attack Works'), el('ul', { className: 'attack-defense-list' }, info.attackSide.map((step) => el('li', {}, step)))), el('div', { className: 'calm-vs-box calm-vs-box--defense' }, el('strong', { className: 'calm-vs-title' }, isAr ? 'كيف تحمي نفسك' : 'How to Defend'), el('ul', { className: 'attack-defense-list' }, info.defenseSide.map((d) => el('li', {}, d)))))
       )
     );
   };
@@ -945,19 +843,9 @@ export function createArsenalView({ lang = 'ar' } = {}) {
       if (pickedPhishing === mail.isPhishing) {
         const added = saveSessionScopedItem('cyber_lab_phish', mail.id);
         if (added) recordLearningAction({ type: 'ctf', titleAr: `فحص رسالة: ${mail.ar.subject}`, titleEn: `Inspected email: ${mail.en.subject}`, xpGain: 25 });
-        emailVerdictMap.set(mail.id, {
-          ok: true,
-          msg: added
-            ? (isAr ? 'تشخيص صحيح! حصلت على +25 XP.' : 'Correct verdict! +25 XP awarded.')
-            : (isAr ? 'تشخيص صحيح!' : 'Correct verdict!')
-        });
+        emailVerdictMap.set(mail.id, { ok: true, msg: added ? (isAr ? 'تشخيص صحيح! حصلت على +25 XP.' : 'Correct verdict! +25 XP awarded.') : (isAr ? 'تشخيص صحيح!' : 'Correct verdict!') });
       } else {
-        emailVerdictMap.set(mail.id, {
-          ok: false,
-          msg: mail.isPhishing
-            ? (isAr ? 'انتبه: هذه الرسالة خبيثة — افحص عنوان المُرسل والرابط.' : 'Careful: this message is malicious — inspect the sender address and link.')
-            : (isAr ? 'راجع الرسالة جيدًا: المُرسل والرابط رسميان والرسالة سليمة.' : 'Look closely: both the sender and URL belong to the official domain.')
-        });
+        emailVerdictMap.set(mail.id, { ok: false, msg: mail.isPhishing ? (isAr ? 'انتبه: هذه الرسالة خبيثة — افحص عنوان المُرسل والرابط.' : 'Careful: this message is malicious — inspect the sender address and link.') : (isAr ? 'راجع الرسالة جيدًا: المُرسل والرابط رسميان والرسالة سليمة.' : 'Look closely: both the sender and URL belong to the official domain.') });
       }
       draw();
     };
@@ -974,62 +862,25 @@ export function createArsenalView({ lang = 'ar' } = {}) {
       el(
         'aside',
         { className: mobileNavOpen ? 'cyber-card calm-nav-card calm-nav-card--open' : 'cyber-card calm-nav-card' },
-        renderMobilePicker({
-          label: isAr ? 'الرسالة الحالية (اضغط للتبديل):' : 'Current Email (tap to switch):',
-          value: `#${mailIdx + 1} · ${mailInfo.senderName}`,
-          badgeText: `${solvedIds.length}/${PHISHING_EMAILS.length}`
-        }),
+        renderMobilePicker({ label: isAr ? 'الرسالة الحالية (اضغط للتبديل):' : 'Current Email (tap to switch):', value: `#${mailIdx + 1} · ${mailInfo.senderName}`, badgeText: `${solvedIds.length}/${PHISHING_EMAILS.length}` }),
         el('div', { className: 'cyber-card__header calm-nav-desktop-head' }, el('strong', { className: 'ret-section-heading' }, isAr ? 'الرسائل' : 'Inbox'), el('span', { className: 'cyber-badge cyber-badge--neutral' }, `${solvedIds.length}/${PHISHING_EMAILS.length}`)),
-        el(
-          'div',
-          { className: 'calm-nav-list' },
-          PHISHING_EMAILS.map((item, idx) => {
-            const itInfo = item[lang] || item.ar;
-            const done = solvedIds.includes(item.id);
-            return el(
-              'button',
-              {
-                type: 'button',
-                className: item.id === mail.id ? 'calm-nav-item calm-nav-item--active' : 'calm-nav-item',
-                onClick: () => { activeEmailId = item.id; activeClueKey = null; mobileNavOpen = false; draw(); }
-              },
-              el('div', { className: 'calm-nav-item__text' }, el('div', { className: 'lab-mail-item__top' }, el('strong', {}, itInfo.senderName), el('bdi', { dir: 'ltr', className: 'ret-note-text text-mono lab-mail-num' }, done ? '✓' : `#${idx + 1}`)), el('span', { className: 'ret-note-text' }, itInfo.subject))
-            );
-          })
-        )
+        el('div', { className: 'calm-nav-list' }, PHISHING_EMAILS.map((item, idx) => {
+          const itInfo = item[lang] || item.ar;
+          const done = solvedIds.includes(item.id);
+          return el('button', { type: 'button', className: item.id === mail.id ? 'calm-nav-item calm-nav-item--active' : 'calm-nav-item', onClick: () => { activeEmailId = item.id; activeClueKey = null; mobileNavOpen = false; draw(); } }, el('div', { className: 'calm-nav-item__text' }, el('div', { className: 'lab-mail-item__top' }, el('strong', {}, itInfo.senderName), el('bdi', { dir: 'ltr', className: 'ret-note-text text-mono lab-mail-num' }, done ? '✓' : `#${idx + 1}`)), el('span', { className: 'ret-note-text' }, itInfo.subject)));
+        }))
       ),
       el(
         'section',
         { className: 'cyber-card lab-mail-viewer' },
         el('div', { className: 'lab-mail-header' }, el('h3', { className: 'ret-section-heading' }, mailInfo.subject), el('div', { className: 'lab-mail-meta' }, el('span', { className: 'ret-note-text' }, isAr ? 'من: ' : 'From: ', el('strong', {}, mailInfo.senderName)), el('bdi', { dir: 'ltr', className: 'lab-email-pill text-mono' }, mail.senderEmail))),
         el('p', { className: 'lab-mail-body' }, mailInfo.body),
-        el(
-          'div',
-          { className: 'lab-mail-artifact' },
-          el('div', { className: 'lab-artifact-row' }, el('span', { className: 'ret-note-text' }, isAr ? 'الرابط:' : 'Link:'), el('bdi', { dir: 'ltr', className: 'lab-url-preview text-mono' }, mail.linkUrl)),
-          el('div', { className: 'lab-artifact-row' }, el('span', { className: 'ret-note-text' }, isAr ? 'المرفق:' : 'Attachment:'), el('bdi', { dir: /\.[a-z0-9]{2,5}$/i.test(mailInfo.attachment) ? 'ltr' : (isAr ? 'rtl' : 'ltr'), className: 'text-mono ret-note-text' }, mailInfo.attachment))
-        ),
-        el(
-          'div',
-          { className: 'lab-clue-bar' },
-          el('div', { className: 'cluster' }, clueButtons.map((cb) => el('button', { type: 'button', className: activeClueKey === cb.key ? 'cyber-btn cyber-btn--secondary cyber-btn--sm' : 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => { activeClueKey = activeClueKey === cb.key ? null : cb.key; draw(); } }, createIcon(cb.icon), el('span', {}, cb.label)))),
-          activeClueKey ? el('div', { className: 'lab-clue-note', role: 'status' }, mailInfo.clues[activeClueKey]) : null
-        ),
-        el(
-          'div',
-          { className: 'lab-verdict-bar' },
-          el('button', { type: 'button', className: 'cyber-btn cyber-btn--danger ret-btn', onClick: () => handleJudge(true) }, createIcon('shield-alert'), el('span', {}, isAr ? 'رسالة تصيد خبيثة' : 'Phishing Threat')),
-          el('button', { type: 'button', className: 'cyber-btn cyber-btn--primary ret-btn', onClick: () => handleJudge(false) }, createIcon('shield-check'), el('span', {}, isAr ? 'رسالة سليمة' : 'Legitimate Email'))
-        ),
+        el('div', { className: 'lab-mail-artifact' }, el('div', { className: 'lab-artifact-row' }, el('span', { className: 'ret-note-text' }, isAr ? 'الرابط:' : 'Link:'), el('bdi', { dir: 'ltr', className: 'lab-url-preview text-mono' }, mail.linkUrl)), el('div', { className: 'lab-artifact-row' }, el('span', { className: 'ret-note-text' }, isAr ? 'المرفق:' : 'Attachment:'), el('bdi', { dir: /\.[a-z0-9]{2,5}$/i.test(mailInfo.attachment) ? 'ltr' : (isAr ? 'rtl' : 'ltr'), className: 'text-mono ret-note-text' }, mailInfo.attachment))),
+        el('div', { className: 'lab-clue-bar' }, el('div', { className: 'cluster' }, clueButtons.map((cb) => el('button', { type: 'button', className: activeClueKey === cb.key ? 'cyber-btn cyber-btn--secondary cyber-btn--sm' : 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => { activeClueKey = activeClueKey === cb.key ? null : cb.key; draw(); } }, createIcon(cb.icon), el('span', {}, cb.label)))), activeClueKey ? el('div', { className: 'lab-clue-note', role: 'status' }, mailInfo.clues[activeClueKey]) : null),
+        el('div', { className: 'lab-verdict-bar' }, el('button', { type: 'button', className: 'cyber-btn cyber-btn--danger ret-btn', onClick: () => handleJudge(true) }, createIcon('shield-alert'), el('span', {}, isAr ? 'رسالة تصيد خبيثة' : 'Phishing Threat')), el('button', { type: 'button', className: 'cyber-btn cyber-btn--primary ret-btn', onClick: () => handleJudge(false) }, createIcon('shield-check'), el('span', {}, isAr ? 'رسالة سليمة' : 'Legitimate Email'))),
         localVerdict ? el('p', { className: localVerdict.ok ? 'ctf-feedback ctf-feedback--ok' : 'ctf-feedback ctf-feedback--err', role: 'status' }, localVerdict.msg) : null,
         isSolved || localVerdict?.ok
-          ? el(
-              'div',
-              { className: 'lab-explain-card' },
-              el('strong', { className: 'lab-explain-title' }, mail.isPhishing ? (isAr ? 'علامات التصيد:' : 'Phishing Clues:') : (isAr ? 'مؤشرات الأمان:' : 'Safety Indicators:')),
-              el('ul', { className: 'attack-defense-list' }, mailInfo.points.map((pt) => el('li', {}, pt))),
-              el('button', { type: 'button', className: 'cyber-btn cyber-btn--secondary cyber-btn--sm', style: { alignSelf: 'flex-end', marginTop: '0.3rem' }, onClick: () => { activeEmailId = nextMail.id; activeClueKey = null; mobileNavOpen = false; draw(); } }, el('span', {}, isAr ? 'الرسالة التالية' : 'Next Email'), createIcon(nextArrow))
-            )
+          ? el('div', { className: 'lab-explain-card' }, el('strong', { className: 'lab-explain-title' }, mail.isPhishing ? (isAr ? 'علامات التصيد:' : 'Phishing Clues:') : (isAr ? 'مؤشرات الأمان:' : 'Safety Indicators:')), el('ul', { className: 'attack-defense-list' }, mailInfo.points.map((pt) => el('li', {}, pt))), el('button', { type: 'button', className: 'cyber-btn cyber-btn--secondary cyber-btn--sm', style: { alignSelf: 'flex-end', marginTop: '0.3rem' }, onClick: () => { activeEmailId = nextMail.id; activeClueKey = null; mobileNavOpen = false; draw(); } }, el('span', {}, isAr ? 'الرسالة التالية' : 'Next Email'), createIcon(nextArrow)))
           : null
       )
     );
@@ -1046,7 +897,6 @@ export function createArsenalView({ lang = 'ar' } = {}) {
       }
       const toneCls = res.risk === 'high' ? 'lab-risk-banner lab-risk-banner--high' : res.risk === 'medium' ? 'lab-risk-banner lab-risk-banner--med' : 'lab-risk-banner lab-risk-banner--low';
       const meterColor = res.risk === 'high' ? '#ff4d6d' : res.risk === 'medium' ? '#ffb800' : '#10e88a';
-
       resultSlot.append(
         el('div', { className: toneCls, role: 'status' }, el('div', { className: 'lab-risk-banner__head' }, createIcon(res.risk === 'low' ? 'shield-check' : 'shield-alert'), el('strong', {}, res.verdict)), el('bdi', { dir: 'ltr', className: 'text-mono' }, `${res.score}/100`)),
         el('div', { className: 'layer-progress-bar', 'aria-hidden': 'true' }, el('div', { className: 'layer-progress-bar__fill', style: { width: `${Math.max(8, res.score)}%`, background: meterColor } })),
@@ -1098,50 +948,14 @@ export function createArsenalView({ lang = 'ar' } = {}) {
       ];
 
       resultSlot.append(
-        el(
-          'div',
-          { className: 'lab-pwd-meter-box' },
-          el('div', { className: 'lab-pwd-meter-head' }, el('strong', { style: { color: activeColor } }, metrics.label), el('span', { className: 'ret-note-text' }, isAr ? 'زمن التخمين المتوقع: ' : 'Estimated crack time: ', el('strong', {}, metrics.crackTime))),
-          el('div', { className: 'lab-pwd-bars', 'aria-hidden': 'true' }, [1, 2, 3, 4].map((idx) => el('span', { className: idx <= metrics.level ? 'lab-pwd-bar lab-pwd-bar--on' : 'lab-pwd-bar', style: idx <= metrics.level ? { background: activeColor } : null })))
-        ),
+        el('div', { className: 'lab-pwd-meter-box' }, el('div', { className: 'lab-pwd-meter-head' }, el('strong', { style: { color: activeColor } }, metrics.label), el('span', { className: 'ret-note-text' }, isAr ? 'زمن التخمين المتوقع: ' : 'Estimated crack time: ', el('strong', {}, metrics.crackTime))), el('div', { className: 'lab-pwd-bars', 'aria-hidden': 'true' }, [1, 2, 3, 4].map((idx) => el('span', { className: idx <= metrics.level ? 'lab-pwd-bar lab-pwd-bar--on' : 'lab-pwd-bar', style: idx <= metrics.level ? { background: activeColor } : null })))),
         el('div', { className: 'lab-criteria-grid' }, criteria.map((c) => el('div', { className: c.ok ? 'lab-crit-chip lab-crit-chip--ok' : 'lab-crit-chip' }, createIcon(c.ok ? 'check' : 'lock'), el('span', {}, c.label)))),
         el(
           'div',
           { className: 'lab-hash-card' },
-          el(
-            'div',
-            { className: 'cyber-card__header' },
-            el('strong', { className: 'ret-section-heading' }, isAr ? 'بصمة ' : 'Digest ', el('bdi', { dir: 'ltr', className: 'ret-mono' }, 'SHA-256')),
-            el(
-              'div',
-              { className: 'cluster' },
-              el('button', { type: 'button', className: useSalt ? 'cyber-btn cyber-btn--primary cyber-btn--sm' : 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => { useSalt = !useSalt; updatePwdInPlace(); } }, el('span', {}, useSalt ? (isAr ? 'Salt مُفعّل ✓' : 'Salt On ✓') : (isAr ? 'إضافة Salt' : 'Add Salt'))),
-              useSalt ? el('button', { type: 'button', className: 'cyber-btn cyber-btn--secondary cyber-btn--sm', onClick: () => { saltValue = generateSaltString(); updatePwdInPlace(); } }, el('span', {}, isAr ? 'تغيير Salt' : 'New Salt')) : null,
-              el('button', { type: 'button', className: showAvalanche ? 'cyber-btn cyber-btn--secondary cyber-btn--sm' : 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => { showAvalanche = !showAvalanche; updatePwdInPlace(); } }, el('span', {}, isAr ? 'تجربة تغيير حرف واحد' : 'Avalanche Effect'))
-            )
-          ),
+          el('div', { className: 'cyber-card__header' }, el('strong', { className: 'ret-section-heading' }, isAr ? 'بصمة ' : 'Digest ', el('bdi', { dir: 'ltr', className: 'ret-mono' }, 'SHA-256')), el('div', { className: 'cluster' }, el('button', { type: 'button', className: useSalt ? 'cyber-btn cyber-btn--primary cyber-btn--sm' : 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => { useSalt = !useSalt; updatePwdInPlace(); } }, el('span', {}, useSalt ? (isAr ? 'Salt مُفعّل ✓' : 'Salt On ✓') : (isAr ? 'إضافة Salt' : 'Add Salt'))), useSalt ? el('button', { type: 'button', className: 'cyber-btn cyber-btn--secondary cyber-btn--sm', onClick: () => { saltValue = generateSaltString(); updatePwdInPlace(); } }, el('span', {}, isAr ? 'تغيير Salt' : 'New Salt')) : null, el('button', { type: 'button', className: showAvalanche ? 'cyber-btn cyber-btn--secondary cyber-btn--sm' : 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => { showAvalanche = !showAvalanche; updatePwdInPlace(); } }, el('span', {}, isAr ? 'تجربة تغيير حرف واحد' : 'Avalanche Effect')))),
           useSalt ? el('p', { className: 'ret-note-text' }, el('bdi', { dir: 'ltr', className: 'ret-mono' }, `salt=${saltValue}`)) : null,
-          el(
-            'div',
-            { className: 'offer-terminal' },
-            el('code', { dir: 'ltr', className: 'offer-terminal__code' }, digest || (isAr ? 'اكتب كلمة مرور تجريبية بالأعلى...' : 'Type a sample password above...')),
-            digest
-              ? el(
-                  'button',
-                  {
-                    type: 'button',
-                    className: hashCopied ? 'offer-copy-btn offer-copy-btn--copied' : 'offer-copy-btn',
-                    onClick: async () => {
-                      try { await navigator.clipboard?.writeText(digest); } catch {}
-                      hashCopied = true; updatePwdInPlace();
-                      window.setTimeout(() => { hashCopied = false; updatePwdInPlace(); }, 1300);
-                    }
-                  },
-                  createIcon(hashCopied ? 'check' : 'copy'),
-                  el('span', {}, hashCopied ? (isAr ? 'تم' : 'Copied') : (isAr ? 'نسخ' : 'Copy'))
-                )
-              : null
-          ),
+          el('div', { className: 'offer-terminal' }, el('code', { dir: 'ltr', className: 'offer-terminal__code' }, digest || (isAr ? 'اكتب كلمة مرور تجريبية بالأعلى...' : 'Type a sample password above...')), digest ? el('button', { type: 'button', className: hashCopied ? 'offer-copy-btn offer-copy-btn--copied' : 'offer-copy-btn', onClick: async () => { try { await navigator.clipboard?.writeText(digest); } catch {} hashCopied = true; updatePwdInPlace(); window.setTimeout(() => { hashCopied = false; updatePwdInPlace(); }, 1300); } }, createIcon(hashCopied ? 'check' : 'copy'), el('span', {}, hashCopied ? (isAr ? 'تم' : 'Copied') : (isAr ? 'نسخ' : 'Copy'))) : null),
           showAvalanche ? el('div', { className: 'calm-cmd-preview', dir: 'ltr' }, el('div', {}, `Cyber123 -> ${av1.slice(0, 32)}...`), el('div', {}, `cyber123 -> ${av2.slice(0, 32)}...`)) : null
         )
       );
@@ -1151,22 +965,14 @@ export function createArsenalView({ lang = 'ar' } = {}) {
     const pwdInput = el('input', {
       type: pwdVisible ? 'text' : 'password', className: 'ret-daily-input ret-mono', dir: 'ltr',
       'aria-label': isAr ? 'كلمة مرور تجريبية للفحص' : 'Sample password to evaluate',
-      placeholder: isAr ? 'اكتب كلمة مرور تجريبية...' : 'Type a sample password...',
-      value: pwdValue,
+      placeholder: isAr ? 'اكتب كلمة مرور تجريبية...' : 'Type a sample password...', value: pwdValue,
       onInput: (e) => { pwdValue = e.target.value; updatePwdInPlace(); }
     });
 
-    const eyeBtn = el(
-      'button',
-      {
-        type: 'button', className: 'cyber-btn cyber-btn--ghost ret-btn', 'aria-label': pwdVisible ? (isAr ? 'إخفاء' : 'Hide') : (isAr ? 'إظهار' : 'Show'),
-        onClick: () => {
-          pwdVisible = !pwdVisible; pwdInput.type = pwdVisible ? 'text' : 'password';
-          clearElement(eyeBtn); eyeBtn.append(createIcon(pwdVisible ? 'eye-off' : 'eye')); refreshIcons();
-        }
-      },
-      createIcon(pwdVisible ? 'eye-off' : 'eye')
-    );
+    const eyeBtn = el('button', {
+      type: 'button', className: 'cyber-btn cyber-btn--ghost ret-btn', 'aria-label': pwdVisible ? (isAr ? 'إخفاء' : 'Hide') : (isAr ? 'إظهار' : 'Show'),
+      onClick: () => { pwdVisible = !pwdVisible; pwdInput.type = pwdVisible ? 'text' : 'password'; clearElement(eyeBtn); eyeBtn.append(createIcon(pwdVisible ? 'eye-off' : 'eye')); refreshIcons(); }
+    }, createIcon(pwdVisible ? 'eye-off' : 'eye'));
 
     updatePwdInPlace();
 
@@ -1174,13 +980,7 @@ export function createArsenalView({ lang = 'ar' } = {}) {
       'section',
       { className: 'cyber-card lab-single-panel' },
       el('div', { className: 'cyber-card__header' }, el('div', {}, el('h3', { className: 'ret-section-heading' }, isAr ? 'فاحص كلمات المرور و ' : 'Password Strength & ', el('bdi', { dir: 'ltr', className: 'ret-mono' }, 'SHA-256')), el('p', { className: 'ret-note-text' }, isAr ? 'الفحص يتم داخل المتصفح محليًا ولا يُرسل لأي خادم.' : 'Runs 100% locally in your browser — nothing is sent over the network.'))),
-      el(
-        'div',
-        { className: 'ctf-flag-form' },
-        pwdInput,
-        eyeBtn,
-        el('button', { type: 'button', className: 'cyber-btn cyber-btn--secondary ret-btn', onClick: () => { pwdValue = generateStrongPassword(); pwdInput.value = pwdValue; pwdVisible = true; pwdInput.type = 'text'; updatePwdInPlace(); } }, createIcon('sparkles'), el('span', {}, isAr ? 'توليد كلمة قوية' : 'Generate Strong'))
-      ),
+      el('div', { className: 'ctf-flag-form' }, pwdInput, eyeBtn, el('button', { type: 'button', className: 'cyber-btn cyber-btn--secondary ret-btn', onClick: () => { pwdValue = generateStrongPassword(); pwdInput.value = pwdValue; pwdVisible = true; pwdInput.type = 'text'; updatePwdInPlace(); } }, createIcon('sparkles'), el('span', {}, isAr ? 'توليد كلمة قوية' : 'Generate Strong'))),
       resultSlot
     );
   };
@@ -1189,13 +989,23 @@ export function createArsenalView({ lang = 'ar' } = {}) {
     const subTools = [
       { id: 'phishing', icon: 'mail-warning', label: isAr ? 'تحليل التصيد' : 'Phishing Lab' },
       { id: 'url', icon: 'globe', label: isAr ? 'فاحص الروابط' : 'URL Scanner' },
-      { id: 'password', icon: 'key-round', label: isAr ? 'كلمات المرور' : 'Password & Hash' }
+      { id: 'password', icon: 'key-round', label: isAr ? 'كلمات المرور' : 'Password & Hash' },
+      { id: 'crypto', icon: 'lock', label: isAr ? 'التشفير و JWT' : 'Crypto & JWT' },
+      { id: 'audit', icon: 'shield-check', label: isAr ? 'أمانك الشخصي' : 'Security Score' }
     ];
     return el(
       'section',
       { className: 'lab-inspector-wrap' },
-      el('div', { className: 'calm-seg-bar', role: 'tablist', 'aria-label': isAr ? 'أدوات الفحص' : 'Inspection tools' }, subTools.map((tool) => el('button', { type: 'button', role: 'tab', 'aria-selected': inspectorTool === tool.id ? 'true' : 'false', className: inspectorTool === tool.id ? 'calm-seg-btn calm-seg-btn--active' : 'calm-seg-btn', onClick: () => { inspectorTool = tool.id; mobileNavOpen = false; draw(); } }, createIcon(tool.icon), el('span', {}, tool.label)))),
-      inspectorTool === 'phishing' ? renderPhishingLab() : inspectorTool === 'url' ? renderUrlDetectorLab() : renderPasswordLab()
+      el('div', { className: 'calm-seg-bar calm-seg-bar--5', role: 'tablist', 'aria-label': isAr ? 'أدوات الفحص' : 'Inspection tools' }, subTools.map((tool) => el('button', { type: 'button', role: 'tab', 'aria-selected': inspectorTool === tool.id ? 'true' : 'false', className: inspectorTool === tool.id ? 'calm-seg-btn calm-seg-btn--active' : 'calm-seg-btn', onClick: () => { inspectorTool = tool.id; mobileNavOpen = false; draw(); } }, createIcon(tool.icon), el('span', {}, tool.label)))),
+      inspectorTool === 'phishing'
+        ? renderPhishingLab()
+        : inspectorTool === 'url'
+          ? renderUrlDetectorLab()
+          : inspectorTool === 'password'
+            ? renderPasswordLab()
+            : inspectorTool === 'crypto'
+              ? createCyberChefMini({ lang })
+              : createSecurityAuditLab({ lang, onStateChange: () => draw() })
     );
   };
 
@@ -1207,7 +1017,6 @@ export function createArsenalView({ lang = 'ar' } = {}) {
       { id: 'crypto', label: isAr ? 'التشفير' : 'Crypto' },
       { id: 'all', label: isAr ? 'الكل' : 'All' }
     ];
-
     const gridHost = el('div', {});
     const catButtonsHost = el('div', { className: 'cluster cheat-cat-strip' });
 
@@ -1215,17 +1024,7 @@ export function createArsenalView({ lang = 'ar' } = {}) {
       clearElement(catButtonsHost);
       const hasQuery = Boolean(cheatSearch.trim());
       categories.forEach((cat) => {
-        catButtonsHost.append(
-          el(
-            'button',
-            {
-              type: 'button',
-              className: !hasQuery && cheatFilter === cat.id ? 'cyber-btn cyber-btn--primary ret-btn' : 'cyber-btn cyber-btn--ghost ret-btn',
-              onClick: () => { cheatFilter = cat.id; cheatSearch = ''; searchInput.value = ''; renderCategories(); renderGrid(); }
-            },
-            cat.label
-          )
-        );
+        catButtonsHost.append(el('button', { type: 'button', className: !hasQuery && cheatFilter === cat.id ? 'cyber-btn cyber-btn--primary ret-btn' : 'cyber-btn cyber-btn--ghost ret-btn', onClick: () => { cheatFilter = cat.id; cheatSearch = ''; searchInput.value = ''; renderCategories(); renderGrid(); } }, cat.label));
       });
     };
 
@@ -1233,94 +1032,36 @@ export function createArsenalView({ lang = 'ar' } = {}) {
       clearElement(gridHost);
       const q = cheatSearch.trim().toLowerCase();
       const filteredSheets = CHEAT_SHEETS.filter((s) => q || cheatFilter === 'all' || s.cat === cheatFilter)
-        .map((s) => ({
-          ...s,
-          items: s.items.filter((it) =>
-            !q ||
-            it.cmd.toLowerCase().includes(q) ||
-            it.ar.toLowerCase().includes(q) ||
-            it.en.toLowerCase().includes(q) ||
-            s.ar.title.toLowerCase().includes(q) ||
-            s.en.title.toLowerCase().includes(q)
-          )
-        }))
+        .map((s) => ({ ...s, items: s.items.filter((it) => !q || it.cmd.toLowerCase().includes(q) || it.ar.toLowerCase().includes(q) || it.en.toLowerCase().includes(q) || s.ar.title.toLowerCase().includes(q) || s.en.title.toLowerCase().includes(q)) }))
         .filter((s) => s.items.length > 0);
 
       if (filteredSheets.length === 0) {
         gridHost.append(el('div', { className: 'cyber-card' }, el('p', { className: 'ret-body-text' }, isAr ? 'لا توجد أوامر مطابقة للبحث.' : 'No matching commands found.')));
       } else {
         gridHost.append(
-          el(
-            'div',
-            { className: filteredSheets.length === 1 ? 'cheat-grid cheat-grid--single' : 'cheat-grid' },
-            filteredSheets.map((sheet) => {
-              const sInfo = sheet[lang] || sheet.ar;
-              return el(
-                'article',
-                { className: 'cyber-card calm-sheet-card', style: { '--sheet-accent': sheet.accent || '#00f0ff' } },
-                el('div', { className: 'cheat-card__head' }, el('div', { className: 'cyber-card__icon' }, createIcon(sheet.icon)), el('div', {}, el('h3', { className: 'ret-section-heading' }, sInfo.title), el('p', { className: 'ret-note-text' }, sInfo.sub))),
-                el(
-                  'div',
-                  { className: 'cheat-cmd-list' },
-                  sheet.items.map((item) => {
-                    const isCopied = copiedCmd === item.cmd;
-                    const isPreviewing = previewCmd === item.cmd;
-                    return el(
-                      'div',
-                      { className: 'cheat-cmd-row' },
-                      el(
-                        'div',
-                        { className: 'cheat-cmd-row__top' },
-                        el('code', { className: 'cheat-cmd-code text-mono', dir: 'ltr' }, item.cmd),
-                        el(
-                          'div',
-                          { className: 'cluster' },
-                          el('button', { type: 'button', className: isPreviewing ? 'cheat-copy-btn cheat-copy-btn--done' : 'cheat-copy-btn', onClick: () => { previewCmd = isPreviewing ? null : item.cmd; renderGrid(); } }, createIcon('play'), el('span', {}, isPreviewing ? (isAr ? 'إخفاء' : 'Hide') : (isAr ? 'معاينة' : 'Preview'))),
-                          el(
-                            'button',
-                            {
-                              type: 'button',
-                              className: isCopied ? 'cheat-copy-btn cheat-copy-btn--done' : 'cheat-copy-btn',
-                              onClick: async () => {
-                                try { await navigator.clipboard?.writeText(item.cmd); } catch {}
-                                copiedCmd = item.cmd; renderGrid();
-                                window.setTimeout(() => { if (copiedCmd === item.cmd) { copiedCmd = null; renderGrid(); } }, 1200);
-                              }
-                            },
-                            createIcon(isCopied ? 'check' : 'copy'),
-                            el('span', {}, isCopied ? (isAr ? 'تم' : 'Copied') : (isAr ? 'نسخ' : 'Copy'))
-                          )
-                        )
-                      ),
-                      el('span', { className: 'ret-note-text' }, isAr ? item.ar : item.en),
-                      isPreviewing ? el('pre', { className: 'calm-cmd-preview text-mono', dir: 'ltr' }, item.preview) : null
-                    );
-                  })
-                )
-              );
-            })
-          )
+          el('div', { className: filteredSheets.length === 1 ? 'cheat-grid cheat-grid--single' : 'cheat-grid' }, filteredSheets.map((sheet) => {
+            const sInfo = sheet[lang] || sheet.ar;
+            return el(
+              'article',
+              { className: 'cyber-card calm-sheet-card', style: { '--sheet-accent': sheet.accent || '#00f0ff' } },
+              el('div', { className: 'cheat-card__head' }, el('div', { className: 'cyber-card__icon' }, createIcon(sheet.icon)), el('div', {}, el('h3', { className: 'ret-section-heading' }, sInfo.title), el('p', { className: 'ret-note-text' }, sInfo.sub))),
+              el('div', { className: 'cheat-cmd-list' }, sheet.items.map((item) => {
+                const isCopied = copiedCmd === item.cmd;
+                const isPreviewing = previewCmd === item.cmd;
+                return el('div', { className: 'cheat-cmd-row' }, el('div', { className: 'cheat-cmd-row__top' }, el('code', { className: 'cheat-cmd-code text-mono', dir: 'ltr' }, item.cmd), el('div', { className: 'cluster' }, el('button', { type: 'button', className: isPreviewing ? 'cheat-copy-btn cheat-copy-btn--done' : 'cheat-copy-btn', onClick: () => { previewCmd = isPreviewing ? null : item.cmd; renderGrid(); } }, createIcon('play'), el('span', {}, isPreviewing ? (isAr ? 'إخفاء' : 'Hide') : (isAr ? 'معاينة' : 'Preview'))), el('button', { type: 'button', className: isCopied ? 'cheat-copy-btn cheat-copy-btn--done' : 'cheat-copy-btn', onClick: async () => { try { await navigator.clipboard?.writeText(item.cmd); } catch {} copiedCmd = item.cmd; renderGrid(); window.setTimeout(() => { if (copiedCmd === item.cmd) { copiedCmd = null; renderGrid(); } }, 1200); } }, createIcon(isCopied ? 'check' : 'copy'), el('span', {}, isCopied ? (isAr ? 'تم' : 'Copied') : (isAr ? 'نسخ' : 'Copy'))))), el('span', { className: 'ret-note-text' }, isAr ? item.ar : item.en), isPreviewing ? el('pre', { className: 'calm-cmd-preview text-mono', dir: 'ltr' }, item.preview) : null);
+              }))
+            );
+          }))
         );
       }
       refreshIcons();
     };
 
-    const searchInput = el('input', {
-      type: 'search', className: 'cheat-search-input', value: cheatSearch,
-      'aria-label': isAr ? 'ابحث في ملخصات الأوامر' : 'Search cheat sheets',
-      placeholder: isAr ? 'ابحث عن أمر أو منفذ (nmap, 443)...' : 'Search command or port (nmap, 443)...',
-      onInput: (e) => { cheatSearch = e.target.value; renderCategories(); renderGrid(); }
-    });
-
+    const searchInput = el('input', { type: 'search', className: 'cheat-search-input', value: cheatSearch, 'aria-label': isAr ? 'ابحث في ملخصات الأوامر' : 'Search cheat sheets', placeholder: isAr ? 'ابحث عن أمر أو منفذ (nmap, 443)...' : 'Search command or port (nmap, 443)...', onInput: (e) => { cheatSearch = e.target.value; renderCategories(); renderGrid(); } });
     renderCategories();
     renderGrid();
 
-    return el(
-      'section',
-      { className: 'cheat-section' },
-      el('div', { className: 'cheat-toolbar' }, el('div', { className: 'cheat-search-wrap' }, createIcon('search'), searchInput), catButtonsHost),
-      gridHost
-    );
+    return el('section', { className: 'cheat-section' }, el('div', { className: 'cheat-toolbar' }, el('div', { className: 'cheat-search-wrap' }, createIcon('search'), searchInput), catButtonsHost), gridHost);
   };
 
   const renderCtfTab = (progress) => {
@@ -1332,7 +1073,6 @@ export function createArsenalView({ lang = 'ar' } = {}) {
     const isSolved = solvedSet.has(ctf.id);
     const hintLevel = getCtfHintLevel(ctf.id);
     const rateLimit = getCtfRateLimitState(ctf.id);
-
     const nextCost = CTF_HINT_COSTS[hintLevel] || 15;
     const fb = feedbackMap.get(ctf.id);
     const phishRevealed = revealedPhish.has(ctf.id);
@@ -1340,8 +1080,7 @@ export function createArsenalView({ lang = 'ar' } = {}) {
     const inputNode = el('input', {
       type: 'text', className: 'ret-daily-input', dir: 'ltr',
       'aria-label': isAr ? `إدخال علم التحدي ${ctfInfo.title}` : `Enter flag for ${ctfInfo.title}`,
-      placeholder: 'CYBER{...}',
-      disabled: isSolved || rateLimit.locked,
+      placeholder: 'CYBER{...}', disabled: isSolved || rateLimit.locked,
       value: isSolved ? ctf.flag : (ctfDraftMap.get(ctf.id) || ''),
       onInput: (e) => { ctfDraftMap.set(ctf.id, e.target.value); }
     });
@@ -1353,32 +1092,15 @@ export function createArsenalView({ lang = 'ar' } = {}) {
         clearCtfAttempts(ctf.id);
         ctfDraftMap.delete(ctf.id);
         solveMiniCtf(ctf.id, ctf.xp);
-        feedbackMap.set(ctf.id, {
-          ok: true,
-          msg: isAr ? `إجابة صحيحة! أُضيف ${ctf.xp} XP لحسابك.` : `Correct flag! +${ctf.xp} XP added to your profile.`
-        });
+        feedbackMap.set(ctf.id, { ok: true, msg: isAr ? `إجابة صحيحة! أُضيف ${ctf.xp} XP لحسابك.` : `Correct flag! +${ctf.xp} XP added to your profile.` });
       } else {
         const afterFail = recordCtfFailedAttempt(ctf.id);
-        feedbackMap.set(ctf.id, {
-          ok: false,
-          msg: afterFail.locked
-            ? (isAr ? `انتظر ${afterFail.secondsLeft} ثانية قبل المحاولة مجددًا.` : `Too many wrong tries. Wait ${afterFail.secondsLeft}s before trying again.`)
-            : (isAr ? `العلم غير صحيح (المتبقي: ${afterFail.attemptsLeft} محاولات).` : `Incorrect flag (${afterFail.attemptsLeft} attempts left).`)
-        });
+        feedbackMap.set(ctf.id, { ok: false, msg: afterFail.locked ? (isAr ? `انتظر ${afterFail.secondsLeft} ثانية قبل المحاولة مجددًا.` : `Too many wrong tries. Wait ${afterFail.secondsLeft}s.`) : (isAr ? `العلم غير صحيح (المتبقي: ${afterFail.attemptsLeft} محاولات).` : `Incorrect flag (${afterFail.attemptsLeft} attempts left).`) });
       }
       draw();
     };
 
-    const submitTextNode = el(
-      'span',
-      {},
-      isSolved
-        ? (isAr ? 'تم الحل' : 'Solved')
-        : rateLimit.locked
-          ? (isAr ? `انتظر ${rateLimit.secondsLeft}ث` : `Wait ${rateLimit.secondsLeft}s`)
-          : (isAr ? 'تحقق' : 'Submit')
-    );
-
+    const submitTextNode = el('span', {}, isSolved ? (isAr ? 'تم الحل' : 'Solved') : rateLimit.locked ? (isAr ? `انتظر ${rateLimit.secondsLeft}ث` : `Wait ${rateLimit.secondsLeft}s`) : (isAr ? 'تحقق' : 'Submit'));
     ensureCooldownRefresh(rateLimit.locked && !isSolved, ctf.id, submitTextNode);
 
     return el(
@@ -1387,140 +1109,27 @@ export function createArsenalView({ lang = 'ar' } = {}) {
       el(
         'aside',
         { className: mobileNavOpen ? 'cyber-card calm-nav-card calm-nav-card--open' : 'cyber-card calm-nav-card' },
-        renderMobilePicker({
-          label: isAr ? 'التحدي الحالي (اضغط للتبديل):' : 'Challenge (tap to switch):',
-          value: `0${ctfIdx + 1} · ${ctfInfo.title}`,
-          badgeText: `${solvedSet.size}/${MINI_CTFS.length}`
-        }),
+        renderMobilePicker({ label: isAr ? 'التحدي الحالي (اضغط للتبديل):' : 'Challenge (tap to switch):', value: `0${ctfIdx + 1} · ${ctfInfo.title}`, badgeText: `${solvedSet.size}/${MINI_CTFS.length}` }),
         el('div', { className: 'cyber-card__header calm-nav-desktop-head' }, el('strong', { className: 'ret-section-heading' }, isAr ? 'التحديات' : 'Challenges'), el('span', { className: 'cyber-badge cyber-badge--neutral' }, `${solvedSet.size}/${MINI_CTFS.length}`)),
-        el(
-          'div',
-          { className: 'calm-nav-list', role: 'tablist', 'aria-label': isAr ? 'قائمة تحديات CTF' : 'CTF list' },
-          MINI_CTFS.map((item, idx) => {
-            const itemInfo = item[lang] || item.ar;
-            const done = solvedSet.has(item.id);
-            const active = item.id === ctf.id;
-            return el(
-              'button',
-              { type: 'button', role: 'tab', 'aria-selected': active ? 'true' : 'false', className: active ? 'calm-nav-item calm-nav-item--active' : 'calm-nav-item', onClick: () => { activeCtfId = item.id; mobileNavOpen = false; draw(); } },
-              el('span', { className: 'calm-nav-num text-mono', dir: 'ltr' }, done ? '✓' : `0${idx + 1}`),
-              el('div', { className: 'calm-nav-item__text' }, el('strong', {}, itemInfo.title), el('span', { className: 'ret-note-text' }, `${itemInfo.difficulty} • `, el('bdi', { dir: 'ltr', className: 'text-mono' }, `+${item.xp} XP`)))
-            );
-          })
-        )
+        el('div', { className: 'calm-nav-list', role: 'tablist', 'aria-label': isAr ? 'قائمة تحديات CTF' : 'CTF list' }, MINI_CTFS.map((item, idx) => {
+          const itemInfo = item[lang] || item.ar;
+          const done = solvedSet.has(item.id);
+          const active = item.id === ctf.id;
+          return el('button', { type: 'button', role: 'tab', 'aria-selected': active ? 'true' : 'false', className: active ? 'calm-nav-item calm-nav-item--active' : 'calm-nav-item', onClick: () => { activeCtfId = item.id; mobileNavOpen = false; draw(); } }, el('span', { className: 'calm-nav-num text-mono', dir: 'ltr' }, done ? '✓' : `0${idx + 1}`), el('div', { className: 'calm-nav-item__text' }, el('strong', {}, itemInfo.title), el('span', { className: 'ret-note-text' }, `${itemInfo.difficulty} • `, el('bdi', { dir: 'ltr', className: 'text-mono' }, `+${item.xp} XP`))));
+        }))
       ),
       el(
         'article',
         { className: 'cyber-card calm-detail-card' },
-        el(
-          'div',
-          { className: 'cyber-card__header' },
-          el('div', {}, el('span', { className: 'cyber-badge cyber-badge--purple' }, ctfInfo.category), el('h3', { className: 'ret-section-heading', style: { marginTop: '0.35rem' } }, ctfInfo.title)),
-          el('div', { className: 'cluster' }, createStatusBadge({ label: ctfInfo.difficulty, variant: ctf.diffTone || 'neutral' }), isSolved ? createStatusBadge({ label: isAr ? 'تم الحل ✓' : 'Solved ✓', variant: 'success' }) : createStatusBadge({ label: `+${ctf.xp} XP`, variant: 'cyan' }))
-        ),
+        el('div', { className: 'cyber-card__header' }, el('div', {}, el('span', { className: 'cyber-badge cyber-badge--purple' }, ctfInfo.category), el('h3', { className: 'ret-section-heading', style: { marginTop: '0.35rem' } }, ctfInfo.title)), el('div', { className: 'cluster' }, createStatusBadge({ label: ctfInfo.difficulty, variant: ctf.diffTone || 'neutral' }), isSolved ? createStatusBadge({ label: isAr ? 'تم الحل ✓' : 'Solved ✓', variant: 'success' }) : createStatusBadge({ label: `+${ctf.xp} XP`, variant: 'cyan' }))),
         el('p', { className: 'ret-body-text' }, ctfInfo.prompt),
-        ctf.code
-          ? el(
-              'div',
-              { className: 'calm-code-wrap' },
-              el('pre', { className: 'arsenal-code text-mono', dir: 'ltr' }, ctf.code),
-              el(
-                'button',
-                {
-                  type: 'button',
-                  className: copiedCtfCodeId === ctf.id ? 'cheat-copy-btn cheat-copy-btn--done calm-code-copy' : 'cheat-copy-btn calm-code-copy',
-                  onClick: async () => {
-                    try { await navigator.clipboard?.writeText(ctf.code); } catch {}
-                    copiedCtfCodeId = ctf.id; draw();
-                    window.setTimeout(() => { if (copiedCtfCodeId === ctf.id) { copiedCtfCodeId = null; draw(); } }, 1200);
-                  }
-                },
-                createIcon(copiedCtfCodeId === ctf.id ? 'check' : 'copy'),
-                el('span', {}, copiedCtfCodeId === ctf.id ? (isAr ? 'تم' : 'Copied') : (isAr ? 'نسخ' : 'Copy'))
-              )
-            )
-          : null,
-        ctf.hasBase64Tool
-          ? el(
-              'div',
-              { className: 'ret-b64-tool' },
-              el('span', { className: 'ret-note-text' }, isAr ? 'أداة فك ' : 'Decoder ', el('bdi', { dir: 'ltr', className: 'ret-mono' }, 'Base64'), ':'),
-              el(
-                'div',
-                { className: 'ret-b64-row' },
-                el('input', { type: 'text', className: 'ret-daily-input ret-mono', dir: 'ltr', 'aria-label': isAr ? 'إدخال نص Base64 لفكه' : 'Base64 input to decode', placeholder: isAr ? 'الصق النص هنا...' : 'Paste Base64 string...', value: b64UserText, onInput: (e) => { b64UserText = e.target.value; } }),
-                el('button', { type: 'button', className: 'cyber-btn cyber-btn--ghost ret-btn', onClick: () => { try { b64Decoded = b64UserText.trim() ? window.atob(b64UserText.trim()) : ''; } catch { b64Decoded = isAr ? 'نص غير صالح' : 'Invalid Base64'; } draw(); } }, isAr ? 'فك النص' : 'Decode')
-              ),
-              b64Decoded ? el('code', { className: 'ctf-decoded-pill text-mono', dir: 'ltr' }, b64Decoded) : null
-            )
-          : null,
-        ctf.phishOptions
-          ? el(
-              'div',
-              { className: 'ctf-url-list' },
-              ctf.phishOptions.map((opt) =>
-                el(
-                  'button',
-                  {
-                    type: 'button',
-                    className: phishRevealed && opt.malicious ? 'ctf-url-btn ctf-url-btn--caught text-mono' : 'ctf-url-btn text-mono',
-                    dir: 'ltr',
-                    onClick: () => {
-                      if (opt.malicious) {
-                        revealedPhish.add(ctf.id);
-                        feedbackMap.set(ctf.id, {
-                          ok: true,
-                          msg: isAr ? `إجابة صحيحة! العلم المستخرج: ${ctf.flag}` : `Good catch! Flag extracted: ${ctf.flag}`
-                        });
-                      } else {
-                        feedbackMap.set(ctf.id, {
-                          ok: false,
-                          msg: isAr ? 'هذا النطاق سليم، ابحث عن الانتحال.' : 'That domain is legitimate — look for spoofing.'
-                        });
-                      }
-                      draw();
-                    }
-                  },
-                  opt.url
-                )
-              )
-            )
-          : null,
-        el(
-          'form',
-          { className: 'ret-daily-form', onSubmit: submitFlag },
-          inputNode,
-          el(
-            'div',
-            { className: 'ret-daily-btns' },
-            el('button', { type: 'submit', className: isSolved ? 'cyber-btn cyber-btn--ghost ret-btn' : 'cyber-btn cyber-btn--primary ret-btn', disabled: isSolved || rateLimit.locked }, createIcon(isSolved ? 'check' : 'flag'), submitTextNode),
-            el(
-              'button',
-              { type: 'button', className: 'cyber-btn cyber-btn--ghost ret-btn', disabled: hintLevel >= ctfInfo.hints.length || isSolved, onClick: () => { unlockNextCtfHint(ctf.id, ctfInfo.hints.length); draw(); } },
-              createIcon('lightbulb'),
-              el(
-                'span',
-                {},
-                hintLevel >= ctfInfo.hints.length
-                  ? (isAr ? 'كل التلميحات مفتوحة' : 'All Hints Unlocked')
-                  : progress.xp >= nextCost
-                    ? (isAr ? `تلميح (-${nextCost} XP)` : `Hint (-${nextCost} XP)`)
-                    : (isAr ? `تلميح (${hintLevel + 1}/${ctfInfo.hints.length})` : `Hint (${hintLevel + 1}/${ctfInfo.hints.length})`)
-              )
-            )
-          )
-        ),
+        ctf.code ? el('div', { className: 'calm-code-wrap' }, el('pre', { className: 'arsenal-code text-mono', dir: 'ltr' }, ctf.code), el('button', { type: 'button', className: copiedCtfCodeId === ctf.id ? 'cheat-copy-btn cheat-copy-btn--done calm-code-copy' : 'cheat-copy-btn calm-code-copy', onClick: async () => { try { await navigator.clipboard?.writeText(ctf.code); } catch {} copiedCtfCodeId = ctf.id; draw(); window.setTimeout(() => { if (copiedCtfCodeId === ctf.id) { copiedCtfCodeId = null; draw(); } }, 1200); } }, createIcon(copiedCtfCodeId === ctf.id ? 'check' : 'copy'), el('span', {}, copiedCtfCodeId === ctf.id ? (isAr ? 'تم' : 'Copied') : (isAr ? 'نسخ' : 'Copy')))) : null,
+      ctf.hasBase64Tool ? el('div', { className: 'ret-b64-tool' }, el('span', { className: 'ret-note-text' }, isAr ? 'أداة فك ' : 'Decoder ', el('bdi', { dir: 'ltr', className: 'ret-mono' }, 'Base64'), ':'), el('div', { className: 'ret-b64-row' }, el('input', { type: 'text', className: 'ret-daily-input ret-mono', dir: 'ltr', 'aria-label': isAr ? 'إدخال نص Base64' : 'Base64 input', placeholder: isAr ? 'الصق النص هنا...' : 'Paste Base64...', value: b64UserText, onInput: (e) => { b64UserText = e.target.value; } }), el('button', { type: 'button', className: 'cyber-btn cyber-btn--ghost ret-btn', onClick: () => { try { const clean = b64UserText.trim(); if (!clean) { b64Decoded = ''; } else { const bin = window.atob(clean); b64Decoded = new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0))); } } catch { b64Decoded = isAr ? 'نص غير صالح' : 'Invalid Base64'; } draw(); } }, isAr ? 'فك النص' : 'Decode')), b64Decoded ? el('code', { className: 'ctf-decoded-pill text-mono', dir: 'ltr' }, b64Decoded) : null) : null,
+        ctf.phishOptions ? el('div', { className: 'ctf-url-list' }, ctf.phishOptions.map((opt) => el('button', { type: 'button', className: phishRevealed && opt.malicious ? 'ctf-url-btn ctf-url-btn--caught text-mono' : 'ctf-url-btn text-mono', dir: 'ltr', onClick: () => { if (opt.malicious) { revealedPhish.add(ctf.id); ctfDraftMap.set(ctf.id, ctf.flag); feedbackMap.set(ctf.id, { ok: true, msg: isAr ? `إجابة صحيحة! تم تجهيز العلم (${ctf.flag}) — اضغط "تحقق" للاعتماد.` : `Good catch! Flag (${ctf.flag}) filled below — click Submit.` }); } else { feedbackMap.set(ctf.id, { ok: false, msg: isAr ? 'هذا النطاق سليم، ابحث عن الانتحال.' : 'That domain is legitimate.' }); } draw(); } }, opt.url))) : null,
+        el('form', { className: 'ret-daily-form', onSubmit: submitFlag }, inputNode, el('div', { className: 'ret-daily-btns' }, el('button', { type: 'submit', className: isSolved ? 'cyber-btn cyber-btn--ghost ret-btn' : 'cyber-btn cyber-btn--primary ret-btn', disabled: isSolved || rateLimit.locked }, createIcon(isSolved ? 'check' : 'flag'), submitTextNode), el('button', { type: 'button', className: 'cyber-btn cyber-btn--ghost ret-btn', disabled: hintLevel >= ctfInfo.hints.length || isSolved, onClick: () => { unlockNextCtfHint(ctf.id, ctfInfo.hints.length); draw(); } }, createIcon('lightbulb'), el('span', {}, hintLevel >= ctfInfo.hints.length ? (isAr ? 'كل التلميحات مفتوحة' : 'All Hints Unlocked') : progress.xp >= nextCost ? (isAr ? `تلميح (-${nextCost} XP)` : `Hint (-${nextCost} XP)`) : (isAr ? `تلميح (${hintLevel + 1}/${ctfInfo.hints.length})` : `Hint (${hintLevel + 1}/${ctfInfo.hints.length})`))))),
         hintLevel > 0 ? el('div', { className: 'p2-hints-stack' }, ctfInfo.hints.slice(0, hintLevel).map((hText, hIdx) => el('p', { className: 'ctf-hint-box' }, el('strong', {}, isAr ? `تلميح ${hIdx + 1}: ` : `Hint ${hIdx + 1}: `), hText))) : null,
         fb ? el('p', { className: fb.ok ? 'ctf-feedback ctf-feedback--ok' : 'ctf-feedback ctf-feedback--err', role: 'status' }, fb.msg) : null,
-        isSolved
-          ? el(
-              'div',
-              { className: 'p2-writeup-box' },
-              el('strong', { className: 'p2-writeup-title' }, isAr ? 'تفسير الحل:' : 'Solution Write-up:'),
-              el('p', { className: 'ret-note-text' }, ctfInfo.writeup),
-              el('button', { type: 'button', className: 'cyber-btn cyber-btn--secondary cyber-btn--sm', style: { alignSelf: 'flex-end', marginTop: '0.25rem' }, onClick: () => { activeCtfId = nextCtf.id; mobileNavOpen = false; draw(); } }, el('span', {}, isAr ? 'التحدي التالي' : 'Next Challenge'), createIcon(nextArrow))
-            )
-          : null
+        isSolved ? el('div', { className: 'p2-writeup-box' }, el('strong', { className: 'p2-writeup-title' }, isAr ? 'تفسير الحل:' : 'Solution Write-up:'), el('p', { className: 'ret-note-text' }, ctfInfo.writeup), el('button', { type: 'button', className: 'cyber-btn cyber-btn--secondary cyber-btn--sm', style: { alignSelf: 'flex-end', marginTop: '0.25rem' }, onClick: () => { activeCtfId = nextCtf.id; mobileNavOpen = false; draw(); } }, el('span', {}, isAr ? 'التحدي التالي' : 'Next Challenge'), createIcon(nextArrow))) : null
       )
     );
   };
@@ -1550,13 +1159,8 @@ export function createArsenalView({ lang = 'ar' } = {}) {
         el(
           'div',
           { className: 'calm-top-bar__title' },
-          el(
-            'div',
-            { className: 'cluster' },
-            el('h2', { className: 'ret-page-title' }, isAr ? 'الميدان التطبيقي' : 'Practice Lab & CTF'),
-            el('span', { className: 'cyber-badge cyber-badge--success' }, isAr ? `إنجاز الميدان: ${totalDone}/${totalGoal}` : `Lab Mastery: ${totalDone}/${totalGoal}`)
-          ),
-          el('p', { className: 'ret-note-text' }, isAr ? 'شروحات أشهر الثغرات، أدوات الفحص، ملخصات الأوامر، وتحديات CTF.' : 'Attack breakdowns, phishing/URL/password inspectors, cheat sheets & mini CTFs.')
+          el('div', { className: 'cluster' }, el('h2', { className: 'ret-page-title' }, isAr ? 'الميدان التطبيقي' : 'Practice Lab & CTF'), el('span', { className: 'cyber-badge cyber-badge--success' }, isAr ? `إنجاز الميدان: ${totalDone}/${totalGoal}` : `Lab Mastery: ${totalDone}/${totalGoal}`)),
+          el('p', { className: 'ret-note-text' }, isAr ? 'شروحات الثغرات، مختبر الاختراق الحي، قضايا SOC، أدوات الفحص، الأوامر، وCTF.' : 'Attacks, live exploit labs, SOC incidents, inspectors, cheat sheets & CTFs.')
         ),
         el('div', { className: 'arsenal-tabs', role: 'tablist' }, tabs.map((tab) => el('button', { type: 'button', role: 'tab', 'aria-selected': activeTab === tab.id ? 'true' : 'false', className: activeTab === tab.id ? 'arsenal-tab arsenal-tab--active' : 'arsenal-tab', onClick: () => { activeTab = tab.id; mobileNavOpen = false; draw(); } }, createIcon(tab.icon), el('span', {}, tab.label))))
       ),
