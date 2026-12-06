@@ -13,11 +13,12 @@ import {
 import { el, clearElement } from '../core/dom.js';
 import { createIcon, refreshIcons } from '../core/icons.js';
 import { createStatusBadge } from '../components/StatusBadge.js';
+import { createInteractiveExploitLab } from '../components/InteractiveExploitLab.js';
 
 let pendingInitialTab = 'attacks';
 
 export function setArsenalInitialTab(tabId) {
-  if (tabId === 'attacks' || tabId === 'inspector' || tabId === 'cheatsheets' || tabId === 'ctf') {
+  if (tabId === 'attacks' || tabId === 'sandbox' || tabId === 'inspector' || tabId === 'cheatsheets' || tabId === 'ctf') {
     pendingInitialTab = tabId;
   }
 }
@@ -1534,6 +1535,7 @@ export function createArsenalView({ lang = 'ar' } = {}) {
 
     const tabs = [
       { id: 'attacks', icon: 'shield-alert', label: isAr ? 'الهجمات' : 'Attacks' },
+      { id: 'sandbox', icon: 'code', label: isAr ? 'مختبر حي' : 'Live Lab' },
       { id: 'inspector', icon: 'shield-check', label: isAr ? 'أدوات الفحص' : 'Inspectors' },
       { id: 'cheatsheets', icon: 'file-text', label: isAr ? 'الأوامر' : 'Cheat Sheets' },
       { id: 'ctf', icon: 'flag', label: `CTF (${solvedCount}/${MINI_CTFS.length})` }
@@ -1556,7 +1558,15 @@ export function createArsenalView({ lang = 'ar' } = {}) {
         ),
         el('div', { className: 'arsenal-tabs', role: 'tablist' }, tabs.map((tab) => el('button', { type: 'button', role: 'tab', 'aria-selected': activeTab === tab.id ? 'true' : 'false', className: activeTab === tab.id ? 'arsenal-tab arsenal-tab--active' : 'arsenal-tab', onClick: () => { activeTab = tab.id; mobileNavOpen = false; draw(); } }, createIcon(tab.icon), el('span', {}, tab.label))))
       ),
-      activeTab === 'attacks' ? renderAttacksTab() : activeTab === 'inspector' ? renderInspectorTab() : activeTab === 'cheatsheets' ? renderCheatSheetsTab() : renderCtfTab(progress)
+      activeTab === 'attacks'
+        ? renderAttacksTab()
+        : activeTab === 'sandbox'
+          ? createInteractiveExploitLab({ lang, onStateChange: () => draw() })
+          : activeTab === 'inspector'
+            ? renderInspectorTab()
+            : activeTab === 'cheatsheets'
+              ? renderCheatSheetsTab()
+              : renderCtfTab(progress)
     );
     refreshIcons();
   };
