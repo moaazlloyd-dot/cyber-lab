@@ -306,6 +306,7 @@ function renderPathsPage(lang, onNavigate) {
   let activeBodyModal = null;
 
   const unitElMap = new Map();
+  const phaseElMap = new Map();
   const root = el('div', { className: 'app-workspace portal-enter-view', dir: isRtl ? 'rtl' : 'ltr' });
 
   const clearBodyModal = () => {
@@ -360,6 +361,10 @@ function renderPathsPage(lang, onNavigate) {
       unitElMap.get(unitNum)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       window.setTimeout(() => { if (focusedUnitNum === unitNum) focusedUnitNum = null; }, 1500);
     });
+  };
+
+  const scrollToPhase = (phaseId) => {
+    phaseElMap.get(phaseId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   const onModalEsc = (e) => {
@@ -630,15 +635,15 @@ function renderPathsPage(lang, onNavigate) {
     const scenarioBrief = UNIT_LESSON_CONTENT[unit.num];
     const sideTelemetry = el(
       'div',
-      { className: 'roadmap-side-telemetry', 'aria-hidden': 'true' },
+      { className: isLocked ? 'roadmap-side-telemetry roadmap-side-telemetry--dim' : 'roadmap-side-telemetry', 'aria-hidden': 'true' },
       el(
         'div',
         { className: 'roadmap-side-telemetry__head' },
-        el('span', { className: 'roadmap-side-telemetry__dot' }),
-        el('span', { className: 'roadmap-side-telemetry__code' }, isRtl ? `سيناريو الوحدة ${unit.num}` : `Unit ${unit.num} Scenario`)
+        el('div', { className: 'cluster' }, el('span', { className: 'roadmap-side-telemetry__dot' }), el('span', { className: 'roadmap-side-telemetry__code' }, isRtl ? `سيناريو الوحدة ${unit.num}` : `Unit ${unit.num} Scenario`)),
+        el('bdi', { dir: 'ltr', className: 'roadmap-side-telemetry__xp text-mono' }, `${unit.lessons.length} ${isRtl ? 'دروس' : 'Lessons'} · +${unit.xp} XP`)
       ),
       el(
-        'span',
+        'p',
         { className: 'text-caption roadmap-side-telemetry__desc' },
         scenarioBrief ? (isRtl ? scenarioBrief.scenarioAr : scenarioBrief.scenarioEn) : unit[lang].desc
       )
@@ -707,12 +712,35 @@ function renderPathsPage(lang, onNavigate) {
   const draw = () => {
     clearElement(root);
     unitElMap.clear();
+    phaseElMap.clear();
     const jState = loadJourneyState();
     const completedCount = jState.completedUnits.filter((n) => n >= 1).length;
     const totalPct = Math.round((completedCount / 15) * 100);
     const activeUnit = JOURNEY_UNITS.find((u) => u.num === jState.activeUnitNum) || JOURNEY_UNITS[0];
 
     const colX = (isSideA) => (isRtl ? (isSideA ? 750 : 250) : (isSideA ? 250 : 750));
+
+    const phaseJumpChips = ROADMAP_PHASES_V2.map((phase) => {
+      const pUnits = JOURNEY_UNITS.filter((u) => u.num >= phase.range[0] && u.num <= phase.range[1]);
+      const pDone = pUnits.filter((u) => jState.completedUnits.includes(u.num)).length;
+      const pHasActive = pUnits.some((u) => u.num === activeUnit.num);
+      const shortLabel = isRtl
+        ? phase.num === '00' ? 'التأسيس' : phase.num === '01' ? 'الأساسيات (1-5)' : phase.num === '02' ? 'الويب والتحليل (6-10)' : 'الدفاع وSOC (11-15)'
+        : phase.num === '00' ? 'Foundation' : phase.num === '01' ? 'Basics (1-5)' : phase.num === '02' ? 'Web & DFIR (6-10)' : 'Defense & SOC (11-15)';
+
+      return el(
+        'button',
+        {
+          type: 'button',
+          className: pHasActive ? 'roadmap-phase-chip roadmap-phase-chip--active' : 'roadmap-phase-chip',
+          style: { '--phase-color': phase.color },
+          onClick: () => scrollToPhase(phase.id)
+        },
+        el('span', { className: 'roadmap-phase-chip__num text-mono', dir: 'ltr' }, phase.num),
+        el('span', { className: 'roadmap-phase-chip__name' }, shortLabel),
+        el('bdi', { dir: 'ltr', className: 'roadmap-phase-chip__count text-mono' }, `${pDone}/${pUnits.length}`)
+      );
+    });
 
     const unifiedStream = [];
     ROADMAP_PHASES_V2.forEach((phase, pIdx) => {
@@ -737,15 +765,15 @@ function renderPathsPage(lang, onNavigate) {
         );
       }
 
-      unifiedStream.push(
-        el(
-          'div',
-          { className: 'roadmap-stage-divider', style: { '--phase-color': phase.color } },
-          el('span', { className: 'roadmap-stage-divider__badge text-mono', dir: 'ltr' }, phase.num),
-          el('strong', { className: 'roadmap-stage-divider__title' }, isRtl ? phase.ar : phase.en),
-          el('span', { className: 'roadmap-stage-divider__count text-mono', dir: 'ltr' }, `${doneInPhase}/${phaseUnits.length}`)
-        )
+      const dividerEl = el(
+        'div',
+        { className: 'roadmap-stage-divider', style: { '--phase-color': phase.color } },
+        el('span', { className: 'roadmap-stage-divider__badge text-mono', dir: 'ltr' }, phase.num),
+        el('strong', { className: 'roadmap-stage-divider__title' }, isRtl ? phase.ar : phase.en),
+        el('span', { className: 'roadmap-stage-divider__count text-mono', dir: 'ltr' }, `${doneInPhase}/${phaseUnits.length}`)
       );
+      phaseElMap.set(phase.id, dividerEl);
+      unifiedStream.push(dividerEl);
 
       phaseUnits.forEach((u, idx) => {
         unifiedStream.push(renderUnitNode(u, jState, u.num));
@@ -828,6 +856,7 @@ function renderPathsPage(lang, onNavigate) {
           )
         )
       ),
+      el('nav', { className: 'roadmap-phase-bar', 'aria-label': isRtl ? 'الانتقال السريع للمراحل' : 'Quick Stage Jump' }, phaseJumpChips),
       el('section', { className: 'roadmap-unified-board roadmap-v-board--curved' }, unifiedStream)
     );
 
@@ -999,6 +1028,7 @@ function renderCoursePage(lang, onNavigate) {
     const examPassed = doneIds.includes(unit.exam.id);
     const examUnlocked = lessonsDoneCount >= unit.lessons.length || examPassed;
     const unitPct = Math.round(((lessonsDoneCount + (examPassed ? 1 : 0)) / (unit.lessons.length + 1)) * 100);
+    const nextPendingLesson = unit.lessons.find((l) => !doneIds.includes(l.id)) || null;
 
     const trailNodes = [];
     unit.lessons.forEach((lesson, idx) => {
@@ -1080,8 +1110,48 @@ function renderCoursePage(lang, onNavigate) {
       el(
         'section',
         { className: 'unit-map-hero cyber-card', style: { '--unit-accent': unit.accent } },
-        el('div', { className: 'cyber-card__header' }, el('button', { type: 'button', className: 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => onNavigate('paths') }, createIcon(backArrow), el('span', {}, isRtl ? 'العودة للخريطة' : 'Back to Map')), el('div', { className: 'cluster' }, createStatusBadge({ label: `${unitMeta} · ${unitPct}%`, variant: examPassed ? 'success' : 'cyan', dot: true }), createStatusBadge({ label: `+${unit.xp} XP`, variant: 'purple', icon: 'zap' }))),
-        el('div', { className: 'unit-map-hero__main' }, el('div', { className: 'unit-hero-title-wrap' }, el('div', { className: 'unit-hero-book' }, createRoadmap3DNode(unit.num, unit.accent, examPassed ? 'completed' : 'active')), el('div', { className: 'unit-hero-text' }, el('h2', { className: 'text-display' }, `${unit.num}. ${unit[lang].title}`), el('p', { className: 'text-body' }, unit[lang].subtitle))), el('div', { className: 'unit-map-hero__meter' }, el('span', { className: 'text-mono text-caption', dir: 'ltr' }, `${lessonsDoneCount + (examPassed ? 1 : 0)} / ${unit.lessons.length + 1}`), el('div', { className: 'layer-progress-bar' }, el('div', { className: 'layer-progress-bar__fill', style: { width: `${unitPct}%`, background: unit.accent } }))))
+        el(
+          'div',
+          { className: 'cyber-card__header' },
+          el('button', { type: 'button', className: 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => onNavigate('paths') }, createIcon(backArrow), el('span', {}, isRtl ? 'العودة للخريطة' : 'Back to Map')),
+          el('div', { className: 'cluster' }, createStatusBadge({ label: `${unitMeta} · ${unitPct}%`, variant: examPassed ? 'success' : 'cyan', dot: true }), createStatusBadge({ label: `+${unit.xp} XP`, variant: 'purple', icon: 'zap' }))
+        ),
+        el(
+          'div',
+          { className: 'unit-map-hero__main' },
+          el('div', { className: 'unit-hero-title-wrap' }, el('div', { className: 'unit-hero-book' }, createRoadmap3DNode(unit.num, unit.accent, examPassed ? 'completed' : 'active')), el('div', { className: 'unit-hero-text' }, el('h2', { className: 'text-display' }, `${unit.num}. ${unit[lang].title}`), el('p', { className: 'text-body' }, unit[lang].subtitle))),
+          el(
+            'div',
+            { className: 'unit-map-hero__meter' },
+            el('span', { className: 'text-mono text-caption', dir: 'ltr' }, `${lessonsDoneCount + (examPassed ? 1 : 0)} / ${unit.lessons.length + 1}`),
+            el('div', { className: 'layer-progress-bar' }, el('div', { className: 'layer-progress-bar__fill', style: { width: `${unitPct}%`, background: unit.accent } })),
+            nextPendingLesson
+              ? el(
+                  'button',
+                  {
+                    type: 'button',
+                    className: 'cyber-btn cyber-btn--primary cyber-btn--sm',
+                    style: { marginTop: '0.35rem', alignSelf: 'flex-start' },
+                    onClick: () => openLessonWithAnimation(unit.num, nextPendingLesson.id)
+                  },
+                  createIcon('play'),
+                  el('span', {}, isRtl ? `متابعة: ${nextPendingLesson.ar.title}` : `Next: ${nextPendingLesson.en.title}`)
+                )
+              : !examPassed
+                ? el(
+                    'button',
+                    {
+                      type: 'button',
+                      className: 'cyber-btn cyber-btn--primary cyber-btn--sm',
+                      style: { marginTop: '0.35rem', alignSelf: 'flex-start' },
+                      onClick: openExamModal
+                    },
+                    createIcon('award'),
+                    el('span', {}, isRtl ? 'ابدأ امتحان الوحدة الآن' : 'Take Unit Exam Now')
+                  )
+                : null
+          )
+        )
       ),
       el(
         'section',
@@ -1116,6 +1186,7 @@ function renderLessonPage(lang, onNavigate) {
   let hashInputText = 'CYBER-EVIDENCE-2026';
   let quickQuizPick = null;
   let simClientStep = 0;
+  let snippetCopied = false;
   const lessonQuizAnswers = new Map();
 
   const prevArrow = isRtl ? 'chevron-right' : 'chevron-left';
@@ -1141,6 +1212,28 @@ function renderLessonPage(lang, onNavigate) {
   const unitData = UNIT_LESSON_CONTENT[activeUnit.num] ?? UNIT_LESSON_CONTENT[1];
   const unitQuestions = MODULE_QUIZZES[String(activeUnit.num)] || MODULE_QUIZZES['1'] || [];
   const quickQ = unitQuestions[lessonIdx % Math.max(1, unitQuestions.length)];
+
+  const renderCopyableCode = (codeText) =>
+    el(
+      'div',
+      { className: 'calm-code-wrap' },
+      el('pre', { className: 'arsenal-code text-mono', dir: 'ltr' }, codeText),
+      el(
+        'button',
+        {
+          type: 'button',
+          className: snippetCopied ? 'cheat-copy-btn cheat-copy-btn--done calm-code-copy' : 'cheat-copy-btn calm-code-copy',
+          onClick: async () => {
+            try { await navigator.clipboard?.writeText(codeText); } catch {}
+            snippetCopied = true;
+            draw();
+            window.setTimeout(() => { snippetCopied = false; draw(); }, 1300);
+          }
+        },
+        createIcon(snippetCopied ? 'check' : 'copy'),
+        el('span', {}, snippetCopied ? (isRtl ? 'تم' : 'Copied') : (isRtl ? 'نسخ' : 'Copy'))
+      )
+    );
 
   const renderInteractiveMiniLab = () => {
     const type = richLesson?.interactiveType || unitData.interactiveType;
@@ -1186,34 +1279,10 @@ function renderLessonPage(lang, onNavigate) {
 
     if (type === 'threats') {
       const threats = [
-        {
-          id: 'phishing',
-          title: 'التصيد (Phishing)',
-          surface: 'البريد الإلكتروني / رسائل واتساب',
-          attack: 'المهاجم يبعث رابط paypa1.example ويخوّفك إن حسابك هيتقفل خلال ساعة.',
-          defense: 'افحص اسم النطاق حرفًا بحرف + فعّل المصادقة الثنائية 2FA لوقف الدخول حتى لو اتسرقت الكلمة.'
-        },
-        {
-          id: 'malware',
-          title: 'البرمجيات الخبيثة (Malware)',
-          surface: 'مرفقات مجهولة / كراكات برامج',
-          attack: 'برنامج مقرصن يزرع أداة تجسس أو تشفير فدية (Ransomware) في الخلفية.',
-          defense: 'التحميل من المصادر الرسمية فقط + فحص الملفات المشبوهة في Sandbox + نسخ احتياطي.'
-        },
-        {
-          id: 'bruteforce',
-          title: 'التخمين الآلي (Brute Force)',
-          surface: 'صفحة تسجيل الدخول',
-          attack: 'بوت يجرب 500 كلمة سر شائعة في الدقيقة مثل 123456 وadmin123.',
-          defense: 'كلمة مرور 12+ حرف + حظر بعد 5 محاولات (Rate Limiting) + 2FA.'
-        },
-        {
-          id: 'ddos',
-          title: 'تعطيل الخدمة (DDoS)',
-          surface: 'خادم الموقع على الإنترنت',
-          attack: 'إغراق الخادم بملايين الطلبات الوهمية لتعطيله ومنع الزوار الحقيقيين (خطأ 503).',
-          defense: 'جدار حماية التطبيقات WAF + شبكة توزيع المحتوى CDN لتصفية الطلبات الآلية.'
-        }
+        { id: 'phishing', title: 'التصيد (Phishing)', surface: 'البريد الإلكتروني / رسائل واتساب', attack: 'المهاجم يبعث رابط paypa1.example ويخوّفك إن حسابك هيتقفل خلال ساعة.', defense: 'افحص اسم النطاق حرفًا بحرف + فعّل المصادقة الثنائية 2FA لوقف الدخول حتى لو اتسرقت الكلمة.' },
+        { id: 'malware', title: 'البرمجيات الخبيثة (Malware)', surface: 'مرفقات مجهولة / كراكات برامج', attack: 'برنامج مقرصن يزرع أداة تجسس أو تشفير فدية (Ransomware) في الخلفية.', defense: 'التحميل من المصادر الرسمية فقط + فحص الملفات المشبوهة في Sandbox + نسخ احتياطي.' },
+        { id: 'bruteforce', title: 'التخمين الآلي (Brute Force)', surface: 'صفحة تسجيل الدخول', attack: 'بوت يجرب 500 كلمة سر شائعة في الدقيقة مثل 123456 وadmin123.', defense: 'كلمة مرور 12+ حرف + حظر بعد 5 محاولات (Rate Limiting) + 2FA.' },
+        { id: 'ddos', title: 'تعطيل الخدمة (DDoS)', surface: 'خادم الموقع على الإنترنت', attack: 'إغراق الخادم بملايين الطلبات الوهمية لتعطيله ومنع الزوار الحقيقيين (خطأ 503).', defense: 'جدار حماية التطبيقات WAF + شبكة توزيع المحتوى CDN لتصفية الطلبات الآلية.' }
       ];
       const cur = threats[activeThreatIdx] || threats[0];
 
@@ -1235,27 +1304,8 @@ function renderLessonPage(lang, onNavigate) {
             el('span', {}, threatDefenseOn ? 'الحماية مُفعّلة ✓' : 'وضع بدون حماية')
           )
         ),
-        el(
-          'div',
-          { className: 'cluster' },
-          threats.map((item, idx) =>
-            el(
-              'button',
-              {
-                type: 'button',
-                className: idx === activeThreatIdx ? 'cyber-btn cyber-btn--secondary cyber-btn--sm' : 'cyber-btn cyber-btn--ghost cyber-btn--sm',
-                onClick: () => { activeThreatIdx = idx; draw(); }
-              },
-              item.title
-            )
-          )
-        ),
-        el(
-          'div',
-          { className: threatDefenseOn ? 'calm-sim-screen calm-sim-screen--defense' : 'calm-sim-screen calm-sim-screen--attack' },
-          el('span', { className: 'text-caption' }, `سطح الهجوم المستهدف: ${cur.surface}`),
-          el('p', { className: 'calm-sim-outcome' }, threatDefenseOn ? `الدفاع الناجح: ${cur.defense}` : `كيف يقع الاختراق: ${cur.attack}`)
-        )
+        el('div', { className: 'cluster' }, threats.map((item, idx) => el('button', { type: 'button', className: idx === activeThreatIdx ? 'cyber-btn cyber-btn--secondary cyber-btn--sm' : 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => { activeThreatIdx = idx; draw(); } }, item.title))),
+        el('div', { className: threatDefenseOn ? 'calm-sim-screen calm-sim-screen--defense' : 'calm-sim-screen calm-sim-screen--attack' }, el('span', { className: 'text-caption' }, `سطح الهجوم المستهدف: ${cur.surface}`), el('p', { className: 'calm-sim-outcome' }, threatDefenseOn ? `الدفاع الناجح: ${cur.defense}` : `كيف يقع الاختراق: ${cur.attack}`))
       );
     }
 
@@ -1308,48 +1358,13 @@ function renderLessonPage(lang, onNavigate) {
         'div',
         { className: 'p2-inline-lab' },
         el('strong', {}, 'مختبر أمان الحسابات (جرّب تأثير الكلمة + التكرار + 2FA):'),
-        el(
-          'div',
-          { className: 'cluster' },
-          presets.map((p) =>
-            el(
-              'button',
-              {
-                type: 'button',
-                className: demoPwd === p ? 'cyber-btn cyber-btn--secondary cyber-btn--sm ret-mono' : 'cyber-btn cyber-btn--ghost cyber-btn--sm ret-mono',
-                dir: 'ltr',
-                onClick: () => {
-                  demoPwd = p;
-                  pwdInput.value = p;
-                  draw();
-                }
-              },
-              p
-            )
-          )
-        ),
+        el('div', { className: 'cluster' }, presets.map((p) => el('button', { type: 'button', className: demoPwd === p ? 'cyber-btn cyber-btn--secondary cyber-btn--sm ret-mono' : 'cyber-btn cyber-btn--ghost cyber-btn--sm ret-mono', dir: 'ltr', onClick: () => { demoPwd = p; pwdInput.value = p; draw(); } }, p))),
         pwdInput,
         el(
           'div',
           { className: 'cluster' },
-          el(
-            'button',
-            {
-              type: 'button',
-              className: demoReused ? 'cyber-btn cyber-btn--danger cyber-btn--sm' : 'cyber-btn cyber-btn--primary cyber-btn--sm',
-              onClick: () => { demoReused = !demoReused; draw(); }
-            },
-            demoReused ? 'نفس الكلمة في كل المواقع (خطر!)' : 'كلمة فريدة لكل موقع ✓'
-          ),
-          el(
-            'button',
-            {
-              type: 'button',
-              className: demo2FA ? 'cyber-btn cyber-btn--primary cyber-btn--sm' : 'cyber-btn cyber-btn--ghost cyber-btn--sm',
-              onClick: () => { demo2FA = !demo2FA; draw(); }
-            },
-            demo2FA ? 'تطبيق المصادقة 2FA مفعّل ✓' : 'تفعيل تطبيق المصادقة 2FA'
-          )
+          el('button', { type: 'button', className: demoReused ? 'cyber-btn cyber-btn--danger cyber-btn--sm' : 'cyber-btn cyber-btn--primary cyber-btn--sm', onClick: () => { demoReused = !demoReused; draw(); } }, demoReused ? 'نفس الكلمة في كل المواقع (خطر!)' : 'كلمة فريدة لكل موقع ✓'),
+          el('button', { type: 'button', className: demo2FA ? 'cyber-btn cyber-btn--primary cyber-btn--sm' : 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => { demo2FA = !demo2FA; draw(); } }, demo2FA ? 'تطبيق المصادقة 2FA مفعّل ✓' : 'تفعيل تطبيق المصادقة 2FA')
         ),
         resultSlot
       );
@@ -1571,8 +1586,8 @@ function renderLessonPage(lang, onNavigate) {
         stageSpecificBody = el(
           'div',
           { className: 'p2-lesson-stage-card' },
-          el('div', { className: 'p2-lesson-stage-card__head' }, el('div', { className: 'cyber-card__title-group' }, createIcon('shield-alert'), el('strong', {}, isRtl ? 'مثال واقعي' : 'Real Scenario')), createStatusBadge({ label: isRtl ? unitData.tag : activeUnit.en.subtitle, variant: 'amber' })),
-          el('p', { className: 'text-body', style: { color: 'var(--text-primary)' } }, scenario),
+          el('div', { className: 'p2-lesson-stage-card__head' }, el('div', { className: 'cyber-card__title-group' }, createIcon('shield-alert'), el('strong', {}, isRtl ? 'موقف واقعي من الميدان' : 'Real-World Scenario')), createStatusBadge({ label: isRtl ? unitData.tag : activeUnit.en.subtitle, variant: 'amber' })),
+          el('div', { className: 'lesson-story-box' }, el('p', { className: 'lesson-prose' }, scenario)),
           el('div', { className: 'p2-lesson-objectives' }, activeUnit.lessons.map((lItem, lIdx) => {
             const isDoneItem = doneInUnit.includes(lItem.id);
             const isCurrentItem = lItem.id === activeLesson.id;
@@ -1629,15 +1644,28 @@ function renderLessonPage(lang, onNavigate) {
               )
             : null,
           el('strong', { className: 'lesson-subhead' }, th.snippetTitle || 'الخلاصة التقنية:'),
-          el('pre', { className: 'arsenal-code text-mono', dir: 'ltr' }, th.snippet)
+          renderCopyableCode(th.snippet)
         );
       } else {
+        const conceptColors = ['#10e88a', '#00f0ff', '#a855f7'];
         stageSpecificBody = el(
           'div',
           { className: 'p2-lesson-stage-card' },
-          el('div', { className: 'p2-lesson-stage-card__head' }, el('div', { className: 'cyber-card__title-group' }, createIcon(activePillar.icon), el('strong', {}, isRtl ? 'النقاط الأساسية' : 'Key Points')), createStatusBadge({ label: `+${activeLesson.xp} XP`, variant: 'purple', icon: 'zap' })),
-          el('ul', { className: 'attack-defense-list', style: { fontSize: '0.94rem', color: 'var(--text-primary)', gap: '0.45rem' } }, pts.map((pt) => el('li', {}, pt))),
-          el('pre', { className: 'arsenal-code text-mono', dir: 'ltr' }, unitData.snippet)
+          el('div', { className: 'p2-lesson-stage-card__head' }, el('div', { className: 'cyber-card__title-group' }, createIcon(activePillar.icon), el('strong', {}, isRtl ? 'المفاهيم الأساسية' : 'Core Concepts')), createStatusBadge({ label: `+${activeLesson.xp} XP`, variant: 'purple', icon: 'zap' })),
+          el(
+            'div',
+            { className: 'lesson-concepts-stack' },
+            pts.map((pt, idx) =>
+              el(
+                'article',
+                { className: 'lesson-concept-card', style: { '--concept-accent': conceptColors[idx % conceptColors.length] } },
+                el('div', { className: 'lesson-concept-card__head' }, el('strong', { className: 'lesson-concept-card__title' }, isRtl ? `القاعدة 0${idx + 1}` : `Key Concept 0${idx + 1}`)),
+                el('p', { className: 'lesson-prose' }, pt)
+              )
+            )
+          ),
+          el('strong', { className: 'lesson-subhead' }, isRtl ? 'النموذج العملي:' : 'Technical Snippet:'),
+          renderCopyableCode(unitData.snippet)
         );
       }
     } else if (stage.id === 'visualize') {
@@ -1658,7 +1686,7 @@ function renderLessonPage(lang, onNavigate) {
           el('p', { className: 'lesson-prose' }, pr.intro),
           el('ol', { className: 'lesson-checklist' }, pr.steps.map((st, i) => el('li', { className: 'lesson-check-step' }, el('span', { className: 'lesson-check-num text-mono' }, `0${i + 1}`), el('span', { className: 'lesson-prose' }, st)))),
           el('strong', { className: 'lesson-subhead' }, 'جرّب هذا الأمر في محاكي الطرفية:'),
-          el('pre', { className: 'arsenal-code text-mono', dir: 'ltr' }, `$ ${pr.cmd}`),
+          renderCopyableCode(pr.cmd),
           el('p', { className: 'ret-note-text' }, pr.cmdExplain),
           el(
             'div',
@@ -1671,9 +1699,15 @@ function renderLessonPage(lang, onNavigate) {
         stageSpecificBody = el(
           'div',
           { className: 'p2-lesson-stage-card' },
-          el('strong', {}, isRtl ? 'تطبيق عملي في الطرفية:' : 'Terminal Practice:'),
-          el('pre', { className: 'arsenal-code text-mono', dir: 'ltr' }, `$ ${unitData.practiceCmd}`),
-          el('button', { type: 'button', className: 'cyber-btn cyber-btn--primary cyber-btn--sm', style: { alignSelf: 'flex-start' }, onClick: () => onNavigate('terminal') }, createIcon('terminal'), el('span', {}, isRtl ? 'فتح محاكي الطرفية' : 'Open Terminal Lab'))
+          el('strong', { className: 'lesson-subhead' }, isRtl ? 'تطبيق عملي في الطرفية:' : 'Terminal Practice:'),
+          el('p', { className: 'lesson-prose' }, isRtl ? 'انسخ الأمر التالي وجرّبه داخل محاكي الطرفية المعزول لتثبيت الفهم عمليًا:' : 'Copy and run this command inside the isolated Terminal Sandbox:'),
+          renderCopyableCode(unitData.practiceCmd),
+          el(
+            'div',
+            { className: 'cluster' },
+            el('button', { type: 'button', className: 'cyber-btn cyber-btn--primary cyber-btn--sm', onClick: () => onNavigate('terminal') }, createIcon('terminal'), el('span', {}, isRtl ? 'فتح محاكي الطرفية' : 'Open Terminal Lab')),
+            el('button', { type: 'button', className: 'cyber-btn cyber-btn--secondary cyber-btn--sm', onClick: () => onNavigate('arsenal') }, createIcon('flag'), el('span', {}, isRtl ? 'الميدان التطبيقي' : 'Practice & CTF'))
+          )
         );
       }
     } else if (stage.id === 'quiz') {
@@ -1780,9 +1814,9 @@ function renderLessonPage(lang, onNavigate) {
         stageSpecificBody = el(
           'div',
           { className: 'p2-lesson-stage-card' },
-          el('strong', {}, isRtl ? 'ملخص الدرس:' : 'Summary:'),
-          el('ul', { className: 'attack-defense-list', style: { fontSize: '0.92rem', color: 'var(--text-primary)' } }, pts.map((pt) => el('li', {}, pt))),
-          el('p', { className: 'text-caption' }, isRtl ? 'اضغط "التالي" لإتمام الدرس وحفظ النقاط.' : 'Click Next to complete.')
+          el('strong', { className: 'lesson-subhead' }, isRtl ? 'ملخص الدرس:' : 'Lesson Summary:'),
+          el('ul', { className: 'attack-defense-list lesson-rich-list' }, pts.map((pt) => el('li', {}, pt))),
+          el('p', { className: 'text-caption' }, isRtl ? 'اضغط "التالي" لإتمام الدرس وحفظ النقاط.' : 'Click Next to complete and earn XP.')
         );
       }
     }
@@ -1806,20 +1840,22 @@ function renderLessonPage(lang, onNavigate) {
   const draw = () => {
     clearElement(root);
     const currentStage = LESSON_STAGES[stageIdx];
+    const stagePct = Math.round(((stageIdx + 1) / LESSON_STAGES.length) * 100);
     root.append(
       el(
         'div',
         { className: 'cluster', style: { justifyContent: 'space-between' } },
         el('button', { type: 'button', className: 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => onNavigate('course') }, createIcon(backArrow), el('span', {}, isRtl ? `الوحدة ${activeUnit.num}` : `Unit ${activeUnit.num}`)),
-        el('button', { type: 'button', className: 'cyber-btn cyber-btn--secondary cyber-btn--sm', onClick: () => { completeJourneyLesson(activeUnit.num, activeLesson.id, activeLesson.xp); onNavigate('course'); } }, createIcon('check'), el('span', {}, isRtl ? 'إنهاء الدرس' : 'Finish Lesson'))
+        el('div', { className: 'cluster' }, el('bdi', { dir: 'ltr', className: 'cyber-badge cyber-badge--cyan text-mono' }, `${stagePct}%`), el('button', { type: 'button', className: 'cyber-btn cyber-btn--secondary cyber-btn--sm', onClick: () => { completeJourneyLesson(activeUnit.num, activeLesson.id, activeLesson.xp); onNavigate('course'); } }, createIcon('check'), el('span', {}, isRtl ? 'إنهاء الدرس' : 'Finish Lesson')))
       ),
+      el('div', { className: 'layer-progress-bar', 'aria-hidden': 'true' }, el('div', { className: 'layer-progress-bar__fill', style: { width: `${stagePct}%`, background: 'linear-gradient(90deg, #10e88a, #00f0ff)' } })),
       el('span', { className: 'p2-lesson-swipe-hint' }, isRtl ? `المرحلة ${stageIdx + 1} من 7` : `Stage ${stageIdx + 1} of 7`),
       el(
         'nav',
         { className: 'lesson-stage-tracker', 'aria-label': 'Lesson Stages' },
         LESSON_STAGES.map((st, idx) => {
           const cls = idx < stageIdx ? 'stage-pill stage-pill--done' : idx === stageIdx ? 'stage-pill stage-pill--active' : 'stage-pill';
-          return el('button', { type: 'button', className: cls, onClick: () => { stageIdx = idx; draw(); } }, el('span', { className: 'stage-pill__num text-mono', dir: 'ltr' }, idx < stageIdx ? '•' : `0${idx + 1}`), el('span', {}, st[lang]));
+          return el('button', { type: 'button', className: cls, onClick: () => { stageIdx = idx; draw(); } }, el('span', { className: 'stage-pill__num text-mono', dir: 'ltr' }, idx < stageIdx ? '✓' : `0${idx + 1}`), el('span', {}, st[lang]));
         })
       ),
       el(
@@ -1844,34 +1880,124 @@ function renderLessonPage(lang, onNavigate) {
 
 function renderNetworkLabPage(lang, onNavigate) {
   const isRtl = lang === 'ar';
-  let protocol = 'HTTPS';
-  let firewallMode = 'ALLOW_443';
-  const root = el('div', { className: 'app-workspace portal-enter-view', dir: isRtl ? 'rtl' : 'ltr' });
+  let scenarioId = 'https_ok';
+  let selectedNodeId = 'firewall';
+
+  const scenarios = {
+    https_ok: {
+      ar: 'اتصال آمن (HTTPS :443)', en: 'Secure HTTPS (:443)', color: '#10e88a', blocked: false,
+      packet: 'TLS 1.3 [Encrypted Ciphertext: 0x9f8a...c21e] -> Port 443 ALLOWED',
+      verdictAr: 'الاتصال مشفّر بالكامل عبر TLS 1.3، ولا يستطيع أي متنصت على الشبكة قراءة بياناتك.',
+      verdictEn: 'Traffic is fully encrypted end-to-end via TLS 1.3; network sniffers cannot read payloads.',
+      nodes: {
+        client: { sub: '192.0.2.14', ar: 'يرسل طلبًا مشفرًا نحو النطاق example.com بعد مصافحة TLS.', en: 'Initiates encrypted TLS 1.3 request toward example.com.' },
+        dns: { sub: 'PORT 53', ar: 'يترجم example.com إلى عنوان IP الخادم 93.184.216.34.', en: 'Resolves example.com to server IP 93.184.216.34.' },
+        firewall: { sub: 'ALLOW 443', ar: 'يفحص الحزمة: المنفذ 443 مسموح في السياسة الافتراضية.', en: 'Inspects packet: Port 443 is explicitly allowed by policy.' },
+        server: { sub: 'HTTPS :443', ar: 'يستقبل الطلب بأمان ويرد بصفحة الويب المشفرة (HTTP/2 200).', en: 'Receives request securely and replies with encrypted HTTP/2 200.' }
+      }
+    },
+    http_risk: {
+      ar: 'HTTP مكشوف (خطر MitM)', en: 'Plaintext HTTP (MitM Risk)', color: '#ffb800', blocked: false,
+      packet: 'POST /login HTTP/1.1 | user=student&pass=123456 [PLAINTEXT!]',
+      verdictAr: 'تحذير: الاتصال على المنفذ 80 غير مشفّر؛ أي شخص على نفس شبكة Wi-Fi يمكنه قراءة كلمة المرور.',
+      verdictEn: 'Warning: Port 80 is plaintext; anyone on the same Wi-Fi can sniff credentials.',
+      nodes: {
+        client: { sub: '192.0.2.14', ar: 'يرسل نموذج الدخول بدون تشفير عبر http://.', en: 'Sends login credentials in plaintext over http://.' },
+        dns: { sub: 'PORT 53', ar: 'تم حل العنوان، لكن الموقع لم يُفعّل إعادة التوجيه لـ HTTPS.', en: 'Domain resolved, but site failed to redirect to HTTPS.' },
+        firewall: { sub: 'PORT 80 OPEN', ar: 'مرّت الحزمة لأن المنفذ 80 مفتوح دون إلزام TLS/HSTS.', en: 'Packet passed because Port 80 is open without HSTS redirect.' },
+        server: { sub: 'HTTP :80', ar: 'استلم الطلب نصًا صريحًا — يجب التحويل الإجباري للمنفذ 443.', en: 'Received plaintext request — enforce 301 redirect to 443.' }
+      }
+    },
+    fw_drop: {
+      ar: 'حظر المنفذ 3306 (MySQL)', en: 'Block Port 3306 (MySQL)', color: '#ff4d6d', blocked: true,
+      packet: 'TCP SYN 198.51.100.77 -> 10.0.0.5:3306 [DROPPED BY FIREWALL]',
+      verdictAr: 'تم الصد: جدار الحماية أوقف محاولة الوصول المباشر لقاعدة البيانات من الإنترنت.',
+      verdictEn: 'Blocked: Firewall dropped unauthorized external access to database port 3306.',
+      nodes: {
+        client: { sub: '198.51.100.77', ar: 'عنوان خارجي يحاول فحص منفذ قاعدة البيانات 3306.', en: 'External host probing database port 3306.' },
+        dns: { sub: 'PORT 53', ar: 'توجيه الحزمة إلى بوابة الشبكة الداخلية.', en: 'Traffic routed toward network perimeter gateway.' },
+        firewall: { sub: 'DROP 3306', ar: 'القاعدة Default Deny أسقطت الحزمة فورًا وسجّلت الحدث.', en: 'Default-Deny rule dropped the packet and logged the event.' },
+        server: { sub: 'ISOLATED', ar: 'الخادم محمي: قاعدة البيانات تستمع داخليًا على 127.0.0.1 فقط.', en: 'Protected: Database listens only on internal 127.0.0.1.' }
+      }
+    },
+    ssh_limit: {
+      ar: 'صد التخمين على SSH (:22)', en: 'SSH Brute-Force Blocked', color: '#a855f7', blocked: true,
+      packet: 'SSH Auth Fail #6 from 198.51.100.44 -> RATE LIMIT BAN (429/DROP)',
+      verdictAr: 'تم الصد: بعد 5 محاولات دخول فاشلة على SSH تم حظر المهاجم تلقائيًا.',
+      verdictEn: 'Blocked: After 5 failed SSH attempts, rate limiting auto-banned the source IP.',
+      nodes: {
+        client: { sub: '198.51.100.44', ar: 'بوت آلي يرسل محاولات دخول متكررة على المنفذ 22.', en: 'Automated bot firing brute-force attempts on port 22.' },
+        dns: { sub: 'PORT 22', ar: 'الاتصال موجّه مباشرة لخدمة SSH.', en: 'Connection targeted directly at SSH daemon.' },
+        firewall: { sub: 'IPS BAN', ar: 'رصد IPS/Fail2Ban التكرار وحظر الـ IP لمدة 15 دقيقة.', en: 'IPS/Fail2Ban detected burst and banned IP for 15 minutes.' },
+        server: { sub: 'SSH SAFE', ar: 'الدخول مقيد بمفاتيح SSH فقط وكلمات المرور معطّلة.', en: 'Server safe: SSH enforces key-based auth only.' }
+      }
+    }
+  };
+
+  const root = el('div', { className: 'app-workspace p2-workspace portal-enter-view', dir: isRtl ? 'rtl' : 'ltr' });
 
   const draw = () => {
     clearElement(root);
-    const isSecure = protocol === 'HTTPS';
-    const isBlocked = firewallMode === 'BLOCK_ALL';
-    const trackColor = isBlocked ? '#ff4d6d' : isSecure ? '#10e88a' : '#ffb800';
-    const nodes = [
-      { name: 'CLIENT', sub: '192.0.2.14', icon: 'terminal' },
-      { name: 'DNS', sub: 'PORT 53', icon: 'globe' },
-      { name: 'FIREWALL', sub: firewallMode, icon: 'shield' },
-      { name: 'SERVER', sub: isSecure ? 'HTTPS :443' : 'HTTP :80', icon: isSecure ? 'lock' : 'unlock' }
+    const sc = scenarios[scenarioId] || scenarios.https_ok;
+    const nodeMeta = [
+      { id: 'client', name: 'CLIENT', icon: 'terminal' },
+      { id: 'dns', name: 'DNS / ROUTE', icon: 'globe' },
+      { id: 'firewall', name: 'FIREWALL / IPS', icon: 'shield' },
+      { id: 'server', name: 'SERVER', icon: sc.blocked ? 'shield-check' : scenarioId === 'http_risk' ? 'unlock' : 'lock' }
     ];
+
     const pipe = [];
-    nodes.forEach((n, idx) => {
-      pipe.push(el('div', { className: 'net-node-card', style: { '--net-color': trackColor } }, createIcon(n.icon), el('strong', { className: 'net-node-card__title' }, n.name), el('span', { className: 'net-node-card__sub text-mono', dir: 'ltr' }, n.sub)));
-      if (idx < nodes.length - 1) pipe.push(el('div', { className: isBlocked ? 'net-link-track net-link-track--paused' : 'net-link-track', style: { '--net-color': trackColor } }));
+    nodeMeta.forEach((n, idx) => {
+      const info = sc.nodes[n.id];
+      const isSelected = selectedNodeId === n.id;
+      pipe.push(
+        el(
+          'button',
+          {
+            type: 'button',
+            className: isSelected ? 'net-node-card net-node-card--selected' : 'net-node-card',
+            style: { '--net-color': sc.color },
+            onClick: () => { selectedNodeId = n.id; draw(); }
+          },
+          createIcon(n.icon),
+          el('strong', { className: 'net-node-card__title' }, n.name),
+          el('span', { className: 'net-node-card__sub text-mono', dir: 'ltr' }, info.sub)
+        )
+      );
+      if (idx < nodeMeta.length - 1) {
+        pipe.push(el('div', { className: sc.blocked && idx >= 2 ? 'net-link-track net-link-track--paused' : 'net-link-track', style: { '--net-color': sc.color } }));
+      }
     });
+
+    const activeNodeObj = nodeMeta.find((n) => n.id === selectedNodeId) || nodeMeta[2];
+    const activeNodeInfo = sc.nodes[activeNodeObj.id];
 
     root.append(
       el(
+        'header',
+        { className: 'cyber-card p2-header-bar' },
+        el(
+          'div',
+          {},
+          el('span', { className: 'cyber-badge cyber-badge--cyan' }, isRtl ? 'مختبر الشبكة التفاعلي' : 'Interactive Network Lab'),
+          el('h2', { className: 'ret-page-title', style: { marginTop: '0.35rem' } }, isRtl ? 'محاكي الشبكة وفحص الحزم' : 'Visual Network & Packet Inspector'),
+          el('p', { className: 'ret-body-text' }, isRtl ? 'اختر سيناريو بالأسفل ثم اضغط على أي عقدة لفحص دورها في تمرير أو صد الحزمة.' : 'Pick a scenario below and click any node to inspect how traffic is routed, encrypted, or dropped.')
+        ),
+        el('button', { type: 'button', className: 'cyber-btn ret-btn-outline', onClick: () => onNavigate('terminal') }, createIcon('terminal'), el('span', {}, isRtl ? 'فتح محاكي الطرفية' : 'Open Terminal Lab'))
+      ),
+      el(
         'section',
         { className: 'cyber-card' },
-        el('div', { className: 'cyber-card__header' }, el('div', {}, el('h2', { className: 'text-heading-md' }, isRtl ? 'محاكي الشبكة البصري' : 'Visual Network Simulator'), el('p', { className: 'text-caption' }, isRtl ? 'توضيح مسار الاتصال وقواعد الجدار الناري.' : 'Packet flow & firewall rules.')), el('button', { type: 'button', className: 'cyber-btn ret-btn-outline', onClick: () => onNavigate('terminal') }, createIcon('terminal'), el('span', {}, isRtl ? 'فتح محاكي الطرفية' : 'Open Terminal Lab'))),
-        el('div', { className: 'net-controls-row' }, el('div', { className: 'cluster' }, el('button', { type: 'button', className: protocol === 'HTTP' ? 'cyber-btn cyber-btn--danger cyber-btn--sm' : 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => { protocol = 'HTTP'; draw(); } }, 'HTTP (80)'), el('button', { type: 'button', className: protocol === 'HTTPS' ? 'cyber-btn cyber-btn--primary cyber-btn--sm' : 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => { protocol = 'HTTPS'; draw(); } }, 'HTTPS (443)')), el('div', { className: 'cluster' }, el('button', { type: 'button', className: firewallMode === 'ALLOW_443' ? 'cyber-btn cyber-btn--secondary cyber-btn--sm' : 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => { firewallMode = 'ALLOW_443'; draw(); } }, isRtl ? 'السماح لـ 443' : 'Allow 443'), el('button', { type: 'button', className: firewallMode === 'BLOCK_ALL' ? 'cyber-btn cyber-btn--danger cyber-btn--sm' : 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => { firewallMode = 'BLOCK_ALL'; draw(); } }, isRtl ? 'حظر الاتصال' : 'Drop Traffic'))),
-        el('div', { className: 'net-pipeline' }, pipe)
+        el('div', { className: 'net-controls-row' }, el('div', { className: 'cluster' }, Object.entries(scenarios).map(([id, item]) => el('button', { type: 'button', className: scenarioId === id ? 'cyber-btn cyber-btn--primary cyber-btn--sm' : 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => { scenarioId = id; draw(); } }, isRtl ? item.ar : item.en)))),
+        el('div', { className: 'net-pipeline' }, pipe),
+        el(
+          'div',
+          { className: 'net-inspector-panel', style: { '--net-color': sc.color } },
+          el('div', { className: 'cyber-card__header' }, el('strong', { className: 'ret-section-heading' }, `${isRtl ? 'تفاصيل العقدة:' : 'Node Telemetry:'} ${activeNodeObj.name}`), el('bdi', { dir: 'ltr', className: 'cyber-badge cyber-badge--cyan text-mono' }, activeNodeInfo.sub)),
+          el('p', { className: 'ret-body-text', style: { color: 'var(--text-primary)' } }, isRtl ? activeNodeInfo.ar : activeNodeInfo.en),
+          el('pre', { className: 'arsenal-code text-mono', dir: 'ltr' }, sc.packet),
+          el('p', { className: sc.blocked || scenarioId === 'https_ok' ? 'ctf-feedback ctf-feedback--ok' : 'ctf-feedback ctf-feedback--err' }, isRtl ? sc.verdictAr : sc.verdictEn)
+        )
       )
     );
     refreshIcons();

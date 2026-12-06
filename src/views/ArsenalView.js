@@ -349,36 +349,12 @@ const COMMON_WEAK_PASSWORDS = new Set([
 const URL_SHORTENERS = new Set(['bit.ly', 'tinyurl.com', 't.co', 'cutt.ly', 'rb.gy', 'is.gd', 'goo.gl']);
 
 const BRAND_SPOOF_PATTERNS = [
-  {
-    regex: /paypa1|p[a@]ypal[-_.]?(verify|secure|auth)/i,
-    ar: 'انتحال اسم PayPal (مثل رقم 1 بدل l أو ربطه بنطاق غريب)',
-    en: 'PayPal brand spoofing (digit "1" replacing "l" or suspicious suffix)'
-  },
-  {
-    regex: /g00gle|goog1e/i,
-    ar: 'انتحال اسم Google باستبدال الأحرف بأرقام',
-    en: 'Google brand spoofing using lookalike digits'
-  },
-  {
-    regex: /micros0ft|mircosoft/i,
-    ar: 'انتحال اسم Microsoft بتهجئة مضللة',
-    en: 'Microsoft brand typosquatting'
-  },
-  {
-    regex: /faceb00k|facebok/i,
-    ar: 'انتحال اسم Facebook',
-    en: 'Facebook brand typosquatting'
-  },
-  {
-    regex: /app1e|appl3/i,
-    ar: 'انتحال اسم Apple',
-    en: 'Apple brand spoofing'
-  },
-  {
-    regex: /univeristy|alrajhi-verify/i,
-    ar: 'تهجئة مخادعة أو نطاق خدمة مزيف',
-    en: 'Deceptive typosquatting or fake service domain'
-  }
+  { regex: /paypa1|p[a@]ypal[-_.]?(verify|secure|auth)/i, ar: 'انتحال اسم PayPal (مثل رقم 1 بدل l أو ربطه بنطاق غريب)', en: 'PayPal brand spoofing (digit "1" replacing "l" or suspicious suffix)' },
+  { regex: /g00gle|goog1e/i, ar: 'انتحال اسم Google باستبدال الأحرف بأرقام', en: 'Google brand spoofing using lookalike digits' },
+  { regex: /micros0ft|mircosoft/i, ar: 'انتحال اسم Microsoft بتهجئة مضللة', en: 'Microsoft brand typosquatting' },
+  { regex: /faceb00k|facebok/i, ar: 'انتحال اسم Facebook', en: 'Facebook brand typosquatting' },
+  { regex: /app1e|appl3/i, ar: 'انتحال اسم Apple', en: 'Apple brand spoofing' },
+  { regex: /univeristy|alrajhi-verify/i, ar: 'تهجئة مخادعة أو نطاق خدمة مزيف', en: 'Deceptive typosquatting or fake service domain' }
 ];
 
 const KNOWN_BRANDS = ['paypal', 'google', 'microsoft', 'apple', 'github', 'amazon', 'facebook', 'alrajhi'];
@@ -401,19 +377,10 @@ function analyzeUrlSafety(rawInput, lang = 'ar') {
 
   if (/^(javascript|data|vbscript):/i.test(trimmed)) {
     return {
-      risk: 'high',
-      score: 95,
+      risk: 'high', score: 95,
       verdict: isAr ? 'خطر عالٍ — بروتوكول تنفيذي غير آمن' : 'High Risk — Unsafe Executable Protocol',
-      hostname: trimmed,
-      sub: '',
-      root: trimmed,
-      protocol: trimmed.split(':')[0].toLowerCase(),
-      checks: [{
-        ok: false,
-        text: isAr
-          ? 'الرابط يبدأ ببروتوكول تنفيذي (javascript/data) وقد يُستخدم في هجمات XSS.'
-          : 'URL uses an executable scheme (javascript/data) often abused in XSS attacks.'
-      }]
+      hostname: trimmed, sub: '', root: trimmed, protocol: trimmed.split(':')[0].toLowerCase(),
+      checks: [{ ok: false, text: isAr ? 'الرابط يبدأ ببروتوكول تنفيذي (javascript/data) وقد يُستخدم في هجمات XSS.' : 'URL uses an executable scheme (javascript/data) often abused in XSS attacks.' }]
     };
   }
 
@@ -432,64 +399,29 @@ function analyzeUrlSafety(rawInput, lang = 'ar') {
   const { sub, root } = isIp ? { sub: '', root: host } : getRootDomain(host);
 
   if (!hasExplicitProto) {
-    checks.push({
-      ok: false,
-      text: isAr
-        ? 'لم تكتب البروتوكول؛ تأكد دائمًا أن الموقع الحقيقي يعمل بـ https://.'
-        : 'Protocol omitted; always confirm legitimate sites enforce https://.'
-    });
+    checks.push({ ok: false, text: isAr ? 'لم تكتب البروتوكول؛ تأكد دائمًا أن الموقع الحقيقي يعمل بـ https://.' : 'Protocol omitted; always confirm legitimate sites enforce https://.' });
     riskPoints += 10;
   } else if (parsed.protocol === 'http:') {
-    checks.push({
-      ok: false,
-      text: isAr
-        ? 'الاتصال غير مشفّر (HTTP) — يمكن اعتراض البيانات على الشبكة.'
-        : 'Unencrypted connection (HTTP) — traffic can be sniffed in transit.'
-    });
+    checks.push({ ok: false, text: isAr ? 'الاتصال غير مشفّر (HTTP) — يمكن اعتراض البيانات على الشبكة.' : 'Unencrypted connection (HTTP) — traffic can be sniffed in transit.' });
     riskPoints += 35;
   } else {
-    checks.push({
-      ok: true,
-      text: isAr
-        ? 'يستخدم تشفير HTTPS (لكن التشفير وحده لا يكفي؛ راجع النطاق).'
-        : 'Uses HTTPS encryption (still verify the actual domain name).'
-    });
+    checks.push({ ok: true, text: isAr ? 'يستخدم تشفير HTTPS (لكن التشفير وحده لا يكفي؛ راجع النطاق).' : 'Uses HTTPS encryption (still verify the actual domain name).' });
   }
 
   if (parsed.username || parsed.password || trimmed.includes('@')) {
-    checks.push({
-      ok: false,
-      text: isAr
-        ? 'خدعة رمز @ داخل الرابط! المتصفح يتجاهل الجزء الذي قبل @.'
-        : 'URL "@" trick detected! Browsers ignore everything before @.'
-    });
+    checks.push({ ok: false, text: isAr ? 'خدعة رمز @ داخل الرابط! المتصفح يتجاهل الجزء الذي قبل @.' : 'URL "@" trick detected! Browsers ignore everything before @.' });
     riskPoints += 45;
   }
   if (isIp) {
-    checks.push({
-      ok: false,
-      text: isAr
-        ? 'الرابط يستخدم عنوان IP مباشر بدل اسم نطاق رسمي.'
-        : 'URL points to a raw IP address instead of an official domain name.'
-    });
+    checks.push({ ok: false, text: isAr ? 'الرابط يستخدم عنوان IP مباشر بدل اسم نطاق رسمي.' : 'URL points to a raw IP address instead of an official domain name.' });
     riskPoints += 40;
   }
   if (host.includes('xn--')) {
-    checks.push({
-      ok: false,
-      text: isAr
-        ? 'النطاق يحتوي ترميز Punycode (xn--) الذي قد يُستغل للتمويه.'
-        : 'Domain contains Punycode (xn--) which can hide homograph spoofing.'
-    });
+    checks.push({ ok: false, text: isAr ? 'النطاق يحتوي ترميز Punycode (xn--) الذي قد يُستغل للتمويه.' : 'Domain contains Punycode (xn--) which can hide homograph spoofing.' });
     riskPoints += 40;
   }
   if (URL_SHORTENERS.has(root)) {
-    checks.push({
-      ok: false,
-      text: isAr
-        ? `رابط مختصر (${root}) يُخفي الوجهة النهائية.`
-        : `Shortened URL (${root}) hides the final destination.`
-    });
+    checks.push({ ok: false, text: isAr ? `رابط مختصر (${root}) يُخفي الوجهة النهائية.` : `Shortened URL (${root}) hides the final destination.` });
     riskPoints += 30;
   }
   for (const pat of BRAND_SPOOF_PATTERNS) {
@@ -502,32 +434,17 @@ function analyzeUrlSafety(rawInput, lang = 'ar') {
   if (sub) {
     const matchedBrand = KNOWN_BRANDS.find((b) => sub.includes(b) && !root.startsWith(`${b}.`));
     if (matchedBrand) {
-      checks.push({
-        ok: false,
-        text: isAr
-          ? `خدعة النطاق الفرعي! كلمة "${matchedBrand}" جزء فرعي، والمالك الفعلي هو "${root}".`
-          : `Subdomain trick! "${matchedBrand}" is only a subdomain; the real owner is "${root}".`
-      });
+      checks.push({ ok: false, text: isAr ? `خدعة النطاق الفرعي! كلمة "${matchedBrand}" جزء فرعي، والمالك الفعلي هو "${root}".` : `Subdomain trick! "${matchedBrand}" is only a subdomain; the real owner is "${root}".` });
       riskPoints += 45;
     }
   }
   const fullPath = `${host}${parsed.pathname}${parsed.search}`.toLowerCase();
   if (/verify|urgent|suspended|free-gift|update\.php|wallet-connect/.test(fullPath) && riskPoints > 0) {
-    checks.push({
-      ok: false,
-      text: isAr
-        ? 'مسار الرابط يحتوي كلمات استعجال مقترنة بنطاق غير مؤكد.'
-        : 'URL path contains urgency lure keywords combined with an unverified host.'
-    });
+    checks.push({ ok: false, text: isAr ? 'مسار الرابط يحتوي كلمات استعجال مقترنة بنطاق غير مؤكد.' : 'URL path contains urgency lure keywords combined with an unverified host.' });
     riskPoints += 15;
   }
   if (riskPoints === 0) {
-    checks.push({
-      ok: true,
-      text: isAr
-        ? `النطاق الأساسي "${root}" لا يظهر به مؤشرات انتحال واضحة.`
-        : `Root domain "${root}" shows no obvious spoofing indicators.`
-    });
+    checks.push({ ok: true, text: isAr ? `النطاق الأساسي "${root}" لا يظهر به مؤشرات انتحال واضحة.` : `Root domain "${root}" shows no obvious spoofing indicators.` });
   }
 
   const clamped = Math.min(100, riskPoints);
@@ -672,7 +589,7 @@ function evaluatePassword(pwd, lang = 'ar') {
 
 const CHEAT_SHEETS = [
   {
-    id: 'linux', cat: 'linux', icon: 'terminal',
+    id: 'linux', cat: 'linux', icon: 'terminal', accent: '#10e88a',
     ar: { title: 'أوامر Linux الأساسية', sub: 'الملفات والصلاحيات والعمليات' },
     en: { title: 'Essential Linux Commands', sub: 'Files, permissions & running processes' },
     items: [
@@ -684,7 +601,7 @@ const CHEAT_SHEETS = [
     ]
   },
   {
-    id: 'network', cat: 'network', icon: 'network',
+    id: 'network', cat: 'network', icon: 'network', accent: '#00f0ff',
     ar: { title: 'فحص الشبكات و Nmap', sub: 'التحقق من الاتصال والمنافذ' },
     en: { title: 'Networking & Nmap', sub: 'Connectivity tests & port discovery' },
     items: [
@@ -696,7 +613,7 @@ const CHEAT_SHEETS = [
     ]
   },
   {
-    id: 'ports', cat: 'ports', icon: 'server',
+    id: 'ports', cat: 'ports', icon: 'server', accent: '#ffb800',
     ar: { title: 'أشهر المنافذ (Ports)', sub: 'مرجع سريع لرقم كل خدمة' },
     en: { title: 'Common Network Ports', sub: 'Quick port-to-service reference' },
     items: [
@@ -708,7 +625,7 @@ const CHEAT_SHEETS = [
     ]
   },
   {
-    id: 'crypto', cat: 'crypto', icon: 'lock',
+    id: 'crypto', cat: 'crypto', icon: 'lock', accent: '#a855f7',
     ar: { title: 'التشفير وفحص الملفات', sub: 'الترميز واستخراج البصمات' },
     en: { title: 'Crypto & File Inspection', sub: 'Encoding, hashes & binary checks' },
     items: [
@@ -722,7 +639,7 @@ const CHEAT_SHEETS = [
 
 const MINI_CTFS = [
   {
-    id: 'ctf-1', xp: 50, flag: 'CYBER{BASE64}',
+    id: 'ctf-1', xp: 50, diffTone: 'success', flag: 'CYBER{BASE64}',
     code: 'Q1lCRVJ7QkFTRTY0fQ==', hasBase64Tool: true,
     ar: {
       difficulty: 'سهل', category: 'تشفير Base64', title: 'الرسالة المعترضة',
@@ -738,7 +655,7 @@ const MINI_CTFS = [
     }
   },
   {
-    id: 'ctf-2', xp: 60, flag: 'CYBER{HTML_VIEW}',
+    id: 'ctf-2', xp: 60, diffTone: 'success', flag: 'CYBER{HTML_VIEW}',
     code: `<form action="/login" method="POST">\n  <input type="text" name="username" />\n  <!-- DEBUG_FLAG: CYBER{HTML_VIEW} -->\n</form>`,
     ar: {
       difficulty: 'سهل', category: 'فحص الويب', title: 'سر المبرمج المنسي',
@@ -754,7 +671,7 @@ const MINI_CTFS = [
     }
   },
   {
-    id: 'ctf-3', xp: 70, flag: 'CYBER{LOG_HUNT}',
+    id: 'ctf-3', xp: 70, diffTone: 'amber', flag: 'CYBER{LOG_HUNT}',
     code: `198.51.100.12 | LOGIN_OK   | user=omar\n198.51.100.44 | LOGIN_FAIL | attempts=420 (BRUTE_FORCE)\n203.0.113.9   | LOGIN_OK   | user=sara\n198.51.100.44 | PAYLOAD    | CYBER{LOG_HUNT}`,
     ar: {
       difficulty: 'متوسط', category: 'تحليل السجلات', title: 'تتبّع المهاجم في السجلات',
@@ -770,7 +687,7 @@ const MINI_CTFS = [
     }
   },
   {
-    id: 'ctf-4', xp: 80, flag: 'CYBER{CHMOD_750}',
+    id: 'ctf-4', xp: 80, diffTone: 'amber', flag: 'CYBER{CHMOD_750}',
     code: '-rwxr-x--- 1 root sec_team 4096 vault.sh',
     ar: {
       difficulty: 'متوسط', category: 'صلاحيات Linux', title: 'لغز صلاحيات Linux',
@@ -786,7 +703,7 @@ const MINI_CTFS = [
     }
   },
   {
-    id: 'ctf-5', xp: 90, flag: 'CYBER{N0_PH1SH}',
+    id: 'ctf-5', xp: 90, diffTone: 'danger', flag: 'CYBER{N0_PH1SH}',
     phishOptions: [
       { url: 'https://accounts.google.com/signin', malicious: false },
       { url: 'https://paypa1-verify.example/auth', malicious: true },
@@ -866,7 +783,7 @@ export function createArsenalView({ lang = 'ar' } = {}) {
   const feedbackMap = new Map();
   const ctfDraftMap = new Map();
 
-  const root = el('div', { className: 'app-workspace portal-enter-view', dir: isAr ? 'rtl' : 'ltr' });
+  const root = el('div', { className: 'app-workspace p2-workspace portal-enter-view', dir: isAr ? 'rtl' : 'ltr' });
 
   const renderMobilePicker = ({ label, value, badgeText }) =>
     el(
@@ -1126,8 +1043,11 @@ export function createArsenalView({ lang = 'ar' } = {}) {
         return;
       }
       const toneCls = res.risk === 'high' ? 'lab-risk-banner lab-risk-banner--high' : res.risk === 'medium' ? 'lab-risk-banner lab-risk-banner--med' : 'lab-risk-banner lab-risk-banner--low';
+      const meterColor = res.risk === 'high' ? '#ff4d6d' : res.risk === 'medium' ? '#ffb800' : '#10e88a';
+
       resultSlot.append(
         el('div', { className: toneCls, role: 'status' }, el('div', { className: 'lab-risk-banner__head' }, createIcon(res.risk === 'low' ? 'shield-check' : 'shield-alert'), el('strong', {}, res.verdict)), el('bdi', { dir: 'ltr', className: 'text-mono' }, `${res.score}/100`)),
+        el('div', { className: 'layer-progress-bar', 'aria-hidden': 'true' }, el('div', { className: 'layer-progress-bar__fill', style: { width: `${Math.max(8, res.score)}%`, background: meterColor } })),
         el('div', { className: 'lab-domain-anatomy' }, el('span', { className: 'ret-note-text' }, isAr ? 'النطاق الحقيقي للرابط (باللون البارز):' : 'True Root Domain (highlighted):'), el('div', { className: 'lab-anatomy-pills', dir: 'ltr' }, el('span', { className: res.protocol === 'https' ? 'lab-anat-chip lab-anat-chip--ok text-mono' : 'lab-anat-chip lab-anat-chip--warn text-mono' }, `${res.protocol}://`), res.sub ? el('span', { className: 'lab-anat-chip lab-anat-chip--sub text-mono' }, `${res.sub}.`) : null, el('span', { className: 'lab-anat-chip lab-anat-chip--root text-mono' }, res.root))),
         el('ul', { className: 'lab-check-list' }, res.checks.map((chk) => el('li', { className: chk.ok ? 'lab-check-item lab-check-item--ok' : 'lab-check-item lab-check-item--warn' }, createIcon(chk.ok ? 'check' : 'shield-alert'), el('span', {}, chk.text))))
       );
@@ -1335,7 +1255,7 @@ export function createArsenalView({ lang = 'ar' } = {}) {
               const sInfo = sheet[lang] || sheet.ar;
               return el(
                 'article',
-                { className: 'cyber-card calm-sheet-card' },
+                { className: 'cyber-card calm-sheet-card', style: { '--sheet-accent': sheet.accent || '#00f0ff' } },
                 el('div', { className: 'cheat-card__head' }, el('div', { className: 'cyber-card__icon' }, createIcon(sheet.icon)), el('div', {}, el('h3', { className: 'ret-section-heading' }, sInfo.title), el('p', { className: 'ret-note-text' }, sInfo.sub))),
                 el(
                   'div',
@@ -1494,7 +1414,7 @@ export function createArsenalView({ lang = 'ar' } = {}) {
           'div',
           { className: 'cyber-card__header' },
           el('div', {}, el('span', { className: 'cyber-badge cyber-badge--purple' }, ctfInfo.category), el('h3', { className: 'ret-section-heading', style: { marginTop: '0.35rem' } }, ctfInfo.title)),
-          el('div', { className: 'cluster' }, createStatusBadge({ label: ctfInfo.difficulty, variant: 'neutral' }), isSolved ? createStatusBadge({ label: isAr ? 'تم الحل ✓' : 'Solved ✓', variant: 'success' }) : createStatusBadge({ label: `+${ctf.xp} XP`, variant: 'cyan' }))
+          el('div', { className: 'cluster' }, createStatusBadge({ label: ctfInfo.difficulty, variant: ctf.diffTone || 'neutral' }), isSolved ? createStatusBadge({ label: isAr ? 'تم الحل ✓' : 'Solved ✓', variant: 'success' }) : createStatusBadge({ label: `+${ctf.xp} XP`, variant: 'cyan' }))
         ),
         el('p', { className: 'ret-body-text' }, ctfInfo.prompt),
         ctf.code
@@ -1607,6 +1527,11 @@ export function createArsenalView({ lang = 'ar' } = {}) {
     clearElement(root);
     const progress = getProgress();
     const solvedCount = (progress.solvedCtfs || []).length;
+    const testedAttacks = getSessionScopedList('cyber_lab_atk').list.length;
+    const inspectedMails = getSessionScopedList('cyber_lab_phish').list.length;
+    const totalDone = solvedCount + testedAttacks + inspectedMails;
+    const totalGoal = MINI_CTFS.length + ATTACK_GUIDES.length + PHISHING_EMAILS.length;
+
     const tabs = [
       { id: 'attacks', icon: 'shield-alert', label: isAr ? 'الهجمات' : 'Attacks' },
       { id: 'inspector', icon: 'shield-check', label: isAr ? 'أدوات الفحص' : 'Inspectors' },
@@ -1621,7 +1546,12 @@ export function createArsenalView({ lang = 'ar' } = {}) {
         el(
           'div',
           { className: 'calm-top-bar__title' },
-          el('h2', { className: 'ret-page-title' }, isAr ? 'الميدان التطبيقي' : 'Practice Lab & CTF'),
+          el(
+            'div',
+            { className: 'cluster' },
+            el('h2', { className: 'ret-page-title' }, isAr ? 'الميدان التطبيقي' : 'Practice Lab & CTF'),
+            el('span', { className: 'cyber-badge cyber-badge--success' }, isAr ? `إنجاز الميدان: ${totalDone}/${totalGoal}` : `Lab Mastery: ${totalDone}/${totalGoal}`)
+          ),
           el('p', { className: 'ret-note-text' }, isAr ? 'شروحات أشهر الثغرات، أدوات الفحص، ملخصات الأوامر، وتحديات CTF.' : 'Attack breakdowns, phishing/URL/password inspectors, cheat sheets & mini CTFs.')
         ),
         el('div', { className: 'arsenal-tabs', role: 'tablist' }, tabs.map((tab) => el('button', { type: 'button', role: 'tab', 'aria-selected': activeTab === tab.id ? 'true' : 'false', className: activeTab === tab.id ? 'arsenal-tab arsenal-tab--active' : 'arsenal-tab', onClick: () => { activeTab = tab.id; mobileNavOpen = false; draw(); } }, createIcon(tab.icon), el('span', {}, tab.label))))

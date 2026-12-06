@@ -1,6 +1,7 @@
 import { el, svgEl, clearElement } from '../core/dom.js';
 import { RETENTION_COPY } from '../core/retentionConfig.js';
 import { getUserCertificates, issueCertificate, getProgress, getSession } from '../core/dataStore.js';
+import { createBrandLogoSvg } from '../components/BrandLogo.js';
 
 function createSealSvg() {
   return svgEl(
@@ -68,6 +69,7 @@ export function createCertificateView({ lang = 'ar', onNavigate }) {
         el(
           'div',
           { className: 'ret-cert-head' },
+          createBrandLogoSvg('ret-cert-logo'),
           el('bdi', { dir: 'ltr', className: 'ret-mono ret-cert-brand' }, 'CYBER LAB ACADEMY'),
           cert.isPreview ? el('span', { className: 'cyber-badge cyber-badge--amber' }, copy.previewWatermark) : null
         ),

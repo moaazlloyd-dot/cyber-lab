@@ -122,6 +122,7 @@ export function createTerminalLabView({ lang = 'ar', onNavigate }) {
     const solvedIds = progress.terminalLabsSolved || [];
     const task = TERMINAL_TASKS[activeTaskIdx] || TERMINAL_TASKS[0];
     const isSolved = solvedIds.includes(task.id);
+    const tasksPct = Math.round((solvedIds.length / TERMINAL_TASKS.length) * 100);
 
     const flagInput = el('input', {
       type: 'text',
@@ -134,7 +135,13 @@ export function createTerminalLabView({ lang = 'ar', onNavigate }) {
     });
 
     taskAsideHost.append(
-      el('h3', { className: 'ret-section-heading' }, isAr ? 'مهام التدريب العملي' : 'Hands-On Tasks'),
+      el(
+        'div',
+        { className: 'cyber-card__header' },
+        el('h3', { className: 'ret-section-heading' }, isAr ? 'مهام التدريب العملي' : 'Hands-On Tasks'),
+        el('bdi', { dir: 'ltr', className: 'cyber-badge cyber-badge--purple text-mono' }, `${solvedIds.length}/${TERMINAL_TASKS.length}`)
+      ),
+      el('div', { className: 'layer-progress-bar' }, el('div', { className: 'layer-progress-bar__fill', style: { width: `${tasksPct}%`, background: 'var(--color-purple-400)' } })),
       el(
         'div',
         { className: 'p2-task-tabs' },
@@ -518,7 +525,22 @@ export function createTerminalLabView({ lang = 'ar', onNavigate }) {
       el(
         'section',
         { className: 'cyber-card p2-term-shell' },
-        el('div', { className: 'p2-term-topbar', dir: 'ltr' }, topbarPathNode, el('span', { className: 'cyber-badge cyber-badge--success' }, 'ISOLATED')),
+        el(
+          'div',
+          { className: 'p2-term-topbar', dir: 'ltr' },
+          el(
+            'div',
+            { className: 'cluster' },
+            el('span', { className: 'term-win-dots', 'aria-hidden': 'true' }, el('i', { className: 'term-dot term-dot--r' }), el('i', { className: 'term-dot term-dot--y' }), el('i', { className: 'term-dot term-dot--g' })),
+            topbarPathNode
+          ),
+          el(
+            'div',
+            { className: 'cluster' },
+            el('span', { className: 'cyber-badge cyber-badge--success' }, 'ISOLATED'),
+            el('button', { type: 'button', className: 'cheat-copy-btn', onClick: () => { history = []; renderScreen(); } }, isAr ? 'مسح' : 'Clear')
+          )
+        ),
         outputBox,
         el(
           'div',

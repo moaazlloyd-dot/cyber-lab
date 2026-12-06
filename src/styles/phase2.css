@@ -1777,3 +1777,267 @@
     padding: 0.25rem 0.35rem;
   }
 }
+
+/* Brand Logo & Navbar Integration */
+.cyber-bar__logo-wrap {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.cyber-bar__logo-svg {
+  width: 36px;
+  height: 36px;
+  display: block;
+  filter: drop-shadow(0 0 10px rgba(0, 240, 255, 0.25));
+}
+
+.hub-brand-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.48rem;
+  padding: 0.26rem 0.72rem 0.26rem 0.42rem;
+  border-radius: var(--radius-full);
+  background: rgba(5, 11, 26, 0.9);
+  border: 1px solid rgba(56, 189, 248, 0.34);
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: var(--color-cyan-400);
+}
+
+.hub-brand-pill__logo {
+  width: 24px;
+  height: 24px;
+}
+
+.ret-cert-logo {
+  width: 48px;
+  height: 48px;
+}
+
+.ret-verify-portal {
+  width: min(760px, 100%);
+  margin-inline: auto;
+  border-top: 2.5px solid var(--color-green-500) !important;
+}
+
+.ret-verify-head {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.ret-verify-logo {
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+}
+
+/* Roadmap Stage Quick-Jump Bar & Enriched Side Telemetry */
+.roadmap-phase-bar {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+.roadmap-phase-chip {
+  padding: 0.6rem 0.8rem;
+  border-radius: var(--radius-md);
+  background: rgba(7, 14, 30, 0.9);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  border-inline-start: 3px solid var(--phase-color, #00f0ff);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  text-align: start;
+  transition: transform var(--transition-fast), border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.roadmap-phase-chip:hover {
+  transform: translateY(-2px);
+  border-color: var(--phase-color, #00f0ff);
+  background: rgba(12, 24, 48, 0.96);
+}
+
+.roadmap-phase-chip--active {
+  border-color: var(--phase-color, #00f0ff);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--phase-color, #00f0ff) 14%, #081226), rgba(7, 14, 30, 0.95));
+  box-shadow: 0 8px 20px rgba(2, 6, 18, 0.55);
+}
+
+.roadmap-phase-chip__num {
+  padding: 0.14rem 0.42rem;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--phase-color, #00f0ff) 16%, #030712);
+  color: var(--phase-color, #00f0ff);
+  font-size: 0.72rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.roadmap-phase-chip__name {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.roadmap-phase-chip__count {
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: var(--phase-color, #00f0ff);
+  flex-shrink: 0;
+}
+
+.roadmap-side-telemetry__head {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.roadmap-side-telemetry__xp {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.roadmap-side-telemetry--dim {
+  opacity: 0.62;
+}
+
+/* Cheat Sheets Category Color & Glossary Category Accents */
+.calm-sheet-card {
+  border-top: 2.5px solid var(--sheet-accent, #00f0ff) !important;
+}
+
+.calm-sheet-card .cyber-card__icon {
+  background: color-mix(in srgb, var(--sheet-accent, #00f0ff) 14%, #040916);
+  border-color: color-mix(in srgb, var(--sheet-accent, #00f0ff) 36%, transparent);
+  color: var(--sheet-accent, #00f0ff);
+}
+
+.p2-glossary-card {
+  border-top: 2.5px solid var(--cat-accent, #a855f7) !important;
+}
+
+/* Terminal Window Traffic Lights */
+.term-win-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.34rem;
+}
+
+.term-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.term-dot--r { background: #ff4d6d; }
+.term-dot--y { background: #ffb800; }
+.term-dot--g { background: #10e88a; }
+
+/* Career 3-Card Readiness Selector */
+.p2-career-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.p2-career-select-card {
+  padding: 1rem 1.05rem;
+  border-radius: var(--radius-lg);
+  background: rgba(8, 16, 36, 0.9);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  border-top: 3px solid var(--career-accent, var(--color-cyan-400));
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  text-align: start;
+  gap: 0.55rem;
+  transition: transform var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.p2-career-select-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--career-accent, var(--color-cyan-400));
+}
+
+.p2-career-select-card--active {
+  background: linear-gradient(155deg, color-mix(in srgb, var(--career-accent, #00f0ff) 13%, #0b1630), rgba(5, 10, 22, 0.98));
+  border-color: var(--career-accent, var(--color-cyan-400));
+  box-shadow: 0 12px 28px rgba(2, 6, 18, 0.7);
+}
+
+.p2-career-select-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.p2-career-select-card__icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--career-accent, #00f0ff) 16%, #030712);
+  border: 1px solid color-mix(in srgb, var(--career-accent, #00f0ff) 40%, transparent);
+  color: var(--career-accent, #00f0ff);
+}
+
+.p2-career-select-card__title {
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+/* Interactive Network Simulator Selection & Inspector */
+.net-node-card {
+  cursor: pointer;
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition-fast);
+}
+
+.net-node-card:hover {
+  transform: translateY(-2px);
+}
+
+.net-node-card--selected {
+  background: color-mix(in srgb, var(--net-color, #10e88a) 13%, #060d1f);
+  box-shadow: 0 0 24px color-mix(in srgb, var(--net-color, #10e88a) 28%, transparent);
+}
+
+.net-inspector-panel {
+  margin-top: 0.4rem;
+  padding: 1rem 1.1rem;
+  border-radius: var(--radius-md);
+  background: rgba(3, 7, 18, 0.84);
+  border: 1px solid color-mix(in srgb, var(--net-color, #00f0ff) 36%, transparent);
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+@media (max-width: 960px) {
+  .roadmap-phase-bar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .p2-career-cards-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .roadmap-phase-bar {
+    grid-template-columns: 1fr;
+  }
+}

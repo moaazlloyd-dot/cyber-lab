@@ -1,6 +1,8 @@
 import { el, clearElement } from '../core/dom.js';
 import { RETENTION_COPY } from '../core/retentionConfig.js';
 import { verifyCertificateCode, getUserCertificates } from '../core/dataStore.js';
+import { createBrandLogoSvg } from '../components/BrandLogo.js';
+import { createIcon, refreshIcons } from '../core/icons.js';
 
 export function createVerifyCertificateView({ lang = 'ar', initialCode = '', onNavigate }) {
   const isAr = lang === 'ar';
@@ -24,9 +26,18 @@ export function createVerifyCertificateView({ lang = 'ar', initialCode = '', onN
     root.append(
       el(
         'section',
-        { className: 'cyber-card ret-verify-card' },
-        el('h2', { className: 'ret-page-title' }, copy.title),
-        el('p', { className: 'ret-body-text' }, copy.subtitle),
+        { className: 'cyber-card ret-verify-card ret-verify-portal' },
+        el(
+          'div',
+          { className: 'ret-verify-head' },
+          createBrandLogoSvg('ret-verify-logo'),
+          el(
+            'div',
+            {},
+            el('h2', { className: 'ret-page-title' }, copy.title),
+            el('p', { className: 'ret-body-text' }, copy.subtitle)
+          )
+        ),
         el('p', { className: 'ret-trust-banner' }, copy.trustNotice),
         el(
           'form',
@@ -40,7 +51,7 @@ export function createVerifyCertificateView({ lang = 'ar', initialCode = '', onN
             }
           },
           input,
-          el('button', { type: 'submit', className: 'cyber-btn cyber-btn--primary ret-btn' }, copy.checkBtn),
+          el('button', { type: 'submit', className: 'cyber-btn cyber-btn--primary ret-btn' }, createIcon('search'), el('span', {}, copy.checkBtn)),
           el('button', { type: 'button', className: 'cyber-btn cyber-btn--ghost ret-btn', onClick: () => onNavigate('progress') }, isAr ? 'العودة إلى تقدّمي' : 'Back to Progress')
         ),
         myCerts.length > 0 && !currentCode
@@ -68,7 +79,7 @@ export function createVerifyCertificateView({ lang = 'ar', initialCode = '', onN
             ? el(
                 'div',
                 { className: 'ret-verify-result ret-verify-result--valid' },
-                el('span', { className: 'cyber-badge cyber-badge--success' }, copy.validTitle),
+                el('span', { className: 'cyber-badge cyber-badge--success' }, createIcon('shield-check'), el('span', {}, copy.validTitle)),
                 el('h3', { className: 'ret-section-heading' }, matched.holderName),
                 el('p', { className: 'ret-body-text' }, isAr ? matched.trackAr : matched.trackEn),
                 el(
@@ -88,6 +99,7 @@ export function createVerifyCertificateView({ lang = 'ar', initialCode = '', onN
           : null
       )
     );
+    refreshIcons();
   };
 
   draw();

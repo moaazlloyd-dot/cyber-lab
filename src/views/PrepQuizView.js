@@ -1,35 +1,36 @@
 import { el, clearElement } from '../core/dom.js';
-import SECURITY_PLUS_BANK from '../data/securityPlusBank.json';
+import securityPlusQuestions from '../data/securityPlusBank.json';
 import { getProgress, recordPrepAnswer } from '../core/dataStore.js';
 import { createIcon, refreshIcons } from '../core/icons.js';
 
 export function createPrepQuizView({ lang = 'ar' } = {}) {
   const isAr = lang === 'ar';
-  const root = el('div', { className: 'app-workspace p2-workspace portal-enter-view', dir: isAr ? 'rtl' : 'ltr' });
   let selectedDomainKey = 'all';
   let viewMode = 'step'; // 'step' | 'all'
   let qStepIdx = 0;
-  const sessionChoices = new Map();
+  const answers = new Map();
+  const root = el('div', { className: 'app-workspace p2-workspace portal-enter-view', dir: isAr ? 'rtl' : 'ltr' });
 
   const domains = [
-    { key: 'all', ar: 'الكل', en: 'All' },
-    { key: 'threats', ar: 'التهديدات والهجمات', en: 'Threats & Attacks' },
-    { key: 'network', ar: 'أمن الشبكات', en: 'Network Security' },
-    { key: 'crypto', ar: 'التشفير', en: 'Cryptography' },
-    { key: 'soc', ar: 'العمليات والـ SOC', en: 'SOC & Operations' }
+    { key: 'all', ar: 'الكل', en: 'All', color: 'var(--color-cyan-400)' },
+    { key: 'threats', ar: 'التهديدات والهجمات', en: 'Threats & Attacks', color: '#ff4d6d' },
+    { key: 'network', ar: 'أمن الشبكات', en: 'Network Security', color: '#00f0ff' },
+    { key: 'crypto', ar: 'التشفير', en: 'Cryptography', color: '#ffb800' },
+    { key: 'soc', ar: 'العمليات والـ SOC', en: 'SOC & Operations', color: '#a855f7' }
   ];
 
   const prevChevron = isAr ? 'chevron-right' : 'chevron-left';
   const nextChevron = isAr ? 'chevron-left' : 'chevron-right';
 
-  const renderQuestionCard = (qItem, idx, total, onAfterPick) => {
-    const picked = sessionChoices.get(qItem.id);
-    const hasPicked = picked !== undefined;
-    const isRight = picked === qItem.correct;
-    const options = isAr ? qItem.options : (qItem.optionsEn || qItem.options);
-    const questionText = isAr ? qItem.q : (qItem.qEn || qItem.q);
-    const explainText = isAr ? qItem.explain : (qItem.explainEn || qItem.explain);
-    const domainLabel = isAr ? qItem.domain : (qItem.domainEn || qItem.domain);
+  const renderQuestionCard = (q, idx, total) => {
+    const picked = answers.get(q.id);
+    const hasAnswered = picked !== undefined;
+    const correctIdx = q.correct ?? q.correctIndex;
+    const qText = isAr ? (q.q || q.question) : (q.qEn || q.q);
+    const opts = isAr ? q.options : (q.optionsEn || q.options);
+    const explainText = isAr ? (q.explain || q.explanation) : (q.explainEn || q.explain);
+    const domainText = isAr ? q.domain : (q.domainEn || q.domain);
+    const isOk = picked === correctIdx;
 
     return el(
       'article',
@@ -37,40 +38,40 @@ export function createPrepQuizView({ lang = 'ar' } = {}) {
       el(
         'div',
         { className: 'cyber-card__header' },
-        el('span', { className: 'cyber-badge cyber-badge--purple' }, domainLabel),
-        el('span', { className: 'ret-note-text' }, isAr ? `سؤال ${idx + 1} من ${total}` : `Question ${idx + 1} of ${total}`)
+        el('span', { className: 'cyber-badge cyber-badge--cyan' }, domainText),
+        el('bdi', { dir: 'ltr', className: 'ret-note-text ret-mono' }, `${idx + 1} / ${total}`)
       ),
-      el('h3', { className: 'p2-quiz-q-title' }, questionText),
+      el('p', { className: 'p2-quiz-q-title' }, qText),
       el(
         'div',
         { className: 'p2-quiz-options' },
-        options.map((opt, oIdx) => {
+        opts.map((optText, optIdx) => {
           let cls = 'p2-quiz-opt';
-          if (hasPicked) {
-            if (oIdx === qItem.correct) cls += ' p2-quiz-opt--correct';
-            else if (oIdx === picked) cls += ' p2-quiz-opt--wrong';
+          if (hasAnswered) {
+            if (optIdx === correctIdx) cls += ' p2-quiz-opt--correct';
+            else if (optIdx === picked) cls += ' p2-quiz-opt--wrong';
           }
           return el(
             'button',
             {
               type: 'button',
               className: cls,
-              disabled: hasPicked,
+              disabled: hasAnswered,
               onClick: () => {
-                sessionChoices.set(qItem.id, oIdx);
-                recordPrepAnswer(qItem.id, oIdx === qItem.correct);
-                onAfterPick();
+                answers.set(q.id, optIdx);
+                recordPrepAnswer(q.id, optIdx === correctIdx);
+                draw();
               }
             },
-            opt
+            `${String.fromCharCode(65 + optIdx)}. ${optText}`
           );
         })
       ),
-      hasPicked
+      hasAnswered
         ? el(
             'div',
-            { className: isRight ? 'p2-quiz-explain p2-quiz-explain--ok' : 'p2-quiz-explain p2-quiz-explain--err', role: 'status' },
-            el('strong', {}, isRight ? (isAr ? 'إجابة صحيحة (+15 XP لأول حل): ' : 'Correct (+15 XP first solve): ') : (isAr ? 'إجابة غير صحيحة: ' : 'Incorrect: ')),
+            { className: isOk ? 'p2-quiz-explain p2-quiz-explain--ok' : 'p2-quiz-explain p2-quiz-explain--err', role: 'status' },
+            el('strong', {}, isOk ? (isAr ? 'إجابة صحيحة (+15 XP لأول حل): ' : 'Correct (+15 XP first solve): ') : (isAr ? 'إجابة غير صحيحة: ' : 'Incorrect: ')),
             el('span', {}, explainText)
           )
         : null
@@ -80,77 +81,26 @@ export function createPrepQuizView({ lang = 'ar' } = {}) {
   const draw = () => {
     clearElement(root);
     const progress = getProgress();
-    const answeredMap = progress.prepQuizAnswered || {};
-    const totalCorrect = Object.values(answeredMap).filter(Boolean).length;
-    const totalAnswered = Object.keys(answeredMap).length;
-
-    const filtered = SECURITY_PLUS_BANK.filter(
-      (item) => selectedDomainKey === 'all' || item.domainKey === selectedDomainKey
+    const savedMap = progress.prepQuizAnswered || {};
+    const filtered = securityPlusQuestions.filter(
+      (q) => selectedDomainKey === 'all' || q.domainKey === selectedDomainKey
     );
     const safeIdx = Math.min(qStepIdx, Math.max(0, filtered.length - 1));
-    const sessionAnsweredCount = filtered.filter((q) => sessionChoices.has(q.id)).length;
-    const sessionCorrectCount = filtered.filter((q) => sessionChoices.get(q.id) === q.correct).length;
+
+    let correctCount = 0;
+    answers.forEach((choiceIdx, qId) => {
+      const qObj = securityPlusQuestions.find((item) => item.id === qId);
+      const cIdx = qObj ? (qObj.correct ?? qObj.correctIndex) : -1;
+      if (qObj && cIdx === choiceIdx) correctCount++;
+    });
+
     const stepPct = filtered.length > 0 ? Math.round(((safeIdx + 1) / filtered.length) * 100) : 0;
 
     const domainStats = domains.slice(1).map((dom) => {
-      const qs = SECURITY_PLUS_BANK.filter((q) => q.domainKey === dom.key);
-      const ok = qs.filter((q) => answeredMap[q.id] === true).length;
-      return { label: isAr ? dom.ar : dom.en, ok, total: qs.length };
+      const qs = securityPlusQuestions.filter((q) => q.domainKey === dom.key);
+      const ok = qs.filter((q) => savedMap[q.id] === true).length;
+      return { label: isAr ? dom.ar : dom.en, ok, total: qs.length, color: dom.color };
     });
-
-    const mainSection =
-      viewMode === 'step' && filtered.length > 0
-        ? el(
-            'section',
-            { className: 'p2-prep-stepper' },
-            el(
-              'div',
-              { className: 'p2-prep-progress-bar' },
-              el('div', { className: 'layer-progress-bar' }, el('div', { className: 'layer-progress-bar__fill', style: { width: `${stepPct}%`, background: 'var(--color-cyan-400)' } })),
-              el('span', { className: 'ret-note-text' }, isAr ? `نتيجة هذه الجلسة: ${sessionCorrectCount} من ${sessionAnsweredCount}` : `Session score: ${sessionCorrectCount} / ${sessionAnsweredCount}`)
-            ),
-            renderQuestionCard(filtered[safeIdx], safeIdx, filtered.length, draw),
-            el(
-              'div',
-              { className: 'p2-flashcard-foot' },
-              el(
-                'button',
-                {
-                  type: 'button',
-                  className: 'cyber-btn cyber-btn--ghost cyber-btn--sm',
-                  disabled: safeIdx === 0,
-                  onClick: () => { qStepIdx = Math.max(0, safeIdx - 1); draw(); }
-                },
-                createIcon(prevChevron),
-                el('span', {}, isAr ? 'السؤال السابق' : 'Previous')
-              ),
-              el(
-                'button',
-                {
-                  type: 'button',
-                  className: 'cyber-btn cyber-btn--ghost cyber-btn--sm',
-                  onClick: () => { sessionChoices.clear(); qStepIdx = 0; draw(); }
-                },
-                isAr ? 'إعادة الجلسة' : 'Reset Session'
-              ),
-              el(
-                'button',
-                {
-                  type: 'button',
-                  className: 'cyber-btn cyber-btn--primary cyber-btn--sm',
-                  disabled: safeIdx >= filtered.length - 1,
-                  onClick: () => { qStepIdx = Math.min(filtered.length - 1, safeIdx + 1); draw(); }
-                },
-                el('span', {}, isAr ? 'السؤال التالي' : 'Next Question'),
-                createIcon(nextChevron)
-              )
-            )
-          )
-        : el(
-            'div',
-            { className: 'p2-prep-list' },
-            filtered.map((qItem, idx) => renderQuestionCard(qItem, idx, filtered.length, draw))
-          );
 
     root.append(
       el(
@@ -159,13 +109,13 @@ export function createPrepQuizView({ lang = 'ar' } = {}) {
         el(
           'div',
           {},
-          el('h2', { className: 'ret-page-title' }, isAr ? 'بنك أسئلة المراجعة للشهادات' : 'Certification Prep Question Bank'),
-          el('p', { className: 'ret-body-text' }, isAr ? 'تدرّب على مفاهيم مستوى Security+ سؤالًا بسؤال مع توضيح سبب كل إجابة.' : 'Practice Security+ level concepts question-by-question with full explanations.')
+          el('h2', { className: 'ret-page-title' }, isAr ? 'بنك الأسئلة التدريبي (' : 'Certification Prep Bank (', el('bdi', { dir: 'ltr', className: 'ret-mono' }, 'Security+'), ')'),
+          el('p', { className: 'ret-body-text' }, isAr ? 'أسئلة تدريبية عملية مع شرح فوري ومؤشر جاهزية لكل مجال.' : 'Practical prep questions with instant explanations and domain readiness tracking.')
         ),
         el(
           'div',
           { className: 'cluster' },
-          el('span', { className: 'cyber-badge cyber-badge--success' }, isAr ? `إجمالي الصحيح: ${totalCorrect}/${totalAnswered || SECURITY_PLUS_BANK.length}` : `Total Correct: ${totalCorrect}/${totalAnswered || SECURITY_PLUS_BANK.length}`),
+          el('span', { className: 'cyber-badge cyber-badge--purple' }, isAr ? 'نتيجة الجلسة: ' : 'Session: ', el('bdi', { dir: 'ltr', className: 'ret-mono' }, `${correctCount} / ${answers.size}`)),
           el(
             'div',
             { className: 'p2-mode-switch' },
@@ -187,9 +137,29 @@ export function createPrepQuizView({ lang = 'ar' } = {}) {
             },
             isAr ? dom.ar : dom.en
           )
-        )
+        ),
+        answers.size > 0
+          ? el('button', { type: 'button', className: 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => { answers.clear(); qStepIdx = 0; draw(); } }, isAr ? 'تصفير الجلسة' : 'Reset')
+          : null
       ),
-      mainSection,
+      viewMode === 'step' && filtered.length > 0
+        ? el(
+            'section',
+            { className: 'p2-prep-stepper' },
+            el(
+              'div',
+              { className: 'p2-prep-progress-bar' },
+              el('div', { className: 'layer-progress-bar' }, el('div', { className: 'layer-progress-bar__fill', style: { width: `${stepPct}%`, background: 'var(--color-cyan-400)' } }))
+            ),
+            renderQuestionCard(filtered[safeIdx], safeIdx, filtered.length),
+            el(
+              'div',
+              { className: 'p2-flashcard-foot' },
+              el('button', { type: 'button', className: 'cyber-btn cyber-btn--ghost cyber-btn--sm', disabled: safeIdx === 0, onClick: () => { qStepIdx = Math.max(0, safeIdx - 1); draw(); } }, createIcon(prevChevron), el('span', {}, isAr ? 'السابق' : 'Previous')),
+              el('button', { type: 'button', className: 'cyber-btn cyber-btn--primary cyber-btn--sm', disabled: safeIdx >= filtered.length - 1, onClick: () => { qStepIdx = Math.min(filtered.length - 1, safeIdx + 1); draw(); } }, el('span', {}, isAr ? 'السؤال التالي' : 'Next'), createIcon(nextChevron))
+            )
+          )
+        : el('section', { className: 'p2-prep-list' }, filtered.map((q, idx) => renderQuestionCard(q, idx, filtered.length))),
       el(
         'section',
         { className: 'cyber-card' },
@@ -202,14 +172,13 @@ export function createPrepQuizView({ lang = 'ar' } = {}) {
               'div',
               { className: 'p2-domain-stat-item' },
               el('div', { className: 'p2-domain-stat-item__head' }, el('span', {}, st.label), el('bdi', { dir: 'ltr', className: 'ret-mono' }, `${st.ok}/${st.total}`)),
-              el('div', { className: 'layer-progress-bar' }, el('div', { className: 'layer-progress-bar__fill', style: { width: `${Math.round((st.ok / st.total) * 100)}%` } }))
+              el('div', { className: 'layer-progress-bar' }, el('div', { className: 'layer-progress-bar__fill', style: { width: `${Math.round((st.ok / st.total) * 100)}%`, background: st.color } }))
             )
           )
         )
       ),
-      el('p', { className: 'p2-quiz-disclaimer' }, isAr ? 'ملاحظة: هذه الأسئلة للتدريب والمراجعة الذاتية وليست اختبار شهادة رسميًا.' : 'Note: Practice questions for self-study only, not an official certification exam.')
+      el('p', { className: 'p2-quiz-disclaimer' }, isAr ? 'إخلاء مسؤولية: هذا بنك أسئلة تدريبي غير رسمي للمراجعة الذاتية فقط.' : 'Disclaimer: Unofficial practice bank for self-study only.')
     );
-
     refreshIcons();
   };
 

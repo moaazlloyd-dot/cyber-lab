@@ -4,6 +4,7 @@ import { GLOSSARY_TERMS } from '../data/glossaryData.js';
 import { getEffectiveStreak, getLevelInfo, getProgress } from '../core/dataStore.js';
 import { el, svgEl, clearElement } from '../core/dom.js';
 import { createIcon, refreshIcons } from '../core/icons.js';
+import { createBrandLogoSvg } from '../components/BrandLogo.js';
 
 const MOBILE_PRIMARY_IDS = ['paths', 'arsenal', 'terminal', 'progress'];
 
@@ -104,7 +105,6 @@ export function createCyberNav({
       { className: 'cyber-bar' },
       el('span', { className: 'cyber-bar__scanline', 'aria-hidden': 'true' }),
 
-      // Brand Identity
       el(
         'button',
         {
@@ -113,7 +113,7 @@ export function createCyberNav({
           title: copy.nav.landing,
           onClick: () => onNavigate('landing')
         },
-        el('span', { className: 'cyber-bar__shield' }, createIcon('shield')),
+        el('span', { className: 'cyber-bar__logo-wrap' }, createBrandLogoSvg('cyber-bar__logo-svg')),
         el(
           'span',
           { className: 'cyber-bar__brand-text' },
@@ -127,7 +127,6 @@ export function createCyberNav({
         )
       ),
 
-      // Main Navigation Pill Track
       el(
         'nav',
         {
@@ -150,7 +149,6 @@ export function createCyberNav({
         })
       ),
 
-      // Compact Cyber Controls
       el(
         'div',
         { className: 'cyber-bar__actions' },
@@ -212,7 +210,6 @@ export function createCyberNav({
     )
   );
 
-  // Mobile Bottom Capsule Dock
   const mobilePrimarySet = new Set(MOBILE_PRIMARY_IDS);
   const mobileExtraRoutes = [
     ...APP_ROUTES.filter((r) => !mobilePrimarySet.has(r.id)).map((r) => ({

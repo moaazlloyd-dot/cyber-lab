@@ -2,10 +2,12 @@ import { MOCK_ANALYST, JOURNEY_UNITS, loadJourneyState, markWelcomeSeen } from '
 import { el } from '../core/dom.js';
 import { createIcon } from '../core/icons.js';
 import { createStartAvatar3D } from '../components/CyberMap3DArt.js';
+import { createBrandLogoSvg } from '../components/BrandLogo.js';
 import { setArsenalInitialTab } from './ArsenalView.js';
 
 export function createDashboardView({ lang, onNavigate }) {
-  const arrowIcon = lang === 'ar' ? 'arrow-left' : 'arrow-right';
+  const isAr = lang === 'ar';
+  const arrowIcon = isAr ? 'arrow-left' : 'arrow-right';
   const jState = loadJourneyState();
   const currentUnit = JOURNEY_UNITS.find((u) => u.num === jState.activeUnitNum) || JOURNEY_UNITS[0];
 
@@ -34,9 +36,15 @@ export function createDashboardView({ lang, onNavigate }) {
     el(
       'div',
       { className: 'hub-welcome-head' },
+      el(
+        'div',
+        { className: 'hub-brand-pill' },
+        createBrandLogoSvg('hub-brand-pill__logo'),
+        el('bdi', { dir: 'ltr', className: 'text-mono' }, 'CYBER LAB · SANDBOX')
+      ),
       el('div', { className: 'hub-avatar-stage' }, el('div', { className: 'hub-welcome-avatar' }, createStartAvatar3D())),
-      el('h2', { className: 'hub-welcome-title' }, lang === 'ar' ? `مرحبًا بك يا ${MOCK_ANALYST.name.ar} في CYBER LAB` : `Welcome to CYBER LAB, ${MOCK_ANALYST.name.en}`),
-      el('p', { className: 'hub-welcome-subtitle' }, lang === 'ar' ? 'بيئة تدريب آمنة تساعدك على فهم أساسيات الأمن السيبراني والتطبيق العملي خطوة بخطوة.' : 'A safe browser range designed to help you learn and practice cybersecurity step by step.')
+      el('h2', { className: 'hub-welcome-title' }, isAr ? `مرحبًا بك يا ${MOCK_ANALYST.name.ar} في CYBER LAB` : `Welcome to CYBER LAB, ${MOCK_ANALYST.name.en}`),
+      el('p', { className: 'hub-welcome-subtitle' }, isAr ? 'بيئة تدريب آمنة تساعدك على فهم أساسيات الأمن السيبراني والتطبيق العملي خطوة بخطوة.' : 'A safe browser range designed to help you learn and practice cybersecurity step by step.')
     ),
     el(
       'div',
@@ -53,14 +61,15 @@ export function createDashboardView({ lang, onNavigate }) {
     el(
       'div',
       { className: 'hub-cta-bar' },
-      el('button', { type: 'button', className: 'hub-cta-primary', onClick: () => launchTo('paths') }, el('span', {}, lang === 'ar' ? 'ابدأ رحلتك الآن' : 'Start Your Journey'), createIcon(arrowIcon)),
-      el('button', { type: 'button', className: 'cyber-btn cyber-btn--ghost cyber-btn--md hub-cta-secondary', onClick: () => launchTo('arsenal', 'attacks') }, createIcon('flag'), el('span', {}, lang === 'ar' ? 'تصفح الميدان التطبيقي' : 'Explore Practice & CTF'))
+      el('button', { type: 'button', className: 'hub-cta-primary', onClick: () => launchTo('paths') }, el('span', {}, isAr ? 'ابدأ رحلتك الآن' : 'Start Your Journey'), createIcon(arrowIcon)),
+      el('button', { type: 'button', className: 'cyber-btn cyber-btn--ghost cyber-btn--md hub-cta-secondary', onClick: () => launchTo('arsenal', 'attacks') }, createIcon('flag'), el('span', {}, isAr ? 'تصفح الميدان التطبيقي' : 'Explore Practice & CTF')),
+      el('button', { type: 'button', className: 'cyber-btn cyber-btn--secondary cyber-btn--md hub-cta-secondary', onClick: () => launchTo('terminal') }, createIcon('terminal'), el('span', {}, isAr ? 'محاكي الطرفية' : 'Terminal Lab'))
     ),
     el(
       'div',
       { className: 'hub-welcome-footnote' },
       createIcon('shield-check'),
-      el('span', { className: 'text-caption' }, lang === 'ar' ? `نقطة البداية: الوحدة ${currentUnit.num} (${currentUnit.ar.title})` : `Starting point: Unit ${currentUnit.num} (${currentUnit.en.title})`)
+      el('span', { className: 'text-caption' }, isAr ? `نقطة البداية: الوحدة ${currentUnit.num} (${currentUnit.ar.title})` : `Starting point: Unit ${currentUnit.num} (${currentUnit.en.title})`)
     )
   );
 

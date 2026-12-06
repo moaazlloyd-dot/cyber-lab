@@ -1,11 +1,12 @@
 import { el, clearElement } from '../core/dom.js';
 import { JOURNEY_UNITS, setActiveJourneyUnit, setPendingFocusUnit } from '../core/mockBlueprint.js';
 import { getProgress } from '../core/dataStore.js';
-import { refreshIcons } from '../core/icons.js';
+import { createIcon, refreshIcons } from '../core/icons.js';
 
 const CAREER_TRACKS = [
   {
     id: 'soc',
+    icon: 'activity',
     accent: 'var(--color-cyan-400)',
     tabAr: 'محلل عمليات الأمن',
     tabEn: 'SOC Analyst',
@@ -30,6 +31,7 @@ const CAREER_TRACKS = [
   },
   {
     id: 'pentester',
+    icon: 'target',
     accent: 'var(--color-green-500)',
     tabAr: 'مختبر الاختراق الأخلاقي',
     tabEn: 'Ethical Pentester',
@@ -54,6 +56,7 @@ const CAREER_TRACKS = [
   },
   {
     id: 'cloud',
+    icon: 'shield-check',
     accent: 'var(--color-purple-400)',
     tabAr: 'مهندس أمن الأنظمة والسحابة',
     tabEn: 'Cloud & Systems Security',
@@ -105,24 +108,41 @@ export function createCareersView({ lang = 'ar', onNavigate }) {
           {},
           el('h2', { className: 'ret-page-title' }, isAr ? 'المسارات الوظيفية في الأمن السيبراني' : 'Cybersecurity Career Roadmaps'),
           el('p', { className: 'ret-body-text' }, isAr ? 'تعرّف على طبيعة كل وظيفة في السوق، الأدوات المستخدمة، ومدى جاهزيتك لها بناءً على الوحدات التي أنهيتها.' : 'Explore real-world cybersecurity roles, required tools, and your readiness based on completed units.')
-        )
+        ),
+        el('span', { className: 'cyber-badge cyber-badge--cyan' }, isAr ? '3 مسارات مهنية' : '3 Career Tracks')
       ),
       el(
         'div',
-        { className: 'p2-career-tabs', role: 'tablist' },
-        CAREER_TRACKS.map((t) =>
-          el(
+        { className: 'p2-career-cards-grid', role: 'tablist' },
+        CAREER_TRACKS.map((t) => {
+          const tDone = t.unitNums.filter((n) => progress.completedUnits.includes(n)).length;
+          const tPct = Math.round((tDone / t.unitNums.length) * 100);
+          const active = t.id === selectedId;
+          return el(
             'button',
             {
               type: 'button',
               role: 'tab',
-              'aria-selected': t.id === selectedId ? 'true' : 'false',
-              className: t.id === selectedId ? 'cyber-btn cyber-btn--primary ret-btn' : 'cyber-btn cyber-btn--ghost ret-btn',
+              'aria-selected': active ? 'true' : 'false',
+              className: active ? 'p2-career-select-card p2-career-select-card--active' : 'p2-career-select-card',
+              style: { '--career-accent': t.accent },
               onClick: () => { selectedId = t.id; draw(); }
             },
-            isAr ? t.tabAr : t.tabEn
-          )
-        )
+            el(
+              'div',
+              { className: 'p2-career-select-card__top' },
+              el('span', { className: 'p2-career-select-card__icon' }, createIcon(t.icon)),
+              el('bdi', { dir: 'ltr', className: 'cyber-badge cyber-badge--neutral text-mono' }, `${tPct}%`)
+            ),
+            el('strong', { className: 'p2-career-select-card__title' }, isAr ? t.tabAr : t.tabEn),
+            el(
+              'div',
+              { className: 'layer-progress-bar', 'aria-hidden': 'true' },
+              el('div', { className: 'layer-progress-bar__fill', style: { width: `${tPct}%`, background: t.accent } })
+            ),
+            el('span', { className: 'ret-note-text' }, isAr ? `${tDone} من ${t.unitNums.length} وحدات مكتملة` : `${tDone} / ${t.unitNums.length} units completed`)
+          );
+        })
       ),
       el(
         'section',
