@@ -86,7 +86,7 @@ export function createCyberNav({
 
   const effectiveRoute =
     currentRoute === 'course' || currentRoute === 'lesson' ? 'paths' : currentRoute;
-  const activeToolId = effectiveRoute === 'tools' ? (routeParam || 'url') : '';
+  const activeToolId = effectiveRoute === 'tools' ? (routeParam || '') : '';
 
   const streakCountTop = el('bdi', { dir: 'ltr' }, `${streakInfo.current}d`);
   const xpReadoutTop = el('bdi', { dir: 'ltr' }, `L${lvlInfo.level} · ${jState.xp} XP`);
@@ -114,7 +114,6 @@ export function createCyberNav({
     }
   };
 
-  // 1. Desktop Tools Dropdown (Direct access to all 6 inspection tools)
   const isToolsActive = effectiveRoute === 'tools';
   let toolsDdBtn = null;
 
@@ -126,7 +125,10 @@ export function createCyberNav({
       {
         type: 'button',
         role: 'menuitem',
-        className: 'cyber-desktop-dd__item cyber-desktop-dd__item--all',
+        className:
+          isToolsActive && !activeToolId
+            ? 'cyber-desktop-dd__item cyber-desktop-dd__item--all cyber-desktop-dd__item--active'
+            : 'cyber-desktop-dd__item cyber-desktop-dd__item--all',
         onClick: () => {
           toolsDdMenu.hidden = true;
           toolsDdBtn?.setAttribute('aria-expanded', 'false');
@@ -134,7 +136,7 @@ export function createCyberNav({
         }
       },
       createIcon('layers'),
-      el('span', {}, lang === 'ar' ? 'فتح كل أدوات الفحص' : 'Open All Tools')
+      el('span', {}, lang === 'ar' ? 'بوابة الأدوات (عرض الكل)' : 'Tools Hub (All Tools)')
     ),
     SECURITY_TOOLS_META.map((tool) => {
       const active = isToolsActive && activeToolId === tool.id;
@@ -183,7 +185,6 @@ export function createCyberNav({
     createIcon('chevron-left', 'cyber-nav-dd-chev')
   );
 
-  // 2. Desktop Study Hub Dropdown
   const desktopDropdownRoutes = [
     { id: 'glossary', icon: 'book-open', label: copy.nav.glossary },
     { id: 'careers', icon: 'award', label: copy.nav.careers },
@@ -375,7 +376,6 @@ export function createCyberNav({
     desktopDdMenu
   );
 
-  // 3. Mobile Dock & Sheet (Direct tools section + extra routes)
   const mobilePrimarySet = new Set(MOBILE_PRIMARY_IDS);
   const mobileExtraRoutes = [
     ...APP_ROUTES.filter((r) => !mobilePrimarySet.has(r.id)).map((r) => ({
@@ -398,7 +398,7 @@ export function createCyberNav({
     el(
       'div',
       { className: 'cyber-mobile-sheet__head' },
-      el('strong', {}, lang === 'ar' ? 'أدوات الفحص السريعة' : 'Quick Security Tools'),
+      el('strong', {}, lang === 'ar' ? 'أدوات الفحص المستقلة' : 'Standalone Security Tools'),
       el(
         'button',
         {
@@ -535,7 +535,6 @@ export function createCyberNav({
 
   const dock = el('div', { className: 'cyber-nav-wrap' }, topbar, mobileDock);
 
-  // 4. Command Search Modal (includes individual tools)
   let modal = null;
   if (cmdOpen) {
     const resultsList = el('div', { className: 'cmd-modal__list' });
@@ -604,7 +603,7 @@ export function createCyberNav({
             },
             createIcon(tool.icon),
             el('span', { className: 'cmd-result__title' }, lang === 'ar' ? tool.ar : tool.en),
-            el('span', { className: 'cmd-result__tag cmd-result__tag--green' }, lang === 'ar' ? 'أداة فحص' : 'Tool')
+            el('span', { className: 'cmd-result__tag cmd-result__tag--green' }, lang === 'ar' ? 'أداة مستقلة' : 'Tool')
           )
         );
       });

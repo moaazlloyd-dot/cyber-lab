@@ -6,6 +6,15 @@ import { createCyberChefMini } from '../components/CyberChefMini.js';
 import { createSecurityAuditLab } from '../components/SecurityAuditLab.js';
 import { createSecurityHeadersLab } from '../components/SecurityHeadersLab.js';
 
+const TOOL_THEME = {
+  url: { color: '#00f0ff', badgeAr: 'فحص فوري', badgeEn: 'Instant Scan' },
+  phishing: { color: '#ffb800', badgeAr: '+25 XP للرسالة', badgeEn: '+25 XP / Email' },
+  password: { color: '#10e88a', badgeAr: 'SHA-256 + Salt', badgeEn: 'SHA-256 + Salt' },
+  crypto: { color: '#a855f7', badgeAr: '3 أدوات +25 XP', badgeEn: '3 Utilities +25 XP' },
+  headers: { color: '#3b82f6', badgeAr: 'تقييم A+ · +30 XP', badgeEn: 'Grade A+ · +30 XP' },
+  audit: { color: '#34d399', badgeAr: '+30 XP', badgeEn: '+30 XP' }
+};
+
 const PHISHING_EMAILS = [
   {
     id: 'mail-1',
@@ -375,16 +384,17 @@ function saveSessionScopedItem(prefix, itemId) {
 export function createToolsView({ lang = 'ar', initialTool = '', onNavigate } = {}) {
   const isAr = lang === 'ar';
   const nextArrow = isAr ? 'arrow-left' : 'arrow-right';
+  const backArrow = isAr ? 'arrow-right' : 'arrow-left';
   const validIds = new Set(SECURITY_TOOLS_META.map((t) => t.id));
-  let activeTool = validIds.has(initialTool) ? initialTool : 'url';
+  const activeTool = validIds.has(initialTool) ? initialTool : null;
 
   let activeEmailId = PHISHING_EMAILS[0].id;
   let activeClueKey = null;
   const emailVerdictMap = new Map();
   let mobileNavOpen = false;
 
-  let urlInputValue = 'https://paypa1-secure-login.example/auth';
-  let urlAnalysis = analyzeUrlSafety(urlInputValue, lang);
+  let urlInputValue = '';
+  let urlAnalysis = { empty: true };
   let pwdValue = '';
   let pwdVisible = false;
   let useSalt = false;
@@ -393,6 +403,10 @@ export function createToolsView({ lang = 'ar', initialTool = '', onNavigate } = 
   let showAvalanche = false;
 
   const root = el('div', { className: 'app-workspace p2-workspace portal-enter-view', dir: isAr ? 'rtl' : 'ltr' });
+
+  const openTool = (toolId) => {
+    if (onNavigate) onNavigate('tools', toolId || '');
+  };
 
   const renderMobilePicker = ({ label, value, badgeText }) =>
     el(
@@ -407,6 +421,203 @@ export function createToolsView({ lang = 'ar', initialTool = '', onNavigate } = 
       el('div', { className: 'calm-mobile-picker__end' }, el('bdi', { dir: 'ltr', className: 'cyber-badge cyber-badge--neutral text-mono' }, badgeText), el('span', { className: 'calm-mobile-picker__chev' }, createIcon('chevron-left')))
     );
 
+  // =========================================================================
+  // 1. Clean Tools Directory Hub (#/tools)
+  // =========================================================================
+  const renderToolsHub = () => {
+    const inspectedMails = getSessionScopedList('cyber_lab_phish').list.length;
+
+    return el(
+      'div',
+      { className: 'tools-hub-wrap' },
+      el(
+        'header',
+        { className: 'cyber-card calm-top-bar tools-hub-banner' },
+        el(
+          'div',
+          { className: 'calm-top-bar__title' },
+          el(
+            'div',
+            { className: 'cluster' },
+            el('h2', { className: 'ret-page-title' }, isAr ? 'أدوات الفحص والأمان' : 'Security Tools Hub'),
+            el('span', { className: 'cyber-badge cyber-badge--success' }, isAr ? '100% آمن ومحلي بالمتصفح' : '100% Client-Side Safe')
+          ),
+          el('p', { className: 'ret-body-text' }, isAr ? 'اختر الأداة التي تحتاجها لتفتح لك في مساحة مستقلة ومرتبة بدون أي تشتيت.' : 'Pick any tool below to open it in its own clean, distraction-free workspace.')
+        ),
+        el('span', { className: 'cyber-badge cyber-badge--cyan' }, isAr ? `${SECURITY_TOOLS_META.length} أدوات مستقلة` : `${SECURITY_TOOLS_META.length} Standalone Tools`)
+      ),
+      el(
+        'section',
+        { className: 'tools-hub-grid', 'aria-label': isAr ? 'قائمة أدوات الفحص' : 'Security Tools List' },
+        SECURITY_TOOLS_META.map((tool) => {
+          const theme = TOOL_THEME[tool.id] || { color: '#00f0ff', badgeAr: '', badgeEn: '' };
+          const badgeLabel = tool.id === 'phishing'
+            ? `${inspectedMails}/${PHISHING_EMAILS.length} · ${isAr ? theme.badgeAr : theme.badgeEn}`
+            : (isAr ? theme.badgeAr : theme.badgeEn);
+
+          return el(
+            'button',
+            {
+              type: 'button',
+              className: 'tool-hub-card',
+              style: { '--tool-accent': theme.color },
+              onClick: () => openTool(tool.id)
+            },
+            el(
+              'div',
+              { className: 'tool-hub-card__top' },
+              el('div', { className: 'tool-hub-card__icon' }, createIcon(tool.icon)),
+              el('span', { className: 'tool-hub-card__badge text-mono' }, badgeLabel)
+            ),
+            el('h3', { className: 'tool-hub-card__title' }, isAr ? tool.ar : tool.en),
+            el('p', { className: 'tool-hub-card__desc' }, isAr ? tool.descAr : tool.descEn),
+            el(
+              'div',
+              { className: 'tool-hub-card__foot' },
+              el('span', {}, isAr ? 'افتح الأداة' : 'Open Tool'),
+              createIcon(nextArrow)
+            )
+          );
+        })
+      )
+    );
+  };
+
+  // =========================================================================
+  // 2. Standalone Tool: URL Scanner (#/tools/url)
+  // =========================================================================
+  const renderUrlDetectorLab = () => {
+    const resultSlot = el('div', { className: 'lab-url-result-slot' });
+    const clearBtn = el(
+      'button',
+      {
+        type: 'button',
+        className: 'tool-input-clear',
+        'aria-label': isAr ? 'مسح الرابط' : 'Clear URL',
+        hidden: !urlInputValue,
+        onClick: () => {
+          urlInputValue = '';
+          urlInp.value = '';
+          clearBtn.hidden = true;
+          urlAnalysis = { empty: true };
+          renderUrlResult(urlAnalysis);
+          urlInp.focus();
+        }
+      },
+      createIcon('x')
+    );
+
+    const renderUrlResult = (res) => {
+      clearElement(resultSlot);
+      if (res.empty) {
+        const tips = isAr
+          ? [
+              { title: '1. راقب البروتوكول', desc: 'تأكد من وجود https:// عند إدخال أي بيانات دخول.' },
+              { title: '2. اقرأ النطاق الحقيقي', desc: 'اسم الموقع الحقيقي يسبق أول / مباشرة، لا تنخدع بالنطاق الفرعي.' },
+              { title: '3. احذر الأحرف المتشابهة', desc: 'انتبه لخدع مثل رقم 1 بدل حرف l أو وجود رمز @ داخل الرابط.' }
+            ]
+          : [
+              { title: '1. Check Protocol', desc: 'Always verify https:// before entering sensitive credentials.' },
+              { title: '2. Read the Root Domain', desc: 'The true site sits right before the first / — ignore decoy subdomains.' },
+              { title: '3. Spot Lookalikes', desc: 'Watch for digit "1" replacing "l" or hidden "@" redirects.' }
+            ];
+        resultSlot.append(
+          el(
+            'div',
+            { className: 'tool-tips-grid' },
+            tips.map((tp) =>
+              el(
+                'div',
+                { className: 'tool-tip-card' },
+                el('strong', {}, tp.title),
+                el('p', { className: 'ret-note-text' }, tp.desc)
+              )
+            )
+          )
+        );
+        refreshIcons();
+        return;
+      }
+      if (res.invalid) {
+        resultSlot.append(el('p', { className: 'ctf-feedback ctf-feedback--err', role: 'alert' }, isAr ? 'اكتب رابطًا صحيحًا (مثال: https://example.com)' : 'Enter a valid URL (e.g., https://example.com)'));
+        return;
+      }
+      const toneCls = res.risk === 'high' ? 'lab-risk-banner lab-risk-banner--high' : res.risk === 'medium' ? 'lab-risk-banner lab-risk-banner--med' : 'lab-risk-banner lab-risk-banner--low';
+      const meterColor = res.risk === 'high' ? '#ff4d6d' : res.risk === 'medium' ? '#ffb800' : '#10e88a';
+      resultSlot.append(
+        el('div', { className: toneCls, role: 'status' }, el('div', { className: 'lab-risk-banner__head' }, createIcon(res.risk === 'low' ? 'shield-check' : 'shield-alert'), el('strong', {}, res.verdict)), el('bdi', { dir: 'ltr', className: 'text-mono' }, `${res.score}/100`)),
+        el('div', { className: 'layer-progress-bar', 'aria-hidden': 'true' }, el('div', { className: 'layer-progress-bar__fill', style: { width: `${Math.max(8, res.score)}%`, background: meterColor } })),
+        el('div', { className: 'lab-domain-anatomy' }, el('span', { className: 'ret-note-text' }, isAr ? 'النطاق الحقيقي للرابط (باللون البارز):' : 'True Root Domain (highlighted):'), el('div', { className: 'lab-anatomy-pills', dir: 'ltr' }, el('span', { className: res.protocol === 'https' ? 'lab-anat-chip lab-anat-chip--ok text-mono' : 'lab-anat-chip lab-anat-chip--warn text-mono' }, `${res.protocol}://`), res.sub ? el('span', { className: 'lab-anat-chip lab-anat-chip--sub text-mono' }, `${res.sub}.`) : null, el('span', { className: 'lab-anat-chip lab-anat-chip--root text-mono' }, res.root))),
+        el('ul', { className: 'lab-check-list' }, res.checks.map((chk) => el('li', { className: chk.ok ? 'lab-check-item lab-check-item--ok' : 'lab-check-item lab-check-item--warn' }, createIcon(chk.ok ? 'check' : 'shield-alert'), el('span', {}, chk.text))))
+      );
+      refreshIcons();
+    };
+
+    const urlInp = el('input', {
+      type: 'text',
+      className: 'ret-daily-input ret-mono tool-url-input',
+      dir: 'ltr',
+      'aria-label': isAr ? 'أدخل رابطًا لفحصه' : 'Enter a URL to inspect',
+      placeholder: isAr ? 'الصق الرابط هنا... مثال: https://example.com' : 'Paste URL here... e.g. https://example.com',
+      value: urlInputValue,
+      onInput: (e) => {
+        urlInputValue = e.target.value;
+        clearBtn.hidden = !urlInputValue;
+        urlAnalysis = analyzeUrlSafety(urlInputValue, lang);
+        renderUrlResult(urlAnalysis);
+      }
+    });
+    renderUrlResult(urlAnalysis);
+
+    return el(
+      'section',
+      { className: 'cyber-card lab-single-panel' },
+      el(
+        'form',
+        {
+          className: 'ctf-flag-form',
+          onSubmit: (e) => {
+            e.preventDefault();
+            urlAnalysis = analyzeUrlSafety(urlInp.value, lang);
+            renderUrlResult(urlAnalysis);
+          }
+        },
+        el('div', { className: 'tool-input-wrap' }, urlInp, clearBtn),
+        el('button', { type: 'submit', className: 'cyber-btn cyber-btn--primary ret-btn' }, createIcon('search'), el('span', {}, isAr ? 'فحص الرابط' : 'Analyze URL'))
+      ),
+      el(
+        'div',
+        { className: 'lab-presets-row' },
+        el('span', { className: 'ret-note-text' }, isAr ? 'جرّب مثالًا فوريًا:' : 'Try an instant example:'),
+        el(
+          'div',
+          { className: 'cluster' },
+          URL_PRESETS.map((preset) =>
+            el(
+              'button',
+              {
+                type: 'button',
+                className: urlInputValue === preset.url ? 'cyber-btn cyber-btn--secondary cyber-btn--sm' : 'cyber-btn cyber-btn--ghost cyber-btn--sm',
+                onClick: () => {
+                  urlInputValue = preset.url;
+                  urlInp.value = preset.url;
+                  clearBtn.hidden = false;
+                  urlAnalysis = analyzeUrlSafety(preset.url, lang);
+                  renderUrlResult(urlAnalysis);
+                }
+              },
+              isAr ? preset.ar : preset.en
+            )
+          )
+        )
+      ),
+      resultSlot
+    );
+  };
+
+  // =========================================================================
+  // 3. Standalone Tool: Phishing Inbox Lab (#/tools/phishing)
+  // =========================================================================
   const renderPhishingLab = () => {
     const solvedIds = getSessionScopedList('cyber_lab_phish').list;
     const mailIdx = Math.max(0, PHISHING_EMAILS.findIndex((m) => m.id === activeEmailId));
@@ -440,7 +651,7 @@ export function createToolsView({ lang = 'ar', initialTool = '', onNavigate } = 
         'aside',
         { className: mobileNavOpen ? 'cyber-card calm-nav-card calm-nav-card--open' : 'cyber-card calm-nav-card' },
         renderMobilePicker({ label: isAr ? 'الرسالة الحالية (اضغط للتبديل):' : 'Current Email (tap to switch):', value: `#${mailIdx + 1} · ${mailInfo.senderName}`, badgeText: `${solvedIds.length}/${PHISHING_EMAILS.length}` }),
-        el('div', { className: 'cyber-card__header calm-nav-desktop-head' }, el('strong', { className: 'ret-section-heading' }, isAr ? 'الرسائل' : 'Inbox'), el('span', { className: 'cyber-badge cyber-badge--neutral' }, `${solvedIds.length}/${PHISHING_EMAILS.length}`)),
+        el('div', { className: 'cyber-card__header calm-nav-desktop-head' }, el('strong', { className: 'ret-section-heading' }, isAr ? 'صندوق الوارد' : 'Inbox'), el('span', { className: 'cyber-badge cyber-badge--neutral' }, `${solvedIds.length}/${PHISHING_EMAILS.length}`)),
         el('div', { className: 'calm-nav-list' }, PHISHING_EMAILS.map((item, idx) => {
           const itInfo = item[lang] || item.ar;
           const done = solvedIds.includes(item.id);
@@ -463,43 +674,9 @@ export function createToolsView({ lang = 'ar', initialTool = '', onNavigate } = 
     );
   };
 
-  const renderUrlDetectorLab = () => {
-    const resultSlot = el('div', { className: 'lab-url-result-slot' });
-    const renderUrlResult = (res) => {
-      clearElement(resultSlot);
-      if (res.empty) return;
-      if (res.invalid) {
-        resultSlot.append(el('p', { className: 'ctf-feedback ctf-feedback--err', role: 'alert' }, isAr ? 'اكتب رابطًا صحيحًا (مثال: https://example.com)' : 'Enter a valid URL (e.g., https://example.com)'));
-        return;
-      }
-      const toneCls = res.risk === 'high' ? 'lab-risk-banner lab-risk-banner--high' : res.risk === 'medium' ? 'lab-risk-banner lab-risk-banner--med' : 'lab-risk-banner lab-risk-banner--low';
-      const meterColor = res.risk === 'high' ? '#ff4d6d' : res.risk === 'medium' ? '#ffb800' : '#10e88a';
-      resultSlot.append(
-        el('div', { className: toneCls, role: 'status' }, el('div', { className: 'lab-risk-banner__head' }, createIcon(res.risk === 'low' ? 'shield-check' : 'shield-alert'), el('strong', {}, res.verdict)), el('bdi', { dir: 'ltr', className: 'text-mono' }, `${res.score}/100`)),
-        el('div', { className: 'layer-progress-bar', 'aria-hidden': 'true' }, el('div', { className: 'layer-progress-bar__fill', style: { width: `${Math.max(8, res.score)}%`, background: meterColor } })),
-        el('div', { className: 'lab-domain-anatomy' }, el('span', { className: 'ret-note-text' }, isAr ? 'النطاق الحقيقي للرابط (باللون البارز):' : 'True Root Domain (highlighted):'), el('div', { className: 'lab-anatomy-pills', dir: 'ltr' }, el('span', { className: res.protocol === 'https' ? 'lab-anat-chip lab-anat-chip--ok text-mono' : 'lab-anat-chip lab-anat-chip--warn text-mono' }, `${res.protocol}://`), res.sub ? el('span', { className: 'lab-anat-chip lab-anat-chip--sub text-mono' }, `${res.sub}.`) : null, el('span', { className: 'lab-anat-chip lab-anat-chip--root text-mono' }, res.root))),
-        el('ul', { className: 'lab-check-list' }, res.checks.map((chk) => el('li', { className: chk.ok ? 'lab-check-item lab-check-item--ok' : 'lab-check-item lab-check-item--warn' }, createIcon(chk.ok ? 'check' : 'shield-alert'), el('span', {}, chk.text))))
-      );
-      refreshIcons();
-    };
-
-    const urlInp = el('input', {
-      type: 'text', className: 'ret-daily-input ret-mono', dir: 'ltr', 'aria-label': isAr ? 'أدخل رابطًا لفحصه' : 'Enter a URL to inspect',
-      placeholder: 'https://example.com', value: urlInputValue,
-      onInput: (e) => { urlInputValue = e.target.value; urlAnalysis = analyzeUrlSafety(urlInputValue, lang); renderUrlResult(urlAnalysis); }
-    });
-    renderUrlResult(urlAnalysis);
-
-    return el(
-      'section',
-      { className: 'cyber-card lab-single-panel' },
-      el('div', { className: 'cyber-card__header' }, el('div', {}, el('h3', { className: 'ret-section-heading' }, isAr ? 'فاحص الروابط المشبوهة' : 'Suspicious URL Inspector'), el('p', { className: 'ret-note-text' }, isAr ? 'يحلل الرابط أثناء الكتابة لكشف النطاقات الفرعية المخادعة أو الروابط المنتحلة.' : 'Analyzes URLs as you type to expose subdomain tricks and spoofed brands.'))),
-      el('form', { className: 'ctf-flag-form', onSubmit: (e) => { e.preventDefault(); urlAnalysis = analyzeUrlSafety(urlInp.value, lang); renderUrlResult(urlAnalysis); } }, urlInp, el('button', { type: 'submit', className: 'cyber-btn cyber-btn--primary ret-btn' }, createIcon('search'), el('span', {}, isAr ? 'فحص' : 'Analyze'))),
-      el('div', { className: 'lab-presets-row' }, el('span', { className: 'ret-note-text' }, isAr ? 'أمثلة:' : 'Examples:'), el('div', { className: 'cluster' }, URL_PRESETS.map((preset) => el('button', { type: 'button', className: 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => { urlInputValue = preset.url; urlInp.value = preset.url; urlAnalysis = analyzeUrlSafety(preset.url, lang); renderUrlResult(urlAnalysis); } }, isAr ? preset.ar : preset.en)))),
-      resultSlot
-    );
-  };
-
+  // =========================================================================
+  // 4. Standalone Tool: Password Strength & SHA-256 (#/tools/password)
+  // =========================================================================
   const renderPasswordLab = () => {
     const resultSlot = el('div', { className: 'lab-pwd-results' });
     let activeHashToken = 0;
@@ -556,72 +733,76 @@ export function createToolsView({ lang = 'ar', initialTool = '', onNavigate } = 
     return el(
       'section',
       { className: 'cyber-card lab-single-panel' },
-      el('div', { className: 'cyber-card__header' }, el('div', {}, el('h3', { className: 'ret-section-heading' }, isAr ? 'فاحص كلمات المرور و ' : 'Password Strength & ', el('bdi', { dir: 'ltr', className: 'ret-mono' }, 'SHA-256')), el('p', { className: 'ret-note-text' }, isAr ? 'الفحص يتم داخل المتصفح محليًا ولا يُرسل لأي خادم.' : 'Runs 100% locally in your browser — nothing is sent over the network.'))),
       el('div', { className: 'ctf-flag-form' }, pwdInput, eyeBtn, el('button', { type: 'button', className: 'cyber-btn cyber-btn--secondary ret-btn', onClick: () => { pwdValue = generateStrongPassword(); pwdInput.value = pwdValue; pwdVisible = true; pwdInput.type = 'text'; updatePwdInPlace(); } }, createIcon('sparkles'), el('span', {}, isAr ? 'توليد كلمة قوية' : 'Generate Strong'))),
       resultSlot
     );
   };
 
-  const draw = () => {
-    clearElement(root);
-    const inspectedMails = getSessionScopedList('cyber_lab_phish').list.length;
-    const activeMeta = SECURITY_TOOLS_META.find((t) => t.id === activeTool) || SECURITY_TOOLS_META[0];
+  // =========================================================================
+  // 5. Focused Single-Tool Workspace (#/tools/<toolId>)
+  // =========================================================================
+  const renderStandaloneTool = (toolId) => {
+    const meta = SECURITY_TOOLS_META.find((t) => t.id === toolId) || SECURITY_TOOLS_META[0];
+    const theme = TOOL_THEME[meta.id] || { color: '#00f0ff', badgeAr: '', badgeEn: '' };
 
-    root.append(
+    const bodyNode =
+      meta.id === 'url'
+        ? renderUrlDetectorLab()
+        : meta.id === 'phishing'
+          ? renderPhishingLab()
+          : meta.id === 'password'
+            ? renderPasswordLab()
+            : meta.id === 'crypto'
+              ? createCyberChefMini({ lang })
+              : meta.id === 'headers'
+                ? createSecurityHeadersLab({ lang, onStateChange: () => draw() })
+                : createSecurityAuditLab({ lang, onStateChange: () => draw() });
+
+    return el(
+      'div',
+      { className: 'tool-standalone-wrap' },
       el(
         'header',
-        { className: 'cyber-card calm-top-bar' },
+        { className: 'cyber-card tool-solo-header', style: { '--tool-accent': theme.color } },
         el(
           'div',
-          { className: 'calm-top-bar__title' },
+          { className: 'tool-solo-header__top' },
+          el(
+            'button',
+            {
+              type: 'button',
+              className: 'cyber-btn cyber-btn--ghost cyber-btn--sm',
+              onClick: () => openTool('')
+            },
+            createIcon(backArrow),
+            el('span', {}, isAr ? 'كل الأدوات' : 'All Tools')
+          ),
           el(
             'div',
             { className: 'cluster' },
-            el('h2', { className: 'ret-page-title' }, isAr ? 'أدوات الفحص والأمان' : 'Security Tools'),
-            el('span', { className: 'cyber-badge cyber-badge--cyan' }, isAr ? `${SECURITY_TOOLS_META.length} أدوات تفاعلية` : `${SECURITY_TOOLS_META.length} Interactive Tools`),
-            el('span', { className: 'cyber-badge cyber-badge--success' }, isAr ? `فحص التصيد: ${inspectedMails}/${PHISHING_EMAILS.length}` : `Phishing Lab: ${inspectedMails}/${PHISHING_EMAILS.length}`)
-          ),
-          el('p', { className: 'ret-note-text' }, isAr ? activeMeta.descAr : activeMeta.descEn)
+            el('span', { className: 'tool-hub-card__badge text-mono' }, isAr ? theme.badgeAr : theme.badgeEn),
+            el('span', { className: 'cyber-badge cyber-badge--success' }, isAr ? '100% محلي وآمن' : '100% Local & Safe')
+          )
         ),
         el(
           'div',
-          { className: 'calm-seg-bar tools-seg-bar', role: 'tablist', 'aria-label': isAr ? 'أدوات الفحص' : 'Security tools' },
-          SECURITY_TOOLS_META.map((tool) =>
-            el(
-              'button',
-              {
-                type: 'button',
-                role: 'tab',
-                'aria-selected': activeTool === tool.id ? 'true' : 'false',
-                className: activeTool === tool.id ? 'calm-seg-btn calm-seg-btn--active' : 'calm-seg-btn',
-                onClick: () => {
-                  mobileNavOpen = false;
-                  if (onNavigate) {
-                    onNavigate('tools', tool.id);
-                  } else {
-                    activeTool = tool.id;
-                    draw();
-                  }
-                }
-              },
-              createIcon(tool.icon),
-              el('span', {}, isAr ? tool.ar : tool.en)
-            )
+          { className: 'tool-solo-header__main' },
+          el('div', { className: 'tool-solo-header__icon' }, createIcon(meta.icon)),
+          el(
+            'div',
+            { className: 'tool-solo-header__text' },
+            el('h2', { className: 'ret-page-title' }, isAr ? meta.ar : meta.en),
+            el('p', { className: 'ret-body-text' }, isAr ? meta.descAr : meta.descEn)
           )
         )
       ),
-      activeTool === 'url'
-        ? renderUrlDetectorLab()
-        : activeTool === 'phishing'
-          ? renderPhishingLab()
-          : activeTool === 'password'
-            ? renderPasswordLab()
-            : activeTool === 'crypto'
-              ? createCyberChefMini({ lang })
-              : activeTool === 'headers'
-                ? createSecurityHeadersLab({ lang, onStateChange: () => draw() })
-                : createSecurityAuditLab({ lang, onStateChange: () => draw() })
+      bodyNode
     );
+  };
+
+  const draw = () => {
+    clearElement(root);
+    root.append(activeTool ? renderStandaloneTool(activeTool) : renderToolsHub());
     refreshIcons();
   };
 
