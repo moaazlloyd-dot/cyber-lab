@@ -16,6 +16,7 @@ import { createStatusBadge } from '../components/StatusBadge.js';
 import { createInteractiveExploitLab } from '../components/InteractiveExploitLab.js';
 import { createSocIncidentLab } from '../components/SocIncidentLab.js';
 import { createRansomwareDrill } from '../components/RansomwareDrill.js';
+import { setPendingTerminalCmd } from './TerminalLabView.js';
 
 let pendingInitialTab = 'attacks';
 
@@ -222,31 +223,31 @@ const ATTACK_GUIDES = [
 
 const CHEAT_SHEETS = [
   {
-    id: 'linux', cat: 'linux', icon: 'terminal', accent: '#10e88a',
+    id: 'linux', cat: 'linux', icon: 'terminal', accent: '#10e88a', runnable: true,
     ar: { title: 'أوامر Linux الأساسية', sub: 'الملفات والصلاحيات والعمليات' },
     en: { title: 'Essential Linux Commands', sub: 'Files, permissions & running processes' },
     items: [
       { cmd: 'ls -la', ar: 'عرض كل الملفات مع الصلاحيات والمخفية', en: 'List all files including hidden dot-files & permissions', preview: 'drwxr-xr-x 2 student lab 4096 .\n-rw------- 1 student lab  128 .secret_flag' },
       { cmd: 'chmod 750 script.sh', ar: 'تعديل صلاحيات الملف (rwxr-x---)', en: 'Set file permissions (rwxr-x---)', preview: 'mode of "script.sh" changed to 0750 (rwxr-x---)' },
-      { cmd: 'grep -rn "ERROR" /var/log/', ar: 'البحث داخل ملفات السجلات', en: 'Recursively search inside log files', preview: '/var/log/auth.log:14: ERROR Failed password for root' },
+      { cmd: 'grep -rn "FAILED" /var/log/', ar: 'البحث داخل ملفات السجلات', en: 'Recursively search inside log files', preview: '/var/log/auth.log:1: 198.51.100.44 - FAILED LOGIN x12' },
       { cmd: 'ps aux | grep ssh', ar: 'عرض العمليات النشطة وتصفيتها', en: 'List active processes and filter output', preview: 'root   842  0.0  0.2  sshd: /usr/sbin/sshd -D' },
       { cmd: 'ss -tulnp', ar: 'كشف المنافذ المفتوحة والخدمات', en: 'Display listening sockets and open ports', preview: 'tcp  LISTEN 0 128 0.0.0.0:22   users:(("sshd",pid=842))\ntcp  LISTEN 0 511 0.0.0.0:443  users:(("nginx",pid=910))' }
     ]
   },
   {
-    id: 'network', cat: 'network', icon: 'network', accent: '#00f0ff',
+    id: 'network', cat: 'network', icon: 'network', accent: '#00f0ff', runnable: true,
     ar: { title: 'فحص الشبكات و Nmap', sub: 'التحقق من الاتصال والمنافذ' },
     en: { title: 'Networking & Nmap', sub: 'Connectivity tests & port discovery' },
     items: [
-      { cmd: 'ping -c 4 example.com', ar: 'اختبار الوصول وزمن الاستجابة', en: 'Test host reachability & round-trip latency', preview: '4 packets transmitted, 4 received, 0% packet loss (rtt avg=14.2 ms)' },
-      { cmd: 'nslookup example.com', ar: 'معرفة عنوان IP عبر DNS', en: 'Resolve domain IP address via DNS', preview: 'Name:    example.com\nAddress: 93.184.216.34' },
-      { cmd: 'curl -I https://example.com', ar: 'عرض ترويسات السيرفر', en: 'Inspect HTTP response headers', preview: 'HTTP/2 200\nstrict-transport-security: max-age=31536000' },
-      { cmd: 'nmap -sV 192.0.2.10', ar: 'فحص المنافذ المفتوحة والخدمات', en: 'Scan open ports and detect service versions', preview: '22/tcp   open  ssh    OpenSSH 8.9\n443/tcp  open  https  nginx 1.24' },
-      { cmd: 'traceroute example.com', ar: 'تتبع مسار الحزم عبر الشبكة', en: 'Trace packet hops along network path', preview: '1  192.168.1.1  1.1 ms\n2  10.20.0.1    8.4 ms' }
+      { cmd: 'ping -c 4 lab.internal', ar: 'اختبار الوصول وزمن الاستجابة', en: 'Test host reachability & round-trip latency', preview: '4 packets transmitted, 4 received, 0% packet loss (rtt avg=12.4 ms)' },
+      { cmd: 'nslookup lab.internal', ar: 'معرفة عنوان IP عبر DNS', en: 'Resolve domain IP address via DNS', preview: 'Name:    lab.internal\nAddress: 198.51.100.10' },
+      { cmd: 'curl -i http://lab.internal:8080', ar: 'عرض ترويسات السيرفر', en: 'Inspect HTTP response headers', preview: 'HTTP/1.1 200 OK\nServer: CyberProxy/1.4' },
+      { cmd: 'nmap -sV lab.internal', ar: 'فحص المنافذ المفتوحة والخدمات', en: 'Scan open ports and detect service versions', preview: '22/tcp   open  ssh    OpenSSH 8.9\n443/tcp  open  https  nginx 1.24' },
+      { cmd: 'traceroute lab.internal', ar: 'تتبع مسار الحزم عبر الشبكة', en: 'Trace packet hops along network path', preview: '1  192.0.2.1  1.12 ms\n2  198.51.100.10  8.44 ms' }
     ]
   },
   {
-    id: 'ports', cat: 'ports', icon: 'server', accent: '#ffb800',
+    id: 'ports', cat: 'ports', icon: 'server', accent: '#ffb800', runnable: false,
     ar: { title: 'أشهر المنافذ (Ports)', sub: 'مرجع سريع لرقم كل خدمة' },
     en: { title: 'Common Network Ports', sub: 'Quick port-to-service reference' },
     items: [
@@ -258,13 +259,13 @@ const CHEAT_SHEETS = [
     ]
   },
   {
-    id: 'crypto', cat: 'crypto', icon: 'lock', accent: '#a855f7',
+    id: 'crypto', cat: 'crypto', icon: 'lock', accent: '#a855f7', runnable: true,
     ar: { title: 'التشفير وفحص الملفات', sub: 'الترميز واستخراج البصمات' },
     en: { title: 'Crypto & File Inspection', sub: 'Encoding, hashes & binary checks' },
     items: [
       { cmd: 'echo "SGVsbG8=" | base64 -d', ar: 'فك ترميز نص Base64', en: 'Decode a Base64-encoded string', preview: 'Hello' },
-      { cmd: 'sha256sum evidence.bin', ar: 'حساب البصمة الرقمية SHA-256', en: 'Calculate SHA-256 integrity hash', preview: 'e3b0c44298fc1c149afbf4c8996fb924...  evidence.bin' },
-      { cmd: 'strings suspicious.bin | head', ar: 'استخراج النصوص من ملف ثنائي', en: 'Extract readable ASCII strings from a binary', preview: 'http://c2.example/beacon\n/tmp/.cache' },
+      { cmd: 'sha256sum suspicious.bin', ar: 'حساب البصمة الرقمية SHA-256', en: 'Calculate SHA-256 integrity hash', preview: 'sha256 digest of suspicious.bin' },
+      { cmd: 'strings suspicious.bin', ar: 'استخراج النصوص من ملف ثنائي', en: 'Extract readable ASCII strings from a binary', preview: 'C2_BEACON: http://c2.example/beacon\n/tmp/.cache' },
       { cmd: 'openssl s_client -connect host:443', ar: 'فحص شهادة التشفير TLS', en: 'Inspect TLS certificate and handshake', preview: 'Verify return code: 0 (ok) | TLSv1.3' }
     ]
   }
@@ -329,7 +330,7 @@ function saveSessionScopedItem(prefix, itemId) {
   return false;
 }
 
-export function createArsenalView({ lang = 'ar' } = {}) {
+export function createArsenalView({ lang = 'ar', onNavigate } = {}) {
   const isAr = lang === 'ar';
   const nextArrow = isAr ? 'arrow-left' : 'arrow-right';
 
@@ -479,7 +480,38 @@ export function createArsenalView({ lang = 'ar' } = {}) {
               el('div', { className: 'cheat-cmd-list' }, sheet.items.map((item) => {
                 const isCopied = copiedCmd === item.cmd;
                 const isPreviewing = previewCmd === item.cmd;
-                return el('div', { className: 'cheat-cmd-row' }, el('div', { className: 'cheat-cmd-row__top' }, el('code', { className: 'cheat-cmd-code text-mono', dir: 'ltr' }, item.cmd), el('div', { className: 'cluster' }, el('button', { type: 'button', className: isPreviewing ? 'cheat-copy-btn cheat-copy-btn--done' : 'cheat-copy-btn', onClick: () => { previewCmd = isPreviewing ? null : item.cmd; renderGrid(); } }, createIcon('play'), el('span', {}, isPreviewing ? (isAr ? 'إخفاء' : 'Hide') : (isAr ? 'معاينة' : 'Preview'))), el('button', { type: 'button', className: isCopied ? 'cheat-copy-btn cheat-copy-btn--done' : 'cheat-copy-btn', onClick: async () => { try { await navigator.clipboard?.writeText(item.cmd); } catch {} copiedCmd = item.cmd; renderGrid(); window.setTimeout(() => { if (copiedCmd === item.cmd) { copiedCmd = null; renderGrid(); } }, 1200); } }, createIcon(isCopied ? 'check' : 'copy'), el('span', {}, isCopied ? (isAr ? 'تم' : 'Copied') : (isAr ? 'نسخ' : 'Copy'))))), el('span', { className: 'ret-note-text' }, isAr ? item.ar : item.en), isPreviewing ? el('pre', { className: 'calm-cmd-preview text-mono', dir: 'ltr' }, item.preview) : null);
+                return el(
+                  'div',
+                  { className: 'cheat-cmd-row' },
+                  el(
+                    'div',
+                    { className: 'cheat-cmd-row__top' },
+                    el('code', { className: 'cheat-cmd-code text-mono', dir: 'ltr' }, item.cmd),
+                    el(
+                      'div',
+                      { className: 'cluster' },
+                      sheet.runnable && onNavigate
+                        ? el(
+                            'button',
+                            {
+                              type: 'button',
+                              className: 'cheat-copy-btn cheat-try-btn',
+                              onClick: () => {
+                                setPendingTerminalCmd(item.cmd);
+                                onNavigate('terminal');
+                              }
+                            },
+                            createIcon('terminal'),
+                            el('span', {}, isAr ? 'جرّب' : 'Run')
+                          )
+                        : null,
+                      el('button', { type: 'button', className: isPreviewing ? 'cheat-copy-btn cheat-copy-btn--done' : 'cheat-copy-btn', onClick: () => { previewCmd = isPreviewing ? null : item.cmd; renderGrid(); } }, createIcon('play'), el('span', {}, isPreviewing ? (isAr ? 'إخفاء' : 'Hide') : (isAr ? 'معاينة' : 'Preview'))),
+                      el('button', { type: 'button', className: isCopied ? 'cheat-copy-btn cheat-copy-btn--done' : 'cheat-copy-btn', onClick: async () => { try { await navigator.clipboard?.writeText(item.cmd); } catch {} copiedCmd = item.cmd; renderGrid(); window.setTimeout(() => { if (copiedCmd === item.cmd) { copiedCmd = null; renderGrid(); } }, 1200); } }, createIcon(isCopied ? 'check' : 'copy'), el('span', {}, isCopied ? (isAr ? 'تم' : 'Copied') : (isAr ? 'نسخ' : 'Copy')))
+                    )
+                  ),
+                  el('span', { className: 'ret-note-text' }, isAr ? item.ar : item.en),
+                  isPreviewing ? el('pre', { className: 'calm-cmd-preview text-mono', dir: 'ltr' }, item.preview) : null
+                );
               }))
             );
           }))

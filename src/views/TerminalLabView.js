@@ -2,6 +2,12 @@ import { el, svgEl, clearElement } from '../core/dom.js';
 import { createIcon, refreshIcons } from '../core/icons.js';
 import { getProgress, solveTerminalLab, syncSha256Hex } from '../core/dataStore.js';
 
+let pendingTerminalCmd = '';
+
+export function setPendingTerminalCmd(cmd) {
+  pendingTerminalCmd = String(cmd || '').trim();
+}
+
 const TERMINAL_TASKS = [
   {
     id: 'term-1',
@@ -93,8 +99,39 @@ const TERMINAL_TASKS = [
       },
       {
         cmd: null,
-        ar: 'أرسل علم AUDIT_TOKEN لإتمام مهام الطرفية',
-        en: 'Submit AUDIT_TOKEN flag to complete all terminal labs',
+        ar: 'أرسل علم AUDIT_TOKEN لإتمام المهمة',
+        en: 'Submit AUDIT_TOKEN flag to complete this mission',
+        check: ({ isSolved }) => isSolved
+      }
+    ]
+  },
+  {
+    id: 'term-4',
+    xp: 75,
+    titleAr: 'المهمة 4: فحص ملف مشبوه (Malware Triage)',
+    titleEn: 'Task 4: Static Malware Triage',
+    descAr: 'وصل ملف مجهول باسم suspicious.bin في مجلدك الرئيسي. استخرج النصوص المخفية داخله واحسب بصمته الرقمية بأمان دون تشغيله.',
+    descEn: 'An unknown file suspicious.bin appeared in your home folder. Extract readable strings and compute its SHA-256 hash without executing it.',
+    hintAr: 'نفّذ: strings suspicious.bin ثم نفّذ: sha256sum suspicious.bin',
+    hintEn: 'Run: strings suspicious.bin, then run: sha256sum suspicious.bin',
+    flag: 'CYBER{C2_STRINGS}',
+    steps: [
+      {
+        cmd: 'strings suspicious.bin',
+        ar: 'استخرج السلاسل النصية والعناوين من suspicious.bin',
+        en: 'Extract ASCII strings from suspicious.bin',
+        check: ({ ranCommands }) => ranCommands.some((c) => /\bstrings\b/.test(c) && c.includes('suspicious.bin'))
+      },
+      {
+        cmd: 'sha256sum suspicious.bin',
+        ar: 'احسب البصمة الرقمية SHA-256 لتوثيق الدليل',
+        en: 'Compute SHA-256 integrity digest of suspicious.bin',
+        check: ({ ranCommands }) => ranCommands.some((c) => /\bsha256sum\b/.test(c) && c.includes('suspicious.bin'))
+      },
+      {
+        cmd: null,
+        ar: 'أرسل العلم المكتشف داخل الملف الثنائي',
+        en: 'Submit the flag extracted from the binary',
         check: ({ isSolved }) => isSolved
       }
     ]
@@ -107,7 +144,7 @@ const BEGINNER_GUIDE_CARDS = [
   { cmd: 'cat notes.txt', ar: 'قراءة محتوى أي ملف نصي', en: 'Read text file content' },
   { cmd: 'grep "FAILED" /var/log/auth.log', ar: 'البحث عن كلمة داخل سجل', en: 'Search keyword inside logs' },
   { cmd: 'nmap -sV lab.internal', ar: 'فحص المنافذ والخدمات المفتوحة', en: 'Scan open ports & services' },
-  { cmd: 'curl -i http://lab.internal:8080', ar: 'فحص ترويسات ورد خادم الويب', en: 'Inspect HTTP server headers' }
+  { cmd: 'strings suspicious.bin', ar: 'استخراج النصوص من ملف مشبوه', en: 'Inspect strings inside binary' }
 ];
 
 const VIRTUAL_FS = {
@@ -127,7 +164,7 @@ const VIRTUAL_FILES = {
   '/home/student/notes.txt': 'Welcome to CYBER LAB Sandbox.\nTry: ls -la, grep "FAILED" /var/log/auth.log, nmap -sV lab.internal, or strings suspicious.bin',
   '/home/student/.secret_flag': 'Flag 1 found! Submit: CYBER{HIDDEN_FILE}',
   '/home/student/script.sh': '#!/bin/bash\necho "CYBER LAB audit script ready"',
-  '/home/student/suspicious.bin': 'ELF_BINARY_MOCK\nhttp://c2.example/beacon\n/tmp/.cache\nUser-Agent: Dropper/1.0\nEOF',
+  '/home/student/suspicious.bin': 'ELF_BINARY_MOCK\nC2_BEACON: http://c2.example/beacon\nDROP_PATH: /tmp/.cache\nUser-Agent: Dropper/1.0\nFLAG: CYBER{C2_STRINGS}\nEOF',
   '/home/student/tools/readme.txt': 'Approved lab target: lab.internal (198.51.100.10)',
   '/var/log/auth.log':
     '198.51.100.44 - FAILED LOGIN x12 (BRUTE_FORCE)\n203.0.113.5   - OK user=sara\nAUDIT_TOKEN: CYBER{AUTH_LOG_OK}',
@@ -177,15 +214,22 @@ export function createTerminalLabView({ lang = 'ar', onNavigate }) {
   const nextArrow = isAr ? 'arrow-left' : 'arrow-right';
   const root = el('div', { className: 'app-workspace p2-workspace term-pro-workspace portal-enter-view', dir: isAr ? 'rtl' : 'ltr' });
 
+  const initialPrefill = pendingTerminalCmd;
+  pendingTerminalCmd = '';
+
   let cwd = '/home/student';
   const revealedHiddenDirs = new Set();
   const ranCommands = [];
   let history = [
     {
       type: 'sys',
-      text: isAr
-        ? 'مرحبًا بك في بيئة CYBER LAB الآمنة — نفّذ خطوات المهمة على اليمين أو اضغط على أي ملف بالأعلى.'
-        : 'Welcome to CYBER LAB Safe Shell — follow the guided steps on the side or click items in the explorer bar above.'
+      text: initialPrefill
+        ? (isAr
+            ? `تم تجهيز الأمر "${initialPrefill}" من ملخصات الأوامر — اضغط Enter أو زر "تنفيذ" لتشغيله.`
+            : `Loaded command "${initialPrefill}" from Cheat Sheets — press Enter or click Run.`)
+        : (isAr
+            ? 'مرحبًا بك في بيئة CYBER LAB الآمنة — نفّذ خطوات المهمة على اليمين أو اضغط على أي ملف بالأعلى.'
+            : 'Welcome to CYBER LAB Safe Shell — follow the guided steps on the side or click items in the explorer bar above.')
     }
   ];
   const cmdHistory = [];
@@ -213,6 +257,7 @@ export function createTerminalLabView({ lang = 'ar', onNavigate }) {
     type: 'text',
     className: 'p2-term-input term-pro-input',
     dir: 'ltr',
+    value: initialPrefill,
     'aria-label': isAr ? 'إدخال أمر الطرفية الوهمية' : 'Virtual terminal command input',
     placeholder: isAr ? 'اكتب أمرًا هنا (مثل ls -la) ثم اضغط Enter...' : 'Type a command (e.g., ls -la) and press Enter...',
     onKeydown: (e) => {
@@ -258,6 +303,10 @@ export function createTerminalLabView({ lang = 'ar', onNavigate }) {
       }
     }
   });
+
+  if (initialPrefill) {
+    window.requestAnimationFrame(() => cmdInput.focus());
+  }
 
   const prefillCommand = (cmdStr) => {
     cmdInput.value = cmdStr;
@@ -535,7 +584,6 @@ export function createTerminalLabView({ lang = 'ar', onNavigate }) {
       ),
       el('div', { className: 'layer-progress-bar' }, el('div', { className: 'layer-progress-bar__fill', style: { width: `${tasksPct}%`, background: 'var(--color-purple-400)' } })),
 
-      // Task Switcher Pills
       el(
         'div',
         { className: 'term-pro-task-pills', role: 'tablist' },
@@ -567,7 +615,6 @@ export function createTerminalLabView({ lang = 'ar', onNavigate }) {
         })
       ),
 
-      // Active Task Description
       el(
         'div',
         { className: 'term-pro-mission-brief' },
@@ -580,7 +627,6 @@ export function createTerminalLabView({ lang = 'ar', onNavigate }) {
         el('p', { className: 'ret-note-text' }, isAr ? task.descAr : task.descEn)
       ),
 
-      // Live Auto-Tracked Steps Checklist
       el(
         'div',
         { className: 'term-pro-steps-list' },
@@ -609,7 +655,6 @@ export function createTerminalLabView({ lang = 'ar', onNavigate }) {
         })
       ),
 
-      // Flag Submission Form
       el(
         'form',
         {
