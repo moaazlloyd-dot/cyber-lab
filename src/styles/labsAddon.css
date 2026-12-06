@@ -820,3 +820,35 @@
     width: 100%;
   }
 }
+
+/* Certificate QR Code Box */
+.ret-cert-qr-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.ret-cert-qr-svg {
+  width: 88px;
+  height: 88px;
+  border-radius: 8px;
+  border: 2px solid rgba(0, 240, 255, 0.45);
+  box-shadow: 0 6px 18px rgba(2, 6, 18, 0.45);
+}
+
+.ret-cert-qr-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+@media print {
+  .ret-cert-qr-svg {
+    border-color: #0f172a !important;
+    box-shadow: none !important;
+  }
+  .ret-cert-qr-label {
+    color: #0f172a !important;
+  }
+}

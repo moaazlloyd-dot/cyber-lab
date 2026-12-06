@@ -2,6 +2,7 @@ import { el, svgEl, clearElement } from '../core/dom.js';
 import { RETENTION_COPY } from '../core/retentionConfig.js';
 import { getUserCertificates, issueCertificate, getProgress, getSession } from '../core/dataStore.js';
 import { createBrandLogoSvg } from '../components/BrandLogo.js';
+import { createQrCodeSvg } from '../core/qrSvg.js';
 
 function createSealSvg() {
   return svgEl(
@@ -81,10 +82,16 @@ export function createCertificateView({ lang = 'ar', onNavigate }) {
           'div',
           { className: 'ret-cert-footer' },
           el('div', { className: 'ret-cert-meta' }, el('span', { className: 'ret-note-text' }, copy.dateLabel), el('bdi', { dir: 'ltr', className: 'ret-mono' }, cert.issuedDate)),
-          el('div', { className: 'ret-cert-seal' }, createSealSvg()),
+          el(
+            'div',
+            { className: 'ret-cert-qr-wrap' },
+            createQrCodeSvg(`${window.location.origin}/#/verify/${cert.code}`),
+            el('span', { className: 'ret-cert-qr-label' }, isAr ? 'امسح للتحقق' : 'Scan to Verify')
+          ),
           el(
             'div',
             { className: 'ret-cert-meta' },
+            el('div', { className: 'ret-cert-seal' }, createSealSvg()),
             el('span', { className: 'ret-note-text' }, copy.codeLabel),
             el(
               'a',

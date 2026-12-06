@@ -2124,6 +2124,123 @@ function renderAchievementsPage(lang, onNavigate) {
   );
 }
 
+function downloadOperativeCardPng({ isRtl, displayName, rankTitle, level, xp, streakDays, doneUnits, topSkill }) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1000;
+  canvas.height = 520;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  const bg = ctx.createLinearGradient(0, 0, 1000, 520);
+  bg.addColorStop(0, '#040814');
+  bg.addColorStop(0.55, '#0a1630');
+  bg.addColorStop(1, '#050b18');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, 1000, 520);
+
+  // Subtle Grid Dots
+  ctx.fillStyle = 'rgba(0, 240, 255, 0.1)';
+  for (let x = 28; x < 980; x += 28) {
+    for (let y = 28; y < 500; y += 28) {
+      ctx.fillRect(x, y, 1.5, 1.5);
+    }
+  }
+
+  // Border Glow
+  const borderGrad = ctx.createLinearGradient(0, 0, 1000, 0);
+  borderGrad.addColorStop(0, '#10e88a');
+  borderGrad.addColorStop(0.5, '#00f0ff');
+  borderGrad.addColorStop(1, '#a855f7');
+  ctx.strokeStyle = borderGrad;
+  ctx.lineWidth = 4;
+  ctx.strokeRect(18, 18, 964, 484);
+
+  // Brand Header
+  ctx.direction = 'ltr';
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#00f0ff';
+  ctx.font = 'bold 20px monospace';
+  ctx.fillText('CYBER LAB // OPERATIVE DOSSIER', 54, 68);
+
+  ctx.fillStyle = '#10e88a';
+  ctx.textAlign = 'right';
+  ctx.fillText(`LEVEL ${level}/8`, 946, 68);
+
+  // Divider
+  ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(54, 92);
+  ctx.lineTo(946, 92);
+  ctx.stroke();
+
+  // Name & Rank
+  ctx.direction = isRtl ? 'rtl' : 'ltr';
+  ctx.textAlign = isRtl ? 'right' : 'left';
+  const textX = isRtl ? 946 : 54;
+  ctx.fillStyle = '#f1f5f9';
+  ctx.font = 'bold 46px Cairo, sans-serif';
+  ctx.fillText(displayName, textX, 164);
+
+  ctx.fillStyle = '#ffb800';
+  ctx.font = 'bold 24px Cairo, sans-serif';
+  ctx.fillText(rankTitle, textX, 208);
+
+  // 4 Stat Boxes
+  const stats = [
+    { label: isRtl ? 'إجمالي النقاط' : 'TOTAL XP', val: `${xp.toLocaleString()} XP`, color: '#a855f7' },
+    { label: isRtl ? 'الوحدات' : 'UNITS DONE', val: `${doneUnits} / 15`, color: '#10e88a' },
+    { label: isRtl ? 'السلسلة' : 'STREAK', val: `${streakDays}d`, color: '#ffb800' },
+    { label: isRtl ? 'أقوى مهارة' : 'TOP SKILL', val: `${topSkill.pct}%`, color: '#00f0ff' }
+  ];
+
+  stats.forEach((st, idx) => {
+    const bx = 54 + idx * 228;
+    const by = 258;
+    ctx.fillStyle = 'rgba(3, 7, 18, 0.88)';
+    ctx.fillRect(bx, by, 208, 128);
+    ctx.strokeStyle = st.color;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(bx, by, 208, 128);
+
+    ctx.direction = isRtl ? 'rtl' : 'ltr';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = 'bold 17px Cairo, sans-serif';
+    ctx.fillText(st.label, bx + 104, by + 42);
+
+    ctx.direction = 'ltr';
+    ctx.fillStyle = st.color;
+    ctx.font = 'bold 30px monospace';
+    ctx.fillText(st.val, bx + 104, by + 92);
+  });
+
+  // Footer
+  ctx.direction = isRtl ? 'rtl' : 'ltr';
+  ctx.textAlign = isRtl ? 'right' : 'left';
+  ctx.fillStyle = '#94a3b8';
+  ctx.font = '600 18px Cairo, sans-serif';
+  ctx.fillText(`${isRtl ? 'المهارة الأعلى:' : 'Strongest Track:'} ${topSkill.label}`, textX, 444);
+
+  ctx.direction = 'ltr';
+  ctx.textAlign = isRtl ? 'left' : 'right';
+  ctx.fillStyle = '#64748b';
+  ctx.font = 'bold 16px monospace';
+  ctx.fillText(window.location.host || 'cyber-lab', isRtl ? 54 : 946, 444);
+
+  canvas.toBlob((blob) => {
+    if (!blob) return;
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `cyber-lab-card-${new Date().toISOString().slice(0, 10)}.png`;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }, 'image/png');
+}
+
 function renderProfilePage(lang, onNavigate) {
   const isRtl = lang === 'ar';
   const root = el('div', { className: 'app-workspace prof-workspace portal-enter-view', dir: isRtl ? 'rtl' : 'ltr' });
@@ -2212,6 +2329,28 @@ function renderProfilePage(lang, onNavigate) {
             session.isGuest
               ? el('button', { type: 'button', className: 'cyber-btn cyber-btn--primary cyber-btn--sm', onClick: openAuth }, createIcon('log-in'), el('span', {}, isRtl ? 'حفظ الحساب باسمي' : 'Save Account'))
               : el('button', { type: 'button', className: 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => { logOut(); drawProfile(); } }, createIcon('log-in'), el('span', {}, isRtl ? 'تسجيل الخروج' : 'Sign Out')),
+            el(
+              'button',
+              {
+                type: 'button',
+                className: 'cyber-btn cyber-btn--ghost cyber-btn--sm',
+                onClick: () => {
+                  const topSkill = [...skills].sort((a, b) => b.pct - a.pct)[0] || skills[0];
+                  downloadOperativeCardPng({
+                    isRtl,
+                    displayName,
+                    rankTitle: isRtl ? lvl.titleAr : lvl.titleEn,
+                    level: lvl.level,
+                    xp: jState.xp,
+                    streakDays: streak.current,
+                    doneUnits: doneUnitsCount,
+                    topSkill
+                  });
+                }
+              },
+              createIcon('sparkles'),
+              el('span', {}, isRtl ? 'تحميل كارت الهوية (PNG)' : 'Download Card (PNG)')
+            ),
             el('button', { type: 'button', className: 'cyber-btn cyber-btn--secondary cyber-btn--sm', onClick: () => onNavigate('certificate') }, createIcon('award'), el('span', {}, isRtl ? 'الشهادة' : 'Certificate'))
           )
         ),
