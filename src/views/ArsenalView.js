@@ -17,7 +17,8 @@ import { createInteractiveExploitLab } from '../components/InteractiveExploitLab
 import { createSocIncidentLab } from '../components/SocIncidentLab.js';
 import { createCyberChefMini } from '../components/CyberChefMini.js';
 import { createSecurityAuditLab } from '../components/SecurityAuditLab.js';
-
+import { createSecurityHeadersLab } from '../components/SecurityHeadersLab.js';
+import { createRansomwareDrill } from '../components/RansomwareDrill.js';
 let pendingInitialTab = 'attacks';
 
 export function setArsenalInitialTab(tabId) {
@@ -733,6 +734,7 @@ export function createArsenalView({ lang = 'ar' } = {}) {
   const attackSimState = new Map();
   let activeCtfId = MINI_CTFS[0].id;
   let inspectorTool = 'phishing';
+  let socSubMode = 'cases';
   let activeEmailId = PHISHING_EMAILS[0].id;
   let activeClueKey = null;
   const emailVerdictMap = new Map();
@@ -991,6 +993,7 @@ export function createArsenalView({ lang = 'ar' } = {}) {
       { id: 'url', icon: 'globe', label: isAr ? 'فاحص الروابط' : 'URL Scanner' },
       { id: 'password', icon: 'key-round', label: isAr ? 'كلمات المرور' : 'Password & Hash' },
       { id: 'crypto', icon: 'lock', label: isAr ? 'التشفير و JWT' : 'Crypto & JWT' },
+      { id: 'headers', icon: 'server', label: isAr ? 'ترويسات HTTP' : 'HTTP Headers' },
       { id: 'audit', icon: 'shield-check', label: isAr ? 'أمانك الشخصي' : 'Security Score' }
     ];
     return el(
@@ -1005,9 +1008,26 @@ export function createArsenalView({ lang = 'ar' } = {}) {
             ? renderPasswordLab()
             : inspectorTool === 'crypto'
               ? createCyberChefMini({ lang })
-              : createSecurityAuditLab({ lang, onStateChange: () => draw() })
+              : inspectorTool === 'headers'
+                ? createSecurityHeadersLab({ lang, onStateChange: () => draw() })
+                : createSecurityAuditLab({ lang, onStateChange: () => draw() })
     );
   };
+
+  const renderSocTab = () =>
+    el(
+      'section',
+      { className: 'lab-inspector-wrap' },
+      el(
+        'div',
+        { className: 'calm-seg-bar', role: 'tablist' },
+        el('button', { type: 'button', role: 'tab', 'aria-selected': socSubMode === 'cases' ? 'true' : 'false', className: socSubMode === 'cases' ? 'calm-seg-btn calm-seg-btn--active' : 'calm-seg-btn', onClick: () => { socSubMode = 'cases'; draw(); } }, createIcon('activity'), el('span', {}, isAr ? 'قضايا التحقيق (SIEM & Wireshark)' : 'SOC Incident Cases')),
+        el('button', { type: 'button', role: 'tab', 'aria-selected': socSubMode === 'ransomware' ? 'true' : 'false', className: socSubMode === 'ransomware' ? 'calm-seg-btn calm-seg-btn--active' : 'calm-seg-btn', onClick: () => { socSubMode = 'ransomware'; draw(); } }, createIcon('shield-alert'), el('span', {}, isAr ? 'تدريب الفدية الحي (60s)' : 'Ransomware 60s Drill'))
+      ),
+      socSubMode === 'cases'
+        ? createSocIncidentLab({ lang, onStateChange: () => draw() })
+        : createRansomwareDrill({ lang, onStateChange: () => draw() })
+    );
 
   const renderCheatSheetsTab = () => {
     const categories = [
@@ -1169,7 +1189,7 @@ export function createArsenalView({ lang = 'ar' } = {}) {
         : activeTab === 'sandbox'
           ? createInteractiveExploitLab({ lang, onStateChange: () => draw() })
           : activeTab === 'soc'
-            ? createSocIncidentLab({ lang, onStateChange: () => draw() })
+          ? renderSocTab()
             : activeTab === 'inspector'
               ? renderInspectorTab()
               : activeTab === 'cheatsheets'

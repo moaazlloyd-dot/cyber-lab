@@ -852,3 +852,189 @@
     color: #0f172a !important;
   }
 }
+
+/* ==========================================================================
+   Phase 2: HTTP Security Headers Grader & Ransomware 60s Drill
+   ========================================================================== */
+.hdr-root,
+.rnw-root {
+  display: flex;
+  flex-direction: column;
+  gap: 0.95rem;
+}
+
+.hdr-split {
+  display: grid;
+  grid-template-columns: 1.35fr 0.65fr;
+  gap: 0.9rem;
+  align-items: stretch;
+}
+
+.hdr-grade-card {
+  padding: 1rem;
+  border-radius: var(--radius-md);
+  background: rgba(3, 7, 18, 0.9);
+  border: 1.5px solid color-mix(in srgb, var(--hdr-c, #ff4d6d) 48%, transparent);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 0.45rem;
+}
+
+.hdr-grade-letter {
+  font-size: 3rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--hdr-c, #ff4d6d);
+  text-shadow: 0 0 24px color-mix(in srgb, var(--hdr-c, #ff4d6d) 38%, transparent);
+}
+
+.hdr-leak-banner {
+  padding: 0.72rem 0.95rem;
+  border-radius: var(--radius-sm);
+  background: rgba(255, 77, 109, 0.1);
+  border: 1px solid rgba(255, 77, 109, 0.42);
+  color: #fda4af;
+  font-size: 0.86rem;
+  font-weight: 700;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.hdr-findings-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+.hdr-find-card {
+  padding: 0.82rem 0.92rem;
+  border-radius: var(--radius-sm);
+  background: rgba(3, 7, 18, 0.8);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.hdr-find-card--ok {
+  border-inline-start: 3px solid var(--color-green-500);
+}
+
+.hdr-find-card--miss {
+  border-inline-start: 3px solid var(--color-amber-400);
+}
+
+.hdr-find-name {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.hdr-find-val {
+  font-size: 0.72rem;
+  color: var(--color-cyan-400);
+  word-break: break-all;
+}
+
+.rnw-banner-card {
+  border-top: 2.5px solid var(--color-danger-400) !important;
+}
+
+.rnw-grid {
+  display: grid;
+  grid-template-columns: 0.92fr 1.08fr;
+  align-items: start;
+  gap: 1rem;
+}
+
+.rnw-files-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.52rem;
+}
+
+.rnw-file-tile {
+  padding: 0.58rem 0.72rem;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+  min-width: 0;
+}
+
+.rnw-file-tile .cyber-icon {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.rnw-file-tile span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rnw-file-tile--locked {
+  background: rgba(255, 77, 109, 0.12);
+  border: 1px solid rgba(255, 77, 109, 0.48);
+  color: #fda4af;
+}
+
+.rnw-file-tile--safe {
+  background: rgba(16, 232, 138, 0.1);
+  border: 1px solid rgba(16, 232, 138, 0.36);
+  color: #6ee7b7;
+}
+
+.rnw-status-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.rnw-action-box {
+  padding: 0.78rem 0.92rem;
+  border-radius: var(--radius-sm);
+  background: rgba(3, 7, 18, 0.8);
+  border: 1px solid rgba(56, 189, 248, 0.2);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.48rem;
+}
+
+.rnw-proc-wrap {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.45rem;
+}
+
+.rnw-ransom-note {
+  border: 2px solid rgba(255, 77, 109, 0.6) !important;
+  background: rgba(255, 77, 109, 0.08) !important;
+}
+
+@media (max-width: 960px) {
+  .hdr-split,
+  .hdr-findings-grid,
+  .rnw-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .rnw-files-grid {
+    grid-template-columns: 1fr;
+  }
+}
