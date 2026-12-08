@@ -206,8 +206,12 @@ function renderApp() {
       });
     } else if (appState.currentRoute === 'terminal') {
       cachedView = createTerminalLabView({ lang, onNavigate: handleNavigate });
-    } else if (appState.currentRoute === 'glossary') {
-      cachedView = createGlossaryView({ lang, onNavigate: handleNavigate });
+   } else if (appState.currentRoute === 'glossary') {
+      cachedView = createGlossaryView({
+        lang,
+        initialTermId: appState.routeParam,
+        onNavigate: handleNavigate
+      });
     } else if (appState.currentRoute === 'careers') {
       cachedView = createCareersView({ lang, onNavigate: handleNavigate });
     } else if (appState.currentRoute === 'quiz') {

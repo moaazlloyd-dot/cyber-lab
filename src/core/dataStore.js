@@ -457,6 +457,12 @@ export function migrateGuestProgressToAccount() {
     mergedLessons[uNum] = Array.from(new Set([...existing, ...(Array.isArray(arr) ? arr : [])]));
   }
 
+  const realHolder = session.displayName || 'متدرّب CYBER LAB';
+  const updatedGuestCerts = (guest.certificates || []).map((c) => ({
+    ...c,
+    holderName: c.holderName === 'متدرّب CYBER LAB' ? realHolder : c.holderName
+  }));
+
   const merged = normalizeProgress({
     ...user,
     xp: user.xp + guest.xp,
@@ -477,7 +483,7 @@ export function migrateGuestProgressToAccount() {
       lastActiveDate: user.streak.lastActiveDate || guest.streak.lastActiveDate
     },
     recentActivity: [...guest.recentActivity, ...user.recentActivity].slice(0, 12),
-    certificates: [...user.certificates, ...guest.certificates]
+    certificates: [...user.certificates, ...updatedGuestCerts]
   });
 
   saveProgress(merged);
@@ -715,19 +721,41 @@ export function getUserCertificates() {
 export function issueCertificate({ isPreview = false } = {}) {
   const session = getSession();
   const progress = getProgress();
+  const holderName = session.isGuest ? 'متدرّب CYBER LAB' : session.displayName || 'متدرّب CYBER LAB';
+  const doneCount = progress.completedUnits.filter((n) => n >= 1).length;
   const existing = (progress.certificates || []).find((c) => c.isPreview === isPreview);
+
   if (existing) {
+    let changed = false;
+    if (existing.holderName !== holderName && (!session.isGuest || existing.holderName === 'متدرّب CYBER LAB')) {
+      existing.holderName = holderName;
+      changed = true;
+    }
+    if ((existing.completedUnitsCount || 0) < doneCount) {
+      existing.completedUnitsCount = doneCount;
+      changed = true;
+    }
+    if (changed) {
+      saveProgress(progress);
+      const registry = readJson(CERTIFICATES_KEY, []);
+      const regHit = registry.find((c) => c.code === existing.code);
+      if (regHit) {
+        regHit.holderName = existing.holderName;
+        regHit.completedUnitsCount = existing.completedUnitsCount;
+        writeJson(CERTIFICATES_KEY, registry);
+      }
+    }
     return existing;
   }
 
   const cert = {
     code: generateVerificationCode(),
-    holderName: session.isGuest ? 'متدرّب CYBER LAB' : session.displayName || 'متدرّب CYBER LAB',
+    holderName,
     trackAr: 'مسار أساسيات والدفاع السيبراني (15 وحدة)',
     trackEn: 'Cybersecurity Fundamentals & Defense Track (15 Units)',
     issuedDate: getTodayKey(),
     isPreview,
-    completedUnitsCount: progress.completedUnits.filter((n) => n >= 1).length
+    completedUnitsCount: doneCount
   };
 
   progress.certificates.unshift(cert);
@@ -770,7 +798,7 @@ export function enableReviewerDemoMode() {
   }
   p.completedBosses = ['boss-1', 'boss-2', 'boss-3'];
   p.solvedCtfs = ['ctf-1', 'ctf-2', 'ctf-3', 'ctf-4', 'ctf-5'];
-  p.terminalLabsSolved = ['term-1', 'term-2', 'term-3'];
+  p.terminalLabsSolved = ['term-1', 'term-2', 'term-3', 'term-4'];
   p.xp = Math.max(p.xp, 2450);
   p.weeklyXp = Math.max(p.weeklyXp, 620);
   p.streak = {

@@ -6,6 +6,7 @@ import { createIcon, refreshIcons } from '../core/icons.js';
 import { getSession } from '../core/dataStore.js';
 import { createCyberHexCore } from '../components/CyberHexCore.js';
 import { createIntroStoryOverlay, hasSeenIntroStory } from '../components/IntroStoryOverlay.js';
+import { createBrandLogoSvg } from '../components/BrandLogo.js';
 
 const HERO_COUNTERS = {
   ar: [
@@ -82,9 +83,14 @@ const WORKFLOW_STEPS = {
 const CONSOLE_PREVIEWS = {
   ar: [
     {
-      id: 'terminal', tab: 'الطرفية', accent: '#00f0ff', badge: 'SANDBOX SHELL · LIVE',
+      id: 'terminal', tab: 'الطرفية', accent: '#00f0ff', badge: 'SANDBOX SHELL · 4 MISSIONS',
       code: `$ nmap -sV lab.internal\nPORT     STATE  SERVICE\n22/tcp   open   ssh OpenSSH 8.9\n443/tcp  open   https TLS 1.3\n8080/tcp open   http-proxy -> CYBER{PORT_8080}`,
-      note: 'تدرّب على أوامر Linux وNmap في بيئة معزولة 100%.'
+      note: 'تدرّب على أوامر Linux وNmap وفحص الملفات في بيئة معزولة 100%.'
+    },
+    {
+      id: 'tools', tab: 'الأدوات', accent: '#10e88a', badge: '6 TOOLS · 100% CLIENT-SIDE',
+      code: `$ url-scan https://paypa1-secure.example/auth\n[RISK 90/100] Spoofed PayPal + Subdomain Trick\n[READY] Password SHA-256 · JWT · HTTP Headers · Audit`,
+      note: '6 أدوات فحص مستقلة تعمل داخل متصفحك فورًا دون تشتيت.'
     },
     {
       id: 'glossary', tab: 'القاموس', accent: '#a855f7', badge: 'BILINGUAL · 16 TERMS',
@@ -92,31 +98,31 @@ const CONSOLE_PREVIEWS = {
       note: 'ترجمة وشرح عملي لأهم المصطلحات الإنجليزية وسط الدروس.'
     },
     {
-      id: 'careers', tab: 'المسارات', accent: '#10e88a', badge: 'CAREER · SOC ANALYST',
+      id: 'careers', tab: 'المسارات', accent: '#3b82f6', badge: 'CAREER · SOC ANALYST',
       code: `ROLE: SOC Analyst (محلل عمليات الأمن)\nSKILLS: SIEM Triage • Ports • Forensics\nUNITS: [01] -> [02] -> [03] -> [09] -> [12]`,
       note: 'اربط ما تتعلمه بالمسار الوظيفي المناسب في سوق العمل.'
     },
- {
-      id: 'verify', tab: 'الشهادة', accent: '#ffb800', badge: 'CERT VERIFY · LOCAL',
+    {
+      id: 'verify', tab: 'الشهادة', accent: '#ffb800', badge: 'CERT VERIFY · PNG & PDF',
       code: `HOLDER: متدرّب CYBER LAB\nTRACK:  15-Unit Defense Track\nCODE:   CL-2026-CYBR-9041 [VERIFIED]`,
-      note: 'شهادة قابلة للطباعة مع رمز تحقق مخصص عند إنهاء المسار.'
+      note: 'شهادة قابلة للتحميل كصورة PNG أو الطباعة مع رمز تحقق وQR.'
     },
     {
       id: 'quiz', tab: 'الأسئلة', accent: '#ffb800', badge: 'PREP BANK · SECURITY+',
       code: `Q: ما أفضل دفاع ضد هجمات Brute Force؟\n[A] إلغاء HTTPS   [B] Rate Limit + MFA ✓\nEXPLAIN: تقييد المحاولات يوقف التخمين الآلي.`,
       note: 'اختبر جاهزيتك بمفاهيم Security+ مع شرح فوري لكل إجابة.'
-    },
-    {
-      id: 'leaderboard', tab: 'المتصدرون', accent: '#3b82f6', badge: 'TOP DEFENDERS · LIVE',
-      code: `#1 سارة محمود  · 1,840 XP · 11d 🔥\n#2 عمر يوسف   · 1,290 XP ·  7d 🔥\n#3 نور الدين  ·   840 XP ·  5d 🔥`,
-      note: 'حافظ على سلسلتك اليومية وتقدّم في لوحة المتصدرين.'
     }
   ],
   en: [
     {
-      id: 'terminal', tab: 'Terminal', accent: '#00f0ff', badge: 'SANDBOX SHELL · LIVE',
+      id: 'terminal', tab: 'Terminal', accent: '#00f0ff', badge: 'SANDBOX SHELL · 4 MISSIONS',
       code: `$ nmap -sV lab.internal\nPORT     STATE  SERVICE\n22/tcp   open   ssh OpenSSH 8.9\n443/tcp  open   https TLS 1.3\n8080/tcp open   http-proxy -> CYBER{PORT_8080}`,
-      note: 'Practice Linux & Nmap commands in a 100% isolated browser shell.'
+      note: 'Practice Linux, Nmap, and binary triage in a 100% isolated shell.'
+    },
+    {
+      id: 'tools', tab: 'Tools', accent: '#10e88a', badge: '6 TOOLS · 100% CLIENT-SIDE',
+      code: `$ url-scan https://paypa1-secure.example/auth\n[RISK 90/100] Spoofed PayPal + Subdomain Trick\n[READY] Password SHA-256 · JWT · HTTP Headers · Audit`,
+      note: '6 standalone security tools running locally in your browser.'
     },
     {
       id: 'glossary', tab: 'Glossary', accent: '#a855f7', badge: 'BILINGUAL · 16 TERMS',
@@ -124,14 +130,19 @@ const CONSOLE_PREVIEWS = {
       note: 'Bilingual cyber terms explained cleanly as you study.'
     },
     {
-      id: 'careers', tab: 'Careers', accent: '#10e88a', badge: 'CAREER · SOC ANALYST',
+      id: 'careers', tab: 'Careers', accent: '#3b82f6', badge: 'CAREER · SOC ANALYST',
       code: `ROLE: SOC Analyst\nSKILLS: SIEM Triage • Ports • Forensics\nUNITS: [01] -> [02] -> [03] -> [09] -> [12]`,
       note: 'Map your completed units directly to real cybersecurity roles.'
     },
     {
-      id: 'verify', tab: 'Certificate', accent: '#ffb800', badge: 'CERT VERIFY · LOCAL',
+      id: 'verify', tab: 'Certificate', accent: '#ffb800', badge: 'CERT VERIFY · PNG & PDF',
       code: `HOLDER: CYBER LAB Trainee\nTRACK:  15-Unit Defense Track\nCODE:   CL-2026-CYBR-9041 [VERIFIED]`,
-      note: 'Printable completion certificate with verification code.'
+      note: 'Downloadable PNG or printable certificate with QR verification.'
+    },
+    {
+      id: 'quiz', tab: 'Prep Bank', accent: '#ffb800', badge: 'PREP BANK · SECURITY+',
+      code: `Q: Best defense against Brute Force login attacks?\n[A] Disable HTTPS   [B] Rate Limit + MFA ✓\nEXPLAIN: Rate limiting throttles automated guessing.`,
+      note: 'Practice Security+ style questions with instant explanations.'
     }
   ]
 };
@@ -142,12 +153,12 @@ const LANDING_ECOSYSTEM = {
     title: 'بيئة تدريب متكاملة داخل متصفحك',
     sub: 'اضغط على أي بطاقة بالأسفل لمعاينة مخرجات الأداة على الكونسول، وعند الجاهزية اضغط "ابدأ التدريب الآن".',
     items: [
-      { previewIdx: 0, icon: 'terminal', color: '#00f0ff', count: 3, countSuffix: ' مهام', title: 'محاكي الطرفية الآمن', desc: 'تدريب عملي على أوامر Linux وNmap وفحص السجلات.' },
-      { previewIdx: 1, icon: 'book-open', color: '#a855f7', count: 16, countSuffix: ' مصطلحًا', title: 'القاموس السيبراني الثنائي', desc: 'أهم مصطلحات المجال مشروحة بالعربية ومقابلها الإنجليزي.' },
-      { previewIdx: 2, icon: 'shield-check', color: '#10e88a', count: 3, countSuffix: ' مسارات', title: 'خرائط المسارات المهنية', desc: 'تعرّف على وظائف SOC ومختبر الاختراق وأمن السحابة.' },
-     { previewIdx: 4, icon: 'target', color: '#ffb800', count: 12, countSuffix: ' سؤالًا', title: 'بنك أسئلة التحضير للشهادات', desc: 'اختبر جاهزيتك بمفاهيم Security+ مع شرح لكل إجابة.' },
-      { previewIdx: 5, icon: 'trophy', color: '#3b82f6', count: 8, countSuffix: ' مستويات', title: 'سلسلة الأيام ولوحة المتصدرين', desc: 'حافظ على نشاطك اليومي، اجمع الأوسمة، وتابع ترتيبك.' },
-      { previewIdx: 3, icon: 'award', color: '#ff4d6d', count: 100, countSuffix: '%', title: 'شهادة إتمام مع رمز تحقق', desc: 'اطبع شهادة المسار أو تحقّق من رمز الشهادة عبر المنصة.' }
+      { previewIdx: 0, icon: 'terminal', color: '#00f0ff', count: 4, countSuffix: ' مهام', title: 'محاكي الطرفية الآمن', desc: 'تدريب موجّه على Linux وNmap والسجلات وفحص الملفات.' },
+      { previewIdx: 1, icon: 'shield-check', color: '#10e88a', count: 6, countSuffix: ' أدوات', title: 'أدوات الفحص المستقلة', desc: 'فاحص الروابط، تحليل التصيد، كلمات المرور، JWT، وHTTP.' },
+      { previewIdx: 2, icon: 'book-open', color: '#a855f7', count: 16, countSuffix: ' مصطلحًا', title: 'القاموس السيبراني الثنائي', desc: 'أهم مصطلحات المجال مشروحة بالعربية ومقابلها الإنجليزي.' },
+      { previewIdx: 3, icon: 'layers', color: '#3b82f6', count: 3, countSuffix: ' مسارات', title: 'خرائط المسارات المهنية', desc: 'تعرّف على وظائف SOC ومختبر الاختراق وأمن السحابة.' },
+      { previewIdx: 5, icon: 'target', color: '#ffb800', count: 12, countSuffix: ' سؤالًا', title: 'بنك أسئلة التحضير للشهادات', desc: 'اختبر جاهزيتك بمفاهيم Security+ مع شرح لكل إجابة.' },
+      { previewIdx: 4, icon: 'award', color: '#ff4d6d', count: 100, countSuffix: '%', title: 'شهادة PNG/PDF مع رمز تحقق', desc: 'احفظ شهادتك كصورة أو اطبعها وتحقّق منها عبر رمز QR.' }
     ]
   },
   en: {
@@ -155,12 +166,12 @@ const LANDING_ECOSYSTEM = {
     title: 'An All-in-One Cyber Sandbox in Your Browser',
     sub: 'Click any tool below to preview it inside the console, then launch training when ready.',
     items: [
-      { previewIdx: 0, icon: 'terminal', color: '#00f0ff', count: 3, countSuffix: ' Labs', title: 'Safe Terminal Sandbox', desc: 'Practice Linux commands, Nmap scans, and log checks.' },
-      { previewIdx: 1, icon: 'book-open', color: '#a855f7', count: 16, countSuffix: ' Terms', title: 'Bilingual Cyber Glossary', desc: 'Essential security concepts explained in Arabic & English.' },
-      { previewIdx: 2, icon: 'shield-check', color: '#10e88a', count: 3, countSuffix: ' Tracks', title: 'Cyber Career Roadmaps', desc: 'Explore SOC Analyst, Pentester, and Cloud Security tracks.' },
-      { previewIdx: 0, icon: 'target', color: '#ffb800', count: 12, countSuffix: ' Qs', title: 'Certification Prep Bank', desc: 'Practice Security+ style questions with explanations.' },
-      { previewIdx: 2, icon: 'trophy', color: '#3b82f6', count: 8, countSuffix: ' Levels', title: 'Streaks & Leaderboard', desc: 'Keep your daily learning streak alive and earn badges.' },
-      { previewIdx: 3, icon: 'award', color: '#ff4d6d', count: 100, countSuffix: '%', title: 'Printable Certificate & Verify', desc: 'Print your completion certificate or verify codes.' }
+      { previewIdx: 0, icon: 'terminal', color: '#00f0ff', count: 4, countSuffix: ' Labs', title: 'Safe Terminal Sandbox', desc: 'Guided Linux, Nmap, log hunting & binary triage.' },
+      { previewIdx: 1, icon: 'shield-check', color: '#10e88a', count: 6, countSuffix: ' Tools', title: 'Standalone Security Tools', desc: 'URL scanner, phishing, passwords, JWT, headers & audit.' },
+      { previewIdx: 2, icon: 'book-open', color: '#a855f7', count: 16, countSuffix: ' Terms', title: 'Bilingual Cyber Glossary', desc: 'Essential security concepts explained in Arabic & English.' },
+      { previewIdx: 3, icon: 'layers', color: '#3b82f6', count: 3, countSuffix: ' Tracks', title: 'Cyber Career Roadmaps', desc: 'Explore SOC Analyst, Pentester, and Cloud Security tracks.' },
+      { previewIdx: 5, icon: 'target', color: '#ffb800', count: 12, countSuffix: ' Qs', title: 'Certification Prep Bank', desc: 'Practice Security+ style questions with explanations.' },
+      { previewIdx: 4, icon: 'award', color: '#ff4d6d', count: 100, countSuffix: '%', title: 'PNG/PDF Certificate & Verify', desc: 'Download as PNG, print, or verify via QR code.' }
     ]
   }
 };
@@ -184,7 +195,7 @@ const LANDING_FAQ = {
       },
       {
         q: 'هل أستطيع الانتقال بين الدروس والتحديات بحرية؟',
-        a: 'تتدرّج الوحدات الـ 15 خطوة بخطوة لضمان الفهم المتين، وبمجرد دخولك عبر زر "ابدأ التدريب" يمكنك تجربة الميدان التطبيقي والطرفية والقاموس بحرية.'
+        a: 'تتدرّج الوحدات الـ 15 خطوة بخطوة لضمان الفهم المتين، وبمجرد دخولك عبر زر "ابدأ التدريب" يمكنك تجربة أدوات الفحص والميدان التطبيقي والطرفية والقاموس بحرية.'
       }
     ]
   },
@@ -206,7 +217,7 @@ const LANDING_FAQ = {
       },
       {
         q: 'How does the learning path progress?',
-        a: 'Units unlock step-by-step after passing each short unit quiz, while the Practice Lab, Terminal, and Glossary remain open inside.'
+        a: 'Units unlock step-by-step after passing each short unit quiz, while Security Tools, Practice Lab, Terminal, and Glossary remain open inside.'
       }
     ]
   }
@@ -380,7 +391,7 @@ export function createLandingView({ lang, onToggleLang, onEnterRoute }) {
       el(
         'div',
         { className: 'cyber-bridge-wing' },
-        el('div', { className: 'cyber-bridge-emblem' }, createIcon('shield')),
+        el('div', { className: 'cyber-bar__logo-wrap' }, createBrandLogoSvg('cyber-bar__logo-svg')),
         el(
           'div',
           { className: 'cyber-bridge-brand-text' },

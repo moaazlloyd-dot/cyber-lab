@@ -12,6 +12,8 @@ const TERMINAL_TASKS = [
   {
     id: 'term-1',
     xp: 50,
+    shortAr: 'الملف المخفي',
+    shortEn: 'Hidden File',
     titleAr: 'المهمة 1: العثور على الملف المخفي',
     titleEn: 'Task 1: Find the Hidden File',
     descAr: 'في أنظمة Linux تبدأ الملفات المخفية بنقطة (.) ولا تظهر بالأمر العادي. اكتشف الملف المخفي في مجلدك واقرأه.',
@@ -34,8 +36,8 @@ const TERMINAL_TASKS = [
       },
       {
         cmd: null,
-        ar: 'انسخ العلم الظاهر وأرسله في خانة التحقق',
-        en: 'Submit the extracted flag below',
+        ar: 'اضغط على العلم الظاهر أو اكتبه في خانة التحقق',
+        en: 'Click or submit the extracted flag below',
         check: ({ isSolved }) => isSolved
       }
     ]
@@ -43,6 +45,8 @@ const TERMINAL_TASKS = [
   {
     id: 'term-2',
     xp: 60,
+    shortAr: 'فحص المنافذ',
+    shortEn: 'Port Scan',
     titleAr: 'المهمة 2: فحص المنافذ والخدمة المخفية',
     titleEn: 'Task 2: Enumerate Port & Web Banner',
     descAr: 'افحص الهدف التجريبي lab.internal لاكتشاف المنفذ غير القياسي المفتوح، ثم افحص ترويسات الخدمة لاستخراج العلم.',
@@ -75,6 +79,8 @@ const TERMINAL_TASKS = [
   {
     id: 'term-3',
     xp: 70,
+    shortAr: 'سجل الأمان',
+    shortEn: 'Auth Logs',
     titleAr: 'المهمة 3: تتبع سجل الأمان والاختراق',
     titleEn: 'Task 3: Hunt the Security Auth Log',
     descAr: 'ملفات السجلات في /var/log تكشف محاولات الدخول الفاشلة. ابحث في /var/log/auth.log عن رمز التدقيق AUDIT_TOKEN.',
@@ -108,6 +114,8 @@ const TERMINAL_TASKS = [
   {
     id: 'term-4',
     xp: 75,
+    shortAr: 'فحص الملف',
+    shortEn: 'Malware Triage',
     titleAr: 'المهمة 4: فحص ملف مشبوه (Malware Triage)',
     titleEn: 'Task 4: Static Malware Triage',
     descAr: 'وصل ملف مجهول باسم suspicious.bin في مجلدك الرئيسي. استخرج النصوص المخفية داخله واحسب بصمته الرقمية بأمان دون تشغيله.',
@@ -209,6 +217,10 @@ function formatShortCwd(cwd) {
   return cwd;
 }
 
+function hasArabicText(str) {
+  return /[\u0600-\u06FF]/.test(str || '');
+}
+
 export function createTerminalLabView({ lang = 'ar', onNavigate }) {
   const isAr = lang === 'ar';
   const nextArrow = isAr ? 'arrow-left' : 'arrow-right';
@@ -225,11 +237,11 @@ export function createTerminalLabView({ lang = 'ar', onNavigate }) {
       type: 'sys',
       text: initialPrefill
         ? (isAr
-            ? `تم تجهيز الأمر "${initialPrefill}" من ملخصات الأوامر — اضغط Enter أو زر "تنفيذ" لتشغيله.`
-            : `Loaded command "${initialPrefill}" from Cheat Sheets — press Enter or click Run.`)
+            ? `تم تجهيز الأمر "${initialPrefill}" من ملخصات الأوامر — اضغط Enter أو زر "تنفيذ".`
+            : `Loaded "${initialPrefill}" from Cheat Sheets — press Enter or Run.`)
         : (isAr
-            ? 'مرحبًا بك في بيئة CYBER LAB الآمنة — نفّذ خطوات المهمة على اليمين أو اضغط على أي ملف بالأعلى.'
-            : 'Welcome to CYBER LAB Safe Shell — follow the guided steps on the side or click items in the explorer bar above.')
+            ? 'بيئة المعمل جاهزة — ابدأ بالخطوة 1 في المهام، أو اضغط أي مجلد/ملف بالأعلى.'
+            : 'Sandbox Ready — start with Step 1 in Missions, or click any file in the explorer bar.')
     }
   ];
   const cmdHistory = [];
@@ -326,6 +338,7 @@ export function createTerminalLabView({ lang = 'ar', onNavigate }) {
           : `Flag (${targetTask.flag}) loaded into Task ${matchedIdx + 1} — click Submit Flag now!`
       };
       renderTaskPanel();
+      renderQuickCommands();
     }
   };
 
@@ -415,7 +428,7 @@ export function createTerminalLabView({ lang = 'ar', onNavigate }) {
     const visibleEntries = dirObj.entries.filter((name) => showHidden || !dirObj.hidden.includes(name));
 
     const pathParts = cwd.split('/').filter(Boolean);
-    const crumbs = [{ label: '/', path: '/' }];
+    const crumbs = [{ label: 'root', path: '/' }];
     let acc = '';
     for (const seg of pathParts) {
       acc += `/${seg}`;
@@ -439,7 +452,7 @@ export function createTerminalLabView({ lang = 'ar', onNavigate }) {
             },
             c.label
           ),
-          idx < crumbs.length - 1 ? el('span', { className: 'term-pro-crumb-sep' }, '/') : null
+          idx < crumbs.length - 1 ? el('span', { className: 'term-pro-crumb-sep' }, '›') : null
         ]),
         cwd !== '/home/student'
           ? el(
@@ -519,11 +532,21 @@ export function createTerminalLabView({ lang = 'ar', onNavigate }) {
     promptLabelNode.textContent = `student@cyberlab:${formatShortCwd(cwd)}❯`;
 
     history.forEach((line) => {
+      const isRtlLine = (line.type === 'sys' || line.type === 'err') && hasArabicText(line.text);
       const flagMatches = line.type === 'out' ? line.text.match(/CYBER\{[A-Z0-9_]+\}/g) : null;
       const lineWrap = el(
         'div',
         { className: `term-pro-line-wrap term-pro-line-wrap--${line.type}` },
-        el('pre', { className: `p2-term-line p2-term-line--${line.type}` }, line.text),
+        el(
+          'pre',
+          {
+            className: isRtlLine
+              ? `p2-term-line p2-term-line--${line.type} term-pro-line--rtl`
+              : `p2-term-line p2-term-line--${line.type}`,
+            dir: isRtlLine ? 'rtl' : 'ltr'
+          },
+          line.text
+        ),
         flagMatches
           ? el(
               'div',
@@ -609,8 +632,8 @@ export function createTerminalLabView({ lang = 'ar', onNavigate }) {
                 renderQuickCommands();
               }
             },
-            el('span', { className: 'text-mono', dir: 'ltr' }, done ? '✓' : `0${idx + 1}`),
-            el('span', {}, isAr ? `المهمة ${idx + 1}` : `Task ${idx + 1}`)
+            el('span', { className: 'term-pro-task-pill__code text-mono', dir: 'ltr' }, done ? `0${idx + 1} ✓` : `0${idx + 1}`),
+            el('span', { className: 'term-pro-task-pill__name' }, isAr ? t.shortAr : t.shortEn)
           );
         })
       ),
@@ -658,7 +681,7 @@ export function createTerminalLabView({ lang = 'ar', onNavigate }) {
       el(
         'form',
         {
-          className: 'ret-daily-form',
+          className: 'ret-daily-form term-pro-flag-form',
           onSubmit: (e) => {
             e.preventDefault();
             if (isSolved) return;
@@ -747,35 +770,20 @@ export function createTerminalLabView({ lang = 'ar', onNavigate }) {
       case 'help':
         return {
           type: 'out',
-          text: isAr
-            ? [
-                'الأوامر المتاحة في المختبر:',
-                '  ls / ls -la / cd <dir> / pwd / cat <file>',
-                '  chmod 750 script.sh    - تعديل الصلاحيات',
-                '  grep "<text>" <file>   - البحث داخل الملفات والسجلات',
-                '  ps aux / ss -tulnp     - العمليات والمنافذ المفتوحة',
-                '  ping -c 4 / traceroute - اختبار الاتصال الشبكي',
-                '  nslookup / openssl     - فحص DNS وشهادة التشفير',
-                '  curl -i <url>          - فحص ترويسات الخدمة (جرّب :8080)',
-                '  sha256sum / strings    - البصمة الرقمية واستخراج النصوص',
-                '  echo "..." | base64 -d - فك ترميز Base64',
-                '  nmap -sV lab.internal  - فحص منافذ الهدف التجريبي',
-                '  whoami / id / clear'
-              ].join('\n')
-            : [
-                'Whitelisted Sandbox Commands:',
-                '  ls / ls -la / cd <dir> / pwd / cat <file>',
-                '  chmod 750 script.sh    - Modify file permissions',
-                '  grep "<text>" <file>   - Search logs (supports | grep pipes)',
-                '  ps aux / ss -tulnp     - Active processes & open ports',
-                '  ping -c 4 / traceroute - Connectivity & hop trace',
-                '  nslookup / openssl     - DNS & TLS cert check',
-                '  curl -i <url>          - Inspect HTTP headers (try :8080)',
-                '  sha256sum / strings    - Real SHA-256 & ASCII string dump',
-                '  echo "..." | base64 -d - Decode Base64 text',
-                '  nmap -sV lab.internal  - Scan safe mock lab target',
-                '  whoami / id / clear'
-              ].join('\n')
+          text: [
+            'Whitelisted Sandbox Commands:',
+            '  ls / ls -la / cd <dir> / pwd / cat <file>',
+            '  chmod 750 script.sh    - Modify file permissions',
+            '  grep "<text>" <file>   - Search logs (supports | grep pipes)',
+            '  ps aux / ss -tulnp     - Active processes & open ports',
+            '  ping -c 4 / traceroute - Connectivity & hop trace',
+            '  nslookup / openssl     - DNS & TLS cert check',
+            '  curl -i <url>          - Inspect HTTP headers (try :8080)',
+            '  sha256sum / strings    - Real SHA-256 & ASCII string dump',
+            '  echo "..." | base64 -d - Decode Base64 text',
+            '  nmap -sV lab.internal  - Scan safe mock lab target',
+            '  whoami / id / clear'
+          ].join('\n')
         };
       case 'pwd':
         return { type: 'out', text: cwd };

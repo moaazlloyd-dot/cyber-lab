@@ -153,7 +153,7 @@ export function createProgressView({ lang = 'ar', onNavigate }) {
 
     const solvedCtfsCount = (progress.solvedCtfs || []).length;
     const termSolvedCount = (progress.terminalLabsSolved || []).length;
-    const labsPct = Math.round(((solvedCtfsCount + termSolvedCount) / 8) * 100);
+    const labsPct = Math.round(((solvedCtfsCount + termSolvedCount) / 9) * 100);
 
     const unlockedBadgesCount = BADGE_DEFINITIONS.filter((b) =>
       isBadgeUnlocked(b, progress)
@@ -609,9 +609,9 @@ export function createProgressView({ lang = 'ar', onNavigate }) {
           'article',
           { className: 'cyber-card ret-kpi-card', style: { '--kpi-accent': 'var(--color-purple-400)' } },
           el('span', { className: 'ret-kpi-label' }, isAr ? 'التطبيق العملي' : 'Hands-On Labs'),
-          el('bdi', { dir: 'ltr', className: 'ret-kpi-value' }, `${solvedCtfsCount + termSolvedCount} / 8`),
+         el('bdi', { dir: 'ltr', className: 'ret-kpi-value' }, `${solvedCtfsCount + termSolvedCount} / 9`),
           el('div', { className: 'ret-level-track' }, el('div', { className: 'ret-level-fill', style: { width: `${labsPct}%` } })),
-          el('span', { className: 'ret-note-text' }, isAr ? `CTF (${solvedCtfsCount}/5) · الطرفية (${termSolvedCount}/3)` : `CTF (${solvedCtfsCount}/5) · Shell (${termSolvedCount}/3)`)
+          el('span', { className: 'ret-note-text' }, isAr ? `CTF (${solvedCtfsCount}/5) · الطرفية (${termSolvedCount}/4)` : `CTF (${solvedCtfsCount}/5) · Shell (${termSolvedCount}/4)`)
         )
       ),
 

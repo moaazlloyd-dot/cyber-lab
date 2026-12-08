@@ -29,8 +29,9 @@ import {
   logOut,
   getEffectiveStreak,
   getLeaderboard,
-  getUserCertificates,
-  isBadgeUnlocked
+getUserCertificates,
+  isBadgeUnlocked,
+  syncSha256Hex
 } from '../core/dataStore.js';
 import { BADGE_DEFINITIONS } from '../core/retentionConfig.js';
 import { createAuthModal } from '../components/AuthModal.js';

@@ -623,7 +623,7 @@ export function createCyberNav({
       });
 
       glossaryItems.forEach((g) => {
-        const action = () => { onCloseCmd(); onNavigate('glossary'); };
+        const action = () => { onCloseCmd(); onNavigate('glossary', g.id); };
         if (!firstMatchAction) firstMatchAction = action;
         resultsList.append(
           el(

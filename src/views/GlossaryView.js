@@ -1,8 +1,11 @@
 import { el, clearElement } from '../core/dom.js';
 import { GLOSSARY_TERMS } from '../data/glossaryData.js';
+import { getSession, recordLearningAction } from '../core/dataStore.js';
 import { createIcon, refreshIcons } from '../core/icons.js';
 
-const REVIEWED_KEY = 'cyber_lab_glossary_reviewed_v1';
+const LEGACY_REVIEWED_KEY = 'cyber_lab_glossary_reviewed_v1';
+const REVIEWED_PREFIX = 'cyber_lab_glossary_reviewed_v2_';
+const REWARD_PREFIX = 'cyber_lab_glossary_xp_v1_';
 
 const CAT_ACCENTS = {
   'أساسيات': '#10e88a',
@@ -33,9 +36,15 @@ const TERM_EXAMPLES = {
   ioc: { ar: 'عنوان IP مشبوه أو بصمة ملف خبيث تُستخدم للبحث داخل السجلات.', en: 'A suspicious IP address or malware file hash used to search across system logs.' }
 };
 
+function getScopedKey(prefix) {
+  const sess = getSession();
+  return `${prefix}${sess?.id || 'guest'}`;
+}
+
 function loadReviewedSet() {
   try {
-    const raw = window.localStorage.getItem(REVIEWED_KEY);
+    const key = getScopedKey(REVIEWED_PREFIX);
+    const raw = window.localStorage.getItem(key) || window.localStorage.getItem(LEGACY_REVIEWED_KEY);
     const arr = raw ? JSON.parse(raw) : [];
     return new Set(Array.isArray(arr) ? arr : []);
   } catch {
@@ -45,19 +54,50 @@ function loadReviewedSet() {
 
 function saveReviewedSet(setObj) {
   try {
-    window.localStorage.setItem(REVIEWED_KEY, JSON.stringify(Array.from(setObj)));
+    window.localStorage.setItem(getScopedKey(REVIEWED_PREFIX), JSON.stringify(Array.from(setObj)));
   } catch {}
 }
 
-export function createGlossaryView({ lang = 'ar' } = {}) {
+function checkGlossaryMilestones(reviewedCount) {
+  try {
+    const rKey = getScopedKey(REWARD_PREFIX);
+    const raw = window.localStorage.getItem(rKey);
+    const state = raw ? JSON.parse(raw) : { half: false, full: false };
+    if (reviewedCount >= 8 && !state.half) {
+      state.half = true;
+      window.localStorage.setItem(rKey, JSON.stringify(state));
+      recordLearningAction({
+        type: 'lesson',
+        titleAr: 'مراجعة نصف مصطلحات القاموس السيبراني',
+        titleEn: 'Reviewed 50% of Cyber Glossary Terms',
+        xpGain: 20
+      });
+    }
+    if (reviewedCount >= GLOSSARY_TERMS.length && !state.full) {
+      state.full = true;
+      window.localStorage.setItem(rKey, JSON.stringify(state));
+      recordLearningAction({
+        type: 'lesson',
+        titleAr: 'إتمام مراجعة كل مصطلحات القاموس السيبراني',
+        titleEn: 'Mastered All Cyber Glossary Terms',
+        xpGain: 30
+      });
+    }
+  } catch {}
+}
+
+export function createGlossaryView({ lang = 'ar', initialTermId = '' } = {}) {
   const isAr = lang === 'ar';
   const root = el('div', { className: 'app-workspace p2-workspace portal-enter-view', dir: isAr ? 'rtl' : 'ltr' });
+  const hasValidTarget = GLOSSARY_TERMS.some((t) => t.id === initialTermId);
+  let highlightedId = hasValidTarget ? initialTermId : '';
   let query = '';
   let activeCatKey = 'all';
   let mode = 'browse';
   let cardIdx = 0;
   let cardFlipped = false;
   const reviewed = loadReviewedSet();
+  let highlightedNode = null;
 
   const categories = [
     { key: 'all', ar: 'الكل', en: 'All' },
@@ -101,7 +141,7 @@ export function createGlossaryView({ lang = 'ar' } = {}) {
           {
             type: 'button',
             className: activeCatKey === cat.key ? 'cyber-btn cyber-btn--primary cyber-btn--sm' : 'cyber-btn cyber-btn--ghost cyber-btn--sm',
-            onClick: () => { activeCatKey = cat.key; cardIdx = 0; cardFlipped = false; renderCats(); renderBody(); }
+            onClick: () => { activeCatKey = cat.key; highlightedId = ''; cardIdx = 0; cardFlipped = false; renderCats(); renderBody(); }
           },
           isAr ? cat.ar : cat.en
         )
@@ -125,8 +165,17 @@ export function createGlossaryView({ lang = 'ar' } = {}) {
     });
   };
 
+  const toggleTermReviewed = (termId) => {
+    if (reviewed.has(termId)) reviewed.delete(termId);
+    else reviewed.add(termId);
+    saveReviewedSet(reviewed);
+    checkGlossaryMilestones(reviewed.size);
+    updateProgressBadge();
+  };
+
   const renderBody = () => {
     clearElement(bodyHost);
+    highlightedNode = null;
     const filtered = getFiltered();
 
     if (filtered.length === 0) {
@@ -167,10 +216,7 @@ export function createGlossaryView({ lang = 'ar' } = {}) {
                 type: 'button',
                 className: isReviewed ? 'cyber-btn cyber-btn--secondary cyber-btn--sm' : 'cyber-btn cyber-btn--primary cyber-btn--sm',
                 onClick: () => {
-                  if (isReviewed) reviewed.delete(item.id);
-                  else reviewed.add(item.id);
-                  saveReviewedSet(reviewed);
-                  updateProgressBadge();
+                  toggleTermReviewed(item.id);
                   if (!isReviewed) { cardIdx = (safeIdx + 1) % filtered.length; cardFlipped = false; }
                   renderBody();
                 }
@@ -192,12 +238,20 @@ export function createGlossaryView({ lang = 'ar' } = {}) {
         { className: 'p2-glossary-grid' },
         filtered.map((item) => {
           const isReviewed = reviewed.has(item.id);
+          const isHighlighted = highlightedId === item.id;
           const exText = TERM_EXAMPLES[item.id]?.[lang];
           const accent = CAT_ACCENTS[item.category] || '#a855f7';
-          return el(
+          const cardCls = [
+            'cyber-card',
+            'p2-glossary-card',
+            isReviewed ? 'p2-glossary-card--done' : '',
+            isHighlighted ? 'glossary-card--highlighted' : ''
+          ].filter(Boolean).join(' ');
+
+          const cardEl = el(
             'article',
             {
-              className: isReviewed ? 'cyber-card p2-glossary-card p2-glossary-card--done' : 'cyber-card p2-glossary-card',
+              className: cardCls,
               style: { '--cat-accent': accent }
             },
             el(
@@ -219,10 +273,7 @@ export function createGlossaryView({ lang = 'ar' } = {}) {
                   type: 'button',
                   className: isReviewed ? 'p2-reviewed-pill p2-reviewed-pill--on' : 'p2-reviewed-pill',
                   onClick: () => {
-                    if (isReviewed) reviewed.delete(item.id);
-                    else reviewed.add(item.id);
-                    saveReviewedSet(reviewed);
-                    updateProgressBadge();
+                    toggleTermReviewed(item.id);
                     renderBody();
                   }
                 },
@@ -231,10 +282,17 @@ export function createGlossaryView({ lang = 'ar' } = {}) {
               )
             )
           );
+          if (isHighlighted) highlightedNode = cardEl;
+          return cardEl;
         })
       )
     );
     refreshIcons();
+    if (highlightedNode) {
+      window.requestAnimationFrame(() => {
+        highlightedNode?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    }
   };
 
   const searchInput = el('input', {
@@ -243,7 +301,7 @@ export function createGlossaryView({ lang = 'ar' } = {}) {
     'aria-label': isAr ? 'ابحث في المصطلحات' : 'Search glossary terms',
     placeholder: isAr ? 'ابحث بالعربي أو الإنجليزي (مثال: XSS أو جدار الحماية)...' : 'Search terms (e.g., XSS, Firewall, Hashing)...',
     value: query,
-    onInput: (e) => { query = e.target.value; cardIdx = 0; renderBody(); }
+    onInput: (e) => { query = e.target.value; highlightedId = ''; cardIdx = 0; renderBody(); }
   });
 
   updateProgressBadge();
@@ -255,7 +313,7 @@ export function createGlossaryView({ lang = 'ar' } = {}) {
     el(
       'header',
       { className: 'cyber-card p2-header-bar' },
-      el('div', {}, el('h2', { className: 'ret-page-title' }, isAr ? 'قاموس المصطلحات الأمنية' : 'Cybersecurity Glossary'), el('p', { className: 'ret-body-text' }, isAr ? 'كل مصطلح مشروح ببساطة مع مثال عملي وبطاقات للمراجعة السريعة.' : 'Core security terms explained clearly with practical examples and flashcards.')),
+      el('div', {}, el('h2', { className: 'ret-page-title' }, isAr ? 'قاموس المصطلحات الأمنية' : 'Cybersecurity Glossary'), el('p', { className: 'ret-body-text' }, isAr ? 'كل مصطلح مشروح ببساطة مع مثال عملي، وبطاقات مراجعة، ومكافآت XP (+50 XP إجمالًا).' : 'Core security terms explained clearly with examples, flashcards & +50 XP milestones.')),
       el('div', { className: 'cluster' }, headerProgressSlot, modeTabsSlot)
     ),
     el('section', { className: 'cyber-card' }, searchInput, catsContainer),
