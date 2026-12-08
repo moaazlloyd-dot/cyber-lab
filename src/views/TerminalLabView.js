@@ -668,7 +668,12 @@ export function createTerminalLabView({ lang = 'ar', onNavigate }) {
                     type: 'button',
                     className: 'term-pro-fill-btn',
                     title: st.cmd,
-                    onClick: () => prefillCommand(st.cmd)
+                    onClick: () => {
+                    const needsHome =
+                      cwd !== '/home/student' &&
+                      (st.cmd === 'ls -la' || st.cmd.includes('.secret_flag') || st.cmd.includes('suspicious.bin'));
+                    prefillCommand(needsHome ? `cd ~ && ${st.cmd}` : st.cmd);
+                   }
                   },
                   createIcon('zap'),
                   el('span', {}, isAr ? 'تعبئة' : 'Fill')
@@ -823,10 +828,18 @@ export function createTerminalLabView({ lang = 'ar', onNavigate }) {
         return { type: 'err', text: `cd: ${arg1}: No such directory (try: cd ~ or cd /var/log)` };
       }
       case 'cat': {
-        if (!arg1) return { type: 'err', text: 'Usage: cat <filename> (e.g., cat notes.txt)' };
-        const filePath = resolveVirtualPath(cwd, arg1);
-        if (VIRTUAL_FILES[filePath]) return { type: 'out', text: VIRTUAL_FILES[filePath] };
-        return { type: 'err', text: `cat: ${arg1}: File not found in ${cwd}` };
+      if (!arg1) return { type: 'err', text: 'Usage: cat <filename> (e.g., cat notes.txt)' };
+      const filePath = resolveVirtualPath(cwd, arg1);
+      if (VIRTUAL_FILES[filePath]) return { type: 'out', text: VIRTUAL_FILES[filePath] };
+      if (VIRTUAL_FILES[`/home/student/${arg1}`]) {
+        return {
+          type: 'err',
+          text: isAr
+            ? `cat: ${arg1}: الملف في المجلد الرئيسي (~) وليس ${cwd}. نفّذ أولًا: cd ~`
+            : `cat: ${arg1}: File is in home (~), not ${cwd}. Run: cd ~`
+        };
+      }
+      return { type: 'err', text: `cat: ${arg1}: File not found in ${cwd}` };
       }
       case 'chmod': {
         const mode = positional[0] || '';
@@ -970,56 +983,71 @@ export function createTerminalLabView({ lang = 'ar', onNavigate }) {
     }
   };
 
-  const runWhitelistCommand = (rawInput) => {
-    const trimmed = rawInput.trim();
-    if (!trimmed) return;
-    cmdHistory.unshift(trimmed);
-    ranCommands.push(trimmed);
-    histIdx = -1;
-    history.push({ type: 'cmd', text: `student@cyberlab:${formatShortCwd(cwd)}❯ ${trimmed}` });
+  const runSingleOrPiped = (cmdSegment) => {
+  const segTrimmed = cmdSegment.trim();
+  if (!segTrimmed) return true;
+  ranCommands.push(segTrimmed);
 
-    if (trimmed.includes('|')) {
-      const segments = trimmed.split('|').map((s) => s.trim());
-      if (segments[0].startsWith('echo ') && segments[1].startsWith('base64')) {
-        const rawText = segments[0].slice(5).trim().replace(/^["']|["']$/g, '');
-        try {
-          const bin = window.atob(rawText);
-          const decoded = new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0)));
-          history.push({ type: 'out', text: decoded });
-        } catch {
-          history.push({ type: 'err', text: 'base64: invalid input' });
-        }
-        return;
+  if (segTrimmed.includes('|')) {
+    const segments = segTrimmed.split('|').map((s) => s.trim());
+    if (segments[0].startsWith('echo ') && segments[1].startsWith('base64')) {
+      const rawText = segments[0].slice(5).trim().replace(/^["']|["']$/g, '');
+      try {
+        const bin = window.atob(rawText);
+        const decoded = new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0)));
+        history.push({ type: 'out', text: decoded });
+        return true;
+      } catch {
+        history.push({ type: 'err', text: 'base64: invalid input' });
+        return false;
       }
+    }
 
-      const firstRes = executeSingleCommand(segments[0]);
-      if (firstRes.clear) { history = []; return; }
-      if (firstRes.type === 'err') { history.push(firstRes); return; }
+    const firstRes = executeSingleCommand(segments[0]);
+    if (firstRes.clear) { history = []; return true; }
+    if (firstRes.type === 'err') { history.push(firstRes); return false; }
 
-      let pipedText = firstRes.text || '';
-      for (let i = 1; i < segments.length; i++) {
-        const seg = segments[i];
-        if (seg.startsWith('grep')) {
-          const term = seg.replace(/^grep\s+/, '').replace(/["']/g, '').trim();
-          pipedText = pipedText
+    let pipedText = firstRes.text || '';
+    for (let i = 1; i < segments.length; i++) {
+      const seg = segments[i];
+      if (seg.startsWith('grep')) {
+        const term = seg.replace(/^grep\s+/, '').replace(/["']/g, '').trim();
+        pipedText =
+          pipedText
             .split('\n')
             .filter((l) => l.toLowerCase().includes(term.toLowerCase()))
             .join('\n') || '(no match)';
-        } else if (seg.startsWith('head')) {
-          pipedText = pipedText.split('\n').slice(0, 5).join('\n');
-        } else {
-          history.push({ type: 'err', text: `Pipe filter "${seg.split(' ')[0]}" not supported in sandbox` });
-          return;
-        }
+      } else if (seg.startsWith('head')) {
+        pipedText = pipedText.split('\n').slice(0, 5).join('\n');
+      } else {
+        history.push({ type: 'err', text: `Pipe filter "${seg.split(' ')[0]}" not supported in sandbox` });
+        return false;
       }
-      if (pipedText) history.push({ type: 'out', text: pipedText });
-      return;
     }
+    if (pipedText) history.push({ type: 'out', text: pipedText });
+    return true;
+  }
 
-    const res = executeSingleCommand(trimmed);
-    if (res.clear) { history = []; return; }
-    if (res.text) history.push(res);
-  };
+  const res = executeSingleCommand(segTrimmed);
+  if (res.clear) { history = []; return true; }
+  if (res.text) history.push(res);
+  return res.type !== 'err';
+};
+
+const runWhitelistCommand = (rawInput) => {
+  const trimmed = rawInput.trim();
+  if (!trimmed) return;
+  cmdHistory.unshift(trimmed);
+  ranCommands.push(trimmed);
+  histIdx = -1;
+  history.push({ type: 'cmd', text: `student@cyberlab:${formatShortCwd(cwd)}❯ ${trimmed}` });
+
+  const chain = trimmed.split(/\s*&&\s*/).filter(Boolean);
+  for (const part of chain) {
+    const ok = runSingleOrPiped(part);
+    if (!ok) break;
+  }
+};
 
   const runAndRefresh = (rawText) => {
     runWhitelistCommand(rawText);
