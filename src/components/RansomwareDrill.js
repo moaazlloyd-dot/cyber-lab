@@ -1,6 +1,6 @@
 import { el, clearElement } from '../core/dom.js';
 import { createIcon, refreshIcons } from '../core/icons.js';
-import { getSession, recordLearningAction, syncSha256Hex } from '../core/dataStore.js';
+import { getLabsState, updateLabsState, recordLearningAction, syncSha256Hex } from '../core/dataStore.js';
 
 const STORAGE_PREFIX = 'cyber_lab_ransomware_drill_v1';
 

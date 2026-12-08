@@ -1,6 +1,6 @@
 import { el, svgEl, clearElement } from '../core/dom.js';
 import { createIcon, refreshIcons } from '../core/icons.js';
-import { getSession, recordLearningAction } from '../core/dataStore.js';
+import { getLabsState, updateLabsState, recordLearningAction } from '../core/dataStore.js';
 
 const AUDIT_STORAGE_PREFIX = 'cyber_lab_personal_audit_v1';
 

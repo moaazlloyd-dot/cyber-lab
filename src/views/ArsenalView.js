@@ -1,8 +1,8 @@
-import { solveMiniCtf } from '../core/mockBlueprint.js';
 import {
   CTF_HINT_COSTS,
-  getSession,
   getProgress,
+  getLabsState,
+  updateLabsState,
   getCtfHintLevel,
   unlockNextCtfHint,
   getCtfRateLimitState,

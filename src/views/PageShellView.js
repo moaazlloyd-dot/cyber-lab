@@ -2386,7 +2386,7 @@ function renderProfilePage(lang, onNavigate) {
               'div',
               { className: 'prof-lab-stats' },
               el('div', { className: 'prof-lab-stat' }, el('span', { className: 'ret-note-text' }, isRtl ? 'تحديات CTF' : 'Mini CTFs'), el('strong', { className: 'text-mono', dir: 'ltr' }, `${(jState.solvedCtfs || []).length} / 5`)),
-              el('div', { className: 'prof-lab-stat' }, el('span', { className: 'ret-note-text' }, isRtl ? 'مهام الطرفية' : 'Terminal Labs'), el('strong', { className: 'text-mono', dir: 'ltr' }, `${(jState.terminalLabsSolved || []).length} / 3`)),
+              el('div', { className: 'prof-lab-stat' }, el('span', { className: 'ret-note-text' }, isRtl ? 'مهام الطرفية' : 'Terminal Labs'), el('strong', { className: 'text-mono', dir: 'ltr' }, `${(jState.terminalLabsSolved || []).length} / 4`)),
               el('div', { className: 'prof-lab-stat' }, el('span', { className: 'ret-note-text' }, isRtl ? 'اختبارات المراحل' : 'Stage Bosses'), el('strong', { className: 'text-mono', dir: 'ltr' }, `${(jState.completedBosses || []).length} / 3`)),
               el('div', { className: 'prof-lab-stat' }, el('span', { className: 'ret-note-text' }, isRtl ? 'التحدي اليومي' : 'Daily Solved'), el('strong', { className: 'text-mono', dir: 'ltr' }, `${(jState.dailySolvedDates || []).length}`))
             )

@@ -1,7 +1,6 @@
 import { el, clearElement } from '../core/dom.js';
 import { createIcon, refreshIcons } from '../core/icons.js';
-import { getSession, recordLearningAction } from '../core/dataStore.js';
-
+import { getLabsState, updateLabsState, recordLearningAction } from '../core/dataStore.js';
 const STORAGE_PREFIX = 'cyber_lab_headers_grader_v1';
 
 const HEADER_RULES = [
@@ -195,98 +194,33 @@ export function createSecurityHeadersLab({ lang = 'ar', onStateChange } = {}) {
     }
   };
 
-  const draw = () => {
+ const draw = () => {
     clearElement(root);
-    const res = evaluateHeaders(rawHeaders, isAr);
     const rewarded = isHeadersRewarded();
+    const rewardBadge = el('span', { className: rewarded ? 'cyber-badge cyber-badge--success' : 'cyber-badge cyber-badge--purple' }, rewarded ? (isAr ? 'تم التحصين +30 XP ✓' : '+30 XP Earned ✓') : '+30 XP (Grade A+)');
+    const gradeSlot = el('div', {});
+    const detailsSlot = el('div', { style: { display: 'flex', flexDirection: 'column', gap: '0.85rem' } });
 
-    const textarea = el('textarea', {
-      className: 'chef-textarea text-mono',
-      dir: 'ltr',
-      rows: 7,
-      value: rawHeaders,
-      'aria-label': isAr ? 'ترويسات HTTP للفحص' : 'HTTP response headers',
-      onInput: (e) => {
-        rawHeaders = e.target.value;
-        editedFromWeak = true;
-        const nextRes = evaluateHeaders(rawHeaders, isAr);
-        checkReward(nextRes);
-        draw();
-      }
-    });
+    const renderDynamic = () => {
+      const res = evaluateHeaders(rawHeaders, isAr);
+      const isRewardedNow = isHeadersRewarded();
+      rewardBadge.className = isRewardedNow ? 'cyber-badge cyber-badge--success' : 'cyber-badge cyber-badge--purple';
+      rewardBadge.textContent = isRewardedNow ? (isAr ? 'تم التحصين +30 XP ✓' : '+30 XP Earned ✓') : '+30 XP (Grade A+)';
 
-    const addHeaderFix = (fixLine) => {
-      const lines = rawHeaders.split(/\r?\n/).filter((l) => l.trim());
-      lines.push(fixLine);
-      rawHeaders = lines.join('\n');
-      editedFromWeak = true;
-      checkReward(evaluateHeaders(rawHeaders, isAr));
-      draw();
-    };
-
-    const stripVersionLeaks = () => {
-      rawHeaders = rawHeaders
-        .split(/\r?\n/)
-        .filter((l) => !/^(server|x-powered-by)\s*:/i.test(l.trim()))
-        .join('\n');
-      editedFromWeak = true;
-      checkReward(evaluateHeaders(rawHeaders, isAr));
-      draw();
-    };
-
-    root.append(
-      el(
-        'section',
-        { className: 'cyber-card lab-single-panel' },
+      clearElement(gradeSlot);
+      gradeSlot.append(
         el(
           'div',
-          { className: 'cyber-card__header' },
-          el(
-            'div',
-            {},
-            el('h3', { className: 'ret-section-heading' }, isAr ? 'محلل ترويسات أمان المواقع (HTTP Security Headers)' : 'HTTP Security Headers Grader'),
-            el('p', { className: 'ret-note-text' }, isAr ? 'جرّب ترقيع الموقع القديم (F) بإضافة الترويسات المفقودة وإزالة تسريب الإصدارات للوصول إلى A+.' : 'Harden the legacy (F) headers by adding missing policies and removing version leaks to hit A+.')
-          ),
-          el('span', { className: rewarded ? 'cyber-badge cyber-badge--success' : 'cyber-badge cyber-badge--purple' }, rewarded ? (isAr ? 'تم التحصين +30 XP ✓' : '+30 XP Earned ✓') : '+30 XP (Grade A+)')
-        ),
-        el(
-          'div',
-          { className: 'lab-presets-row' },
-          el('span', { className: 'ret-note-text' }, isAr ? 'نماذج جاهزة:' : 'Presets:'),
-          HEADER_PRESETS.map((p) =>
-            el(
-              'button',
-              {
-                type: 'button',
-                className: rawHeaders === p.raw ? 'cyber-btn cyber-btn--secondary cyber-btn--sm' : 'cyber-btn cyber-btn--ghost cyber-btn--sm',
-                onClick: () => {
-                  rawHeaders = p.raw;
-                  editedFromWeak = p.id !== 'hardened';
-                  draw();
-                }
-              },
-              isAr ? p.ar : p.en
-            )
-          )
-        ),
-        el(
-          'div',
-          { className: 'hdr-split' },
-          el(
-            'div',
-            { className: 'chef-io-box' },
-            el('span', { className: 'auth-label' }, isAr ? 'ترويسات استجابة السيرفر (HTTP Response)' : 'Server Response Headers'),
-            textarea
-          ),
-          el(
-            'div',
-            { className: 'hdr-grade-card', style: { '--hdr-c': res.color } },
-            el('span', { className: 'ret-note-text' }, isAr ? 'التقييم الأمني' : 'Security Grade'),
-            el('bdi', { dir: 'ltr', className: 'hdr-grade-letter text-mono' }, res.grade),
-            el('bdi', { dir: 'ltr', className: 'text-mono ret-note-text' }, `${res.score} / 100`),
-            el('div', { className: 'layer-progress-bar' }, el('div', { className: 'layer-progress-bar__fill', style: { width: `${Math.max(8, res.score)}%`, background: res.color } }))
-          )
-        ),
+          { className: 'hdr-grade-card', style: { '--hdr-c': res.color, height: '100%' } },
+          el('span', { className: 'ret-note-text' }, isAr ? 'التقييم الأمني' : 'Security Grade'),
+          el('bdi', { dir: 'ltr', className: 'hdr-grade-letter text-mono' }, res.grade),
+          el('bdi', { dir: 'ltr', className: 'text-mono ret-note-text' }, `${res.score} / 100`),
+          el('div', { className: 'layer-progress-bar' }, el('div', { className: 'layer-progress-bar__fill', style: { width: `${Math.max(8, res.score)}%`, background: res.color } }))
+        )
+      );
+
+      clearElement(detailsSlot);
+      detailsSlot.append(
         res.leaks.length > 0
           ? el(
               'div',
@@ -323,6 +257,94 @@ export function createSecurityHeadersLab({ lang = 'ar', onStateChange } = {}) {
             )
           )
         )
+      );
+      refreshIcons();
+    };
+
+    const textarea = el('textarea', {
+      className: 'chef-textarea text-mono',
+      dir: 'ltr',
+      rows: 7,
+      value: rawHeaders,
+      'aria-label': isAr ? 'ترويسات HTTP للفحص' : 'HTTP response headers',
+      onInput: (e) => {
+        rawHeaders = e.target.value;
+        editedFromWeak = true;
+        checkReward(evaluateHeaders(rawHeaders, isAr));
+        renderDynamic();
+      }
+    });
+
+    const addHeaderFix = (fixLine) => {
+      const lines = rawHeaders.split(/\r?\n/).filter((l) => l.trim());
+      lines.push(fixLine);
+      rawHeaders = lines.join('\n');
+      textarea.value = rawHeaders;
+      editedFromWeak = true;
+      checkReward(evaluateHeaders(rawHeaders, isAr));
+      renderDynamic();
+    };
+
+    const stripVersionLeaks = () => {
+      rawHeaders = rawHeaders
+        .split(/\r?\n/)
+        .filter((l) => !/^(server|x-powered-by)\s*:/i.test(l.trim()))
+        .join('\n');
+      textarea.value = rawHeaders;
+      editedFromWeak = true;
+      checkReward(evaluateHeaders(rawHeaders, isAr));
+      renderDynamic();
+    };
+
+    renderDynamic();
+
+    root.append(
+      el(
+        'section',
+        { className: 'cyber-card lab-single-panel' },
+        el(
+          'div',
+          { className: 'cyber-card__header' },
+          el(
+            'div',
+            {},
+            el('h3', { className: 'ret-section-heading' }, isAr ? 'محلل ترويسات أمان المواقع (HTTP Security Headers)' : 'HTTP Security Headers Grader'),
+            el('p', { className: 'ret-note-text' }, isAr ? 'جرّب ترقيع الموقع القديم (F) بإضافة الترويسات المفقودة وإزالة تسريب الإصدارات للوصول إلى A+.' : 'Harden the legacy (F) headers by adding missing policies and removing version leaks to hit A+.')
+          ),
+          rewardBadge
+        ),
+        el(
+          'div',
+          { className: 'lab-presets-row' },
+          el('span', { className: 'ret-note-text' }, isAr ? 'نماذج جاهزة:' : 'Presets:'),
+          HEADER_PRESETS.map((p) =>
+            el(
+              'button',
+              {
+                type: 'button',
+                className: rawHeaders === p.raw ? 'cyber-btn cyber-btn--secondary cyber-btn--sm' : 'cyber-btn cyber-btn--ghost cyber-btn--sm',
+                onClick: () => {
+                  rawHeaders = p.raw;
+                  editedFromWeak = p.id !== 'hardened';
+                  draw();
+                }
+              },
+              isAr ? p.ar : p.en
+            )
+          )
+        ),
+        el(
+          'div',
+          { className: 'hdr-split' },
+          el(
+            'div',
+            { className: 'chef-io-box' },
+            el('span', { className: 'auth-label' }, isAr ? 'ترويسات استجابة السيرفر (HTTP Response)' : 'Server Response Headers'),
+            textarea
+          ),
+          gradeSlot
+        ),
+        detailsSlot
       )
     );
     refreshIcons();

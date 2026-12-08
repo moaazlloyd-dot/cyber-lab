@@ -1,6 +1,12 @@
 import { el, clearElement } from '../core/dom.js';
 import { createIcon, refreshIcons } from '../core/icons.js';
 import { SECURITY_TOOLS_META } from '../core/config.js';
+import {
+  getLabsState,
+  updateLabsState,
+  recordLearningAction,
+  syncSha256Hex
+} from '../core/dataStore.js';
 import { createCyberChefMini } from '../components/CyberChefMini.js';
 import { createSecurityAuditLab } from '../components/SecurityAuditLab.js';
 import { createSecurityHeadersLab } from '../components/SecurityHeadersLab.js';

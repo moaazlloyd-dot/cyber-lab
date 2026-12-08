@@ -1,6 +1,6 @@
 import { el, clearElement } from '../core/dom.js';
 import { createIcon, refreshIcons } from '../core/icons.js';
-import { getSession, recordLearningAction } from '../core/dataStore.js';
+import { getLabsState, updateLabsState, recordLearningAction } from '../core/dataStore.js';
 
 const SOC_STORAGE_PREFIX = 'cyber_lab_soc_cases_v1';
 
