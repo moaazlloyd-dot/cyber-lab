@@ -17,19 +17,13 @@ const AUDIT_ITEMS = [
 ];
 
 function loadAuditState() {
-  const sess = getSession();
-  const key = `${AUDIT_STORAGE_PREFIX}_${sess?.id || 'guest'}`;
-  try {
-    const raw = window.localStorage.getItem(key);
-    const parsed = raw ? JSON.parse(raw) : {};
-    return { key, data: { checked: Array.isArray(parsed?.checked) ? parsed.checked : [], rewarded: Boolean(parsed?.rewarded) } };
-  } catch {
-    return { key, data: { checked: [], rewarded: false } };
-  }
+  return { key: 'personalAudit', data: getLabsState().personalAudit };
 }
 
-function saveAuditState(key, data) {
-  try { window.localStorage.setItem(key, JSON.stringify(data)); } catch {}
+function saveAuditState(_key, data) {
+  updateLabsState((labs) => {
+    labs.personalAudit = data;
+  });
 }
 
 function createScoreRing(pct, color) {

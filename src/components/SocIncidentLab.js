@@ -230,25 +230,13 @@ const INCIDENT_CASES = [
 ];
 
 function loadSocState() {
-  const sess = getSession();
-  const key = `${SOC_STORAGE_PREFIX}_${sess?.id || 'guest'}`;
-  try {
-    const raw = window.localStorage.getItem(key);
-    const parsed = raw ? JSON.parse(raw) : {};
-    return {
-      key,
-      data: {
-        solvedIds: Array.isArray(parsed?.solvedIds) ? parsed.solvedIds : [],
-        bestScores: parsed?.bestScores && typeof parsed.bestScores === 'object' ? parsed.bestScores : {}
-      }
-    };
-  } catch {
-    return { key, data: { solvedIds: [], bestScores: {} } };
-  }
+  return { key: 'socCases', data: getLabsState().socCases };
 }
 
-function saveSocState(key, data) {
-  try { window.localStorage.setItem(key, JSON.stringify(data)); } catch {}
+function saveSocState(_key, data) {
+  updateLabsState((labs) => {
+    labs.socCases = data;
+  });
 }
 
 export function createSocIncidentLab({ lang = 'ar', onStateChange } = {}) {

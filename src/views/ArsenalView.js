@@ -308,26 +308,19 @@ const MINI_CTFS = [
   }
 ];
 
-function getSessionScopedList(prefix) {
-  const sess = getSession();
-  const key = `${prefix}_${sess?.id || 'guest'}`;
-  try {
-    const raw = window.localStorage.getItem(key);
-    const arr = raw ? JSON.parse(raw) : [];
-    return { key, list: Array.isArray(arr) ? arr : [] };
-  } catch {
-    return { key, list: [] };
-  }
+function getSessionScopedList() {
+  return { key: 'attacksTested', list: getLabsState().attacksTested || [] };
 }
 
-function saveSessionScopedItem(prefix, itemId) {
-  const { key, list } = getSessionScopedList(prefix);
-  if (!list.includes(itemId)) {
-    list.push(itemId);
-    try { window.localStorage.setItem(key, JSON.stringify(list)); } catch {}
-    return true;
-  }
-  return false;
+function saveSessionScopedItem(_prefix, itemId) {
+  let added = false;
+  updateLabsState((labs) => {
+    if (!labs.attacksTested.includes(itemId)) {
+      labs.attacksTested.push(itemId);
+      added = true;
+    }
+  });
+  return added;
 }
 
 export function createArsenalView({ lang = 'ar', onNavigate } = {}) {

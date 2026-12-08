@@ -166,19 +166,13 @@ function evaluateHeaders(rawText, isAr) {
 }
 
 function isHeadersRewarded() {
-  const sess = getSession();
-  try {
-    return window.localStorage.getItem(`${STORAGE_PREFIX}_${sess?.id || 'guest'}`) === '1';
-  } catch {
-    return false;
-  }
+  return Boolean(getLabsState().headersRewarded);
 }
 
 function markHeadersRewarded() {
-  const sess = getSession();
-  try {
-    window.localStorage.setItem(`${STORAGE_PREFIX}_${sess?.id || 'guest'}`, '1');
-  } catch {}
+  updateLabsState((labs) => {
+    labs.headersRewarded = true;
+  });
 }
 
 export function createSecurityHeadersLab({ lang = 'ar', onStateChange } = {}) {

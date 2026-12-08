@@ -123,13 +123,16 @@ const SAMPLE_EXIF_FILES = [
 ];
 
 function awardToolkitUsageOnce() {
-  const sess = getSession();
-  const key = `${TOOLKIT_KEY_PREFIX}_${sess?.id || 'guest'}`;
-  try {
-    if (window.localStorage.getItem(key) === '1') return;
-    window.localStorage.setItem(key, '1');
-    recordLearningAction({ type: 'lesson', titleAr: 'استخدام مختبر التشفير و JWT و Metadata', titleEn: 'Explored Crypto, JWT & Metadata Workbench', xpGain: 25 });
-  } catch {}
+  if (getLabsState().chefRewarded) return;
+  updateLabsState((labs) => {
+    labs.chefRewarded = true;
+  });
+  recordLearningAction({
+    type: 'lesson',
+    titleAr: 'استخدام مختبر التشفير و JWT و Metadata',
+    titleEn: 'Explored Crypto, JWT & Metadata Workbench',
+    xpGain: 25
+  });
 }
 
 export function createCyberChefMini({ lang = 'ar' } = {}) {

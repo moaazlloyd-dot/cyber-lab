@@ -17,19 +17,13 @@ const CLEAN_BACKUP_HASH = syncSha256Hex('CYBER_LAB_CLEAN_BACKUP_VERIFIED_2026');
 const TAMPERED_BACKUP_HASH = syncSha256Hex('TAMPERED_SHADOW_COPY_PAYLOAD');
 
 function isDrillSolved() {
-  const sess = getSession();
-  try {
-    return window.localStorage.getItem(`${STORAGE_PREFIX}_${sess?.id || 'guest'}`) === '1';
-  } catch {
-    return false;
-  }
+  return Boolean(getLabsState().ransomwareSolved);
 }
 
 function markDrillSolved() {
-  const sess = getSession();
-  try {
-    window.localStorage.setItem(`${STORAGE_PREFIX}_${sess?.id || 'guest'}`, '1');
-  } catch {}
+  updateLabsState((labs) => {
+    labs.ransomwareSolved = true;
+  });
 }
 
 export function createRansomwareDrill({ lang = 'ar', onStateChange } = {}) {

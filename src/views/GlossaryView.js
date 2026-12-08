@@ -1,11 +1,7 @@
 import { el, clearElement } from '../core/dom.js';
 import { GLOSSARY_TERMS } from '../data/glossaryData.js';
-import { getSession, recordLearningAction } from '../core/dataStore.js';
+import { getLabsState, updateLabsState, recordLearningAction } from '../core/dataStore.js';
 import { createIcon, refreshIcons } from '../core/icons.js';
-
-const LEGACY_REVIEWED_KEY = 'cyber_lab_glossary_reviewed_v1';
-const REVIEWED_PREFIX = 'cyber_lab_glossary_reviewed_v2_';
-const REWARD_PREFIX = 'cyber_lab_glossary_xp_v1_';
 
 const CAT_ACCENTS = {
   'أساسيات': '#10e88a',
@@ -36,54 +32,40 @@ const TERM_EXAMPLES = {
   ioc: { ar: 'عنوان IP مشبوه أو بصمة ملف خبيث تُستخدم للبحث داخل السجلات.', en: 'A suspicious IP address or malware file hash used to search across system logs.' }
 };
 
-function getScopedKey(prefix) {
-  const sess = getSession();
-  return `${prefix}${sess?.id || 'guest'}`;
-}
-
 function loadReviewedSet() {
-  try {
-    const key = getScopedKey(REVIEWED_PREFIX);
-    const raw = window.localStorage.getItem(key) || window.localStorage.getItem(LEGACY_REVIEWED_KEY);
-    const arr = raw ? JSON.parse(raw) : [];
-    return new Set(Array.isArray(arr) ? arr : []);
-  } catch {
-    return new Set();
-  }
+  return new Set(getLabsState().glossaryReviewed || []);
 }
 
 function saveReviewedSet(setObj) {
-  try {
-    window.localStorage.setItem(getScopedKey(REVIEWED_PREFIX), JSON.stringify(Array.from(setObj)));
-  } catch {}
+  updateLabsState((labs) => {
+    labs.glossaryReviewed = Array.from(setObj);
+  });
 }
 
 function checkGlossaryMilestones(reviewedCount) {
-  try {
-    const rKey = getScopedKey(REWARD_PREFIX);
-    const raw = window.localStorage.getItem(rKey);
-    const state = raw ? JSON.parse(raw) : { half: false, full: false };
-    if (reviewedCount >= 8 && !state.half) {
-      state.half = true;
-      window.localStorage.setItem(rKey, JSON.stringify(state));
-      recordLearningAction({
-        type: 'lesson',
-        titleAr: 'مراجعة نصف مصطلحات القاموس السيبراني',
-        titleEn: 'Reviewed 50% of Cyber Glossary Terms',
-        xpGain: 20
-      });
-    }
-    if (reviewedCount >= GLOSSARY_TERMS.length && !state.full) {
-      state.full = true;
-      window.localStorage.setItem(rKey, JSON.stringify(state));
-      recordLearningAction({
-        type: 'lesson',
-        titleAr: 'إتمام مراجعة كل مصطلحات القاموس السيبراني',
-        titleEn: 'Mastered All Cyber Glossary Terms',
-        xpGain: 30
-      });
-    }
-  } catch {}
+  const state = getLabsState().glossaryMilestones || { half: false, full: false };
+  if (reviewedCount >= 8 && !state.half) {
+    updateLabsState((labs) => {
+      labs.glossaryMilestones.half = true;
+    });
+    recordLearningAction({
+      type: 'lesson',
+      titleAr: 'مراجعة نصف مصطلحات القاموس السيبراني',
+      titleEn: 'Reviewed 50% of Cyber Glossary Terms',
+      xpGain: 20
+    });
+  }
+  if (reviewedCount >= GLOSSARY_TERMS.length && !state.full) {
+    updateLabsState((labs) => {
+      labs.glossaryMilestones.full = true;
+    });
+    recordLearningAction({
+      type: 'lesson',
+      titleAr: 'إتمام مراجعة كل مصطلحات القاموس السيبراني',
+      titleEn: 'Mastered All Cyber Glossary Terms',
+      xpGain: 30
+    });
+  }
 }
 
 export function createGlossaryView({ lang = 'ar', initialTermId = '' } = {}) {

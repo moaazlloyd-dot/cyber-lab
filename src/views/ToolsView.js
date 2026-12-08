@@ -1,7 +1,6 @@
 import { el, clearElement } from '../core/dom.js';
 import { createIcon, refreshIcons } from '../core/icons.js';
 import { SECURITY_TOOLS_META } from '../core/config.js';
-import { getSession, recordLearningAction, syncSha256Hex } from '../core/dataStore.js';
 import { createCyberChefMini } from '../components/CyberChefMini.js';
 import { createSecurityAuditLab } from '../components/SecurityAuditLab.js';
 import { createSecurityHeadersLab } from '../components/SecurityHeadersLab.js';
@@ -378,26 +377,19 @@ function evaluatePassword(pwd, lang = 'ar') {
   return { level, label, crackTime, hasLower, hasUpper, hasDigit, hasSymbol, longEnough: len >= 12 };
 }
 
-function getSessionScopedList(prefix) {
-  const sess = getSession();
-  const key = `${prefix}_${sess?.id || 'guest'}`;
-  try {
-    const raw = window.localStorage.getItem(key);
-    const arr = raw ? JSON.parse(raw) : [];
-    return { key, list: Array.isArray(arr) ? arr : [] };
-  } catch {
-    return { key, list: [] };
-  }
+function getSessionScopedList() {
+  return { key: 'phishingEmails', list: getLabsState().phishingEmails || [] };
 }
 
-function saveSessionScopedItem(prefix, itemId) {
-  const { key, list } = getSessionScopedList(prefix);
-  if (!list.includes(itemId)) {
-    list.push(itemId);
-    try { window.localStorage.setItem(key, JSON.stringify(list)); } catch {}
-    return true;
-  }
-  return false;
+function saveSessionScopedItem(_prefix, itemId) {
+  let added = false;
+  updateLabsState((labs) => {
+    if (!labs.phishingEmails.includes(itemId)) {
+      labs.phishingEmails.push(itemId);
+      added = true;
+    }
+  });
+  return added;
 }
 
 export function createToolsView({ lang = 'ar', initialTool = '', onNavigate } = {}) {

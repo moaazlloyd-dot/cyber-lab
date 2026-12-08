@@ -85,6 +85,118 @@ function sanitizeSessionAccount(acc) {
   };
 }
 
+function createDefaultLabs() {
+  return {
+    phishingEmails: [],
+    attacksTested: [],
+    glossaryReviewed: [],
+    glossaryMilestones: { half: false, full: false },
+    exploitSandbox: {
+      sqliAttacked: false,
+      sqliDefended: false,
+      sqliRewarded: false,
+      xssAttacked: false,
+      xssDefended: false,
+      xssRewarded: false,
+      idorAttacked: false,
+      idorDefended: false,
+      idorRewarded: false,
+      codeSolved: []
+    },
+    socCases: {
+      solvedIds: [],
+      bestScores: {}
+    },
+    ransomwareSolved: false,
+    headersRewarded: false,
+    personalAudit: {
+      checked: [],
+      rewarded: false
+    },
+    chefRewarded: false
+  };
+}
+
+function normalizeLabs(rawLabs) {
+  const base = createDefaultLabs();
+  if (!rawLabs || typeof rawLabs !== 'object') return base;
+  const ex = rawLabs.exploitSandbox || {};
+  const soc = rawLabs.socCases || {};
+  const aud = rawLabs.personalAudit || {};
+  const gm = rawLabs.glossaryMilestones || {};
+
+  return {
+    phishingEmails: Array.isArray(rawLabs.phishingEmails) ? Array.from(new Set(rawLabs.phishingEmails)) : [],
+    attacksTested: Array.isArray(rawLabs.attacksTested) ? Array.from(new Set(rawLabs.attacksTested)) : [],
+    glossaryReviewed: Array.isArray(rawLabs.glossaryReviewed) ? Array.from(new Set(rawLabs.glossaryReviewed)) : [],
+    glossaryMilestones: { half: Boolean(gm.half), full: Boolean(gm.full) },
+    exploitSandbox: {
+      sqliAttacked: Boolean(ex.sqliAttacked),
+      sqliDefended: Boolean(ex.sqliDefended),
+      sqliRewarded: Boolean(ex.sqliRewarded),
+      xssAttacked: Boolean(ex.xssAttacked),
+      xssDefended: Boolean(ex.xssDefended),
+      xssRewarded: Boolean(ex.xssRewarded),
+      idorAttacked: Boolean(ex.idorAttacked),
+      idorDefended: Boolean(ex.idorDefended),
+      idorRewarded: Boolean(ex.idorRewarded),
+      codeSolved: Array.isArray(ex.codeSolved) ? Array.from(new Set(ex.codeSolved)) : []
+    },
+    socCases: {
+      solvedIds: Array.isArray(soc.solvedIds) ? Array.from(new Set(soc.solvedIds)) : [],
+      bestScores: soc.bestScores && typeof soc.bestScores === 'object' ? { ...soc.bestScores } : {}
+    },
+    ransomwareSolved: Boolean(rawLabs.ransomwareSolved),
+    headersRewarded: Boolean(rawLabs.headersRewarded),
+    personalAudit: {
+      checked: Array.isArray(aud.checked) ? Array.from(new Set(aud.checked)) : [],
+      rewarded: Boolean(aud.rewarded)
+    },
+    chefRewarded: Boolean(rawLabs.chefRewarded)
+  };
+}
+
+function mergeLabs(a, b) {
+  const la = normalizeLabs(a);
+  const lb = normalizeLabs(b);
+  const mergedScores = { ...la.socCases.bestScores };
+  for (const [k, v] of Object.entries(lb.socCases.bestScores || {})) {
+    mergedScores[k] = Math.max(Number(mergedScores[k] || 0), Number(v || 0));
+  }
+  return normalizeLabs({
+    phishingEmails: [...la.phishingEmails, ...lb.phishingEmails],
+    attacksTested: [...la.attacksTested, ...lb.attacksTested],
+    glossaryReviewed: [...la.glossaryReviewed, ...lb.glossaryReviewed],
+    glossaryMilestones: {
+      half: la.glossaryMilestones.half || lb.glossaryMilestones.half,
+      full: la.glossaryMilestones.full || lb.glossaryMilestones.full
+    },
+    exploitSandbox: {
+      sqliAttacked: la.exploitSandbox.sqliAttacked || lb.exploitSandbox.sqliAttacked,
+      sqliDefended: la.exploitSandbox.sqliDefended || lb.exploitSandbox.sqliDefended,
+      sqliRewarded: la.exploitSandbox.sqliRewarded || lb.exploitSandbox.sqliRewarded,
+      xssAttacked: la.exploitSandbox.xssAttacked || lb.exploitSandbox.xssAttacked,
+      xssDefended: la.exploitSandbox.xssDefended || lb.exploitSandbox.xssDefended,
+      xssRewarded: la.exploitSandbox.xssRewarded || lb.exploitSandbox.xssRewarded,
+      idorAttacked: la.exploitSandbox.idorAttacked || lb.exploitSandbox.idorAttacked,
+      idorDefended: la.exploitSandbox.idorDefended || lb.exploitSandbox.idorDefended,
+      idorRewarded: la.exploitSandbox.idorRewarded || lb.exploitSandbox.idorRewarded,
+      codeSolved: [...la.exploitSandbox.codeSolved, ...lb.exploitSandbox.codeSolved]
+    },
+    socCases: {
+      solvedIds: [...la.socCases.solvedIds, ...lb.socCases.solvedIds],
+      bestScores: mergedScores
+    },
+    ransomwareSolved: la.ransomwareSolved || lb.ransomwareSolved,
+    headersRewarded: la.headersRewarded || lb.headersRewarded,
+    personalAudit: {
+      checked: [...la.personalAudit.checked, ...lb.personalAudit.checked],
+      rewarded: la.personalAudit.rewarded || lb.personalAudit.rewarded
+    },
+    chefRewarded: la.chefRewarded || lb.chefRewarded
+  });
+}
+
 function createDefaultProgress() {
   return {
     xp: 0,
@@ -113,7 +225,9 @@ function createDefaultProgress() {
       lastActiveDate: null
     },
     recentActivity: [],
-    certificates: []
+    certificates: [],
+    labs: createDefaultLabs(),
+    _labsMigrated: true
   };
 }
 
@@ -132,6 +246,79 @@ function writeJson(key, val) {
   } catch {
     // Ignore storage quota errors
   }
+}
+
+function getLegacyKeysForSession(sid) {
+  const keys = [
+    `cyber_lab_phish_${sid}`,
+    `cyber_lab_atk_${sid}`,
+    `cyber_lab_exploit_sandbox_v1_${sid}`,
+    `cyber_lab_soc_cases_v1_${sid}`,
+    `cyber_lab_ransomware_drill_v1_${sid}`,
+    `cyber_lab_headers_grader_v1_${sid}`,
+    `cyber_lab_personal_audit_v1_${sid}`,
+    `cyber_lab_chef_used_v1_${sid}`,
+    `cyber_lab_glossary_reviewed_v2_${sid}`,
+    `cyber_lab_glossary_xp_v1_${sid}`
+  ];
+  if (sid === 'guest') keys.push('cyber_lab_glossary_reviewed_v1');
+  return keys;
+}
+
+function clearLegacyLabKeys(sessionId = 'guest') {
+  const keys = getLegacyKeysForSession(sessionId || 'guest');
+  for (const k of keys) {
+    try {
+      window.localStorage.removeItem(k);
+    } catch {}
+  }
+}
+
+function readLegacyLabsForSession(sessionId = 'guest') {
+  const sid = sessionId || 'guest';
+  const phish = readJson(`cyber_lab_phish_${sid}`, null);
+  const atk = readJson(`cyber_lab_atk_${sid}`, null);
+  const exploit = readJson(`cyber_lab_exploit_sandbox_v1_${sid}`, null);
+  const soc = readJson(`cyber_lab_soc_cases_v1_${sid}`, null);
+  const audit = readJson(`cyber_lab_personal_audit_v1_${sid}`, null);
+  const gloss = readJson(`cyber_lab_glossary_reviewed_v2_${sid}`, null) || (sid === 'guest' ? readJson('cyber_lab_glossary_reviewed_v1', null) : null);
+  const glossXp = readJson(`cyber_lab_glossary_xp_v1_${sid}`, null);
+
+  let rnw = false;
+  let hdr = false;
+  let chef = false;
+  try {
+    rnw = window.localStorage.getItem(`cyber_lab_ransomware_drill_v1_${sid}`) === '1';
+    hdr = window.localStorage.getItem(`cyber_lab_headers_grader_v1_${sid}`) === '1';
+    chef = window.localStorage.getItem(`cyber_lab_chef_used_v1_${sid}`) === '1';
+  } catch {}
+
+  const hasAny =
+    Array.isArray(phish) ||
+    Array.isArray(atk) ||
+    Boolean(exploit) ||
+    Boolean(soc) ||
+    Boolean(audit) ||
+    Array.isArray(gloss) ||
+    Boolean(glossXp) ||
+    rnw ||
+    hdr ||
+    chef;
+
+  if (!hasAny) return null;
+
+  return normalizeLabs({
+    phishingEmails: Array.isArray(phish) ? phish : [],
+    attacksTested: Array.isArray(atk) ? atk : [],
+    glossaryReviewed: Array.isArray(gloss) ? gloss : [],
+    glossaryMilestones: glossXp || { half: false, full: false },
+    exploitSandbox: exploit || {},
+    socCases: soc || {},
+    ransomwareSolved: rnw,
+    headersRewarded: hdr,
+    personalAudit: audit || {},
+    chefRewarded: chef
+  });
 }
 
 function normalizeProgress(raw) {
@@ -169,7 +356,9 @@ function normalizeProgress(raw) {
       lastActiveDate: typeof raw.streak?.lastActiveDate === 'string' ? raw.streak.lastActiveDate : null
     },
     recentActivity: Array.isArray(raw.recentActivity) ? raw.recentActivity.slice(0, 12) : [],
-    certificates: Array.isArray(raw.certificates) ? raw.certificates : []
+    certificates: Array.isArray(raw.certificates) ? raw.certificates : [],
+    labs: normalizeLabs(raw.labs),
+    _labsMigrated: Boolean(raw._labsMigrated)
   };
 }
 
@@ -190,8 +379,31 @@ function bootstrapLegacyIfNeeded() {
   const legacy = readJson(LEGACY_ROADMAP_KEY, null);
   if (legacy && typeof legacy === 'object') {
     const migrated = normalizeProgress(legacy);
+    migrated._labsMigrated = false;
     writeJson(GUEST_PROGRESS_KEY, migrated);
   }
+}
+
+function loadProgressForSession(session) {
+  const key = getProgressStorageKey(session);
+  const raw = readJson(key, null);
+  const normalized = normalizeProgress(raw);
+
+  if (!raw || !raw._labsMigrated) {
+    const sid = session?.isGuest ? 'guest' : session?.id || 'guest';
+    const legacyLabs = readLegacyLabsForSession(sid);
+    if (legacyLabs) {
+      normalized.labs = mergeLabs(normalized.labs, legacyLabs);
+      normalized._labsMigrated = true;
+      writeJson(key, normalized);
+      clearLegacyLabKeys(sid);
+    } else if (raw) {
+      normalized._labsMigrated = true;
+      writeJson(key, normalized);
+    }
+  }
+
+  return normalized;
 }
 
 export function getSession() {
@@ -210,22 +422,36 @@ export function getSession() {
 
 export function getProgress() {
   bootstrapLegacyIfNeeded();
-  const key = getProgressStorageKey();
-  const raw = readJson(key, null);
-  return normalizeProgress(raw);
+  return loadProgressForSession(getSession());
 }
 
 export function saveProgress(progress) {
   const normalized = normalizeProgress(progress);
+  normalized._labsMigrated = true;
   evaluateBadges(normalized);
   writeJson(getProgressStorageKey(), normalized);
   emitDataChange();
   return normalized;
 }
 
+export function getLabsState() {
+  return getProgress().labs;
+}
+
+export function updateLabsState(updater) {
+  const progress = getProgress();
+  if (typeof updater === 'function') {
+    updater(progress.labs);
+  }
+  return saveProgress(progress).labs;
+}
+
 export function resetProgressStore() {
+  const session = getSession();
+  const sid = session?.isGuest ? 'guest' : session?.id || 'guest';
+  clearLegacyLabKeys(sid);
   const fresh = createDefaultProgress();
-  writeJson(getProgressStorageKey(), fresh);
+  writeJson(getProgressStorageKey(session), fresh);
   emitDataChange();
   return fresh;
 }
@@ -440,15 +666,28 @@ export function hasGuestMigrationData() {
   const session = getSession();
   if (session.isGuest) return false;
   bootstrapLegacyIfNeeded();
-  const guest = normalizeProgress(readJson(GUEST_PROGRESS_KEY, null));
-  return guest.xp > 0 || guest.completedUnits.length > 0 || guest.solvedCtfs.length > 0 || Object.keys(guest.completedLessons).length > 0;
+  const guest = loadProgressForSession({ id: 'guest', isGuest: true });
+  return (
+    guest.xp > 0 ||
+    guest.completedUnits.length > 0 ||
+    guest.solvedCtfs.length > 0 ||
+    Object.keys(guest.completedLessons).length > 0 ||
+    guest.labs.phishingEmails.length > 0 ||
+    guest.labs.attacksTested.length > 0 ||
+    guest.labs.glossaryReviewed.length > 0 ||
+    guest.labs.socCases.solvedIds.length > 0 ||
+    guest.labs.exploitSandbox.codeSolved.length > 0 ||
+    guest.labs.ransomwareSolved ||
+    guest.labs.headersRewarded ||
+    guest.labs.personalAudit.checked.length > 0
+  );
 }
 
 export function migrateGuestProgressToAccount() {
   const session = getSession();
   if (session.isGuest) return getProgress();
 
-  const guest = normalizeProgress(readJson(GUEST_PROGRESS_KEY, null));
+  const guest = loadProgressForSession({ id: 'guest', isGuest: true });
   const user = getProgress();
 
   const mergedLessons = { ...user.completedLessons };
@@ -483,16 +722,20 @@ export function migrateGuestProgressToAccount() {
       lastActiveDate: user.streak.lastActiveDate || guest.streak.lastActiveDate
     },
     recentActivity: [...guest.recentActivity, ...user.recentActivity].slice(0, 12),
-    certificates: [...user.certificates, ...updatedGuestCerts]
+    certificates: [...user.certificates, ...updatedGuestCerts],
+    labs: mergeLabs(user.labs, guest.labs),
+    _labsMigrated: true
   });
 
   saveProgress(merged);
+  clearLegacyLabKeys('guest');
   writeJson(GUEST_PROGRESS_KEY, createDefaultProgress());
   emitDataChange();
   return merged;
 }
 
 export function discardGuestMigration() {
+  clearLegacyLabKeys('guest');
   writeJson(GUEST_PROGRESS_KEY, createDefaultProgress());
   emitDataChange();
 }
@@ -806,6 +1049,32 @@ export function enableReviewerDemoMode() {
     longestStreak: Math.max(p.streak?.longestStreak || 0, 7),
     lastActiveDate: getTodayKey()
   };
+  p.labs = normalizeLabs({
+    phishingEmails: ['mail-1', 'mail-2', 'mail-3', 'mail-4'],
+    attacksTested: ['phishing', 'sqli', 'xss', 'bruteforce', 'mitm', 'ddos'],
+    glossaryReviewed: [
+      'cia', 'phishing', 'sqli', 'xss', 'firewall', 'dns', 'port', 'tls',
+      'hashing', 'bruteforce', 'mfa', 'soc', 'siem', 'sandbox', 'vpn', 'ioc'
+    ],
+    glossaryMilestones: { half: true, full: true },
+    exploitSandbox: {
+      sqliAttacked: true, sqliDefended: true, sqliRewarded: true,
+      xssAttacked: true, xssDefended: true, xssRewarded: true,
+      idorAttacked: true, idorDefended: true, idorRewarded: true,
+      codeSolved: ['cr-1', 'cr-2', 'cr-3', 'cr-4']
+    },
+    socCases: {
+      solvedIds: ['inc-endpoint-c2', 'inc-web-breach'],
+      bestScores: { 'inc-endpoint-c2': 100, 'inc-web-breach': 100 }
+    },
+    ransomwareSolved: true,
+    headersRewarded: true,
+    personalAudit: {
+      checked: ['aud-1', 'aud-2', 'aud-3', 'aud-4', 'aud-5', 'aud-6', 'aud-7', 'aud-8', 'aud-9'],
+      rewarded: true
+    },
+    chefRewarded: true
+  });
   saveProgress(p);
   issueCertificate({ isPreview: false });
   return getProgress();
@@ -815,7 +1084,7 @@ export function exportLocalBackup() {
   return JSON.stringify(
     {
       app: 'CYBER_LAB',
-      version: 1,
+      version: 2,
       exportedAt: new Date().toISOString(),
       session: getSession(),
       progress: getProgress()
@@ -835,7 +1104,7 @@ export function importLocalBackup(rawJsonText) {
     if (parsed?.session && parsed.session.id && !parsed.session.isGuest && parsed.session.displayName) {
       writeJson(SESSION_KEY, sanitizeSessionAccount(parsed.session));
     }
-    const saved = saveProgress(rawProgress);
+    const saved = saveProgress({ ...rawProgress, _labsMigrated: true });
     return { ok: true, progress: saved };
   } catch {
     return { ok: false };

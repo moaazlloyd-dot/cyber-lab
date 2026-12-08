@@ -13,7 +13,7 @@ import './styles/labsAddon.css';
 
 import { APP_CONFIG } from './core/config.js';
 import { el, clearElement } from './core/dom.js';
-import { refreshIcons } from './core/icons.js';
+import { createIcon, refreshIcons } from './core/icons.js';
 import { parseRouteDetails, navigateTo } from './core/router.js';
 import { markWelcomeSeen } from './core/mockBlueprint.js';
 import { getSession, getProgress } from './core/dataStore.js';
@@ -23,18 +23,20 @@ import { createAppCyberBackdrop } from './components/AppCyberBackdrop.js';
 import { createCyberCanvasBg } from './components/CyberCanvasBg.js';
 import { createCyberNav } from './layout/CyberNav.js';
 import { createLandingView } from './views/LandingView.js';
-import { createDashboardView } from './views/DashboardView.js';
-import { createToolsView } from './views/ToolsView.js';
-import { createArsenalView } from './views/ArsenalView.js';
-import { createProgressView } from './views/ProgressView.js';
-import { createLeaderboardView } from './views/LeaderboardView.js';
-import { createCertificateView } from './views/CertificateView.js';
-import { createVerifyCertificateView } from './views/VerifyCertificateView.js';
-import { createTerminalLabView } from './views/TerminalLabView.js';
-import { createGlossaryView } from './views/GlossaryView.js';
-import { createCareersView } from './views/CareersView.js';
-import { createPrepQuizView } from './views/PrepQuizView.js';
-import { createPageShellView } from './views/PageShellView.js';
+
+const VIEW_LOADERS = {
+  dashboard: () => import('./views/DashboardView.js').then((m) => m.createDashboardView),
+  tools: () => import('./views/ToolsView.js').then((m) => m.createToolsView),
+  arsenal: () => import('./views/ArsenalView.js').then((m) => m.createArsenalView),
+  progress: () => import('./views/ProgressView.js').then((m) => m.createProgressView),
+  leaderboard: () => import('./views/LeaderboardView.js').then((m) => m.createLeaderboardView),
+  certificate: () => import('./views/CertificateView.js').then((m) => m.createCertificateView),
+  verify: () => import('./views/VerifyCertificateView.js').then((m) => m.createVerifyCertificateView),
+  terminal: () => import('./views/TerminalLabView.js').then((m) => m.createTerminalLabView),
+  glossary: () => import('./views/GlossaryView.js').then((m) => m.createGlossaryView),
+  careers: () => import('./views/CareersView.js').then((m) => m.createCareersView),
+  quiz: () => import('./views/PrepQuizView.js').then((m) => m.createPrepQuizView)
+};
 
 let backdropRoot = null;
 let viewRoot = null;
@@ -42,6 +44,7 @@ let backdropMode = null;
 let activeBackdropDestroy = null;
 let cachedKey = null;
 let cachedView = null;
+let routeLoadToken = 0;
 let initialDetails = parseRouteDetails();
 let prevRoute = initialDetails.routeId;
 let lastSessionId = getSession().id;
@@ -148,11 +151,42 @@ function handleToggleLang() {
   renderApp();
 }
 
-function renderApp() {
+function createRouteLoadingNode(lang) {
+  return el(
+    'div',
+    { className: 'app-workspace', style: { alignItems: 'center', justifyContent: 'center', minHeight: '40vh' } },
+    el(
+      'div',
+      { className: 'cyber-card', style: { flexDirection: 'row', alignItems: 'center', gap: '0.75rem', padding: '1rem 1.4rem' } },
+      createIcon('loader', 'cyber-icon--spin'),
+      el('span', { className: 'ret-body-text' }, lang === 'ar' ? 'جارٍ تحميل المختبر...' : 'Loading module...')
+    )
+  );
+}
+
+function buildViewFactory(routeId) {
+  const loader = VIEW_LOADERS[routeId];
+  if (loader) return loader();
+  return import('./views/PageShellView.js').then((m) => m.createPageShellView);
+}
+
+function instantiateView(routeId, factory, lang, routeParam) {
+  if (routeId === 'tools') return factory({ lang, initialTool: routeParam, onNavigate: handleNavigate });
+  if (routeId === 'glossary') return factory({ lang, initialTermId: routeParam, onNavigate: handleNavigate });
+  if (routeId === 'verify') return factory({ lang, initialCode: routeParam, onNavigate: handleNavigate });
+  if (VIEW_LOADERS[routeId]) return factory({ lang, onNavigate: handleNavigate });
+  return factory({ lang, routeId, onNavigate: handleNavigate });
+}
+
+async function renderApp() {
   const root = document.getElementById('app');
   if (!root) return;
 
-  if (appState.currentRoute === 'dashboard') {
+  const token = ++routeLoadToken;
+  const routeId = appState.currentRoute;
+  const routeParam = appState.routeParam;
+
+  if (routeId === 'dashboard') {
     markWelcomeSeen();
   }
 
@@ -164,7 +198,7 @@ function renderApp() {
 
   clearElement(viewRoot);
 
-  if (appState.currentRoute === 'landing') {
+  if (routeId === 'landing') {
     cachedKey = null;
     cachedView = null;
     cleanupNavGlobals();
@@ -176,105 +210,62 @@ function renderApp() {
     });
     viewRoot.append(landing);
     refreshIcons();
-    prevRoute = appState.currentRoute;
+    prevRoute = routeId;
     return;
   }
 
-  const key = `${lang}:${appState.currentRoute}:${appState.routeParam}`;
-  if (cachedKey !== key || !cachedView) {
-    if (appState.currentRoute === 'dashboard') {
-      cachedView = createDashboardView({ lang, onNavigate: handleNavigate });
-    } else if (appState.currentRoute === 'tools') {
-      cachedView = createToolsView({
-        lang,
-        initialTool: appState.routeParam,
-        onNavigate: handleNavigate
-      });
-    } else if (appState.currentRoute === 'arsenal') {
-      cachedView = createArsenalView({ lang, onNavigate: handleNavigate });
-    } else if (appState.currentRoute === 'progress') {
-      cachedView = createProgressView({ lang, onNavigate: handleNavigate });
-    } else if (appState.currentRoute === 'leaderboard') {
-      cachedView = createLeaderboardView({ lang, onNavigate: handleNavigate });
-    } else if (appState.currentRoute === 'certificate') {
-      cachedView = createCertificateView({ lang, onNavigate: handleNavigate });
-    } else if (appState.currentRoute === 'verify') {
-      cachedView = createVerifyCertificateView({
-        lang,
-        initialCode: appState.routeParam,
-        onNavigate: handleNavigate
-      });
-    } else if (appState.currentRoute === 'terminal') {
-      cachedView = createTerminalLabView({ lang, onNavigate: handleNavigate });
-   } else if (appState.currentRoute === 'glossary') {
-      cachedView = createGlossaryView({
-        lang,
-        initialTermId: appState.routeParam,
-        onNavigate: handleNavigate
-      });
-    } else if (appState.currentRoute === 'careers') {
-      cachedView = createCareersView({ lang, onNavigate: handleNavigate });
-    } else if (appState.currentRoute === 'quiz') {
-      cachedView = createPrepQuizView({ lang, onNavigate: handleNavigate });
-    } else {
-      cachedView = createPageShellView({
-        lang,
-        routeId: appState.currentRoute,
-        onNavigate: handleNavigate
-      });
-    }
-    cachedKey = key;
-  }
-
-  if (appState.currentRoute === 'dashboard') {
-    cleanupNavGlobals();
-    const welcomeShell = el(
-      'div',
-      { className: 'app-shell app-shell--welcome' },
-      el('main', { className: 'app-main app-main--welcome' }, cachedView)
-    );
-    viewRoot.append(welcomeShell);
-    refreshIcons();
-    prevRoute = appState.currentRoute;
-    return;
-  }
-
-  const animateDockIn = prevRoute === 'dashboard' || prevRoute === 'landing';
-
-  const { dock, modal } = createCyberNav({
-    lang,
-    currentRoute: appState.currentRoute,
-    routeParam: appState.routeParam,
-    cmdOpen: appState.cmdOpen,
-    dockMinimized: appState.dockMinimized,
-    animateDockIn,
-    onOpenCmd: () => {
-      appState.cmdOpen = true;
-      renderApp();
-    },
-    onCloseCmd: () => {
-      appState.cmdOpen = false;
-      renderApp();
-    },
-    onToggleDock: () => {
-      appState.dockMinimized = !appState.dockMinimized;
-      renderApp();
-    },
-    onToggleLang: handleToggleLang,
-    onNavigate: handleNavigate
-  });
-
-  const shell = el(
-    'div',
-    { className: 'app-shell' },
-    el('main', { className: 'app-main' }, cachedView),
-    dock,
-    modal
+  const key = `${lang}:${routeId}:${routeParam}`;
+  const hasCached = cachedKey === key && Boolean(cachedView);
+  const mainEl = el(
+    'main',
+    { className: routeId === 'dashboard' ? 'app-main app-main--welcome' : 'app-main' },
+    hasCached ? cachedView : createRouteLoadingNode(lang)
   );
 
-  viewRoot.append(shell);
+  if (routeId === 'dashboard') {
+    cleanupNavGlobals();
+    viewRoot.append(el('div', { className: 'app-shell app-shell--welcome' }, mainEl));
+  } else {
+    const animateDockIn = prevRoute === 'dashboard' || prevRoute === 'landing';
+    const { dock, modal } = createCyberNav({
+      lang,
+      currentRoute: routeId,
+      routeParam,
+      cmdOpen: appState.cmdOpen,
+      dockMinimized: appState.dockMinimized,
+      animateDockIn,
+      onOpenCmd: () => {
+        appState.cmdOpen = true;
+        renderApp();
+      },
+      onCloseCmd: () => {
+        appState.cmdOpen = false;
+        renderApp();
+      },
+      onToggleDock: () => {
+        appState.dockMinimized = !appState.dockMinimized;
+        renderApp();
+      },
+      onToggleLang: handleToggleLang,
+      onNavigate: handleNavigate
+    });
+
+    viewRoot.append(el('div', { className: 'app-shell' }, mainEl, dock, modal));
+  }
+
   refreshIcons();
-  prevRoute = appState.currentRoute;
+  prevRoute = routeId;
+
+  if (hasCached) return;
+
+  const factory = await buildViewFactory(routeId);
+  if (token !== routeLoadToken) return;
+
+  cachedView = instantiateView(routeId, factory, lang, routeParam);
+  cachedKey = key;
+  clearElement(mainEl);
+  mainEl.append(cachedView);
+  refreshIcons();
 }
 
 window.addEventListener('hashchange', () => {
