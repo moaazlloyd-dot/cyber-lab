@@ -7,12 +7,6 @@ import {
   recordLearningAction,
   syncSha256Hex
 } from '../core/dataStore.js';
-import {
-  getLabsState,
-  updateLabsState,
-  recordLearningAction,
-  syncSha256Hex
-} from '../core/dataStore.js';
 import { createCyberChefMini } from '../components/CyberChefMini.js';
 import { createSecurityAuditLab } from '../components/SecurityAuditLab.js';
 import { createSecurityHeadersLab } from '../components/SecurityHeadersLab.js';
