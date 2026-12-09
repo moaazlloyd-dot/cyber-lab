@@ -51,6 +51,13 @@ let lastSessionId = getSession().id;
 let lastXpSnapshot = getProgress().xp;
 let lastBadgesSnapshot = new Set(getProgress().unlockedBadges || []);
 
+try {
+  const savedTheme = window.localStorage.getItem('cyber_lab_theme_v1');
+  if (savedTheme === 'light' || savedTheme === 'dark') {
+    document.documentElement.dataset.theme = savedTheme;
+  }
+} catch {}
+
 const appState = {
   lang: APP_CONFIG.defaultLang,
   currentRoute: initialDetails.routeId,

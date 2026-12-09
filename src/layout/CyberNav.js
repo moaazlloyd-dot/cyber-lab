@@ -34,6 +34,61 @@ const SHORT_LABELS = {
   }
 };
 
+function createThemeSvg(isLight) {
+  if (isLight) {
+    return svgEl(
+      'svg',
+      { viewBox: '0 0 24 24', className: 'cyber-icon', 'aria-hidden': 'true' },
+      svgEl('path', {
+        d: 'M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z',
+        fill: 'none',
+        stroke: 'currentColor',
+        'stroke-width': '1.9',
+        'stroke-linecap': 'round',
+        'stroke-linejoin': 'round'
+      })
+    );
+  }
+  return svgEl(
+    'svg',
+    { viewBox: '0 0 24 24', className: 'cyber-icon', 'aria-hidden': 'true' },
+    svgEl('circle', { cx: 12, cy: 12, r: 4, fill: 'none', stroke: 'currentColor', 'stroke-width': '1.9' }),
+    svgEl('path', {
+      d: 'M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41',
+      fill: 'none',
+      stroke: 'currentColor',
+      'stroke-width': '1.9',
+      'stroke-linecap': 'round'
+    })
+  );
+}
+
+function createThemeToggleBtn(lang = 'ar') {
+  const isAr = lang === 'ar';
+  let isLight = document.documentElement.dataset.theme === 'light';
+  const btn = el(
+    'button',
+    {
+      type: 'button',
+      className: 'cyber-bar__icon-btn',
+      title: isAr ? (isLight ? 'الوضع الليلي الداكن' : 'الوضع النهاري الأكاديمي') : (isLight ? 'Dark Cyber Theme' : 'Academic Light Theme'),
+      'aria-pressed': String(isLight),
+      onClick: () => {
+        isLight = !isLight;
+        const nextTheme = isLight ? 'light' : 'dark';
+        document.documentElement.dataset.theme = nextTheme;
+        try { window.localStorage.setItem('cyber_lab_theme_v1', nextTheme); } catch {}
+        btn.setAttribute('aria-pressed', String(isLight));
+        btn.title = isAr ? (isLight ? 'الوضع الليلي الداكن' : 'الوضع النهاري الأكاديمي') : (isLight ? 'Dark Cyber Theme' : 'Academic Light Theme');
+        clearElement(btn);
+        btn.append(createThemeSvg(isLight));
+      }
+    },
+    createThemeSvg(isLight)
+  );
+  return btn;
+}
+
 function createStreakFlameSvg() {
   return svgEl(
     'svg',
@@ -326,6 +381,7 @@ export function createCyberNav({
           createStreakFlameSvg(),
           streakCountTop
         ),
+        createThemeToggleBtn(lang),
         createSoundToggleBtn(lang),
         el(
           'button',

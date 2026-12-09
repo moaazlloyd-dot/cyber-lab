@@ -1,14 +1,34 @@
 import { el, clearElement } from '../core/dom.js';
 import securityPlusQuestions from '../data/securityPlusBank.json';
 import { getProgress, recordPrepAnswer } from '../core/dataStore.js';
+import { setPendingFocusUnit } from '../core/mockBlueprint.js';
 import { createIcon, refreshIcons } from '../core/icons.js';
 
-export function createPrepQuizView({ lang = 'ar' } = {}) {
+const DOMAIN_REVIEW_UNIT = {
+  threats: { unitNum: 1, ar: 'الوحدة 1 و 6 (التهديدات والويب)', en: 'Units 1 & 6 (Threats & Web)' },
+  network: { unitNum: 2, ar: 'الوحدة 2 و 11 (الشبكات)', en: 'Units 2 & 11 (Networking)' },
+  crypto: { unitNum: 7, ar: 'الوحدة 7 (التشفير والتجزئة)', en: 'Unit 7 (Cryptography)' },
+  soc: { unitNum: 12, ar: 'الوحدة 12 (عمليات SOC)', en: 'Unit 12 (SOC Operations)' }
+};
+
+function formatTimer(sec) {
+  const m = String(Math.floor(sec / 60)).padStart(2, '0');
+  const s = String(sec % 60).padStart(2, '0');
+  return `${m}:${s}`;
+}
+
+export function createPrepQuizView({ lang = 'ar', onNavigate } = {}) {
   const isAr = lang === 'ar';
   let selectedDomainKey = 'all';
-  let viewMode = 'step'; // 'step' | 'all'
+  let viewMode = 'step'; // 'step' | 'all' | 'mock'
   let qStepIdx = 0;
   const answers = new Map();
+
+  let mockStatus = 'idle'; // 'idle' | 'running' | 'finished'
+  let mockSecondsLeft = 600;
+  let mockTimer = null;
+  const mockAnswers = new Map();
+
   const root = el('div', { className: 'app-workspace p2-workspace portal-enter-view', dir: isAr ? 'rtl' : 'ltr' });
 
   const domains = [
@@ -21,6 +41,33 @@ export function createPrepQuizView({ lang = 'ar' } = {}) {
 
   const prevChevron = isAr ? 'chevron-right' : 'chevron-left';
   const nextChevron = isAr ? 'chevron-left' : 'chevron-right';
+
+  const stopMockTimer = () => {
+    if (mockTimer) {
+      window.clearInterval(mockTimer);
+      mockTimer = null;
+    }
+  };
+
+  const finishMockExam = () => {
+    stopMockTimer();
+    mockStatus = 'finished';
+    securityPlusQuestions.forEach((q) => {
+      if (mockAnswers.has(q.id)) {
+        const cIdx = q.correct ?? q.correctIndex;
+        recordPrepAnswer(q.id, mockAnswers.get(q.id) === cIdx);
+      }
+    });
+    draw();
+  };
+
+  const startMockExam = () => {
+    stopMockTimer();
+    mockAnswers.clear();
+    mockSecondsLeft = 600;
+    mockStatus = 'running';
+    draw();
+  };
 
   const renderQuestionCard = (q, idx, total) => {
     const picked = answers.get(q.id);
@@ -78,6 +125,186 @@ export function createPrepQuizView({ lang = 'ar' } = {}) {
     );
   };
 
+  const renderMockSection = () => {
+    const total = securityPlusQuestions.length;
+
+    if (mockStatus === 'idle') {
+      return el(
+        'section',
+        { className: 'cyber-card', style: { alignItems: 'center', textAlign: 'center', paddingBlock: '2rem', gap: '0.9rem' } },
+        el('div', { className: 'cyber-card__icon', style: { width: '52px', height: '52px' } }, createIcon('clock')),
+        el('h3', { className: 'ret-section-heading' }, isAr ? `محاكاة الامتحان التجريبي (${total} سؤالًا · 10 دقائق)` : `Timed Practice Exam (${total} Questions · 10 Min)`),
+        el('p', { className: 'ret-body-text', style: { maxWidth: '52ch' } }, isAr ? 'اختبر نفسك في ظروف امتحان حقيقية: لن تظهر الإجابات إلا بعد التسليم، وبعدها تحصل على تقييم مفصل وتوجيه للوحدات التي تحتاج مراجعة.' : 'Simulate real exam conditions: answers stay hidden until submission, followed by a domain weakness breakdown.'),
+        el(
+          'button',
+          { type: 'button', className: 'cyber-btn cyber-btn--primary ret-btn', onClick: startMockExam },
+          createIcon('play'),
+          el('span', {}, isAr ? 'بدء الامتحان التجريبي الآن' : 'Start Timed Exam Now')
+        )
+      );
+    }
+
+    if (mockStatus === 'running') {
+      const timerBadge = el('bdi', { dir: 'ltr', className: mockSecondsLeft <= 60 ? 'cyber-badge cyber-badge--danger text-mono' : 'cyber-badge cyber-badge--amber text-mono' }, formatTimer(mockSecondsLeft));
+      stopMockTimer();
+      mockTimer = window.setInterval(() => {
+        if (!root.isConnected || mockStatus !== 'running') {
+          stopMockTimer();
+          return;
+        }
+        mockSecondsLeft -= 1;
+        timerBadge.textContent = formatTimer(Math.max(0, mockSecondsLeft));
+        if (mockSecondsLeft <= 60) timerBadge.className = 'cyber-badge cyber-badge--danger text-mono';
+        if (mockSecondsLeft <= 0) {
+          finishMockExam();
+        }
+      }, 1000);
+
+      return el(
+        'section',
+        { className: 'p2-prep-list' },
+        el(
+          'div',
+          { className: 'cyber-card', style: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' } },
+          el('div', { className: 'cluster' }, createIcon('clock'), el('strong', {}, isAr ? 'الوقت المتبقي:' : 'Time Remaining:'), timerBadge),
+          el(
+            'div',
+            { className: 'cluster' },
+            el('span', { className: 'ret-note-text' }, isAr ? `أجبت ${mockAnswers.size} من ${total}` : `Answered ${mockAnswers.size}/${total}`),
+            el('button', { type: 'button', className: 'cyber-btn cyber-btn--primary cyber-btn--sm', onClick: finishMockExam }, createIcon('check'), el('span', {}, isAr ? 'تسليم وتصحيح الامتحان' : 'Submit & Grade'))
+          )
+        ),
+        securityPlusQuestions.map((q, idx) => {
+          const picked = mockAnswers.get(q.id);
+          const qText = isAr ? (q.q || q.question) : (q.qEn || q.q);
+          const opts = isAr ? q.options : (q.optionsEn || q.options);
+          const domainText = isAr ? q.domain : (q.domainEn || q.domain);
+          return el(
+            'article',
+            { className: 'cyber-card p2-prep-card' },
+            el('div', { className: 'cyber-card__header' }, el('span', { className: 'cyber-badge cyber-badge--cyan' }, domainText), el('bdi', { dir: 'ltr', className: 'ret-note-text ret-mono' }, `${idx + 1} / ${total}`)),
+            el('p', { className: 'p2-quiz-q-title' }, qText),
+            el(
+              'div',
+              { className: 'p2-quiz-options' },
+              opts.map((optText, optIdx) =>
+                el(
+                  'button',
+                  {
+                    type: 'button',
+                    className: picked === optIdx ? 'p2-quiz-opt p2-quiz-opt--selected' : 'p2-quiz-opt',
+                    onClick: () => { mockAnswers.set(q.id, optIdx); draw(); }
+                  },
+                  `${String.fromCharCode(65 + optIdx)}. ${optText}`
+                )
+              )
+            )
+          );
+        }),
+        el(
+          'div',
+          { className: 'cyber-card', style: { alignItems: 'center' } },
+          el('button', { type: 'button', className: 'cyber-btn cyber-btn--primary ret-btn', onClick: finishMockExam }, createIcon('check'), el('span', {}, isAr ? 'إنهاء وتسليم الامتحان الآن' : 'Finish & Submit Exam'))
+        )
+      );
+    }
+
+    // mockStatus === 'finished'
+    const score = securityPlusQuestions.reduce((acc, q) => {
+      const cIdx = q.correct ?? q.correctIndex;
+      return acc + (mockAnswers.get(q.id) === cIdx ? 1 : 0);
+    }, 0);
+    const pct = Math.round((score / total) * 100);
+    const passed = pct >= 70;
+
+    const domainResults = domains.slice(1).map((dom) => {
+      const qs = securityPlusQuestions.filter((q) => q.domainKey === dom.key);
+      const ok = qs.filter((q) => mockAnswers.get(q.id) === (q.correct ?? q.correctIndex)).length;
+      const dPct = Math.round((ok / Math.max(1, qs.length)) * 100);
+      return { ...dom, ok, total: qs.length, pct: dPct };
+    });
+    const weakDomains = domainResults.filter((d) => d.pct < 70);
+
+    return el(
+      'section',
+      { className: 'p2-prep-list' },
+      el(
+        'article',
+        { className: 'cyber-card', style: { borderTop: `3px solid ${passed ? 'var(--color-green-500)' : 'var(--color-amber-400)'}` } },
+        el(
+          'div',
+          { className: 'cyber-card__header' },
+          el('div', {}, el('h3', { className: 'ret-page-title' }, passed ? (isAr ? `ممتاز! اجتزت المحاكاة بنسبة ${pct}%` : `Great! Passed with ${pct}%`) : (isAr ? `نتيجتك ${pct}% — تحتاج لمراجعة سريعة` : `Scored ${pct}% — Quick Review Suggested`)), el('p', { className: 'ret-note-text' }, isAr ? `أجبت ${score} إجابة صحيحة من أصل ${total} سؤال` : `${score} correct out of ${total} questions`)),
+          el('button', { type: 'button', className: 'cyber-btn cyber-btn--primary cyber-btn--sm', onClick: startMockExam }, createIcon('play'), el('span', {}, isAr ? 'إعادة الامتحان' : 'Retake Exam'))
+        ),
+        el(
+          'div',
+          { className: 'p2-domain-stats-grid' },
+          domainResults.map((st) =>
+            el(
+              'div',
+              { className: 'p2-domain-stat-item' },
+              el('div', { className: 'p2-domain-stat-item__head' }, el('span', {}, isAr ? st.ar : st.en), el('bdi', { dir: 'ltr', className: 'ret-mono' }, `${st.ok}/${st.total} (${st.pct}%)`)),
+              el('div', { className: 'layer-progress-bar' }, el('div', { className: 'layer-progress-bar__fill', style: { width: `${st.pct}%`, background: st.color } }))
+            )
+          )
+        ),
+        weakDomains.length > 0 && onNavigate
+          ? el(
+              'div',
+              { className: 'p2-quiz-summary p2-quiz-summary--err' },
+              el('strong', {}, isAr ? 'خطة مراجعة مقترحة لنقاط الضعف:' : 'Recommended Review Plan:'),
+              el(
+                'div',
+                { className: 'cluster', style: { marginTop: '0.5rem' } },
+                weakDomains.map((wd) => {
+                  const rec = DOMAIN_REVIEW_UNIT[wd.key];
+                  return el(
+                    'button',
+                    {
+                      type: 'button',
+                      className: 'cyber-btn cyber-btn--secondary cyber-btn--sm',
+                      onClick: () => {
+                        setPendingFocusUnit(rec.unitNum);
+                        onNavigate('paths');
+                      }
+                    },
+                    createIcon('book-open'),
+                    el('span', {}, isAr ? `راجع ${rec.ar}` : `Review ${rec.en}`)
+                  );
+                })
+              )
+            )
+          : null
+      ),
+      securityPlusQuestions.map((q, idx) => {
+        const picked = mockAnswers.get(q.id);
+        const correctIdx = q.correct ?? q.correctIndex;
+        const isOk = picked === correctIdx;
+        const qText = isAr ? (q.q || q.question) : (q.qEn || q.q);
+        const opts = isAr ? q.options : (q.optionsEn || q.options);
+        const explainText = isAr ? (q.explain || q.explanation) : (q.explainEn || q.explain);
+        return el(
+          'article',
+          { className: 'cyber-card p2-prep-card' },
+          el('div', { className: 'cyber-card__header' }, el('span', { className: isOk ? 'cyber-badge cyber-badge--success' : 'cyber-badge cyber-badge--danger' }, isOk ? (isAr ? 'صحيحة ✓' : 'Correct ✓') : (isAr ? 'تحتاج مراجعة' : 'Missed')), el('bdi', { dir: 'ltr', className: 'ret-note-text ret-mono' }, `${idx + 1}/${total}`)),
+          el('p', { className: 'p2-quiz-q-title' }, qText),
+          el(
+            'div',
+            { className: 'p2-quiz-options' },
+            opts.map((optText, optIdx) => {
+              let cls = 'p2-quiz-opt';
+              if (optIdx === correctIdx) cls += ' p2-quiz-opt--correct';
+              else if (optIdx === picked) cls += ' p2-quiz-opt--wrong';
+              return el('button', { type: 'button', className: cls, disabled: true }, `${String.fromCharCode(65 + optIdx)}. ${optText}`);
+            })
+          ),
+          el('p', { className: isOk ? 'p2-quiz-explain p2-quiz-explain--ok' : 'p2-quiz-explain p2-quiz-explain--err' }, explainText)
+        );
+      })
+    );
+  };
+
   const draw = () => {
     clearElement(root);
     const progress = getProgress();
@@ -110,7 +337,7 @@ export function createPrepQuizView({ lang = 'ar' } = {}) {
           'div',
           {},
           el('h2', { className: 'ret-page-title' }, isAr ? 'بنك الأسئلة التدريبي (' : 'Certification Prep Bank (', el('bdi', { dir: 'ltr', className: 'ret-mono' }, 'Security+'), ')'),
-          el('p', { className: 'ret-body-text' }, isAr ? 'أسئلة تدريبية عملية مع شرح فوري ومؤشر جاهزية لكل مجال.' : 'Practical prep questions with instant explanations and domain readiness tracking.')
+          el('p', { className: 'ret-body-text' }, isAr ? 'أسئلة تدريبية عملية مع شرح فوري وامتحان تجريبي بوقت.' : 'Practical prep questions with instant explanations & a timed mock exam.')
         ),
         el(
           'div',
@@ -119,47 +346,52 @@ export function createPrepQuizView({ lang = 'ar' } = {}) {
           el(
             'div',
             { className: 'p2-mode-switch' },
-            el('button', { type: 'button', className: viewMode === 'step' ? 'p2-mode-btn p2-mode-btn--active' : 'p2-mode-btn', onClick: () => { viewMode = 'step'; draw(); } }, isAr ? 'سؤال بسؤال' : 'Step-by-Step'),
-            el('button', { type: 'button', className: viewMode === 'all' ? 'p2-mode-btn p2-mode-btn--active' : 'p2-mode-btn', onClick: () => { viewMode = 'all'; draw(); } }, isAr ? 'عرض الكل' : 'Show All')
+            el('button', { type: 'button', className: viewMode === 'step' ? 'p2-mode-btn p2-mode-btn--active' : 'p2-mode-btn', onClick: () => { stopMockTimer(); viewMode = 'step'; draw(); } }, isAr ? 'سؤال بسؤال' : 'Step-by-Step'),
+            el('button', { type: 'button', className: viewMode === 'all' ? 'p2-mode-btn p2-mode-btn--active' : 'p2-mode-btn', onClick: () => { stopMockTimer(); viewMode = 'all'; draw(); } }, isAr ? 'عرض الكل' : 'Show All'),
+            el('button', { type: 'button', className: viewMode === 'mock' ? 'p2-mode-btn p2-mode-btn--active' : 'p2-mode-btn', onClick: () => { viewMode = 'mock'; draw(); } }, isAr ? 'امتحان بوقت (10د)' : 'Timed Exam (10m)')
           )
         )
       ),
-      el(
-        'div',
-        { className: 'p2-domain-chips' },
-        domains.map((dom) =>
-          el(
-            'button',
-            {
-              type: 'button',
-              className: selectedDomainKey === dom.key ? 'cyber-btn cyber-btn--primary cyber-btn--sm' : 'cyber-btn cyber-btn--ghost cyber-btn--sm',
-              onClick: () => { selectedDomainKey = dom.key; qStepIdx = 0; draw(); }
-            },
-            isAr ? dom.ar : dom.en
-          )
-        ),
-        answers.size > 0
-          ? el('button', { type: 'button', className: 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => { answers.clear(); qStepIdx = 0; draw(); } }, isAr ? 'تصفير الجلسة' : 'Reset')
-          : null
-      ),
-      viewMode === 'step' && filtered.length > 0
+      viewMode !== 'mock'
         ? el(
-            'section',
-            { className: 'p2-prep-stepper' },
-            el(
-              'div',
-              { className: 'p2-prep-progress-bar' },
-              el('div', { className: 'layer-progress-bar' }, el('div', { className: 'layer-progress-bar__fill', style: { width: `${stepPct}%`, background: 'var(--color-cyan-400)' } }))
+            'div',
+            { className: 'p2-domain-chips' },
+            domains.map((dom) =>
+              el(
+                'button',
+                {
+                  type: 'button',
+                  className: selectedDomainKey === dom.key ? 'cyber-btn cyber-btn--primary cyber-btn--sm' : 'cyber-btn cyber-btn--ghost cyber-btn--sm',
+                  onClick: () => { selectedDomainKey = dom.key; qStepIdx = 0; draw(); }
+                },
+                isAr ? dom.ar : dom.en
+              )
             ),
-            renderQuestionCard(filtered[safeIdx], safeIdx, filtered.length),
-            el(
-              'div',
-              { className: 'p2-flashcard-foot' },
-              el('button', { type: 'button', className: 'cyber-btn cyber-btn--ghost cyber-btn--sm', disabled: safeIdx === 0, onClick: () => { qStepIdx = Math.max(0, safeIdx - 1); draw(); } }, createIcon(prevChevron), el('span', {}, isAr ? 'السابق' : 'Previous')),
-              el('button', { type: 'button', className: 'cyber-btn cyber-btn--primary cyber-btn--sm', disabled: safeIdx >= filtered.length - 1, onClick: () => { qStepIdx = Math.min(filtered.length - 1, safeIdx + 1); draw(); } }, el('span', {}, isAr ? 'السؤال التالي' : 'Next'), createIcon(nextChevron))
-            )
+            answers.size > 0
+              ? el('button', { type: 'button', className: 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => { answers.clear(); qStepIdx = 0; draw(); } }, isAr ? 'تصفير الجلسة' : 'Reset')
+              : null
           )
-        : el('section', { className: 'p2-prep-list' }, filtered.map((q, idx) => renderQuestionCard(q, idx, filtered.length))),
+        : null,
+      viewMode === 'mock'
+        ? renderMockSection()
+        : viewMode === 'step' && filtered.length > 0
+          ? el(
+              'section',
+              { className: 'p2-prep-stepper' },
+              el(
+                'div',
+                { className: 'p2-prep-progress-bar' },
+                el('div', { className: 'layer-progress-bar' }, el('div', { className: 'layer-progress-bar__fill', style: { width: `${stepPct}%`, background: 'var(--color-cyan-400)' } }))
+              ),
+              renderQuestionCard(filtered[safeIdx], safeIdx, filtered.length),
+              el(
+                'div',
+                { className: 'p2-flashcard-foot' },
+                el('button', { type: 'button', className: 'cyber-btn cyber-btn--ghost cyber-btn--sm', disabled: safeIdx === 0, onClick: () => { qStepIdx = Math.max(0, safeIdx - 1); draw(); } }, createIcon(prevChevron), el('span', {}, isAr ? 'السابق' : 'Previous')),
+                el('button', { type: 'button', className: 'cyber-btn cyber-btn--primary cyber-btn--sm', disabled: safeIdx >= filtered.length - 1, onClick: () => { qStepIdx = Math.min(filtered.length - 1, safeIdx + 1); draw(); } }, el('span', {}, isAr ? 'السؤال التالي' : 'Next'), createIcon(nextChevron))
+              )
+            )
+          : el('section', { className: 'p2-prep-list' }, filtered.map((q, idx) => renderQuestionCard(q, idx, filtered.length))),
       el(
         'section',
         { className: 'cyber-card' },
