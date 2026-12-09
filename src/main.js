@@ -258,14 +258,40 @@ async function renderApp() {
 
   if (hasCached) return;
 
-  const factory = await buildViewFactory(routeId);
-  if (token !== routeLoadToken) return;
+  try {
+    const factory = await buildViewFactory(routeId);
+    if (token !== routeLoadToken) return;
 
-  cachedView = instantiateView(routeId, factory, lang, routeParam);
-  cachedKey = key;
-  clearElement(mainEl);
-  mainEl.append(cachedView);
-  refreshIcons();
+    cachedView = instantiateView(routeId, factory, lang, routeParam);
+    cachedKey = key;
+    clearElement(mainEl);
+    mainEl.append(cachedView);
+    refreshIcons();
+  } catch (err) {
+    console.error('Route load failed:', err);
+    if (token !== routeLoadToken) return;
+    clearElement(mainEl);
+    mainEl.append(
+      el(
+        'div',
+        { className: 'app-workspace', style: { alignItems: 'center', justifyContent: 'center', minHeight: '45vh' } },
+        el(
+          'div',
+          { className: 'cyber-card', style: { maxWidth: '520px', alignItems: 'center', textAlign: 'center' } },
+          createIcon('shield-alert'),
+          el('strong', { className: 'ret-section-heading' }, lang === 'ar' ? 'تعذّر تحميل هذه الصفحة' : 'Failed to load this module'),
+          el('code', { className: 'text-mono ret-note-text', dir: 'ltr' }, String(err?.message || err || 'Unknown error')),
+          el(
+            'div',
+            { className: 'cluster' },
+            el('button', { type: 'button', className: 'cyber-btn cyber-btn--primary cyber-btn--sm', onClick: () => window.location.reload() }, lang === 'ar' ? 'تحديث الصفحة' : 'Reload Page'),
+            el('button', { type: 'button', className: 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => handleNavigate('paths') }, lang === 'ar' ? 'العودة للمسار' : 'Back to Roadmap')
+          )
+        )
+      )
+    );
+    refreshIcons();
+  }
 }
 
 window.addEventListener('hashchange', () => {
