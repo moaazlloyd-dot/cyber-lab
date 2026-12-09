@@ -1174,3 +1174,206 @@
     color: #0f172a !important;
   }
 }
+
+/* ==========================================================================
+   Phase 2: Academic Transcript & Printable Lab Report
+   ========================================================================== */
+.ret-transcript-paper {
+  padding: 2rem 1.85rem;
+  border-radius: var(--radius-xl);
+  background: var(--bg-surface);
+  border: 2px solid var(--border-cyan);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 1.35rem;
+}
+
+.ret-transcript-head {
+  padding-bottom: 1.05rem;
+  border-bottom: 1.5px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.ret-transcript-brand-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.ret-transcript-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 2.2vw, 1.65rem);
+  font-weight: 800;
+  color: var(--text-primary);
+  margin-top: 0.15rem;
+}
+
+.ret-transcript-student {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+  padding: 0.8rem 1rem;
+  border-radius: var(--radius-md);
+  background: rgba(3, 7, 18, 0.72);
+  border: 1px solid rgba(56, 189, 248, 0.22);
+}
+
+.ret-transcript-student > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.ret-transcript-name {
+  color: var(--color-green-500);
+  font-size: 1rem;
+}
+
+.ret-transcript-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.ret-transcript-kpi {
+  padding: 0.82rem 0.95rem;
+  border-radius: var(--radius-md);
+  background: rgba(3, 7, 18, 0.76);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  border-inline-start: 3px solid var(--color-cyan-400);
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.ret-transcript-kpi strong {
+  font-size: 1.2rem;
+  color: var(--text-primary);
+}
+
+.ret-transcript-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.ret-transcript-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+.ret-transcript-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+  text-align: start;
+}
+
+.ret-transcript-table th,
+.ret-transcript-table td {
+  padding: 0.58rem 0.78rem;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+}
+
+.ret-transcript-table th {
+  background: rgba(10, 18, 38, 0.92);
+  color: var(--color-cyan-400);
+  font-weight: 800;
+}
+
+.ret-transcript-table tr.ret-tr--done td:last-child {
+  color: var(--color-green-500);
+  font-weight: 700;
+}
+
+.ret-transcript-labs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+.ret-transcript-lab-row {
+  padding: 0.65rem 0.88rem;
+  border-radius: var(--radius-sm);
+  background: rgba(3, 7, 18, 0.74);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.86rem;
+  color: var(--text-secondary);
+}
+
+.ret-transcript-lab-row--done {
+  border-color: rgba(16, 232, 138, 0.42);
+  background: rgba(16, 232, 138, 0.08);
+  color: var(--text-primary);
+}
+
+.ret-transcript-lab-row--done strong {
+  color: var(--color-green-500);
+}
+
+.ret-transcript-foot {
+  padding-top: 1rem;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+@media (max-width: 760px) {
+  .ret-transcript-paper {
+    padding: 1.2rem 1rem;
+  }
+
+  .ret-transcript-student,
+  .ret-transcript-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ret-transcript-labs {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media print {
+  .ret-transcript-paper {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border: 2px solid #0f172a !important;
+    box-shadow: none !important;
+  }
+
+  .ret-transcript-title,
+  .ret-transcript-kpi strong,
+  .ret-transcript-student strong,
+  .ret-transcript-table td {
+    color: #0f172a !important;
+  }
+
+  .ret-transcript-student,
+  .ret-transcript-kpi,
+  .ret-transcript-lab-row,
+  .ret-transcript-table th {
+    background: #f8fafc !important;
+    border-color: #cbd5e1 !important;
+    color: #0f172a !important;
+  }
+
+  .ret-transcript-name,
+  .ret-transcript-table tr.ret-tr--done td:last-child,
+  .ret-transcript-lab-row--done strong {
+    color: #047857 !important;
+  }
+}

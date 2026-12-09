@@ -31,7 +31,9 @@ import {
   getLeaderboard,
   getUserCertificates,
   isBadgeUnlocked,
-  syncSha256Hex
+  syncSha256Hex,
+  saveProgress,
+  recordLearningAction
 } from '../core/dataStore.js';
 import { BADGE_DEFINITIONS } from '../core/retentionConfig.js';
 import { createAuthModal } from '../components/AuthModal.js';
@@ -180,6 +182,54 @@ const UNIT_SYLLABUS_META = {
     outcomesEn: ['Connect full end-to-end attack chains', 'Execute complete IR & post-mortem', 'Pass the capstone & earn certification']
   }
 };
+
+const PLACEMENT_QUESTIONS = [
+  {
+    qAr: 'في الرابط https://paypal.fake-verify.example/login، ما النطاق الحقيقي الذي تذهب إليه بياناتك؟',
+    qEn: 'In https://paypal.fake-verify.example/login, which host actually receives your request?',
+    optionsAr: ['paypal.com', 'fake-verify.example', 'https', 'login'],
+    optionsEn: ['paypal.com', 'fake-verify.example', 'https', 'login'],
+    correct: 1,
+    explainAr: 'النطاق الأساسي الحقيقي يأتي قبل أول / مباشرة (fake-verify.example)، أما paypal فمجرد نطاق فرعي مضلل.',
+    explainEn: 'The real root domain sits right before the first / (fake-verify.example); paypal is only a decoy subdomain.'
+  },
+  {
+    qAr: 'أي ركن من مثلث الأمان (CIA Triad) يضمن أن البيانات لم يتم تعديلها أو التلاعب بها؟',
+    qEn: 'Which pillar of the CIA Triad guarantees that data has not been tampered with?',
+    optionsAr: ['السرية (Confidentiality)', 'السلامة (Integrity)', 'التوافر (Availability)', 'الترميز (Encoding)'],
+    optionsEn: ['Confidentiality', 'Integrity', 'Availability', 'Encoding'],
+    correct: 1,
+    explainAr: 'السلامة (Integrity) تعني بقاء البيانات أصلية وصحيحة دون تعديل غير مصرح به.',
+    explainEn: 'Integrity ensures data stays accurate and unaltered without authorization.'
+  },
+  {
+    qAr: 'ما المنفذ القياسي لتصفح الويب المشفّر (HTTPS)، وما وظيفة نظام DNS؟',
+    qEn: 'Which port serves encrypted HTTPS traffic, and what does DNS do?',
+    optionsAr: ['المنفذ 80، ويضغط الصور', 'المنفذ 443، ويحوّل اسم الموقع لعنوان IP', 'المنفذ 22، ويشغّل قاعدة البيانات', 'المنفذ 53، ويوقف الفيروسات'],
+    optionsEn: ['Port 80; compresses images', 'Port 443; translates domain names to IP addresses', 'Port 22; runs SQL databases', 'Port 53; removes malware'],
+    correct: 1,
+    explainAr: 'بروتوكول HTTPS يعمل على المنفذ 443، ونظام DNS يترجم أسماء النطاقات إلى عناوين IP.',
+    explainEn: 'HTTPS runs over port 443, and DNS resolves human-readable domains into IP addresses.'
+  },
+  {
+    qAr: 'في نظام Linux، ما المقصود بصلاحية chmod 750 وأين تُحفظ سجلات النظام؟',
+    qEn: 'In Linux, what does chmod 750 grant, and where are system logs typically stored?',
+    optionsAr: ['صلاحية للجميع بالكتابة في /tmp', 'للمالك rwx وللمجموعة r-x ولا شيء للبقية، والسجلات في /var/log', 'قراءة فقط للمالك في /boot', 'إيقاف الشبكة في /bin'],
+    optionsEn: ['World-writable in /tmp', 'Owner rwx, Group r-x, Others none; logs in /var/log', 'Owner read-only in /boot', 'Disable network in /bin'],
+    correct: 1,
+    explainAr: '7=rwx و5=r-x و0=---، ومجلد /var/log هو المكان القياسي لسجلات النظام والأمان.',
+    explainEn: '7=rwx, 5=r-x, 0=---, and /var/log stores system & authentication logs.'
+  },
+  {
+    qAr: 'ما الدفاع البرمجي الجذري لمنع ثغرة حقن قواعد البيانات (SQL Injection)؟',
+    qEn: 'What is the primary root-cause defense against SQL Injection?',
+    optionsAr: ['استخدام Prepared Statements / Parameterized Queries', 'تشفير اسم الجدول بـ Base64', 'تغيير لون زر الدخول', 'إخفاء رابط الصفحة'],
+    optionsEn: ['Use Prepared Statements / Parameterized Queries', 'Encode table names with Base64', 'Change login button color', 'Hide the page URL'],
+    correct: 0,
+    explainAr: 'الاستعلامات المُعاملة (Prepared Statements) تفصل كود الـ SQL عن مدخلات المستخدم تمامًا.',
+    explainEn: 'Parameterized queries separate SQL syntax from user-supplied values.'
+  }
+];
 
 function getPillarById(id) {
   return PILLARS.find((p) => p.id === id) || PILLARS[0];
@@ -370,6 +420,10 @@ function renderPathsPage(lang, onNavigate) {
   let focusedUnitNum = focusFromNav !== null ? focusFromNav : (unitPulse?.toUnit ?? null);
   let enteringUnitNum = null;
   let startModalOpen = false;
+  let placementModalOpen = false;
+  let placementAnswers = [];
+  let placementSubmitted = false;
+  let placementResult = null;
   let activeBossId = null;
   let bossAnswers = [];
   let bossSubmitted = false;
@@ -444,12 +498,203 @@ function renderPathsPage(lang, onNavigate) {
   };
 
   const onModalEsc = (e) => {
-    if (e.key === 'Escape' && (startModalOpen || activeBossId)) {
+    if (e.key === 'Escape' && (startModalOpen || activeBossId || placementModalOpen)) {
       startModalOpen = false;
       activeBossId = null;
+      placementModalOpen = false;
       window.removeEventListener('keydown', onModalEsc);
       draw();
     }
+  };
+
+  const openPlacementModal = () => {
+    placementAnswers = [];
+    placementSubmitted = false;
+    placementResult = null;
+    placementModalOpen = true;
+    window.removeEventListener('keydown', onModalEsc);
+    window.addEventListener('keydown', onModalEsc);
+    draw();
+  };
+
+  const applyPlacementResult = (score) => {
+    const state = loadJourneyState();
+    const canReward =
+      state.unlockedUnits.length <= 2 &&
+      state.completedUnits.length === 0 &&
+      !(state.recentActivity || []).some((a) => a.type === 'placement');
+
+    let targetUnit = 0;
+    let xpBonus = 0;
+
+    if (score >= 4) {
+      state.unlockedUnits = Array.from(new Set([...state.unlockedUnits, 0, 1, 2, 3])).sort((a, b) => a - b);
+      if (!state.completedUnits.includes(0)) state.completedUnits.push(0);
+      targetUnit = 3;
+      xpBonus = 80;
+    } else if (score >= 2) {
+      state.unlockedUnits = Array.from(new Set([...state.unlockedUnits, 0, 1, 2])).sort((a, b) => a - b);
+      if (!state.completedUnits.includes(0)) state.completedUnits.push(0);
+      targetUnit = 1;
+      xpBonus = 50;
+    } else {
+      targetUnit = 0;
+      xpBonus = 20;
+    }
+
+    if (canReward) {
+      state.activeUnitNum = targetUnit;
+      const tUnit = JOURNEY_UNITS.find((u) => u.num === targetUnit) || JOURNEY_UNITS[0];
+      state.activeLessonId = tUnit.lessons[0].id;
+      saveProgress(state);
+      recordLearningAction({
+        type: 'placement',
+        titleAr: `اختبار تحديد المستوى (${score}/5) — نقطة البداية: الوحدة ${targetUnit}`,
+        titleEn: `Placement Test (${score}/5) — Starting at Unit ${targetUnit}`,
+        xpGain: xpBonus
+      });
+    }
+
+    placementResult = { score, targetUnit, xpBonus: canReward ? xpBonus : 0 };
+  };
+
+  const renderPlacementModal = () => {
+    if (!placementModalOpen) return null;
+    const allAnswered =
+      placementAnswers.length === PLACEMENT_QUESTIONS.length &&
+      placementAnswers.every((v) => v !== undefined);
+    const score = PLACEMENT_QUESTIONS.reduce(
+      (acc, q, idx) => acc + (placementAnswers[idx] === q.correct ? 1 : 0),
+      0
+    );
+
+    const levelHeadline = placementResult
+      ? placementResult.score >= 4
+        ? (isRtl ? 'مستوى متقدم — تم فتح الوحدات حتى الوحدة 3 (Linux)' : 'Fast-Track — Unlocked up to Unit 3 (Linux)')
+        : placementResult.score >= 2
+          ? (isRtl ? 'تأسيس جيد — تم اجتياز الوحدة 0 وفتح الوحدات 1 و 2' : 'Solid Basics — Unit 0 passed, Units 1 & 2 open')
+          : (isRtl ? 'بداية من الصفر — أنسب نقطة هي الوحدة 0 (التأسيس الرقمي)' : 'Fresh Start — Best starting point is Unit 0')
+      : '';
+
+    return el(
+      'div',
+      {
+        className: 'cyber-modal-backdrop',
+        role: 'dialog',
+        'aria-modal': 'true',
+        dir: isRtl ? 'rtl' : 'ltr',
+        onClick: (e) => {
+          if (e.target === e.currentTarget) {
+            placementModalOpen = false;
+            window.removeEventListener('keydown', onModalEsc);
+            draw();
+          }
+        }
+      },
+      el(
+        'div',
+        { className: 'cyber-modal p2-quiz-modal', dir: isRtl ? 'rtl' : 'ltr', style: { borderColor: '#38bdf8' } },
+        el(
+          'div',
+          { className: 'cyber-modal__head' },
+          el(
+            'div',
+            { className: 'cyber-card__title-group' },
+            el('div', { className: 'cyber-card__icon' }, createIcon('graduation-cap')),
+            el(
+              'div',
+              {},
+              el('h2', { className: 'text-heading-md' }, isRtl ? 'اختبار تحديد المستوى السريع (5 أسئلة)' : 'Quick Diagnostic Placement Test (5 Qs)'),
+              el('span', { className: 'text-caption' }, isRtl ? 'يقترح عليك أنسب وحدة تبدأ منها ويفتحها لك فورًا' : 'Recommends your best starting unit and unlocks it automatically')
+            )
+          ),
+          el('button', { type: 'button', className: 'cmd-icon-btn', 'aria-label': isRtl ? 'إغلاق' : 'Close', onClick: () => { placementModalOpen = false; window.removeEventListener('keydown', onModalEsc); draw(); } }, createIcon('x'))
+        ),
+        el(
+          'div',
+          { className: 'p2-quiz-scroll' },
+          PLACEMENT_QUESTIONS.map((qObj, qIdx) => {
+            const chosen = placementAnswers[qIdx];
+            const opts = isRtl ? qObj.optionsAr : qObj.optionsEn;
+            return el(
+              'div',
+              { className: 'p2-quiz-q-block' },
+              el('strong', { className: 'p2-quiz-q-title' }, `${qIdx + 1}. ${isRtl ? qObj.qAr : qObj.qEn}`),
+              el(
+                'div',
+                { className: 'p2-quiz-options' },
+                opts.map((optText, oIdx) => {
+                  let cls = 'p2-quiz-opt';
+                  if (placementSubmitted) {
+                    if (oIdx === qObj.correct) cls += ' p2-quiz-opt--correct';
+                    else if (oIdx === chosen) cls += ' p2-quiz-opt--wrong';
+                  } else if (oIdx === chosen) cls += ' p2-quiz-opt--selected';
+                  return el(
+                    'button',
+                    {
+                      type: 'button',
+                      className: cls,
+                      disabled: placementSubmitted,
+                      onClick: () => { placementAnswers[qIdx] = oIdx; draw(); }
+                    },
+                    optText
+                  );
+                })
+              ),
+              placementSubmitted
+                ? el('p', { className: chosen === qObj.correct ? 'p2-quiz-explain p2-quiz-explain--ok' : 'p2-quiz-explain p2-quiz-explain--err' }, isRtl ? qObj.explainAr : qObj.explainEn)
+                : null
+            );
+          })
+        ),
+        placementSubmitted && placementResult
+          ? el(
+              'div',
+              { className: 'p2-quiz-summary p2-quiz-summary--ok' },
+              el('strong', {}, `${isRtl ? 'النتيجة' : 'Score'}: ${placementResult.score}/5 — ${levelHeadline}`),
+              placementResult.xpBonus > 0
+                ? el('p', { className: 'text-caption', style: { marginTop: '0.25rem', color: 'inherit' } }, isRtl ? `مكافأة تحديد المستوى: +${placementResult.xpBonus} XP` : `Placement Bonus: +${placementResult.xpBonus} XP`)
+                : null
+            )
+          : null,
+        el(
+          'div',
+          { className: 'cyber-card__footer' },
+          el('span', { className: 'text-caption' }, isRtl ? 'يمكنك دائمًا مراجعة أي وحدة سابقة في أي وقت' : 'You can always revisit earlier units anytime'),
+          !placementSubmitted
+            ? el(
+                'button',
+                {
+                  type: 'button',
+                  className: 'cyber-btn cyber-btn--primary cyber-btn--sm',
+                  disabled: !allAnswered,
+                  onClick: () => {
+                    placementSubmitted = true;
+                    applyPlacementResult(score);
+                    draw();
+                  }
+                },
+                createIcon('check'),
+                el('span', {}, isRtl ? 'تحديد مستواي الآن' : 'Evaluate Level')
+              )
+            : el(
+                'button',
+                {
+                  type: 'button',
+                  className: 'cyber-btn cyber-btn--primary cyber-btn--sm',
+                  onClick: () => {
+                    const goUnit = placementResult?.targetUnit ?? 0;
+                    placementModalOpen = false;
+                    window.removeEventListener('keydown', onModalEsc);
+                    enterUnitWithAnimation(goUnit);
+                  }
+                },
+                el('span', {}, isRtl ? `ابدأ من الوحدة ${placementResult?.targetUnit ?? 0}` : `Start Unit ${placementResult?.targetUnit ?? 0}`),
+                createIcon(arrowIcon)
+              )
+        )
+      )
+    );
   };
 
   const renderStartIntroModal = (activeUnit) => {
@@ -913,6 +1158,7 @@ function renderPathsPage(lang, onNavigate) {
     const resumeNextLesson = targetResumeUnit.lessons.find((l) => !resumeDoneIds.includes(l.id)) || null;
     const all15Done = completedCount >= 15;
     const bannerAccent = all15Done ? '#fbbf24' : targetResumeUnit.accent;
+    const showPlacementNudge = jState.completedUnits.length === 0 && jState.xp === 0;
 
     root.append(
       el(
@@ -939,6 +1185,7 @@ function renderPathsPage(lang, onNavigate) {
             'div',
             { className: 'roadmap-quick-actions' },
             el('button', { type: 'button', className: 'cyber-btn cyber-btn--primary cyber-btn--sm roadmap-resume-btn', onClick: () => scrollToUnit(activeUnit.num) }, createIcon('target'), el('span', {}, isRtl ? 'واصل من حيث توقفت' : 'Resume')),
+            el('button', { type: 'button', className: 'cyber-btn cyber-btn--secondary cyber-btn--sm', onClick: openPlacementModal }, createIcon('graduation-cap'), el('span', {}, isRtl ? 'تحديد المستوى' : 'Placement Test')),
             el('button', { type: 'button', className: 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => { startModalOpen = true; window.removeEventListener('keydown', onModalEsc); window.addEventListener('keydown', onModalEsc); draw(); } }, createIcon('info'), el('span', {}, isRtl ? 'الدليل' : 'Guide'))
           )
         )
@@ -967,23 +1214,35 @@ function renderPathsPage(lang, onNavigate) {
           )
         ),
         el(
-          'button',
-          {
-            type: 'button',
-            className: 'cyber-btn cyber-btn--primary cyber-btn--md',
-            onClick: () => {
-              if (all15Done) { onNavigate('certificate'); return; }
-              enterUnitWithAnimation(targetResumeUnit.num, resumeNextLesson?.id || null);
-            }
-          },
-          el('span', {}, all15Done ? (isRtl ? 'استلام الشهادة' : 'Claim Certificate') : resumeNextLesson ? (isRtl ? 'كمّل درسك الآن' : 'Continue Lesson') : (isRtl ? 'ابدأ امتحان الوحدة' : 'Take Unit Exam')),
-          createIcon(arrowIcon)
+          'div',
+          { className: 'cluster' },
+          showPlacementNudge
+            ? el(
+                'button',
+                { type: 'button', className: 'cyber-btn cyber-btn--secondary cyber-btn--md', onClick: openPlacementModal },
+                createIcon('graduation-cap'),
+                el('span', {}, isRtl ? 'اختبر مستواك أولًا (5 أسئلة)' : 'Take Placement Quiz')
+              )
+            : null,
+          el(
+            'button',
+            {
+              type: 'button',
+              className: 'cyber-btn cyber-btn--primary cyber-btn--md',
+              onClick: () => {
+                if (all15Done) { onNavigate('certificate'); return; }
+                enterUnitWithAnimation(targetResumeUnit.num, resumeNextLesson?.id || null);
+              }
+            },
+            el('span', {}, all15Done ? (isRtl ? 'استلام الشهادة' : 'Claim Certificate') : resumeNextLesson ? (isRtl ? 'كمّل درسك الآن' : 'Continue Lesson') : (isRtl ? 'ابدأ امتحان الوحدة' : 'Take Unit Exam')),
+            createIcon(arrowIcon)
+          )
         )
       ),
       el('section', { className: 'roadmap-unified-board roadmap-v-board--curved' }, unifiedStream)
     );
 
-    syncBodyModal(renderStartIntroModal(activeUnit) || renderBossModal());
+    syncBodyModal(renderPlacementModal() || renderStartIntroModal(activeUnit) || renderBossModal());
     refreshIcons();
   };
 
@@ -2496,7 +2755,7 @@ function renderProfilePage(lang, onNavigate) {
               createIcon('sparkles'),
               el('span', {}, isRtl ? 'تحميل كارت الهوية (PNG)' : 'Download Card (PNG)')
             ),
-            el('button', { type: 'button', className: 'cyber-btn cyber-btn--secondary cyber-btn--sm', onClick: () => onNavigate('certificate') }, createIcon('award'), el('span', {}, isRtl ? 'الشهادة' : 'Certificate'))
+            el('button', { type: 'button', className: 'cyber-btn cyber-btn--secondary cyber-btn--sm', onClick: () => onNavigate('certificate') }, createIcon('award'), el('span', {}, isRtl ? 'الشهادة والتقرير' : 'Certificate & Transcript'))
           )
         ),
         el(
