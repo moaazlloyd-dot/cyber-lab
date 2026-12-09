@@ -29,7 +29,7 @@ import {
   logOut,
   getEffectiveStreak,
   getLeaderboard,
-getUserCertificates,
+  getUserCertificates,
   isBadgeUnlocked,
   syncSha256Hex
 } from '../core/dataStore.js';
@@ -59,6 +59,25 @@ const UNIT_TECH_META = {
   11: { ar: 'حماية الشبكات', en: 'Network Defense' },
   12: { ar: 'عمليات SOC', en: 'SOC Ops' },
   13: { ar: 'صيد التهديدات', en: 'Threat Hunting' },
+  14: { ar: 'التطبيق العملي', en: 'Projects' },
+  15: { ar: 'المشروع النهائي', en: 'Capstone' }
+};
+
+const UNIT_GLOSSARY_MAP = {
+  0: ['dns', 'port', 'cia', 'phishing'],
+  1: ['cia', 'mfa', 'phishing', 'bruteforce'],
+  2: ['dns', 'port', 'firewall', 'tls', 'vpn'],
+  3: ['sandbox', 'soc', 'hashing'],
+  4: ['siem', 'ioc', 'bruteforce'],
+  5: ['port', 'firewall', 'vpn', 'sandbox'],
+  6: ['sqli', 'xss', 'tls', 'firewall'],
+  7: ['hashing', 'tls', 'mfa'],
+  8: ['sandbox', 'ioc', 'hashing'],
+  9: ['hashing', 'ioc', 'siem'],
+  10: ['soc', 'siem', 'ioc'],
+  11: ['firewall', 'vpn', 'port', 'dns'],
+  12: ['soc', 'siem', 'ioc', 'bruteforce'],
+  13: ['ioc', 'siem', 'soc', 'mfa'],
   14: ['cia', 'tls', 'sqli', 'xss', 'mfa'],
   15: ['cia', 'phishing', 'sqli', 'soc', 'hashing']
 };
@@ -889,6 +908,12 @@ function renderPathsPage(lang, onNavigate) {
       }
     });
 
+    const targetResumeUnit = JOURNEY_UNITS.find((u) => !jState.completedUnits.includes(u.num)) || activeUnit;
+    const resumeDoneIds = jState.completedLessons[targetResumeUnit.num] || [];
+    const resumeNextLesson = targetResumeUnit.lessons.find((l) => !resumeDoneIds.includes(l.id)) || null;
+    const all15Done = completedCount >= 15;
+    const bannerAccent = all15Done ? '#fbbf24' : targetResumeUnit.accent;
+
     root.append(
       el(
         'header',
@@ -919,50 +944,42 @@ function renderPathsPage(lang, onNavigate) {
         )
       ),
       el('nav', { className: 'roadmap-phase-bar', 'aria-label': isRtl ? 'الانتقال السريع للمراحل' : 'Quick Stage Jump' }, phaseJumpChips),
-      (() => {
-        const targetResumeUnit = JOURNEY_UNITS.find((u) => !jState.completedUnits.includes(u.num)) || activeUnit;
-        const resumeDoneIds = jState.completedLessons[targetResumeUnit.num] || [];
-        const resumeNextLesson = targetResumeUnit.lessons.find((l) => !resumeDoneIds.includes(l.id)) || null;
-        const all15Done = completedCount >= 15;
-        const bannerAccent = all15Done ? '#fbbf24' : targetResumeUnit.accent;
-
-        return el(
-          'section',
-          { className: 'roadmap-resume-banner', style: { '--node-accent': bannerAccent } },
+      el(
+        'section',
+        { className: 'roadmap-resume-banner', style: { '--node-accent': bannerAccent } },
+        el(
+          'div',
+          { className: 'roadmap-resume-banner__info' },
           el(
-            'div',
-            { className: 'roadmap-resume-banner__info' },
-            el(
-              'span',
-              { className: 'roadmap-resume-banner__kicker' },
-              createIcon(all15Done ? 'award' : 'zap'),
-              el('span', {}, all15Done ? (isRtl ? 'أتممت المسار بالكامل!' : 'Track Mastered!') : (isRtl ? `خطوتك الحالية · الوحدة ${targetResumeUnit.num}` : `Current Step · Unit ${targetResumeUnit.num}`))
-            ),
-            el(
-              'strong',
-              { className: 'roadmap-resume-banner__title' },
-              all15Done
-                ? (isRtl ? 'شهادة التخرج جاهزة الآن للتحميل والطباعة' : 'Your graduation certificate is ready to download')
-                : resumeNextLesson
-                  ? `${targetResumeUnit[lang].title} — ${resumeNextLesson[lang].title}`
-                  : (isRtl ? `${targetResumeUnit[lang].title} — امتحان الوحدة ${targetResumeUnit.num}` : `${targetResumeUnit[lang].title} — Unit ${targetResumeUnit.num} Exam`)
-            )
+            'span',
+            { className: 'roadmap-resume-banner__kicker' },
+            createIcon(all15Done ? 'award' : 'zap'),
+            el('span', {}, all15Done ? (isRtl ? 'أتممت المسار بالكامل!' : 'Track Mastered!') : (isRtl ? `خطوتك الحالية · الوحدة ${targetResumeUnit.num}` : `Current Step · Unit ${targetResumeUnit.num}`))
           ),
           el(
-            'button',
-            {
-              type: 'button',
-              className: 'cyber-btn cyber-btn--primary cyber-btn--md',
-              onClick: () => {
-                if (all15Done) { onNavigate('certificate'); return; }
-                enterUnitWithAnimation(targetResumeUnit.num, resumeNextLesson?.id || null);
-              }
-            },
-            el('span', {}, all15Done ? (isRtl ? 'استلام الشهادة' : 'Claim Certificate') : resumeNextLesson ? (isRtl ? 'كمّل درسك الآن' : 'Continue Lesson') : (isRtl ? 'ابدأ امتحان الوحدة' : 'Take Unit Exam')),
-            createIcon(arrowIcon)
+            'strong',
+            { className: 'roadmap-resume-banner__title' },
+            all15Done
+              ? (isRtl ? 'شهادة التخرج جاهزة الآن للتحميل والطباعة' : 'Your graduation certificate is ready to download')
+              : resumeNextLesson
+                ? `${targetResumeUnit[lang].title} — ${resumeNextLesson[lang].title}`
+                : (isRtl ? `${targetResumeUnit[lang].title} — امتحان الوحدة ${targetResumeUnit.num}` : `${targetResumeUnit[lang].title} — Unit ${targetResumeUnit.num} Exam`)
           )
-        );
-      })(),
+        ),
+        el(
+          'button',
+          {
+            type: 'button',
+            className: 'cyber-btn cyber-btn--primary cyber-btn--md',
+            onClick: () => {
+              if (all15Done) { onNavigate('certificate'); return; }
+              enterUnitWithAnimation(targetResumeUnit.num, resumeNextLesson?.id || null);
+            }
+          },
+          el('span', {}, all15Done ? (isRtl ? 'استلام الشهادة' : 'Claim Certificate') : resumeNextLesson ? (isRtl ? 'كمّل درسك الآن' : 'Continue Lesson') : (isRtl ? 'ابدأ امتحان الوحدة' : 'Take Unit Exam')),
+          createIcon(arrowIcon)
+        )
+      ),
       el('section', { className: 'roadmap-unified-board roadmap-v-board--curved' }, unifiedStream)
     );
 
@@ -1229,6 +1246,9 @@ function renderCoursePage(lang, onNavigate) {
     );
 
     const unitMeta = UNIT_TECH_META[unit.num]?.[lang] || (isRtl ? `الوحدة ${unit.num}` : `Unit ${unit.num}`);
+    const syl = UNIT_SYLLABUS_META[unit.num] || UNIT_SYLLABUS_META[0];
+    const outcomes = isRtl ? syl.outcomesAr : syl.outcomesEn;
+
     root.append(
       el(
         'section',
@@ -1276,28 +1296,24 @@ function renderCoursePage(lang, onNavigate) {
           )
         )
       ),
-      (() => {
-        const syl = UNIT_SYLLABUS_META[unit.num] || UNIT_SYLLABUS_META[0];
-        const outcomes = isRtl ? syl.outcomesAr : syl.outcomesEn;
-        return el(
-          'section',
-          { className: 'cyber-card unit-syllabus-card', style: { '--unit-accent': unit.accent } },
-          el(
-            'div',
-            { className: 'cyber-card__header' },
-            el('div', { className: 'cyber-card__title-group' }, el('div', { className: 'cyber-card__icon' }, createIcon('graduation-cap')), el('strong', { className: 'ret-section-heading' }, isRtl ? 'منهج الوحدة ومخرجات التعلّم' : 'Unit Syllabus & Outcomes')),
-            el('bdi', { dir: 'ltr', className: 'cyber-badge cyber-badge--cyan text-mono' }, syl.std)
-          ),
-          el(
-            'div',
-            { className: 'unit-syllabus-grid' },
-            el('div', { className: 'unit-syllabus-item' }, el('span', { className: 'text-caption' }, isRtl ? 'المتطلب السابق' : 'Prerequisite'), el('strong', {}, isRtl ? syl.prereqAr : syl.prereqEn)),
-            el('div', { className: 'unit-syllabus-item' }, el('span', { className: 'text-caption' }, isRtl ? 'الوقت التقديري' : 'Est. Time'), el('strong', {}, isRtl ? syl.estAr : syl.estEn)),
-            el('div', { className: 'unit-syllabus-item' }, el('span', { className: 'text-caption' }, isRtl ? 'التقييم' : 'Assessment'), el('strong', {}, isRtl ? `${unit.lessons.length} دروس + امتحان` : `${unit.lessons.length} Lessons + Exam`))
-          ),
-          el('ul', { className: 'unit-syllabus-outcomes' }, outcomes.map((o) => el('li', {}, createIcon('check'), el('span', {}, o))))
-        );
-      })(),
+      el(
+        'section',
+        { className: 'cyber-card unit-syllabus-card', style: { '--unit-accent': unit.accent } },
+        el(
+          'div',
+          { className: 'cyber-card__header' },
+          el('div', { className: 'cyber-card__title-group' }, el('div', { className: 'cyber-card__icon' }, createIcon('graduation-cap')), el('strong', { className: 'ret-section-heading' }, isRtl ? 'منهج الوحدة ومخرجات التعلّم' : 'Unit Syllabus & Outcomes')),
+          el('bdi', { dir: 'ltr', className: 'cyber-badge cyber-badge--cyan text-mono' }, syl.std)
+        ),
+        el(
+          'div',
+          { className: 'unit-syllabus-grid' },
+          el('div', { className: 'unit-syllabus-item' }, el('span', { className: 'text-caption' }, isRtl ? 'المتطلب السابق' : 'Prerequisite'), el('strong', {}, isRtl ? syl.prereqAr : syl.prereqEn)),
+          el('div', { className: 'unit-syllabus-item' }, el('span', { className: 'text-caption' }, isRtl ? 'الوقت التقديري' : 'Est. Time'), el('strong', {}, isRtl ? syl.estAr : syl.estEn)),
+          el('div', { className: 'unit-syllabus-item' }, el('span', { className: 'text-caption' }, isRtl ? 'التقييم' : 'Assessment'), el('strong', {}, isRtl ? `${unit.lessons.length} دروس + امتحان` : `${unit.lessons.length} Lessons + Exam`))
+        ),
+        el('ul', { className: 'unit-syllabus-outcomes' }, outcomes.map((o) => el('li', {}, createIcon('check'), el('span', {}, o))))
+      ),
       el(
         'section',
         { className: 'unit-trail-board' },
@@ -1682,6 +1698,7 @@ function renderLessonPage(lang, onNavigate) {
                   type: 'button',
                   className: 'cyber-btn cyber-btn--primary cyber-btn--md',
                   onClick: () => {
+                    clearFocusMode();
                     completeJourneyLesson(activeUnit.num, activeLesson.id, activeLesson.xp);
                     setActiveJourneyUnit(activeUnit.num, nextLessonInUnit.id);
                     onNavigate('lesson');
@@ -1697,6 +1714,7 @@ function renderLessonPage(lang, onNavigate) {
               type: 'button',
               className: nextLessonInUnit ? 'cyber-btn cyber-btn--secondary cyber-btn--md' : 'cyber-btn cyber-btn--primary cyber-btn--md',
               onClick: () => {
+                clearFocusMode();
                 completeJourneyLesson(activeUnit.num, activeLesson.id, activeLesson.xp);
                 onNavigate('course');
               }
@@ -1841,7 +1859,7 @@ function renderLessonPage(lang, onNavigate) {
         { className: 'p2-lesson-stage-card' },
         richLesson?.visualizeIntro ? el('p', { className: 'lesson-prose' }, richLesson.visualizeIntro) : null,
         renderInteractiveMiniLab(),
-        el('button', { type: 'button', className: 'cyber-btn cyber-btn--secondary cyber-btn--sm', style: { alignSelf: 'flex-start' }, onClick: () => onNavigate('network') }, createIcon('network'), el('span', {}, isRtl ? 'فتح محاكي الشبكة' : 'Open Network Simulator'))
+        el('button', { type: 'button', className: 'cyber-btn cyber-btn--secondary cyber-btn--sm', style: { alignSelf: 'flex-start' }, onClick: () => { clearFocusMode(); onNavigate('network'); } }, createIcon('network'), el('span', {}, isRtl ? 'فتح محاكي الشبكة' : 'Open Network Simulator'))
       );
     } else if (stage.id === 'practice') {
       if (richLesson?.practice) {
@@ -1858,8 +1876,8 @@ function renderLessonPage(lang, onNavigate) {
           el(
             'div',
             { className: 'cluster' },
-            el('button', { type: 'button', className: 'cyber-btn cyber-btn--primary cyber-btn--sm', onClick: () => onNavigate('terminal') }, createIcon('terminal'), el('span', {}, 'فتح محاكي الطرفية')),
-            el('button', { type: 'button', className: 'cyber-btn cyber-btn--secondary cyber-btn--sm', onClick: () => onNavigate('tools') }, createIcon('shield-check'), el('span', {}, 'فتح أدوات الفحص'))
+            el('button', { type: 'button', className: 'cyber-btn cyber-btn--primary cyber-btn--sm', onClick: () => { clearFocusMode(); onNavigate('terminal'); } }, createIcon('terminal'), el('span', {}, 'فتح محاكي الطرفية')),
+            el('button', { type: 'button', className: 'cyber-btn cyber-btn--secondary cyber-btn--sm', onClick: () => { clearFocusMode(); onNavigate('tools'); } }, createIcon('shield-check'), el('span', {}, 'فتح أدوات الفحص'))
           )
         );
       } else {
@@ -1872,8 +1890,8 @@ function renderLessonPage(lang, onNavigate) {
           el(
             'div',
             { className: 'cluster' },
-            el('button', { type: 'button', className: 'cyber-btn cyber-btn--primary cyber-btn--sm', onClick: () => onNavigate('terminal') }, createIcon('terminal'), el('span', {}, isRtl ? 'فتح محاكي الطرفية' : 'Open Terminal Lab')),
-            el('button', { type: 'button', className: 'cyber-btn cyber-btn--secondary cyber-btn--sm', onClick: () => onNavigate('arsenal') }, createIcon('flag'), el('span', {}, isRtl ? 'الميدان التطبيقي' : 'Practice & CTF'))
+            el('button', { type: 'button', className: 'cyber-btn cyber-btn--primary cyber-btn--sm', onClick: () => { clearFocusMode(); onNavigate('terminal'); } }, createIcon('terminal'), el('span', {}, isRtl ? 'فتح محاكي الطرفية' : 'Open Terminal Lab')),
+            el('button', { type: 'button', className: 'cyber-btn cyber-btn--secondary cyber-btn--sm', onClick: () => { clearFocusMode(); onNavigate('arsenal'); } }, createIcon('flag'), el('span', {}, isRtl ? 'الميدان التطبيقي' : 'Practice & CTF'))
           )
         );
       }
