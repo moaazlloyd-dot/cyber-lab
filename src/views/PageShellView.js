@@ -59,27 +59,107 @@ const UNIT_TECH_META = {
   11: { ar: 'حماية الشبكات', en: 'Network Defense' },
   12: { ar: 'عمليات SOC', en: 'SOC Ops' },
   13: { ar: 'صيد التهديدات', en: 'Threat Hunting' },
-  14: { ar: 'التطبيق العملي', en: 'Projects' },
-  15: { ar: 'المشروع النهائي', en: 'Capstone' }
-};
-
-const UNIT_GLOSSARY_MAP = {
-  0: ['dns', 'port', 'cia', 'phishing'],
-  1: ['cia', 'mfa', 'phishing', 'bruteforce'],
-  2: ['dns', 'port', 'firewall', 'tls', 'vpn'],
-  3: ['sandbox', 'soc', 'hashing'],
-  4: ['siem', 'ioc', 'bruteforce'],
-  5: ['port', 'firewall', 'vpn', 'sandbox'],
-  6: ['sqli', 'xss', 'tls', 'firewall'],
-  7: ['hashing', 'tls', 'mfa'],
-  8: ['sandbox', 'ioc', 'hashing'],
-  9: ['hashing', 'ioc', 'siem'],
-  10: ['soc', 'siem', 'ioc'],
-  11: ['firewall', 'vpn', 'port', 'dns'],
-  12: ['soc', 'siem', 'ioc', 'bruteforce'],
-  13: ['ioc', 'siem', 'soc', 'mfa'],
   14: ['cia', 'tls', 'sqli', 'xss', 'mfa'],
   15: ['cia', 'phishing', 'sqli', 'soc', 'hashing']
+};
+
+const UNIT_SYLLABUS_META = {
+  0: {
+    estAr: '20 دقيقة', estEn: '20 min', std: 'CompTIA Tech+ · Web Basics',
+    prereqAr: 'لا يوجد (تبدأ من الصفر)', prereqEn: 'None (Start from zero)',
+    outcomesAr: ['التمييز بين العميل والخادم وحزم البيانات', 'قراءة أجزاء الرابط وكشف الروابط المنتحلة', 'فهم مبادئ التدريب الأخلاقي في بيئة العزل'],
+    outcomesEn: ['Distinguish Client, Server, and Packets', 'Read URL anatomy and spot fake domains', 'Apply safe sandbox training ethics']
+  },
+  1: {
+    estAr: '25 دقيقة', estEn: '25 min', std: 'NICE · Security Basics / CIA',
+    prereqAr: 'الوحدة 0 (أو معرفة أساسيات التصفح)', prereqEn: 'Unit 0 (or basic web literacy)',
+    outcomesAr: ['تحليل أي نظام وفق مثلث السرية والسلامة والتوافر', 'التمييز بين الثغرة والتهديد والخطر', 'تأمين الحسابات بعبارات سرية طويلة ومصادقة 2FA'],
+    outcomesEn: ['Evaluate systems via the CIA Triad', 'Differentiate Vulnerability, Threat & Risk', 'Secure accounts using passphrases & 2FA']
+  },
+  2: {
+    estAr: '28 دقيقة', estEn: '28 min', std: 'Cisco NetAcad · TCP/IP & DNS',
+    prereqAr: 'الوحدة 1', prereqEn: 'Unit 1',
+    outcomesAr: ['تتبع رحلة الطلب عبر DNS وTCP/IP', 'التمييز بين المنافذ الحيوية (22، 53، 80، 443)', 'معرفة خطر الاتصال غير المشفر وكيفية الحماية'],
+    outcomesEn: ['Trace packet flow via DNS & TCP/IP', 'Identify critical ports (22, 53, 80, 443)', 'Spot plaintext HTTP risks & enforce TLS']
+  },
+  3: {
+    estAr: '30 دقيقة', estEn: '30 min', std: 'LPIC / Linux Security CLI',
+    prereqAr: 'الوحدة 2', prereqEn: 'Unit 2',
+    outcomesAr: ['التنقل داخل نظام ملفات Linux وقراءة السجلات', 'حساب وتطبيق صلاحيات rwx الرقمية (مثل 750)', 'مراقبة العمليات النشطة عبر سطر الأوامر'],
+    outcomesEn: ['Navigate Linux directories & log files', 'Calculate & apply chmod weights (e.g. 750)', 'Inspect running processes via CLI']
+  },
+  4: {
+    estAr: '32 دقيقة', estEn: '32 min', std: 'NICE · Secure Automation',
+    prereqAr: 'الوحدة 3', prereqEn: 'Unit 3',
+    outcomesAr: ['أتمتة فرز السجلات باستخدام Bash Pipes وgrep', 'استخدام هياكل Python لحذف تكرار العناوين', 'تجنب ثغرات حقن الأوامر في السكربتات'],
+    outcomesEn: ['Automate log filtering with Bash pipes', 'Deduplicate IOCs cleanly in Python', 'Prevent command injection in scripts']
+  },
+  5: {
+    estAr: '35 دقيقة', estEn: '35 min', std: 'PTES · Ethical Methodology',
+    prereqAr: 'اجتياز اختبار المرحلة 1', prereqEn: 'Stage 1 Exam',
+    outcomesAr: ['الالتزام بالإطار القانوني وتحديد النطاق (Scope)', 'تنفيذ الاستطلاع وفحص الخدمات بأمر Nmap -sV', 'الفرق بين تقييم الثغرات واختبار الاختراق'],
+    outcomesEn: ['Follow legal authorization & Scope rules', 'Run service discovery with Nmap -sV', 'Differentiate Assessment vs Pentesting']
+  },
+  6: {
+    estAr: '36 دقيقة', estEn: '36 min', std: 'OWASP Top 10 · Web AppSec',
+    prereqAr: 'الوحدة 5', prereqEn: 'Unit 5',
+    outcomesAr: ['منع حقن SQL عبر Prepared Statements', 'إيقاف ثغرات XSS عبر textContent وCSP وHttpOnly', 'تطبيق التحقق في الخادم بدل الاعتماد على الواجهة'],
+    outcomesEn: ['Stop SQLi using Prepared Statements', 'Prevent XSS via escaping, CSP & HttpOnly', 'Enforce server-side authorization']
+  },
+  7: {
+    estAr: '33 دقيقة', estEn: '33 min', std: 'NIST · Applied Cryptography',
+    prereqAr: 'الوحدة 6', prereqEn: 'Unit 6',
+    outcomesAr: ['التفريق الدقيق بين الترميز والتشفير والتجزئة', 'التحقق من سلامة الملفات ببصمة SHA-256', 'فهم آلية مصافحة TLS 1.3 والشهادات الرقمية'],
+    outcomesEn: ['Distinguish Encoding, Encryption & Hashing', 'Verify file integrity with SHA-256', 'Understand TLS 1.3 & PKI certificates']
+  },
+  8: {
+    estAr: '38 دقيقة', estEn: '38 min', std: 'NICE · Malware Triage',
+    prereqAr: 'الوحدة 7', prereqEn: 'Unit 7',
+    outcomesAr: ['إجراء الفحص الثابت للملفات دون تشغيلها', 'مراقبة سلوك البرمجيات بأمان في بيئة العزل', 'استخراج مؤشرات الاختراق (IOCs) للرصد'],
+    outcomesEn: ['Perform static analysis safely', 'Observe malware behavior inside Sandbox', 'Extract actionable IOCs for hunting']
+  },
+  9: {
+    estAr: '39 دقيقة', estEn: '39 min', std: 'DFIR · Digital Forensics',
+    prereqAr: 'الوحدة 8', prereqEn: 'Unit 8',
+    outcomesAr: ['تطبيق قواعد سلسلة حفظ الأدلة الرقمية', 'التعامل مع نسخة جنائية مطابقة بالبصمة', 'بناء الخط الزمني للحادث من السجلات'],
+    outcomesEn: ['Maintain strict Chain of Custody', 'Verify forensic copies via SHA-256', 'Reconstruct attack timelines accurately']
+  },
+  10: {
+    estAr: '38 دقيقة', estEn: '38 min', std: 'MITRE ATT&CK & NIST CSF',
+    prereqAr: 'الوحدة 9', prereqEn: 'Unit 9',
+    outcomesAr: ['ربط التنبيهات بتقنيات إطار MITRE ATT&CK', 'تطبيق وظائف NIST الخمس لإدارة المخاطر', 'اكتشاف فجوات المراقبة والرصد في الأنظمة'],
+    outcomesEn: ['Map alerts to MITRE ATT&CK techniques', 'Apply the 5 NIST CSF core functions', 'Identify telemetry & detection blind spots']
+  },
+  11: {
+    estAr: '40 دقيقة', estEn: '40 min', std: 'NIST Zero Trust · NetSec',
+    prereqAr: 'اجتياز اختبار المرحلة 2', prereqEn: 'Stage 2 Exam',
+    outcomesAr: ['تصميم تقسيم الشبكة لمنع الحركة الجانبية', 'إعداد سياسة جدار ناري بمبدأ المنع الافتراضي', 'التمييز بين دور أنظمة IDS وIPS'],
+    outcomesEn: ['Segment networks to halt lateral spread', 'Write Default-Deny firewall policies', 'Differentiate IDS alerting vs IPS blocking']
+  },
+  12: {
+    estAr: '42 دقيقة', estEn: '42 min', std: 'NICE · SOC Tier 1/2 Ops',
+    prereqAr: 'الوحدة 11', prereqEn: 'Unit 11',
+    outcomesAr: ['فرز تنبيهات SIEM وتمييز الإنذار الحقيقي', 'تحليل حزم الشبكة ورصد قنوات C2 المشبوهة', 'تنفيذ احتواء أولي دون إتلاف أدلة الـ RAM'],
+    outcomesEn: ['Triage SIEM alerts accurately', 'Inspect frames for suspicious C2 beacons', 'Contain hosts while preserving RAM']
+  },
+  13: {
+    estAr: '44 دقيقة', estEn: '44 min', std: 'MITRE · Threat Hunting',
+    prereqAr: 'الوحدة 12', prereqEn: 'Unit 12',
+    outcomesAr: ['تنفيذ الصيد الاستباقي للبحث عن آثار خفية', 'تطبيق مبدأ أقل صلاحية وتحصين الخوادم', 'إغلاق المنافذ والخدمات غير الضرورية'],
+    outcomesEn: ['Execute hypothesis-driven Threat Hunting', 'Enforce Least Privilege & Hardening', 'Minimize server attack surface']
+  },
+  14: {
+    estAr: '47 دقيقة', estEn: '47 min', std: 'OWASP & Defense-in-Depth',
+    prereqAr: 'الوحدة 13', prereqEn: 'Unit 13',
+    outcomesAr: ['بناء دفاع متعدد الطبقات للهوية والتطبيق', 'إدارة مفاتيح API والأسرار عبر متغيرات البيئة', 'التحقق من إغلاق الثغرة عبر السجلات بعد الترقيع'],
+    outcomesEn: ['Architect Defense-in-Depth controls', 'Isolate API secrets in server env vars', 'Verify patches via post-fix logs']
+  },
+  15: {
+    estAr: '52 دقيقة', estEn: '52 min', std: 'Capstone · Full Incident IR',
+    prereqAr: 'الوحدة 14', prereqEn: 'Unit 14',
+    outcomesAr: ['ربط سلسلة الهجوم الكاملة من التصيد للتوسع', 'الاستجابة المنهجية وتوثيق الدروس المستفادة', 'اجتياز تحدي التخرج والحصول على الشهادة'],
+    outcomesEn: ['Connect full end-to-end attack chains', 'Execute complete IR & post-mortem', 'Pass the capstone & earn certification']
+  }
 };
 
 function getPillarById(id) {
@@ -839,6 +919,50 @@ function renderPathsPage(lang, onNavigate) {
         )
       ),
       el('nav', { className: 'roadmap-phase-bar', 'aria-label': isRtl ? 'الانتقال السريع للمراحل' : 'Quick Stage Jump' }, phaseJumpChips),
+      (() => {
+        const targetResumeUnit = JOURNEY_UNITS.find((u) => !jState.completedUnits.includes(u.num)) || activeUnit;
+        const resumeDoneIds = jState.completedLessons[targetResumeUnit.num] || [];
+        const resumeNextLesson = targetResumeUnit.lessons.find((l) => !resumeDoneIds.includes(l.id)) || null;
+        const all15Done = completedCount >= 15;
+        const bannerAccent = all15Done ? '#fbbf24' : targetResumeUnit.accent;
+
+        return el(
+          'section',
+          { className: 'roadmap-resume-banner', style: { '--node-accent': bannerAccent } },
+          el(
+            'div',
+            { className: 'roadmap-resume-banner__info' },
+            el(
+              'span',
+              { className: 'roadmap-resume-banner__kicker' },
+              createIcon(all15Done ? 'award' : 'zap'),
+              el('span', {}, all15Done ? (isRtl ? 'أتممت المسار بالكامل!' : 'Track Mastered!') : (isRtl ? `خطوتك الحالية · الوحدة ${targetResumeUnit.num}` : `Current Step · Unit ${targetResumeUnit.num}`))
+            ),
+            el(
+              'strong',
+              { className: 'roadmap-resume-banner__title' },
+              all15Done
+                ? (isRtl ? 'شهادة التخرج جاهزة الآن للتحميل والطباعة' : 'Your graduation certificate is ready to download')
+                : resumeNextLesson
+                  ? `${targetResumeUnit[lang].title} — ${resumeNextLesson[lang].title}`
+                  : (isRtl ? `${targetResumeUnit[lang].title} — امتحان الوحدة ${targetResumeUnit.num}` : `${targetResumeUnit[lang].title} — Unit ${targetResumeUnit.num} Exam`)
+            )
+          ),
+          el(
+            'button',
+            {
+              type: 'button',
+              className: 'cyber-btn cyber-btn--primary cyber-btn--md',
+              onClick: () => {
+                if (all15Done) { onNavigate('certificate'); return; }
+                enterUnitWithAnimation(targetResumeUnit.num, resumeNextLesson?.id || null);
+              }
+            },
+            el('span', {}, all15Done ? (isRtl ? 'استلام الشهادة' : 'Claim Certificate') : resumeNextLesson ? (isRtl ? 'كمّل درسك الآن' : 'Continue Lesson') : (isRtl ? 'ابدأ امتحان الوحدة' : 'Take Unit Exam')),
+            createIcon(arrowIcon)
+          )
+        );
+      })(),
       el('section', { className: 'roadmap-unified-board roadmap-v-board--curved' }, unifiedStream)
     );
 
@@ -1152,6 +1276,28 @@ function renderCoursePage(lang, onNavigate) {
           )
         )
       ),
+      (() => {
+        const syl = UNIT_SYLLABUS_META[unit.num] || UNIT_SYLLABUS_META[0];
+        const outcomes = isRtl ? syl.outcomesAr : syl.outcomesEn;
+        return el(
+          'section',
+          { className: 'cyber-card unit-syllabus-card', style: { '--unit-accent': unit.accent } },
+          el(
+            'div',
+            { className: 'cyber-card__header' },
+            el('div', { className: 'cyber-card__title-group' }, el('div', { className: 'cyber-card__icon' }, createIcon('graduation-cap')), el('strong', { className: 'ret-section-heading' }, isRtl ? 'منهج الوحدة ومخرجات التعلّم' : 'Unit Syllabus & Outcomes')),
+            el('bdi', { dir: 'ltr', className: 'cyber-badge cyber-badge--cyan text-mono' }, syl.std)
+          ),
+          el(
+            'div',
+            { className: 'unit-syllabus-grid' },
+            el('div', { className: 'unit-syllabus-item' }, el('span', { className: 'text-caption' }, isRtl ? 'المتطلب السابق' : 'Prerequisite'), el('strong', {}, isRtl ? syl.prereqAr : syl.prereqEn)),
+            el('div', { className: 'unit-syllabus-item' }, el('span', { className: 'text-caption' }, isRtl ? 'الوقت التقديري' : 'Est. Time'), el('strong', {}, isRtl ? syl.estAr : syl.estEn)),
+            el('div', { className: 'unit-syllabus-item' }, el('span', { className: 'text-caption' }, isRtl ? 'التقييم' : 'Assessment'), el('strong', {}, isRtl ? `${unit.lessons.length} دروس + امتحان` : `${unit.lessons.length} Lessons + Exam`))
+          ),
+          el('ul', { className: 'unit-syllabus-outcomes' }, outcomes.map((o) => el('li', {}, createIcon('check'), el('span', {}, o))))
+        );
+      })(),
       el(
         'section',
         { className: 'unit-trail-board' },
@@ -1186,12 +1332,27 @@ function renderLessonPage(lang, onNavigate) {
   let quickQuizPick = null;
   let simClientStep = 0;
   let snippetCopied = false;
+  let focusMode = false;
+  const FONT_STEPS = [0.92, 1, 1.1, 1.2];
+  let fontStepIdx = 1;
   const lessonQuizAnswers = new Map();
 
   const prevArrow = isRtl ? 'chevron-right' : 'chevron-left';
   const nextArrow = isRtl ? 'chevron-left' : 'chevron-right';
   const backArrow = isRtl ? 'arrow-right' : 'arrow-left';
   const root = el('div', { className: 'app-workspace portal-enter-view', dir: isRtl ? 'rtl' : 'ltr' });
+
+  const clearFocusMode = () => {
+    focusMode = false;
+    document.body.classList.remove('lesson-focus-active');
+  };
+  const onLeaveLesson = () => {
+    if (!root.isConnected || window.location.hash !== '#/lesson') {
+      document.body.classList.remove('lesson-focus-active');
+      window.removeEventListener('hashchange', onLeaveLesson);
+    }
+  };
+  window.addEventListener('hashchange', onLeaveLesson);
 
   const jState = loadJourneyState();
   const activeUnit = JOURNEY_UNITS.find((u) => u.num === jState.activeUnitNum) || JOURNEY_UNITS[0];
@@ -1845,14 +2006,30 @@ function renderLessonPage(lang, onNavigate) {
 
   const draw = () => {
     clearElement(root);
+    root.className = focusMode
+      ? 'app-workspace portal-enter-view lesson-workspace--focused'
+      : 'app-workspace portal-enter-view';
+    root.style.setProperty('--lesson-font-scale', String(FONT_STEPS[fontStepIdx]));
+    document.body.classList.toggle('lesson-focus-active', focusMode);
+
     const currentStage = LESSON_STAGES[stageIdx];
     const stagePct = Math.round(((stageIdx + 1) / LESSON_STAGES.length) * 100);
     root.append(
       el(
         'div',
         { className: 'cluster', style: { justifyContent: 'space-between' } },
-        el('button', { type: 'button', className: 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => onNavigate('course') }, createIcon(backArrow), el('span', {}, isRtl ? `الوحدة ${activeUnit.num}` : `Unit ${activeUnit.num}`)),
-        el('div', { className: 'cluster' }, el('bdi', { dir: 'ltr', className: 'cyber-badge cyber-badge--cyan text-mono' }, `${stagePct}%`), el('button', { type: 'button', className: 'cyber-btn cyber-btn--secondary cyber-btn--sm', onClick: () => { completeJourneyLesson(activeUnit.num, activeLesson.id, activeLesson.xp); onNavigate('course'); } }, createIcon('check'), el('span', {}, isRtl ? 'إنهاء الدرس' : 'Finish Lesson')))
+        el('button', { type: 'button', className: 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => { clearFocusMode(); onNavigate('course'); } }, createIcon(backArrow), el('span', {}, isRtl ? `الوحدة ${activeUnit.num}` : `Unit ${activeUnit.num}`)),
+        el(
+          'div',
+          { className: 'cluster' },
+          el('div', { className: 'lesson-font-ctrl', role: 'group', 'aria-label': isRtl ? 'حجم الخط' : 'Font size' },
+            el('button', { type: 'button', className: 'cyber-btn cyber-btn--ghost cyber-btn--sm', disabled: fontStepIdx === 0, onClick: () => { fontStepIdx = Math.max(0, fontStepIdx - 1); draw(); } }, isRtl ? 'أ-' : 'A-'),
+            el('button', { type: 'button', className: 'cyber-btn cyber-btn--ghost cyber-btn--sm', disabled: fontStepIdx === FONT_STEPS.length - 1, onClick: () => { fontStepIdx = Math.min(FONT_STEPS.length - 1, fontStepIdx + 1); draw(); } }, isRtl ? 'أ+' : 'A+')
+          ),
+          el('button', { type: 'button', className: focusMode ? 'cyber-btn cyber-btn--primary cyber-btn--sm' : 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => { focusMode = !focusMode; draw(); } }, createIcon(focusMode ? 'x' : 'eye'), el('span', {}, focusMode ? (isRtl ? 'خروج من التركيز' : 'Exit Focus') : (isRtl ? 'وضع التركيز' : 'Focus Mode'))),
+          el('bdi', { dir: 'ltr', className: 'cyber-badge cyber-badge--cyan text-mono' }, `${stagePct}%`),
+          el('button', { type: 'button', className: 'cyber-btn cyber-btn--secondary cyber-btn--sm', onClick: () => { clearFocusMode(); completeJourneyLesson(activeUnit.num, activeLesson.id, activeLesson.xp); onNavigate('course'); } }, createIcon('check'), el('span', {}, isRtl ? 'إنهاء الدرس' : 'Finish Lesson'))
+        )
       ),
       el('div', { className: 'layer-progress-bar', 'aria-hidden': 'true' }, el('div', { className: 'layer-progress-bar__fill', style: { width: `${stagePct}%`, background: 'linear-gradient(90deg, #10e88a, #00f0ff)' } })),
       el('span', { className: 'p2-lesson-swipe-hint' }, isRtl ? `المرحلة ${stageIdx + 1} من 7` : `Stage ${stageIdx + 1} of 7`),

@@ -891,3 +891,148 @@
     display: none;
   }
 }
+
+/* ==========================================================================
+   Phase 1: Current Mission Banner, Academic Syllabus & Focus Reading Mode
+   ========================================================================== */
+.roadmap-resume-banner {
+  padding: 0.95rem 1.25rem;
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(circle at 85% 50%, color-mix(in srgb, var(--node-accent, #10e88a) 15%, transparent), transparent 55%),
+    linear-gradient(135deg, rgba(11, 22, 46, 0.96) 0%, rgba(5, 10, 22, 0.98) 100%);
+  border: 1.5px solid color-mix(in srgb, var(--node-accent, #10e88a) 45%, transparent);
+  border-inline-start: 4px solid var(--node-accent, #10e88a);
+  box-shadow: 0 12px 28px rgba(2, 6, 18, 0.65);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+}
+
+.roadmap-resume-banner__info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+  min-width: 0;
+  flex: 1 1 260px;
+}
+
+.roadmap-resume-banner__kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--node-accent, #10e88a);
+}
+
+.roadmap-resume-banner__kicker .cyber-icon {
+  width: 14px;
+  height: 14px;
+}
+
+.roadmap-resume-banner__title {
+  font-family: var(--font-display);
+  font-size: 1.02rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 1.4;
+}
+
+.unit-syllabus-card {
+  border-inline-start: 3.5px solid var(--unit-accent, #00f0ff) !important;
+  gap: 0.85rem;
+}
+
+.unit-syllabus-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+.unit-syllabus-item {
+  padding: 0.65rem 0.85rem;
+  border-radius: var(--radius-sm);
+  background: rgba(3, 7, 18, 0.78);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.unit-syllabus-item strong {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.unit-syllabus-outcomes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+
+.unit-syllabus-outcomes li {
+  padding: 0.58rem 0.75rem;
+  border-radius: var(--radius-sm);
+  background: rgba(16, 232, 138, 0.06);
+  border: 1px solid rgba(16, 232, 138, 0.22);
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+  font-size: 0.84rem;
+  color: var(--text-primary);
+  line-height: 1.5;
+}
+
+.unit-syllabus-outcomes .cyber-icon {
+  width: 15px;
+  height: 15px;
+  margin-top: 0.2rem;
+  color: var(--color-green-500);
+  flex-shrink: 0;
+}
+
+.lesson-font-ctrl {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.lesson-reading-card .lesson-prose,
+.lesson-reading-card .lesson-hook-box,
+.lesson-reading-card .lesson-concept-example,
+.lesson-reading-card .p2-quiz-q-title {
+  font-size: calc(0.98rem * var(--lesson-font-scale, 1));
+}
+
+body.lesson-focus-active .cyber-nav-wrap {
+  display: none !important;
+}
+
+body.lesson-focus-active .app-main {
+  padding-bottom: 2rem;
+}
+
+body.lesson-focus-active .lesson-workspace--focused {
+  max-width: 860px;
+  padding-top: 1.4rem;
+}
+
+.lesson-workspace--focused .lesson-reading-card {
+  border-color: var(--border-cyan);
+  box-shadow: 0 22px 54px rgba(2, 6, 18, 0.88), 0 0 26px rgba(0, 240, 255, 0.1);
+}
+
+@media (max-width: 820px) {
+  .unit-syllabus-grid,
+  .unit-syllabus-outcomes {
+    grid-template-columns: 1fr;
+  }
+
+  .roadmap-resume-banner .cyber-btn {
+    width: 100%;
+  }
+}
