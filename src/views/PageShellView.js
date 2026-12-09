@@ -813,6 +813,7 @@ function renderPathsPage(lang, onNavigate) {
     const isSurging = enteringUnitNum === unit.num;
     const doneIds = jState.completedLessons[unit.num] || [];
     const totalTasks = unit.lessons.length + 1;
+    const shownDoneCount = isCompleted ? totalTasks : doneIds.length;
     const nextPendingLesson = unit.lessons.find((l) => !doneIds.includes(l.id)) || unit.lessons[0];
 
     const cardCls = ['roadmap-v-card', 'roadmap-v-card--3d', 'map-node-stagger'];
@@ -839,7 +840,7 @@ function renderPathsPage(lang, onNavigate) {
       'div',
       { className: 'roadmap-node-segs', 'aria-hidden': 'true' },
       allTasks.map((task, idx) => {
-        const lit = doneIds.includes(task.id);
+        const lit = isCompleted || doneIds.includes(task.id);
         const isCurrentStep = !lit && !isLocked && (idx === 0 || doneIds.includes(allTasks[idx - 1].id));
         return el('span', { className: lit ? 'roadmap-node-seg roadmap-node-seg--lit' : isCurrentStep ? 'roadmap-node-seg roadmap-node-seg--next' : 'roadmap-node-seg' });
       })
@@ -926,7 +927,7 @@ function renderPathsPage(lang, onNavigate) {
           el(
             'div',
             { className: 'roadmap-v-card__foot' },
-            el('span', { className: 'text-mono text-caption', dir: 'ltr' }, `${doneIds.length}/${totalTasks} · +${unit.xp} XP`),
+            el('span', { className: 'text-mono text-caption', dir: 'ltr' }, `${shownDoneCount}/${totalTasks} · +${unit.xp} XP`),
             isActive && !isCompleted
               ? el(
                   'span',
@@ -966,7 +967,7 @@ function renderPathsPage(lang, onNavigate) {
         'div',
         { className: 'roadmap-side-telemetry__head' },
         el('div', { className: 'cluster' }, el('span', { className: 'roadmap-side-telemetry__dot' }), el('span', { className: 'roadmap-side-telemetry__code' }, isRtl ? `سيناريو الوحدة ${unit.num}` : `Unit ${unit.num} Scenario`)),
-        el('bdi', { dir: 'ltr', className: 'roadmap-side-telemetry__xp text-mono' }, `${unit.lessons.length} ${isRtl ? 'دروس' : 'Lessons'} · +${unit.xp} XP`)
+        el('div', { className: 'cluster', style: { gap: '0.4rem' } }, el('span', { className: 'roadmap-side-telemetry__xp' }, `${unit.lessons.length} ${isRtl ? 'دروس' : 'Lessons'}`), el('bdi', { dir: 'ltr', className: 'roadmap-side-telemetry__xp text-mono', style: { color: 'var(--node-accent, #00f0ff)' } }, `+${unit.xp} XP`))
       ),
       el(
         'p',
@@ -1158,87 +1159,122 @@ function renderPathsPage(lang, onNavigate) {
     const resumeNextLesson = targetResumeUnit.lessons.find((l) => !resumeDoneIds.includes(l.id)) || null;
     const all15Done = completedCount >= 15;
     const bannerAccent = all15Done ? '#fbbf24' : targetResumeUnit.accent;
-    const showPlacementNudge = jState.completedUnits.length === 0 && jState.xp === 0;
+    const lvlInfo = getLevelInfo(jState.xp);
 
     root.append(
       el(
         'header',
-        { className: 'roadmap-top-bar' },
+        { className: 'roadmap-hero-deck' },
         el(
           'div',
-          { className: 'roadmap-top-bar__title-wrap' },
-          el('div', { className: 'roadmap-top-emblem' }, createIcon('shield')),
+          { className: 'roadmap-hero-overview' },
           el(
             'div',
-            { className: 'roadmap-top-text' },
-            el('h2', { className: 'roadmap-top-heading' }, isRtl ? [el('span', {}, 'خريطة '), el('span', { className: 'roadmap-heading-accent' }, 'تعلّم الأمن السيبراني')] : [el('span', {}, 'Cybersecurity '), el('span', { className: 'roadmap-heading-accent' }, 'Learning Path')]),
-            el('p', { className: 'roadmap-top-sub' }, isRtl ? 'تبدأ بمستوى التأسيس من الصفر ثم 15 وحدة متصلة' : 'Starts with Level 0 Foundation followed by 15 connected units')
+            { className: 'roadmap-hero-head' },
+            el('div', { className: 'roadmap-top-emblem' }, createIcon('shield')),
+            el(
+              'div',
+              { className: 'roadmap-top-text' },
+              el('h2', { className: 'roadmap-top-heading' }, isRtl ? [el('span', {}, 'خريطة '), el('span', { className: 'roadmap-heading-accent' }, 'تعلّم الأمن السيبراني')] : [el('span', {}, 'Cybersecurity '), el('span', { className: 'roadmap-heading-accent' }, 'Learning Path')]),
+              el('p', { className: 'roadmap-top-sub' }, isRtl ? 'من التأسيس الرقمي من الصفر حتى عمليات الدفاع وSOC' : 'From zero-to-basics foundation through SOC defense operations')
+            )
+          ),
+          el(
+            'div',
+            { className: 'roadmap-meter-strip' },
+            el(
+              'div',
+              { className: 'roadmap-meter-stats' },
+              el(
+                'div',
+                { className: 'roadmap-meter-pills' },
+                el('span', { className: 'roadmap-meter-val', style: { color: '#10e88a' } }, isRtl ? `${completedCount} / 15 وحدة` : `${completedCount} / 15 Units`),
+                el('span', { className: 'roadmap-meter-dot' }, '·'),
+                el('bdi', { dir: 'ltr', className: 'roadmap-meter-val text-mono', style: { color: '#00f0ff' } }, `${jState.xp.toLocaleString()} XP`),
+                el('span', { className: 'roadmap-meter-dot' }, '·'),
+                el('span', { className: 'roadmap-meter-val', style: { color: '#a855f7' } }, isRtl ? `المستوى ${lvlInfo.level}` : `Level ${lvlInfo.level}`)
+              ),
+              el('bdi', { dir: 'ltr', className: 'text-mono roadmap-meter-pct' }, `${totalPct}%`)
+            ),
+            el(
+              'div',
+              { className: 'layer-progress-bar' },
+              el('div', { className: 'layer-progress-bar__fill', style: { width: `${Math.max(4, totalPct)}%`, background: 'linear-gradient(90deg, #10e88a, #00f0ff)' } })
+            )
+          ),
+          el(
+            'div',
+            { className: 'cluster' },
+            el('button', { type: 'button', className: 'cyber-btn cyber-btn--secondary cyber-btn--sm', onClick: openPlacementModal }, createIcon('graduation-cap'), el('span', {}, isRtl ? 'اختبار تحديد المستوى' : 'Placement Test')),
+            el('button', { type: 'button', className: 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => { startModalOpen = true; window.removeEventListener('keydown', onModalEsc); window.addEventListener('keydown', onModalEsc); draw(); } }, createIcon('info'), el('span', {}, isRtl ? 'دليل المسار' : 'Guide'))
           )
         ),
         el(
-          'div',
-          { className: 'roadmap-stats-group' },
-          el('div', { className: 'roadmap-stat-box' }, el('div', { className: 'roadmap-ring-wrap' }, createProgressRingSvg(totalPct), el('span', { className: 'roadmap-ring-pct text-mono', dir: 'ltr' }, `${totalPct}%`)), el('div', { className: 'roadmap-stat-meta' }, el('span', { className: 'text-caption' }, isRtl ? 'التقدّم' : 'Progress'), el('strong', { className: 'text-mono', dir: 'ltr' }, `${totalPct}%`))),
-          el('div', { className: 'roadmap-stat-box' }, el('div', { className: 'roadmap-stat-icon roadmap-stat-icon--cyan' }, createIcon('book-open')), el('div', { className: 'roadmap-stat-meta' }, el('span', { className: 'text-caption' }, isRtl ? 'الوحدات' : 'Units'), el('strong', { className: 'text-mono', dir: 'ltr' }, `${completedCount} / 15`))),
-          el('div', { className: 'roadmap-stat-box' }, el('div', { className: 'roadmap-stat-icon roadmap-stat-icon--gold' }, createIcon('star')), el('div', { className: 'roadmap-stat-meta' }, el('span', { className: 'text-caption' }, 'XP'), el('strong', { className: 'text-mono', dir: 'ltr' }, jState.xp.toLocaleString()))),
+          'aside',
+          { className: 'roadmap-next-card', style: { '--node-accent': bannerAccent } },
           el(
             'div',
-            { className: 'roadmap-quick-actions' },
-            el('button', { type: 'button', className: 'cyber-btn cyber-btn--primary cyber-btn--sm roadmap-resume-btn', onClick: () => scrollToUnit(activeUnit.num) }, createIcon('target'), el('span', {}, isRtl ? 'واصل من حيث توقفت' : 'Resume')),
-            el('button', { type: 'button', className: 'cyber-btn cyber-btn--secondary cyber-btn--sm', onClick: openPlacementModal }, createIcon('graduation-cap'), el('span', {}, isRtl ? 'تحديد المستوى' : 'Placement Test')),
-            el('button', { type: 'button', className: 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => { startModalOpen = true; window.removeEventListener('keydown', onModalEsc); window.addEventListener('keydown', onModalEsc); draw(); } }, createIcon('info'), el('span', {}, isRtl ? 'الدليل' : 'Guide'))
+            { className: 'roadmap-next-card__top' },
+            el(
+              'span',
+              { className: 'roadmap-resume-banner__kicker' },
+              createIcon(all15Done ? 'award' : 'zap'),
+              el('span', {}, all15Done ? (isRtl ? 'أتممت المسار بالكامل!' : 'Track Mastered!') : (isRtl ? `خطوتك الحالية · الوحدة ${targetResumeUnit.num}` : `Next Step · Unit ${targetResumeUnit.num}`))
+            ),
+            !all15Done
+              ? el('bdi', { dir: 'ltr', className: 'cyber-badge cyber-badge--neutral text-mono' }, `+${resumeNextLesson ? resumeNextLesson.xp : targetResumeUnit.exam.xp} XP`)
+              : null
+          ),
+          el(
+            'strong',
+            { className: 'roadmap-next-card__unit' },
+            all15Done ? (isRtl ? 'شهادة التخرج جاهزة' : 'Certificate Ready') : targetResumeUnit[lang].title
+          ),
+          el(
+            'span',
+            { className: 'roadmap-next-card__lesson' },
+            createIcon(all15Done ? 'check' : resumeNextLesson ? 'play' : 'award'),
+            el(
+              'span',
+              {},
+              all15Done
+                ? (isRtl ? 'يمكنك طباعة الشهادة وكشف الدرجات PDF الآن' : 'Download your certificate & transcript PDF')
+                : resumeNextLesson
+                  ? resumeNextLesson[lang].title
+                  : (isRtl ? `امتحان الوحدة ${targetResumeUnit.num}` : `Unit ${targetResumeUnit.num} Exam`)
+            )
+          ),
+          el(
+            'div',
+            { className: 'roadmap-next-card__actions' },
+            el(
+              'button',
+              {
+                type: 'button',
+                className: 'cyber-btn cyber-btn--primary cyber-btn--md roadmap-next-card__cta',
+                onClick: () => {
+                  if (all15Done) { onNavigate('certificate'); return; }
+                  enterUnitWithAnimation(targetResumeUnit.num, resumeNextLesson?.id || null);
+                }
+              },
+              el('span', {}, all15Done ? (isRtl ? 'استلام الشهادة' : 'Claim Certificate') : resumeNextLesson ? (isRtl ? 'كمّل درسك الآن' : 'Continue Lesson') : (isRtl ? 'ابدأ امتحان الوحدة' : 'Take Unit Exam')),
+              createIcon(arrowIcon)
+            ),
+            el(
+              'button',
+              {
+                type: 'button',
+                className: 'cyber-btn cyber-btn--ghost cyber-btn--md',
+                title: isRtl ? 'تحديد الموقع على الخريطة' : 'Locate on Map',
+                'aria-label': isRtl ? 'تحديد الموقع على الخريطة' : 'Locate on Map',
+                onClick: () => scrollToUnit(targetResumeUnit.num)
+              },
+              createIcon('target')
+            )
           )
         )
       ),
       el('nav', { className: 'roadmap-phase-bar', 'aria-label': isRtl ? 'الانتقال السريع للمراحل' : 'Quick Stage Jump' }, phaseJumpChips),
-      el(
-        'section',
-        { className: 'roadmap-resume-banner', style: { '--node-accent': bannerAccent } },
-        el(
-          'div',
-          { className: 'roadmap-resume-banner__info' },
-          el(
-            'span',
-            { className: 'roadmap-resume-banner__kicker' },
-            createIcon(all15Done ? 'award' : 'zap'),
-            el('span', {}, all15Done ? (isRtl ? 'أتممت المسار بالكامل!' : 'Track Mastered!') : (isRtl ? `خطوتك الحالية · الوحدة ${targetResumeUnit.num}` : `Current Step · Unit ${targetResumeUnit.num}`))
-          ),
-          el(
-            'strong',
-            { className: 'roadmap-resume-banner__title' },
-            all15Done
-              ? (isRtl ? 'شهادة التخرج جاهزة الآن للتحميل والطباعة' : 'Your graduation certificate is ready to download')
-              : resumeNextLesson
-                ? `${targetResumeUnit[lang].title} — ${resumeNextLesson[lang].title}`
-                : (isRtl ? `${targetResumeUnit[lang].title} — امتحان الوحدة ${targetResumeUnit.num}` : `${targetResumeUnit[lang].title} — Unit ${targetResumeUnit.num} Exam`)
-          )
-        ),
-        el(
-          'div',
-          { className: 'cluster' },
-          showPlacementNudge
-            ? el(
-                'button',
-                { type: 'button', className: 'cyber-btn cyber-btn--secondary cyber-btn--md', onClick: openPlacementModal },
-                createIcon('graduation-cap'),
-                el('span', {}, isRtl ? 'اختبر مستواك أولًا (5 أسئلة)' : 'Take Placement Quiz')
-              )
-            : null,
-          el(
-            'button',
-            {
-              type: 'button',
-              className: 'cyber-btn cyber-btn--primary cyber-btn--md',
-              onClick: () => {
-                if (all15Done) { onNavigate('certificate'); return; }
-                enterUnitWithAnimation(targetResumeUnit.num, resumeNextLesson?.id || null);
-              }
-            },
-            el('span', {}, all15Done ? (isRtl ? 'استلام الشهادة' : 'Claim Certificate') : resumeNextLesson ? (isRtl ? 'كمّل درسك الآن' : 'Continue Lesson') : (isRtl ? 'ابدأ امتحان الوحدة' : 'Take Unit Exam')),
-            createIcon(arrowIcon)
-          )
-        )
-      ),
       el('section', { className: 'roadmap-unified-board roadmap-v-board--curved' }, unifiedStream)
     );
 
