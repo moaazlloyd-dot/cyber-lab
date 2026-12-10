@@ -15,7 +15,7 @@ const CAT_ACCENTS = {
 
 const TERM_EXAMPLES = {
   cia: { ar: 'تفعيل 2FA + التشفير + النسخ الاحتياطي يغطي الثلاث ركائز معًا.', en: 'Enabling 2FA + encryption + regular backups covers all three pillars together.' },
-  phishing: { ar: 'رابط مثل paypa1-alerts.example يستبدل حرف l برقم 1.', en: 'A link like paypa1-alerts.example swaps the letter "l" with the digit "1".' },
+  phishing: { ar: 'رابط مثل n00rpay-alerts.example يستبدل حرفي oo بأصفار 00.', en: 'A link like n00rpay-alerts.example swaps the letters "oo" with zeros "00".' },
   sqli: { ar: "إدخال ' OR '1'='1 في خانة اسم المستخدم إذا لم يكن محميًا.", en: "Entering ' OR '1'='1 into an unprotected login field to bypass checks." },
   xss: { ar: 'كتابة <script> في تعليق وتنفيذه عند فتح الزوار للصفحة.', en: 'Submitting <script> in a comment that executes when other visitors view the page.' },
   firewall: { ar: 'قاعدة تمنع المنفذ 3306 عن الإنترنت وتسمح فقط بـ 443.', en: 'A rule blocking port 3306 from the public internet while allowing port 443.' },

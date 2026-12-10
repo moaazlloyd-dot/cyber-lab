@@ -24,61 +24,61 @@ const PHISHING_EMAILS = [
   {
     id: 'mail-1',
     isPhishing: true,
-    senderEmail: 'alerts@alrajhi-verify-sec.example',
-    linkUrl: 'http://alrajhi.security-update.example/login.php',
+    senderEmail: 'alerts@noorbank-verify-sec.example',
+    linkUrl: 'http://noorbank.security-update.example/login.php',
     ar: {
-      senderName: 'مركز أمان البنك',
+      senderName: 'مركز أمان بنك النور (NoorBank)',
       subject: 'عاجل: سيتم إيقاف بطاقتك خلال 3 ساعات!',
-      body: 'تم رصد محاولة دخول مشبوهة على حسابك. يجب تأكيد هويتك وإدخال كلمة السر الآن عبر الرابط التالي قبل إغلاق الحساب نهائيًا:',
+      body: 'تم رصد محاولة دخول مشبوهة على حسابك في بنك النور. يجب تأكيد هويتك وإدخال كلمة السر الآن عبر الرابط التالي قبل إغلاق الحساب نهائيًا:',
       attachment: 'invoice_urgent.zip',
       clues: {
-        sender: 'النطاق ينتهي بـ alrajhi-verify-sec.example وليس نطاق البنك الرسمي.',
+        sender: 'النطاق ينتهي بـ noorbank-verify-sec.example وليس نطاق البنك الوهمي الرسمي (noorbank.example).',
         link: 'اتصال HTTP غير مشفّر، والنطاق الفعلي هو security-update.example (خدعة النطاق الفرعي).',
         tone: 'نبرة تهديد واستعجال (خلال 3 ساعات) مع مرفق .zip مريب.'
       },
-      points: ['نطاق المرسل منتحل ولا يطابق الموقع الرسمي.', 'الرابط غير مشفّر ويخفي النطاق الحقيقي.', 'أسلوب التخويف علامة واضحة على التصيد.']
+      points: ['نطاق المرسل منتحل ولا يطابق النطاق الأصلي noorbank.example.', 'الرابط غير مشفّر ويخفي النطاق الحقيقي.', 'أسلوب التخويف علامة واضحة على التصيد.']
     },
     en: {
-      senderName: 'Bank Security Center',
+      senderName: 'NoorBank Security Center',
       subject: 'URGENT: Your card will be suspended in 3 hours!',
-      body: 'Suspicious login activity was detected. Verify your identity and enter your password immediately via this link before permanent closure:',
+      body: 'Suspicious login activity was detected on your NoorBank account. Verify your identity and enter your password immediately before permanent closure:',
       attachment: 'invoice_urgent.zip',
       clues: {
-        sender: 'Sender domain ends with alrajhi-verify-sec.example, not an official bank domain.',
+        sender: 'Sender domain ends with noorbank-verify-sec.example, not the official noorbank.example.',
         link: 'Plain unencrypted HTTP, and the actual root domain is security-update.example (subdomain trick).',
         tone: 'High-pressure urgency ("within 3 hours") paired with a suspicious .zip attachment.'
       },
-      points: ['Spoofed sender domain does not match the real institution.', 'Unencrypted HTTP link disguises the real destination.', 'Panic and urgency are classic phishing indicators.']
+      points: ['Spoofed sender domain does not match noorbank.example.', 'Unencrypted HTTP link disguises the real destination.', 'Panic and urgency are classic phishing indicators.']
     }
   },
   {
     id: 'mail-2',
     isPhishing: false,
-    senderEmail: 'noreply@github.com',
-    linkUrl: 'https://github.com/settings/security',
+    senderEmail: 'noreply@codeforge.example',
+    linkUrl: 'https://codeforge.example/settings/security',
     ar: {
-      senderName: 'GitHub Security',
+      senderName: 'CodeForge Security',
       subject: 'تنبيه أمني: تمت إضافة مفتاح SSH جديد لحسابك',
-      body: 'تمت إضافة مفتاح SSH جديد إلى حسابك. إذا كنت أنت من أضافه فلا يلزم أي إجراء، وإلا يمكنك مراجعة إعدادات الأمان من حسابك:',
+      body: 'تمت إضافة مفتاح SSH جديد إلى حسابك في منصة CodeForge. إذا كنت أنت من أضافه فلا يلزم أي إجراء، وإلا يمكنك مراجعة إعدادات الأمان من حسابك:',
       attachment: 'بدون مرفقات',
       clues: {
-        sender: 'صادر من النطاق الرسمي الموثوق @github.com.',
-        link: 'رابط HTTPS يشير مباشرة لمسار رسمي داخل github.com.',
+        sender: 'صادر من النطاق الرسمي للمنصة @codeforge.example.',
+        link: 'رابط HTTPS يشير مباشرة لمسار رسمي داخل codeforge.example.',
         tone: 'نبرة هادئة ولا تطلب كلمة مرور أو بيانات حساسة.'
       },
-      points: ['المُرسل والرابط يتطابقان مع github.com.', 'لا يوجد طلب لكلمة المرور ولا تهديد.', 'رسالة إشعار أمني سليمة وموثوقة.']
+      points: ['المُرسل والرابط يتطابقان مع codeforge.example.', 'لا يوجد طلب لكلمة المرور ولا تهديد.', 'رسالة إشعار أمني سليمة وموثوقة.']
     },
     en: {
-      senderName: 'GitHub Security',
+      senderName: 'CodeForge Security',
       subject: 'Security Alert: A new SSH key was added to your account',
-      body: 'A new SSH key was added to your account. If this was you, no action is needed. Otherwise, review your security settings:',
+      body: 'A new SSH key was added to your CodeForge account. If this was you, no action is needed. Otherwise, review your security settings:',
       attachment: 'No attachments',
       clues: {
-        sender: 'Sent from the legitimate @github.com domain.',
-        link: 'HTTPS URL pointing directly to an official github.com settings path.',
+        sender: 'Sent from the legitimate @codeforge.example domain.',
+        link: 'HTTPS URL pointing directly to an official codeforge.example settings path.',
         tone: 'Calm informational tone that never asks for your password.'
       },
-      points: ['Both sender and URL match official github.com.', 'No request for passwords or panic threats.', 'Legitimate automated security notification.']
+      points: ['Both sender and URL match official codeforge.example.', 'No request for passwords or panic threats.', 'Legitimate automated security notification.']
     }
   },
   {
@@ -114,28 +114,28 @@ const PHISHING_EMAILS = [
   {
     id: 'mail-4',
     isPhishing: false,
-    senderEmail: 'billing@digitalocean.com',
-    linkUrl: 'https://cloud.digitalocean.com/billing',
+    senderEmail: 'billing@cloudvault.example',
+    linkUrl: 'https://console.cloudvault.example/billing',
     ar: {
-      senderName: 'فواتير السحابة',
-      subject: 'ملخص الفاتورة الشهرية (#DO-4821)',
+      senderName: 'فواتير CloudVault',
+      subject: 'ملخص الفاتورة الشهرية (#CV-4821)',
       body: 'تم إصدار ملخص الاستخدام الشهري الخاص بمشروعك التدريبي بمبلغ 0.00$. يمكنك مراجعة التفاصيل من لوحة التحكم:',
       attachment: 'بدون مرفقات',
       clues: {
-        sender: 'النطاق الرسمي digitalocean.com سليم.',
-        link: 'النطاق الفرعي cloud.digitalocean.com يتبع النطاق الأصلي بـ HTTPS.',
+        sender: 'النطاق الرسمي cloudvault.example سليم.',
+        link: 'النطاق الفرعي console.cloudvault.example يتبع النطاق الأصلي بـ HTTPS.',
         tone: 'رسالة معلوماتية هادئة بدون استعجال.'
       },
       points: ['النطاق الرسمي متطابق في البريد والرابط.', 'اتصال HTTPS بدون مرفقات مشبوهة.', 'لا يطلب إدخال أي بيانات سرية.']
     },
     en: {
-      senderName: 'Cloud Billing',
-      subject: 'Monthly Invoice Summary (#DO-4821)',
+      senderName: 'CloudVault Billing',
+      subject: 'Monthly Invoice Summary (#CV-4821)',
       body: 'Your monthly usage summary for your training project is $0.00. You can review details in your control panel:',
       attachment: 'No attachments',
       clues: {
-        sender: 'Official digitalocean.com domain verified.',
-        link: 'Subdomain cloud.digitalocean.com belongs to the real root domain over HTTPS.',
+        sender: 'Official cloudvault.example domain verified.',
+        link: 'Subdomain console.cloudvault.example belongs to the real root domain over HTTPS.',
         tone: 'Neutral informational notice with no pressure.'
       },
       points: ['Official domain matches in both sender and destination link.', 'Encrypted HTTPS link with no risky attachments.', 'Does not ask for credentials.']
@@ -144,10 +144,10 @@ const PHISHING_EMAILS = [
 ];
 
 const URL_PRESETS = [
-  { ar: 'PayPal منتحل', en: 'Spoofed PayPal', url: 'https://paypa1-secure-login.example/auth' },
-  { ar: 'خدعة النطاق الفرعي', en: 'Subdomain Trick', url: 'https://microsoft.support-verify.example/login' },
+  { ar: 'NoorPay منتحل', en: 'Spoofed NoorPay', url: 'https://n00rpay-secure-login.example/auth' },
+  { ar: 'خدعة النطاق الفرعي', en: 'Subdomain Trick', url: 'https://cloudvault.support-verify.example/login' },
   { ar: 'IP مباشر + HTTP', en: 'Raw IP + HTTP', url: 'http://192.0.2.45/bank/update.php' },
-  { ar: 'رابط سليم (GitHub)', en: 'Safe Link (GitHub)', url: 'https://github.com/login' }
+  { ar: 'رابط سليم (NoorPay)', en: 'Safe Link (NoorPay)', url: 'https://noorpay.example/login' }
 ];
 
 const COMMON_WEAK_PASSWORDS = new Set([
@@ -158,15 +158,13 @@ const COMMON_WEAK_PASSWORDS = new Set([
 const URL_SHORTENERS = new Set(['bit.ly', 'tinyurl.com', 't.co', 'cutt.ly', 'rb.gy', 'is.gd', 'goo.gl']);
 
 const BRAND_SPOOF_PATTERNS = [
-  { regex: /paypa1|p[a@]ypal[-_.]?(verify|secure|auth)/i, ar: 'انتحال اسم PayPal (مثل رقم 1 بدل l أو ربطه بنطاق غريب)', en: 'PayPal brand spoofing (digit "1" replacing "l" or suspicious suffix)' },
-  { regex: /g00gle|goog1e/i, ar: 'انتحال اسم Google باستبدال الأحرف بأرقام', en: 'Google brand spoofing using lookalike digits' },
-  { regex: /micros0ft|mircosoft/i, ar: 'انتحال اسم Microsoft بتهجئة مضللة', en: 'Microsoft brand typosquatting' },
-  { regex: /faceb00k|facebok/i, ar: 'انتحال اسم Facebook', en: 'Facebook brand typosquatting' },
-  { regex: /app1e|appl3/i, ar: 'انتحال اسم Apple', en: 'Apple brand spoofing' },
-  { regex: /univeristy|alrajhi-verify/i, ar: 'تهجئة مخادعة أو نطاق خدمة مزيف', en: 'Deceptive typosquatting or fake service domain' }
+  { regex: /n00rpay|noorpay[-_.]?(verify|secure|auth|alerts)/i, ar: 'انتحال اسم NoorPay (استبدال o بأصفار أو إضافة لاحقة مزيفة)', en: 'NoorPay brand spoofing (00 replacing oo or suspicious suffix)' },
+  { regex: /n00rbank|noorbank[-_.]?(verify|secure|auth)/i, ar: 'انتحال اسم NoorBank بنطاق خدمة مزيف', en: 'NoorBank brand spoofing with fake service domain' },
+  { regex: /c0deforge|codef0rge|cloudvau1t/i, ar: 'انتحال اسم المنصة باستبدال الأحرف بأرقام (Typosquatting)', en: 'Brand spoofing using lookalike digits (Typosquatting)' },
+  { regex: /univeristy|supp0rt-verify|secure-l0gin/i, ar: 'تهجئة مخادعة أو نطاق خدمة مزيف', en: 'Deceptive typosquatting or fake service domain' }
 ];
 
-const KNOWN_BRANDS = ['paypal', 'google', 'microsoft', 'apple', 'github', 'amazon', 'facebook', 'alrajhi'];
+const KNOWN_BRANDS = ['noorpay', 'noorbank', 'codeforge', 'cloudvault', 'alnoor'];
 
 const PASSPHRASE_WORDS = [
   'River', 'Mango', 'Cyber', 'Shield', 'Falcon', 'Cloud', 'Cedar', 'Coral',
@@ -714,7 +712,21 @@ export function createToolsView({ lang = 'ar', initialTool = '', onNavigate } = 
         el('p', { className: 'lab-mail-body' }, mailInfo.body),
         el('div', { className: 'lab-mail-artifact' }, el('div', { className: 'lab-artifact-row' }, el('span', { className: 'ret-note-text' }, isAr ? 'الرابط:' : 'Link:'), el('bdi', { dir: 'ltr', className: 'lab-url-preview text-mono' }, mail.linkUrl)), el('div', { className: 'lab-artifact-row' }, el('span', { className: 'ret-note-text' }, isAr ? 'المرفق:' : 'Attachment:'), el('bdi', { dir: /\.[a-z0-9]{2,5}$/i.test(mailInfo.attachment) ? 'ltr' : (isAr ? 'rtl' : 'ltr'), className: 'text-mono ret-note-text' }, mailInfo.attachment))),
         el('div', { className: 'lab-clue-bar' }, el('div', { className: 'cluster' }, clueButtons.map((cb) => el('button', { type: 'button', className: activeClueKey === cb.key ? 'cyber-btn cyber-btn--secondary cyber-btn--sm' : 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => { activeClueKey = activeClueKey === cb.key ? null : cb.key; draw(); } }, createIcon(cb.icon), el('span', {}, cb.label)))), activeClueKey ? el('div', { className: 'lab-clue-note', role: 'status' }, mailInfo.clues[activeClueKey]) : null),
-        el('div', { className: 'lab-verdict-bar' }, el('button', { type: 'button', className: 'cyber-btn cyber-btn--danger ret-btn', onClick: () => handleJudge(true) }, createIcon('shield-alert'), el('span', {}, isAr ? 'رسالة تصيد خبيثة' : 'Phishing Threat')), el('button', { type: 'button', className: 'cyber-btn cyber-btn--primary ret-btn', onClick: () => handleJudge(false) }, createIcon('shield-check'), el('span', {}, isAr ? 'رسالة سليمة' : 'Legitimate Email'))),
+        (() => {
+          const revealBtns = Boolean(localVerdict || isSolved);
+          const phishCls = revealBtns
+            ? (mail.isPhishing ? 'cyber-btn cyber-btn--danger ret-btn' : 'cyber-btn cyber-btn--ghost ret-btn')
+            : 'cyber-btn cyber-btn--ghost ret-btn';
+          const legitCls = revealBtns
+            ? (!mail.isPhishing ? 'cyber-btn cyber-btn--primary ret-btn' : 'cyber-btn cyber-btn--ghost ret-btn')
+            : 'cyber-btn cyber-btn--ghost ret-btn';
+          return el(
+            'div',
+            { className: 'lab-verdict-bar' },
+            el('button', { type: 'button', className: phishCls, onClick: () => handleJudge(true) }, createIcon('mail-warning'), el('span', {}, isAr ? 'رسالة تصيد خبيثة' : 'Phishing Threat')),
+            el('button', { type: 'button', className: legitCls, onClick: () => handleJudge(false) }, createIcon('inbox'), el('span', {}, isAr ? 'رسالة سليمة' : 'Legitimate Email'))
+          );
+        })(),
         localVerdict ? el('p', { className: localVerdict.ok ? 'ctf-feedback ctf-feedback--ok' : 'ctf-feedback ctf-feedback--err', role: 'status' }, localVerdict.msg) : null,
         isSolved || localVerdict?.ok
           ? el('div', { className: 'lab-explain-card' }, el('strong', { className: 'lab-explain-title' }, mail.isPhishing ? (isAr ? 'علامات التصيد:' : 'Phishing Clues:') : (isAr ? 'مؤشرات الأمان:' : 'Safety Indicators:')), el('ul', { className: 'attack-defense-list' }, mailInfo.points.map((pt) => el('li', {}, pt))), el('button', { type: 'button', className: 'cyber-btn cyber-btn--secondary cyber-btn--sm', style: { alignSelf: 'flex-end', marginTop: '0.3rem' }, onClick: () => { activeEmailId = nextMail.id; activeClueKey = null; mobileNavOpen = false; draw(); } }, el('span', {}, isAr ? 'الرسالة التالية' : 'Next Email'), createIcon(nextArrow)))

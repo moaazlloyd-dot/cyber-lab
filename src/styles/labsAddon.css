@@ -2833,3 +2833,229 @@
   background: #f1f5f9;
   color: #334155;
 }
+
+/* ==========================================================================
+   Global UX Refinement: Sticky Blur Nav, Calm Accents, High-Contrast Secondary
+   Text, SOC Arabic Tooltips, & Rock-Solid Mobile Horizontal Scroll
+   ========================================================================== */
+html {
+  scroll-padding-top: 84px;
+}
+
+/* 1. Sticky Glass Blur Navbar (Does not obscure content behind gradient) */
+.cyber-bar-wrap {
+  padding: 0.45rem 0.85rem 0.15rem;
+  background: transparent !important;
+  pointer-events: none;
+}
+
+.cyber-bar {
+  pointer-events: auto;
+  background: rgba(7, 14, 30, 0.72);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  box-shadow: 0 8px 26px rgba(2, 6, 18, 0.48);
+}
+
+.cyber-desktop-dd {
+  pointer-events: auto;
+}
+
+[data-theme='light'] .cyber-bar-wrap {
+  background: transparent !important;
+}
+
+[data-theme='light'] .cyber-bar {
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-color: rgba(15, 23, 42, 0.14);
+}
+
+/* 2. Calm Card Surfaces (Keep track color strictly on the accent rail) */
+.cyber-card,
+.p2-workspace .cyber-card,
+.ret-workspace .cyber-card,
+.calm-detail-card,
+.calm-nav-card,
+.lab-mail-viewer,
+.lab-single-panel,
+.tool-hub-card,
+.roadmap-v-card,
+.exp-switch-card,
+.soc-case-card,
+.p2-career-select-card,
+.p2-glossary-card,
+.ret-badge-tile,
+.offer-card {
+  background-image: none !important;
+  background-color: var(--bg-surface);
+  box-shadow: 0 6px 20px rgba(2, 6, 18, 0.34);
+  border-color: var(--border-subtle);
+}
+
+.cyber-card:hover,
+.tool-hub-card:hover,
+.roadmap-v-card--3d:not(.roadmap-v-card--locked):hover,
+.exp-switch-card:hover,
+.soc-case-card:hover,
+.p2-career-select-card:hover,
+.offer-card:hover {
+  filter: none;
+  box-shadow: 0 12px 26px rgba(2, 6, 18, 0.48);
+}
+
+.exp-switch-card--active,
+.soc-case-card--active,
+.roadmap-v-card--active,
+.p2-career-select-card--active,
+.ret-badge-tile--unlocked {
+  box-shadow: 0 10px 24px rgba(2, 6, 18, 0.45);
+}
+
+/* 3. High-Contrast, Larger Secondary Text for Long Study Sessions */
+.text-caption,
+.ret-note-text,
+.roadmap-v-card__desc,
+.tool-hub-card__desc,
+.calm-nav-item__text .ret-note-text,
+.p2-career-select-card .ret-note-text,
+.exp-switch-card__meta .ret-note-text,
+.soc-case-card .ret-note-text {
+  font-size: 0.91rem !important;
+  line-height: 1.72;
+  color: #cbd5e1 !important;
+}
+
+.text-body,
+.ret-body-text {
+  font-size: 1rem;
+  line-height: 1.88;
+  color: #e2e8f0;
+}
+
+.cyber-badge {
+  font-size: 0.78rem;
+  padding: 0.28rem 0.68rem;
+}
+
+[data-theme='light'] .text-caption,
+[data-theme='light'] .ret-note-text,
+[data-theme='light'] .roadmap-v-card__desc,
+[data-theme='light'] .tool-hub-card__desc,
+[data-theme='light'] .calm-nav-item__text .ret-note-text,
+[data-theme='light'] .p2-career-select-card .ret-note-text,
+[data-theme='light'] .exp-switch-card__meta .ret-note-text,
+[data-theme='light'] .soc-case-card .ret-note-text {
+  color: #334155 !important;
+}
+
+[data-theme='light'] .text-body,
+[data-theme='light'] .ret-body-text {
+  color: #0f172a;
+}
+
+/* 4. SOC Arabic Legend & Hover Tooltip for CRIT / WARN / INFO / CRITICAL */
+.soc-sev-legend {
+  padding: 0.5rem 0.85rem;
+  border-radius: 10px;
+  background: rgba(15, 24, 46, 0.75);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.42rem;
+}
+
+[data-theme='light'] .soc-sev-legend {
+  background: #f1f5f9;
+}
+
+.soc-tip {
+  position: relative;
+  cursor: help;
+}
+
+.soc-tip:hover::after,
+.soc-tip:focus-visible::after {
+  content: attr(data-tip);
+  position: absolute;
+  bottom: calc(100% + 7px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.36rem 0.7rem;
+  border-radius: 8px;
+  background: #020617;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  color: #f1f5f9;
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+  z-index: 60;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+}
+
+/* 5. Zero Horizontal Page Overflow on Mobile (Code Blocks & SIEM Table) */
+.app-workspace,
+.app-workspace > *,
+.soc-layout,
+.soc-layout > *,
+.exp-split,
+.exp-split > *,
+.calm-split,
+.calm-split > *,
+.p2-term-layout,
+.p2-term-layout > *,
+.hdr-split,
+.hdr-split > *,
+.rnw-grid,
+.rnw-grid > *,
+.ret-progress-columns,
+.ret-progress-columns > *,
+.prof-main-grid,
+.prof-main-grid > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+pre.arsenal-code,
+.exp-query-code,
+.exp-code-review-box,
+.chef-output,
+.chef-jwt-box pre,
+.calm-cmd-preview,
+.offer-terminal__code,
+.soc-pkt-table,
+.soc-logs-stack {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 640px) {
+  .soc-pkt-table {
+    display: block;
+    overflow-x: auto;
+  }
+
+  .soc-pkt-row {
+    min-width: 480px;
+    grid-template-columns: 32px 66px 175px 1fr;
+  }
+
+  .soc-pkt-info {
+    grid-column: auto;
+  }
+
+  .soc-log-line {
+    flex-wrap: wrap;
+    gap: 0.38rem;
+  }
+
+  .soc-tip:hover::after {
+    display: none;
+  }
+}

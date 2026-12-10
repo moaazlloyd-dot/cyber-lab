@@ -287,7 +287,7 @@ export function createSocIncidentLab({ lang = 'ar', onStateChange } = {}) {
             className: active ? 'soc-case-card soc-case-card--active' : 'soc-case-card',
             onClick: () => resetCaseRun(c.id)
           },
-          el('div', { className: 'soc-case-card__top' }, el('div', { className: 'cluster' }, el('bdi', { dir: 'ltr', className: 'cyber-badge cyber-badge--cyan text-mono' }, c.code), el('span', { className: `cyber-badge cyber-badge--${c.severityTone}` }, c.severity)), done ? el('span', { className: 'cyber-badge cyber-badge--success' }, `${best ?? 100}% ✓`) : el('bdi', { dir: 'ltr', className: 'cyber-badge cyber-badge--purple text-mono' }, `+${c.xp} XP`)),
+          el('div', { className: 'soc-case-card__top' }, el('div', { className: 'cluster' }, el('bdi', { dir: 'ltr', className: 'cyber-badge cyber-badge--cyan text-mono' }, c.code), el('span', { className: `cyber-badge cyber-badge--${c.severityTone} soc-tip`, title: c.severity === 'CRITICAL' ? (isAr ? 'حرج: يتطلب عزلًا واحتواءً فوريًا' : 'Critical: Immediate containment required') : (isAr ? 'عالي: خطر نشط يستدعي التحقيق' : 'High: Active risk requiring triage'), 'data-tip': c.severity === 'CRITICAL' ? (isAr ? 'حرج: تدخل فوري' : 'Immediate action') : (isAr ? 'عالي: خطر نشط' : 'Active risk') }, c.severity)), done ? el('span', { className: 'cyber-badge cyber-badge--success' }, `${best ?? 100}% ✓`) : el('bdi', { dir: 'ltr', className: 'cyber-badge cyber-badge--purple text-mono' }, `+${c.xp} XP`)),
           el('strong', { className: 'soc-case-card__title' }, cInfo.title),
           el('span', { className: 'ret-note-text' }, cInfo.brief)
         );
@@ -397,10 +397,20 @@ export function createSocIncidentLab({ lang = 'ar', onStateChange } = {}) {
         el('div', { className: 'soc-pkt-payload' }, el('span', { className: 'ret-note-text' }, isAr ? `محتوى الحزمة #${selPkt.no}:` : `Frame #${selPkt.no} Payload:`), el('pre', { className: 'arsenal-code text-mono', dir: 'ltr' }, selPkt.payload))
       );
     } else if (step.logs) {
+      const sevMap = {
+        CRIT: isAr ? 'حرج: تهديد نشط يتطلب عزلًا فوريًا' : 'Critical active threat',
+        WARN: isAr ? 'تحذير: نشاط مشبوه يحتاج فحصًا' : 'Suspicious warning event',
+        INFO: isAr ? 'معلومة: سجل نظامي للمتابعة' : 'Informational system log'
+      };
       artifactBody = el(
         'div',
-        { className: 'soc-logs-stack', dir: 'ltr' },
-        step.logs.map((lg) => el('div', { className: `soc-log-line soc-log-line--${lg.sev.toLowerCase()} text-mono` }, el('span', { className: 'soc-log-tag' }, lg.sev), el('span', { className: 'soc-log-msg' }, lg.text)))
+        { style: { display: 'flex', flexDirection: 'column', gap: '0.55rem' } },
+        isAr ? el('div', { className: 'soc-sev-legend' }, el('span', { className: 'ret-note-text' }, 'دليل الرموز: '), el('bdi', { dir: 'ltr', className: 'text-mono', style: { color: '#fda4af' } }, 'CRIT'), el('span', { className: 'ret-note-text' }, 'حرج · '), el('bdi', { dir: 'ltr', className: 'text-mono', style: { color: '#fcd34d' } }, 'WARN'), el('span', { className: 'ret-note-text' }, 'تحذير · '), el('bdi', { dir: 'ltr', className: 'text-mono', style: { color: '#7dd3fc' } }, 'INFO'), el('span', { className: 'ret-note-text' }, 'معلومة')) : null,
+        el(
+          'div',
+          { className: 'soc-logs-stack', dir: 'ltr' },
+          step.logs.map((lg) => el('div', { className: `soc-log-line soc-log-line--${lg.sev.toLowerCase()} text-mono` }, el('span', { className: 'soc-log-tag soc-tip', title: sevMap[lg.sev] || lg.sev, 'data-tip': sevMap[lg.sev] || lg.sev }, lg.sev), el('span', { className: 'soc-log-msg' }, lg.text)))
+        )
       );
     }
 

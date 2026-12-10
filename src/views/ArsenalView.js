@@ -51,8 +51,8 @@ const ATTACK_GUIDES = [
       defenseSide: ['Inspect the domain name character by character before logging in.', 'Enable Multi-Factor Authentication (2FA / MFA).', 'Avoid opening attachments from unverified senders.']
     },
     sim: {
-      example: 'https://paypa1-security.example/login',
-      attackLabel: 'https://paypa1-security.example/login (user="omar")',
+      example: 'https://n00rpay-security.example/login',
+      attackLabel: 'https://n00rpay-security.example/login (user="omar")',
       defenseLabel: 'Domain Check + 2FA Verified',
       ar: {
         attackResult: 'نجح الهجوم: أُرسلت بيانات الدخول لخادم المهاجم بسبب وجود رقم 1 بدل حرف l في النطاق.',
@@ -299,12 +299,12 @@ const MINI_CTFS = [
   {
     id: 'ctf-5', xp: 90, diffTone: 'danger', flag: 'CYBER{N0_PH1SH}',
     phishOptions: [
-      { url: 'https://accounts.google.com/signin', malicious: false },
-      { url: 'https://paypa1-verify.example/auth', malicious: true },
-      { url: 'https://github.com/login', malicious: false }
+      { url: 'https://accounts.cloudvault.example/signin', malicious: false },
+      { url: 'https://n00rpay-verify.example/auth', malicious: true },
+      { url: 'https://codeforge.example/login', malicious: false }
     ],
-    ar: { difficulty: 'متقدم', category: 'كشف التصيد', title: 'اصطياد الرابط المزيف', prompt: 'اضغط على الرابط المزيف من الثلاثة لاستخراج العلم وإرساله:', hints: ['راجع تهجئة اسم الشركة في كل رابط.', 'انتبه لاستخدام رقم 1 بدل حرف l.', 'افحص رابط paypa1-verify.example.'], writeup: 'الرابط المزيف استبدل حرف l برقم 1 مع نطاق غريب .example لخداع العين.' },
-    en: { difficulty: 'Advanced', category: 'Phishing Detection', title: 'Spot the Fake Link', prompt: 'Click the malicious phishing URL below to reveal the flag, then submit it:', hints: ['Check brand spelling carefully.', 'Watch for digit "1" replacing letter "l".', 'Inspect paypa1-verify.example.'], writeup: 'The spoofed link swapped "l" with digit "1" and used an unrelated .example domain.' }
+    ar: { difficulty: 'متقدم', category: 'كشف التصيد', title: 'اصطياد الرابط المزيف', prompt: 'اضغط على الرابط المزيف من الثلاثة لاستخراج العلم وإرساله:', hints: ['راجع تهجئة اسم الشركة في كل رابط.', 'انتبه لاستخدام أصفار 00 بدل حرفي oo.', 'افحص رابط n00rpay-verify.example.'], writeup: 'الرابط المزيف استبدل حرفي oo بالأصفار 00 (n00rpay) لخداع العين.' },
+    en: { difficulty: 'Advanced', category: 'Phishing Detection', title: 'Spot the Fake Link', prompt: 'Click the malicious phishing URL below to reveal the flag, then submit it:', hints: ['Check brand spelling carefully.', 'Watch for zeros "00" replacing "oo".', 'Inspect n00rpay-verify.example.'], writeup: 'The spoofed link swapped "oo" with zeros "00" (n00rpay) to deceive the eye.' }
   }
 ];
 

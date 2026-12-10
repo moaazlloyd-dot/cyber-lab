@@ -88,9 +88,9 @@ export const DAILY_CHALLENGE_POOL = [
     titleAr: 'كشف النطاق المنتحل', titleEn: 'Spot the Lookalike Domain',
     promptAr: 'أي من النطاقين التاليين منتحل؟ اكتب اسم النطاق المزيف فقط.',
     promptEn: 'Which domain below is spoofed? Type only the fake domain.',
-    snippet: '1) support.paypal.com\n2) paypa1-alerts.example',
-    hintAr: 'انظر للحرف قبل الأخير في كلمة paypal.', hintEn: 'Check the character replacing "l" in paypal.',
-    flag: 'paypa1-alerts.example'
+    snippet: '1) support.noorpay.example\n2) n00rpay-alerts.example',
+    hintAr: 'انظر للأصفار 00 بدل حرفي oo في كلمة noorpay.', hintEn: 'Check the zeros "00" replacing "oo" in noorpay.',
+    flag: 'n00rpay-alerts.example'
   },
   {
     id: 'daily-chmod', xp: 45, category: 'Linux',

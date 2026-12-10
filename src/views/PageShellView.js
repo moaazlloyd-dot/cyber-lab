@@ -187,13 +187,13 @@ const UNIT_SYLLABUS_META = {
 
 const PLACEMENT_QUESTIONS = [
   {
-    qAr: 'في الرابط https://paypal.fake-verify.example/login، ما النطاق الحقيقي الذي تذهب إليه بياناتك؟',
-    qEn: 'In https://paypal.fake-verify.example/login, which host actually receives your request?',
-    optionsAr: ['paypal.com', 'fake-verify.example', 'https', 'login'],
-    optionsEn: ['paypal.com', 'fake-verify.example', 'https', 'login'],
+    qAr: 'في الرابط https://noorpay.fake-verify.example/login، ما النطاق الحقيقي الذي تذهب إليه بياناتك؟',
+    qEn: 'In https://noorpay.fake-verify.example/login, which host actually receives your request?',
+    optionsAr: ['noorpay.example', 'fake-verify.example', 'https', 'login'],
+    optionsEn: ['noorpay.example', 'fake-verify.example', 'https', 'login'],
     correct: 1,
-    explainAr: 'النطاق الأساسي الحقيقي يأتي قبل أول / مباشرة (fake-verify.example)، أما paypal فمجرد نطاق فرعي مضلل.',
-    explainEn: 'The real root domain sits right before the first / (fake-verify.example); paypal is only a decoy subdomain.'
+    explainAr: 'النطاق الأساسي الحقيقي يأتي قبل أول / مباشرة (fake-verify.example)، أما noorpay فمجرد نطاق فرعي مضلل.',
+    explainEn: 'The real root domain sits right before the first / (fake-verify.example); noorpay is only a decoy subdomain.'
   },
   {
     qAr: 'أي ركن من مثلث الأمان (CIA Triad) يضمن أن البيانات لم يتم تعديلها أو التلاعب بها؟',

@@ -5,9 +5,8 @@ import { getEffectiveStreak, getLevelInfo, getProgress } from '../core/dataStore
 import { el, svgEl, clearElement } from '../core/dom.js';
 import { createIcon, refreshIcons } from '../core/icons.js';
 import { createBrandLogoSvg } from '../components/BrandLogo.js';
-import { createSoundToggleBtn } from '../core/soundFx.js';
 
-const MOBILE_PRIMARY_IDS = ['paths', 'tools', 'arsenal', 'progress'];
+const MOBILE_PRIMARY_IDS = ['paths', 'tools', 'arsenal', 'terminal'];
 
 const SHORT_LABELS = {
   ar: {
@@ -241,10 +240,13 @@ export function createCyberNav({
   );
 
   const desktopDropdownRoutes = [
+    { id: 'progress', icon: 'activity', label: copy.nav.progress },
+    { id: 'leaderboard', icon: 'trophy', label: copy.nav.leaderboard },
     { id: 'glossary', icon: 'book-open', label: copy.nav.glossary },
     { id: 'careers', icon: 'award', label: copy.nav.careers },
     { id: 'quiz', icon: 'target', label: copy.nav.quiz },
     { id: 'network', icon: 'network', label: copy.nav.network },
+    { id: 'certificate', icon: 'award', label: copy.nav.certificate },
     { id: 'achievements', icon: 'star', label: copy.nav.achievements }
   ];
   const isDdActive = desktopDropdownRoutes.some((r) => r.id === effectiveRoute);
@@ -290,7 +292,7 @@ export function createCyberNav({
       }
     },
     createIcon('book-open'),
-    el('span', {}, lang === 'ar' ? 'المراجع' : 'Study Hub'),
+    el('span', {}, lang === 'ar' ? 'التقدّم والمراجع' : 'Progress & Hub'),
     createIcon('chevron-left', 'cyber-nav-dd-chev')
   );
 
@@ -310,6 +312,8 @@ export function createCyberNav({
       el('span', {}, shortMap[route.id] || copy.nav[route.id])
     );
   };
+
+  const showTopXpPills = effectiveRoute !== 'progress' && effectiveRoute !== 'profile';
 
   const topbar = el(
     'header',
@@ -351,38 +355,39 @@ export function createCyberNav({
         toolsDdBtn,
         renderDesktopNavBtn('arsenal'),
         renderDesktopNavBtn('terminal'),
-        renderDesktopNavBtn('progress'),
-        renderDesktopNavBtn('leaderboard'),
         desktopDdBtn
       ),
 
       el(
         'div',
         { className: 'cyber-bar__actions' },
-        el(
-          'button',
-          {
-            type: 'button',
-            className: 'cyber-bar__xp-pill text-mono',
-            title: lang === 'ar' ? 'تقدّمك ونقاطك' : 'Your XP & Level',
-            onClick: () => onNavigate('progress')
-          },
-          createIcon('zap'),
-          xpReadoutTop
-        ),
-        el(
-          'button',
-          {
-            type: 'button',
-            className: 'cyber-dock__streak-btn',
-            title: lang === 'ar' ? 'سلسلة الأيام' : 'Daily Streak',
-            onClick: () => onNavigate('progress')
-          },
-          createStreakFlameSvg(),
-          streakCountTop
-        ),
+        showTopXpPills
+          ? [
+              el(
+                'button',
+                {
+                  type: 'button',
+                  className: 'cyber-bar__xp-pill text-mono',
+                  title: lang === 'ar' ? 'تقدّمك ونقاطك' : 'Your XP & Level',
+                  onClick: () => onNavigate('progress')
+                },
+                createIcon('zap'),
+                xpReadoutTop
+              ),
+              el(
+                'button',
+                {
+                  type: 'button',
+                  className: 'cyber-dock__streak-btn',
+                  title: lang === 'ar' ? 'سلسلة الأيام' : 'Daily Streak',
+                  onClick: () => onNavigate('progress')
+                },
+                createStreakFlameSvg(),
+                streakCountTop
+              )
+            ]
+          : null,
         createThemeToggleBtn(lang),
-        createSoundToggleBtn(lang),
         el(
           'button',
           {
@@ -487,7 +492,7 @@ export function createCyberNav({
         )
       )
     ),
-    el('span', { className: 'cyber-mobile-sheet__sub' }, lang === 'ar' ? 'الأقسام والمراجع' : 'Sections & References'),
+    el('span', { className: 'cyber-mobile-sheet__sub' }, lang === 'ar' ? 'التقدّم والمراجع' : 'Progress & References'),
     el(
       'div',
       { className: 'cyber-mobile-sheet__grid' },

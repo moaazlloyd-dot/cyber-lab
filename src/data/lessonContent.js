@@ -67,8 +67,8 @@ export const LESSON_CONTENT_BY_ID = {
       analogyTitle: 'تشبيه جهات الاتصال في موبايلك!',
       analogyText: 'أنت مش حافظ أرقام تليفونات صحابك (زي 01001234567)، فبتخزنهم بالاسم وتضغط على الاسم فيتصل بالرقم. في الإنترنت: الرقم هو عنوان الـ IP، والاسم السهل هو اسم النطاق (Domain)، وقائمة الأسماء هي الـ DNS!',
       concepts: [
-        { code: 'https://', title: '1) البروتوكول (Protocol)', accent: '#10e88a', explain: 'يحدد طريقة الاتصال: http بدون تشفير، أما https فمشفر.', example: 'مثال: https://github.com متصل بتشفير TLS.', defense: 'تجنب إدخال أي كلمة مرور في موقع يبدأ بـ http://.' },
-        { code: 'example.com', title: '2) اسم النطاق (Domain Name)', accent: '#00f0ff', explain: 'هو العنوان الحقيقي لصاحب الموقع ويأتي مباشرة قبل أول شرطة مائلة /.', example: 'في paypal.fake-site.example النطاق الحقيقي هو fake-site.example وليس paypal!', defense: 'اقرأ النطاق الأساسي قبل أول / حرفًا بحرف.' },
+        { code: 'https://', title: '1) البروتوكول (Protocol)', accent: '#10e88a', explain: 'يحدد طريقة الاتصال: http بدون تشفير، أما https فمشفر.', example: 'مثال: https://noorpay.example متصل بتشفير TLS.', defense: 'تجنب إدخال أي كلمة مرور في موقع يبدأ بـ http://.' },
+        { code: 'example.com', title: '2) اسم النطاق (Domain Name)', accent: '#00f0ff', explain: 'هو العنوان الحقيقي لصاحب الموقع ويأتي مباشرة قبل أول شرطة مائلة /.', example: 'في noorpay.fake-site.example النطاق الحقيقي هو fake-site.example وليس noorpay!', defense: 'اقرأ النطاق الأساسي قبل أول / حرفًا بحرف.' },
         { code: 'IP & DNS', title: '3) عنوان IP و الـ DNS', accent: '#ffb800', explain: 'كل جهاز متصل له رقم IP تعرّفه به الشبكة، وDNS يترجم الاسم للرقم.', example: 'example.com ← 93.184.216.34.', defense: 'مراجعة الـ DNS والعناوين تكشف المواقع المنتحلة.' }
       ],
       mistakes: [
@@ -287,7 +287,7 @@ export const LESSON_CONTENT_BY_ID = {
           explain:
             'بدل ما المهاجم يتعب نفسه ويكسر القفل الحديدي، بيخبط على الباب ويقولك "أنا بتاع الصيانة أو خدمة عملاء البنك" ويخليك تفتحله بإيدك! بيستخدم الخوف (حسابك هيتقفل خلال ساعتين) أو الطمع (كسبت جائزة).',
           example:
-            'مثال واقعي: رسالة بتقول "تم تعليق حسابك في PayPal، سجّل دخولك الآن" والرابط هو paypa1-alerts.example (استخدم رقم 1 بدل حرف l!).',
+            'مثال واقعي: رسالة بتقول "تم تعليق حسابك في NoorPay، سجّل دخولك الآن" والرابط هو n00rpay-alerts.example (استخدم أصفار 00 بدل حرفي oo!).',
           defense: 'نحمي نفسنا بـ: فحص اسم النطاق حرف حرف، عدم التسرع مع الرسائل العاجلة، وتفعيل 2FA.'
         },
         {
