@@ -2499,3 +2499,298 @@
   clip-path: none !important;
   border-radius: 12px;
 }
+
+/* ==========================================================================
+   Pro Dashboard & Interactive Labs Design Upgrade
+   (Practice/Arsenal, Terminal Sandbox, Progress, Tools, Leaderboard, Profile)
+   ========================================================================== */
+
+/* 1. Unified Segmented Tabs & Switchers Across All Pages */
+.arsenal-tabs,
+.p2-mode-switch,
+.calm-seg-bar {
+  padding: 0.34rem;
+  border-radius: 13px;
+  gap: 0.32rem;
+}
+
+.arsenal-tab,
+.p2-mode-btn,
+.calm-seg-btn {
+  border-radius: 9px;
+  padding: 0.52rem 0.95rem;
+  font-weight: 700;
+  transition: background-color var(--transition-fast), color var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.arsenal-tab--active,
+.p2-mode-btn--active,
+.calm-seg-btn--active {
+  box-shadow: 0 4px 14px rgba(0, 240, 255, 0.14);
+}
+
+/* 2. Progress Page (#/progress) */
+.prog-hero-card {
+  border-radius: 20px;
+  padding: clamp(1.2rem, 2.4vw, 1.65rem);
+}
+
+.prog-mission-card {
+  border-radius: 16px;
+  padding: 1.2rem 1.35rem;
+  gap: 0.65rem;
+  box-shadow: 0 10px 26px rgba(2, 6, 18, 0.45);
+}
+
+.ret-kpi-card {
+  padding: 1.15rem 1.25rem;
+  gap: 0.55rem;
+  transition: transform var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.ret-kpi-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 28px rgba(2, 6, 18, 0.72);
+}
+
+.prog-phase-row {
+  padding: 0.88rem 1.05rem;
+  gap: 0.55rem;
+}
+
+.prog-cert-goal {
+  padding: 1.05rem 1.2rem;
+  border-radius: 14px;
+}
+
+.ret-day-btn {
+  padding: 0.58rem 0.25rem;
+  border-radius: 11px;
+  gap: 0.18rem;
+}
+
+.ret-badge-tile {
+  padding: 1.12rem 1.15rem;
+  gap: 0.55rem;
+}
+
+.ret-badge-tile--unlocked {
+  box-shadow: 0 12px 26px rgba(2, 6, 18, 0.58), 0 0 18px color-mix(in srgb, var(--badge-accent, #00f0ff) 12%, transparent);
+}
+
+/* 3. Terminal Sandbox (#/terminal) */
+.term-pro-guide-card {
+  padding: 0.9rem 1.05rem;
+  border-radius: 13px;
+  transition: transform var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.term-pro-guide-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(0, 240, 255, 0.12);
+}
+
+.term-pro-task-pills {
+  gap: 0.48rem;
+}
+
+.term-pro-task-pill {
+  padding: 0.6rem 0.45rem;
+  border-radius: 11px;
+  gap: 0.22rem;
+}
+
+.term-pro-task-pill--active {
+  box-shadow: 0 6px 18px rgba(0, 240, 255, 0.16);
+}
+
+.term-pro-step {
+  padding: 0.72rem 0.9rem;
+  border-radius: 11px;
+  gap: 0.65rem;
+}
+
+.term-pro-step__num {
+  width: 28px;
+  height: 28px;
+  font-size: 0.78rem;
+}
+
+.term-pro-shell {
+  border-radius: 18px;
+  box-shadow: 0 22px 54px rgba(2, 6, 18, 0.85), 0 0 28px rgba(0, 240, 255, 0.11) !important;
+}
+
+.term-pro-explorer {
+  padding: 0.75rem 0.92rem;
+  border-radius: 11px;
+  gap: 0.62rem;
+}
+
+.term-pro-vfs-chip {
+  padding: 0.34rem 0.72rem;
+  border-radius: 8px;
+}
+
+.term-pro-prompt-row {
+  border-radius: 11px;
+  padding: 0.36rem 0.4rem 0.36rem 0.85rem;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.term-pro-prompt-row:focus-within {
+  border-color: var(--color-cyan-400);
+  box-shadow: 0 0 0 3px rgba(0, 240, 255, 0.14);
+}
+
+/* 4. Practice Lab & Exploits (#/arsenal: SQLi, XSS, IDOR, SOC, Ransomware) */
+.exp-switch-card,
+.soc-case-card {
+  padding: 1.05rem 1.18rem;
+  border-radius: 15px;
+  gap: 0.78rem;
+}
+
+.exp-switch-card--active,
+.soc-case-card--active {
+  box-shadow: 0 12px 28px rgba(2, 6, 18, 0.72), 0 0 22px rgba(0, 240, 255, 0.16);
+}
+
+.exp-browser,
+.exp-engine,
+.soc-evidence-card,
+.soc-decision-card {
+  border-radius: 18px;
+  padding: clamp(1.1rem, 2.2vw, 1.45rem);
+  gap: 1rem;
+}
+
+.exp-browser__bar {
+  border-radius: 10px;
+  padding: 0.62rem 0.9rem;
+}
+
+.exp-defense-toggle-bar {
+  border-radius: 10px;
+  padding: 0.72rem 0.95rem;
+}
+
+.exp-query-box,
+.exp-code-review-box,
+.soc-pkt-table {
+  border-radius: 12px;
+  padding: 1rem 1.1rem;
+}
+
+.soc-pkt-row {
+  padding: 0.6rem 0.75rem;
+  border-radius: 8px;
+}
+
+.rnw-file-tile {
+  padding: 0.72rem 0.85rem;
+  border-radius: 10px;
+}
+
+.rnw-action-box {
+  padding: 0.95rem 1.08rem;
+  gap: 0.6rem;
+}
+
+/* 5. Tools Hub, Leaderboard & Profile Polish */
+.tool-hub-card {
+  padding: 1.4rem;
+  border-radius: 18px;
+  gap: 0.82rem;
+}
+
+.tool-hub-card__icon,
+.tool-solo-header__icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 13px;
+}
+
+.tool-hub-card__title {
+  font-size: 1.14rem;
+}
+
+.tool-hub-card__desc {
+  font-size: 0.92rem;
+  line-height: 1.72;
+}
+
+.lb-podium-col {
+  border-radius: 20px;
+}
+
+.lb-row {
+  padding: 0.92rem 1.15rem;
+}
+
+.prof-hero {
+  border-radius: 20px;
+  padding: clamp(1.2rem, 2.4vw, 1.65rem);
+}
+
+.prof-kpi-card {
+  padding: 1.1rem 1.2rem;
+}
+
+/* 6. Academic Light Mode Parity for Upgraded Interactive Labs */
+[data-theme='light'] .prog-mission-card {
+  background: #f8fafc !important;
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.06);
+}
+
+[data-theme='light'] .term-pro-shell,
+[data-theme='light'] .term-pro-screen {
+  background: #0f172a !important;
+}
+
+[data-theme='light'] .term-pro-task-pill--active {
+  background: rgba(2, 132, 199, 0.12) !important;
+  color: #0284c7;
+  border-color: #0284c7;
+}
+
+[data-theme='light'] .term-pro-step--done {
+  background: rgba(5, 150, 105, 0.1) !important;
+  color: #047857;
+  border-color: rgba(5, 150, 105, 0.4);
+}
+
+[data-theme='light'] .exp-switch-card--active,
+[data-theme='light'] .soc-case-card--active {
+  background: linear-gradient(135deg, rgba(2, 132, 199, 0.1), #ffffff) !important;
+  border-color: #0284c7;
+}
+
+[data-theme='light'] .ret-badge-tile--unlocked {
+  background: #ffffff !important;
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.08);
+}
+
+[data-theme='light'] .lb-podium-col--gold {
+  background: linear-gradient(175deg, #fffbeb 0%, #ffffff 100%) !important;
+}
+
+[data-theme='light'] .lb-row--me {
+  background: rgba(5, 150, 105, 0.09) !important;
+  border-color: rgba(5, 150, 105, 0.45);
+}
+
+@media (max-width: 640px) {
+  .prog-hero-card,
+  .prof-hero,
+  .exp-browser,
+  .exp-engine,
+  .soc-evidence-card,
+  .soc-decision-card {
+    padding: 0.95rem;
+  }
+
+  .tool-hub-card {
+    padding: 1.1rem;
+  }
+}
