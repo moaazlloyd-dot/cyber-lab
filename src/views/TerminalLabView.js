@@ -509,7 +509,7 @@ export function createTerminalLabView({ lang = 'ar', onNavigate }) {
 
     quickCmdsHost.append(
       el('span', { className: 'term-pro-quick-label' }, isAr ? 'أوامر سريعة:' : 'Quick Run:'),
-      merged.map((qc) =>
+      ...merged.map((qc) =>
         el(
           'button',
           {
@@ -729,28 +729,34 @@ export function createTerminalLabView({ lang = 'ar', onNavigate }) {
           )
         )
       ),
-      showHint ? el('p', { className: 'ctf-hint-box' }, isAr ? task.hintAr : task.hintEn) : null,
-      flagFeedback ? el('p', { className: flagFeedback.ok ? 'ctf-feedback ctf-feedback--ok' : 'ctf-feedback ctf-feedback--err', role: 'status' }, flagFeedback.msg) : null,
-      isSolved && nextTaskIdx >= 0 && nextTaskIdx !== activeTaskIdx
-        ? el(
-            'button',
-            {
-              type: 'button',
-              className: 'cyber-btn cyber-btn--secondary cyber-btn--sm',
-              style: { alignSelf: 'flex-end' },
-              onClick: () => {
-                activeTaskIdx = nextTaskIdx;
-                flagFeedback = null;
-                showHint = false;
-                renderTaskPanel();
-                renderQuickCommands();
-              }
-            },
-            el('span', {}, isAr ? `الانتقال للمهمة ${nextTaskIdx + 1}` : `Go to Task ${nextTaskIdx + 1}`),
-            createIcon(nextArrow)
-          )
-        : null
-    );
+      );
+    if (showHint) {
+      taskAsideHost.append(el('p', { className: 'ctf-hint-box' }, isAr ? task.hintAr : task.hintEn));
+    }
+    if (flagFeedback) {
+      taskAsideHost.append(el('p', { className: flagFeedback.ok ? 'ctf-feedback ctf-feedback--ok' : 'ctf-feedback ctf-feedback--err', role: 'status' }, flagFeedback.msg));
+    }
+    if (isSolved && nextTaskIdx >= 0 && nextTaskIdx !== activeTaskIdx) {
+      taskAsideHost.append(
+        el(
+          'button',
+          {
+            type: 'button',
+            className: 'cyber-btn cyber-btn--secondary cyber-btn--sm',
+            style: { alignSelf: 'flex-end' },
+            onClick: () => {
+              activeTaskIdx = nextTaskIdx;
+              flagFeedback = null;
+              showHint = false;
+              renderTaskPanel();
+              renderQuickCommands();
+            }
+          },
+          el('span', {}, isAr ? `الانتقال للمهمة ${nextTaskIdx + 1}` : `Go to Task ${nextTaskIdx + 1}`),
+          createIcon(nextArrow)
+        )
+      );
+    }
     refreshIcons();
   };
 

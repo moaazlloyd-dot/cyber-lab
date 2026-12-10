@@ -352,26 +352,28 @@ export function createPrepQuizView({ lang = 'ar', onNavigate } = {}) {
           )
         )
       ),
-      viewMode !== 'mock'
-        ? el(
-            'div',
-            { className: 'p2-domain-chips' },
-            domains.map((dom) =>
-              el(
-                'button',
-                {
-                  type: 'button',
-                  className: selectedDomainKey === dom.key ? 'cyber-btn cyber-btn--primary cyber-btn--sm' : 'cyber-btn cyber-btn--ghost cyber-btn--sm',
-                  onClick: () => { selectedDomainKey = dom.key; qStepIdx = 0; draw(); }
-                },
-                isAr ? dom.ar : dom.en
-              )
-            ),
-            answers.size > 0
-              ? el('button', { type: 'button', className: 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => { answers.clear(); qStepIdx = 0; draw(); } }, isAr ? 'تصفير الجلسة' : 'Reset')
-              : null
-          )
-        : null,
+      ...(viewMode !== 'mock'
+        ? [
+            el(
+              'div',
+              { className: 'p2-domain-chips' },
+              domains.map((dom) =>
+                el(
+                  'button',
+                  {
+                    type: 'button',
+                    className: selectedDomainKey === dom.key ? 'cyber-btn cyber-btn--primary cyber-btn--sm' : 'cyber-btn cyber-btn--ghost cyber-btn--sm',
+                    onClick: () => { selectedDomainKey = dom.key; qStepIdx = 0; draw(); }
+                  },
+                  isAr ? dom.ar : dom.en
+                )
+              ),
+              answers.size > 0
+                ? el('button', { type: 'button', className: 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => { answers.clear(); qStepIdx = 0; draw(); } }, isAr ? 'تصفير الجلسة' : 'Reset')
+                : null
+            )
+          ]
+        : []),
       viewMode === 'mock'
         ? renderMockSection()
         : viewMode === 'step' && filtered.length > 0

@@ -200,11 +200,12 @@ const renderJwtInspector = () => {
     const updateJwtResult = () => {
       clearElement(resultSlot);
       const parsed = inspectJwtToken(jwtInput, isAr);
-      resultSlot.append(
+      const jwtNodes = [
         parsed.parts ? el('div', { className: 'jwt-visual-strip text-mono', dir: 'ltr' }, el('span', { className: 'jwt-seg jwt-seg--head' }, parsed.parts[0]), el('span', { className: 'jwt-dot' }, '.'), el('span', { className: 'jwt-seg jwt-seg--pay' }, parsed.parts[1]), el('span', { className: 'jwt-dot' }, '.'), el('span', { className: parsed.parts[2] ? 'jwt-seg jwt-seg--sig' : 'jwt-seg jwt-seg--miss' }, parsed.parts[2] || '<MISSING_SIGNATURE>')) : null,
         parsed.error ? el('p', { className: 'ctf-feedback ctf-feedback--err', role: 'alert' }, parsed.error) : parsed.header ? el('div', { className: 'chef-jwt-grid', dir: 'ltr' }, el('div', { className: 'chef-jwt-box chef-jwt-box--head' }, el('strong', { className: 'text-mono' }, 'HEADER'), el('pre', { className: 'text-mono' }, JSON.stringify(parsed.header, null, 2))), el('div', { className: 'chef-jwt-box chef-jwt-box--pay' }, el('strong', { className: 'text-mono' }, 'PAYLOAD'), el('pre', { className: 'text-mono' }, JSON.stringify(parsed.payload, null, 2)))) : null,
         parsed.warnings ? el('div', { className: 'lab-check-list' }, parsed.warnings.map((w) => el('div', { className: w.tone === 'ok' ? 'lab-check-item lab-check-item--ok' : 'lab-check-item lab-check-item--warn' }, createIcon(w.tone === 'ok' ? 'shield-check' : 'shield-alert'), el('span', {}, w.text)))) : null
-      );
+      ].filter(Boolean);
+      resultSlot.append(...jwtNodes);
       refreshIcons();
     };
 

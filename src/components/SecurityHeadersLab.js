@@ -220,15 +220,17 @@ export function createSecurityHeadersLab({ lang = 'ar', onStateChange } = {}) {
       );
 
       clearElement(detailsSlot);
+      if (res.leaks.length > 0) {
+        detailsSlot.append(
+          el(
+            'div',
+            { className: 'hdr-leak-banner' },
+            el('span', {}, isAr ? `تسريب معلومات السيرفر (-10 لكل ترويسة): ${res.leaks.join(' | ')}` : `Version Disclosure Penalty: ${res.leaks.join(' | ')}`),
+            el('button', { type: 'button', className: 'cyber-btn cyber-btn--danger cyber-btn--sm', onClick: stripVersionLeaks }, isAr ? 'إخفاء الإصدارات' : 'Strip Version Leaks')
+          )
+        );
+      }
       detailsSlot.append(
-        res.leaks.length > 0
-          ? el(
-              'div',
-              { className: 'hdr-leak-banner' },
-              el('span', {}, isAr ? `تسريب معلومات السيرفر (-10 لكل ترويسة): ${res.leaks.join(' | ')}` : `Version Disclosure Penalty: ${res.leaks.join(' | ')}`),
-              el('button', { type: 'button', className: 'cyber-btn cyber-btn--danger cyber-btn--sm', onClick: stripVersionLeaks }, isAr ? 'إخفاء الإصدارات' : 'Strip Version Leaks')
-            )
-          : null,
         el(
           'div',
           { className: 'hdr-findings-grid' },

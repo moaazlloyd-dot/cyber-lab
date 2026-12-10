@@ -3059,3 +3059,19 @@ pre.arsenal-code,
     display: none;
   }
 }
+
+/* Flush Top Sticky Navbar (Prevents text peeking above the capsule) */
+.cyber-bar-wrap {
+  padding: 0 0.85rem 0.25rem;
+}
+
+.cyber-bar {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+  border-top: none;
+  background: rgba(7, 14, 30, 0.86);
+}
+
+[data-theme='light'] .cyber-bar {
+  background: rgba(255, 255, 255, 0.9);
+}
