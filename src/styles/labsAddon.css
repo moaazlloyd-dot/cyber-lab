@@ -1784,3 +1784,718 @@
   border-color: var(--color-cyan-400) !important;
   box-shadow: 0 0 0 3px rgba(0, 240, 255, 0.25), 0 0 28px rgba(0, 240, 255, 0.28) !important;
 }
+
+/* ==========================================================================
+   Modern Editorial Reading & Section Design Polish (Dark + Academic Light)
+   ========================================================================== */
+.app-workspace {
+  gap: 1.25rem;
+}
+
+/* 1. Clearer Typography & Comfortable Reading Contrast */
+.lesson-reading-card,
+.calm-detail-card,
+.lab-single-panel,
+.p2-career-detail,
+.lab-mail-viewer {
+  border-radius: 18px;
+  padding: clamp(1.15rem, 2.4vw, 1.8rem);
+}
+
+.lesson-prose,
+.lesson-rich-list {
+  font-size: calc(1.03rem * var(--lesson-font-scale, 1));
+  line-height: 1.95;
+  color: var(--text-primary);
+  max-width: 72ch;
+}
+
+.ret-body-text {
+  font-size: 0.98rem;
+  line-height: 1.85;
+  color: color-mix(in srgb, var(--text-primary) 82%, var(--text-secondary));
+}
+
+.attack-defense-list {
+  gap: 0.58rem;
+  font-size: 0.95rem;
+  line-height: 1.82;
+  color: color-mix(in srgb, var(--text-primary) 88%, var(--text-secondary));
+}
+
+.attack-defense-list li::marker {
+  color: var(--color-cyan-400);
+}
+
+/* 2. Modern Lesson Stage Stepper */
+.lesson-stage-tracker {
+  padding: 0.42rem;
+  border-radius: 14px;
+  background: rgba(4, 9, 22, 0.72);
+  border: 1px solid var(--border-subtle);
+  gap: 0.35rem;
+}
+
+.stage-pill {
+  border-radius: 10px;
+  padding: 0.56rem 0.88rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  transition: transform var(--transition-fast), border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.stage-pill:hover {
+  transform: translateY(-1px);
+  border-color: rgba(56, 189, 248, 0.35);
+}
+
+.stage-pill--active {
+  box-shadow: 0 4px 16px rgba(0, 240, 255, 0.14);
+}
+
+[data-theme='light'] .lesson-stage-tracker {
+  background: #eef2f7;
+  border-color: rgba(15, 23, 42, 0.12);
+}
+
+/* 3. Editorial Lesson Blocks (Hook, Story, Analogy, Concepts, Mistakes) */
+.p2-lesson-stage-card {
+  padding: clamp(1.1rem, 2.2vw, 1.55rem);
+  border-radius: 16px;
+  gap: 1.15rem;
+}
+
+.lesson-hook-box {
+  padding: 1.15rem 1.35rem;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(0, 240, 255, 0.11), rgba(16, 232, 138, 0.05));
+  border: 1px solid rgba(0, 240, 255, 0.32);
+  border-inline-start: 4px solid var(--color-cyan-400);
+  font-size: calc(1.08rem * var(--lesson-font-scale, 1));
+  line-height: 1.82;
+}
+
+.lesson-story-box {
+  padding: 1.18rem 1.35rem;
+  border-radius: 14px;
+  gap: 0.65rem;
+}
+
+.lesson-analogy-card {
+  padding: 1.18rem 1.35rem;
+  border-radius: 14px;
+  gap: 0.6rem;
+}
+
+.lesson-concepts-stack {
+  gap: 1rem;
+}
+
+.lesson-concept-card {
+  padding: 1.2rem 1.35rem;
+  border-radius: 14px;
+  gap: 0.72rem;
+  box-shadow: 0 8px 22px rgba(2, 6, 18, 0.28);
+  transition: transform var(--transition-fast), border-color var(--transition-fast);
+}
+
+.lesson-concept-card:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--concept-accent, #00f0ff) 45%, transparent);
+}
+
+.lesson-concept-card__title {
+  font-size: 1.06rem;
+}
+
+.lesson-concept-example {
+  padding: 0.82rem 1rem;
+  border-radius: 10px;
+  font-size: calc(0.95rem * var(--lesson-font-scale, 1));
+  line-height: 1.82;
+  border: 1px solid rgba(148, 163, 184, 0.14);
+}
+
+.lesson-concept-defense {
+  padding: 0.62rem 0.85rem;
+  border-radius: 9px;
+  background: rgba(16, 232, 138, 0.08);
+  border: 1px solid rgba(16, 232, 138, 0.24);
+  font-size: 0.92rem;
+}
+
+/* Comparison Mistake Cards (Wrong vs Right) */
+.lesson-mistake-card {
+  padding: 0.95rem;
+  border-radius: 14px;
+  gap: 0.55rem;
+  border-color: rgba(148, 163, 184, 0.18);
+}
+
+.lesson-mistake-wrong {
+  padding: 0.68rem 0.92rem;
+  border-radius: 9px;
+  background: rgba(255, 77, 109, 0.1);
+  border-inline-start: 3px solid var(--color-danger-400);
+  font-size: 0.94rem;
+}
+
+.lesson-mistake-right {
+  padding: 0.68rem 0.92rem;
+  border-radius: 9px;
+  background: rgba(16, 232, 138, 0.09);
+  border-inline-start: 3px solid var(--color-green-500);
+  font-size: 0.94rem;
+}
+
+.lesson-check-step {
+  padding: 0.88rem 1.05rem;
+  border-radius: 12px;
+  align-items: center;
+}
+
+.lesson-tip-box {
+  padding: 1.15rem 1.35rem;
+  border-radius: 14px;
+  gap: 0.55rem;
+}
+
+/* 4. Attack vs Defense, Glossary, Careers & Phishing Email */
+.calm-vs-box {
+  border-radius: 14px !important;
+  padding: 1.15rem 1.25rem;
+  gap: 0.68rem;
+}
+
+.calm-vs-box--attack {
+  background: linear-gradient(155deg, rgba(255, 77, 109, 0.07), rgba(3, 7, 18, 0.82));
+}
+
+.calm-vs-box--defense {
+  background: linear-gradient(155deg, rgba(16, 232, 138, 0.07), rgba(3, 7, 18, 0.82));
+}
+
+.calm-vs-title {
+  font-size: 1rem;
+}
+
+.p2-glossary-card {
+  border-radius: 16px !important;
+  padding: 1.25rem;
+  gap: 0.72rem;
+}
+
+.p2-glossary-short {
+  font-size: 1.02rem;
+  line-height: 1.75;
+}
+
+.p2-glossary-example {
+  padding: 0.78rem 0.95rem;
+  border-radius: 10px;
+  font-size: 0.89rem;
+  line-height: 1.72;
+}
+
+.lab-mail-body {
+  padding: 1.2rem 1.35rem;
+  border-radius: 14px;
+  font-size: 1rem;
+  line-height: 1.9;
+}
+
+.p2-career-box {
+  border-radius: 14px !important;
+  padding: 1.15rem 1.25rem;
+  gap: 0.72rem;
+}
+
+/* 5. Framed Modern Quiz Blocks */
+.p2-quiz-q-block {
+  padding: 1.1rem 1.2rem;
+  border-radius: 14px;
+  background: rgba(4, 9, 22, 0.52);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  gap: 0.8rem;
+}
+
+.p2-quiz-q-title {
+  font-size: calc(1.06rem * var(--lesson-font-scale, 1));
+  line-height: 1.72;
+}
+
+.p2-quiz-opt {
+  border-radius: 11px;
+  padding: 0.82rem 1.05rem;
+  font-size: 0.96rem;
+  line-height: 1.65;
+  transition: transform var(--transition-fast), border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.p2-quiz-opt:hover:not(:disabled) {
+  transform: translateY(-1px);
+  background: rgba(0, 240, 255, 0.07);
+}
+
+/* 6. Academic Light Mode Compatibility for Polished Cards */
+[data-theme='light'] .lesson-hook-box {
+  background: rgba(2, 132, 199, 0.08);
+  border-color: rgba(2, 132, 199, 0.32);
+}
+
+[data-theme='light'] .lesson-analogy-card {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.14), #fffbeb);
+  border-color: rgba(217, 119, 6, 0.34);
+}
+
+[data-theme='light'] .lesson-concept-example {
+  background: #ffffff;
+  border-color: rgba(15, 23, 42, 0.12);
+  color: #1e293b;
+}
+
+[data-theme='light'] .lesson-mistake-card {
+  background: #ffffff;
+  border-color: rgba(15, 23, 42, 0.12);
+}
+
+[data-theme='light'] .lesson-mistake-wrong {
+  color: #b91c1c;
+}
+
+[data-theme='light'] .lesson-mistake-right {
+  color: #047857;
+}
+
+[data-theme='light'] .lesson-tip-box {
+  background: rgba(124, 58, 237, 0.08);
+  border-color: rgba(124, 58, 237, 0.28);
+}
+
+[data-theme='light'] .calm-vs-box--attack {
+  background: rgba(220, 38, 38, 0.05) !important;
+}
+
+[data-theme='light'] .calm-vs-box--attack .calm-vs-title {
+  color: #dc2626;
+}
+
+[data-theme='light'] .calm-vs-box--defense {
+  background: rgba(5, 150, 105, 0.06) !important;
+}
+
+[data-theme='light'] .calm-vs-box--defense .calm-vs-title {
+  color: #059669;
+}
+
+[data-theme='light'] .p2-quiz-q-block,
+[data-theme='light'] .p2-glossary-example,
+[data-theme='light'] .lab-mail-body {
+  background: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.12);
+  color: #0f172a;
+}
+
+[data-theme='light'] .lab-mail-artifact,
+[data-theme='light'] .lab-clue-note,
+[data-theme='light'] .lab-explain-card,
+[data-theme='light'] .p2-lesson-glossary-bar,
+[data-theme='light'] .p2-tip-panel,
+[data-theme='light'] .p2-lesson-obj-item {
+  background: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.14);
+  color: #0f172a;
+}
+
+@media (max-width: 640px) {
+  .lesson-reading-card,
+  .calm-detail-card,
+  .lab-single-panel,
+  .p2-career-detail,
+  .lab-mail-viewer,
+  .p2-lesson-stage-card {
+    padding: 0.95rem;
+  }
+
+  .lesson-hook-box,
+  .lesson-story-box,
+  .lesson-analogy-card,
+  .lesson-concept-card,
+  .p2-quiz-q-block {
+    padding: 0.9rem;
+  }
+}
+
+/* ==========================================================================
+   Modern Polish for All Remaining Sections (Landing, Roadmap, Progress,
+   Profile, Terminal, Live Exploit Labs, SOC, Network, & Tools)
+   ========================================================================== */
+
+/* 1. Clearer Readable Captions & Helper Notes Everywhere */
+.text-caption,
+.ret-note-text {
+  font-size: 0.88rem;
+  line-height: 1.68;
+  color: color-mix(in srgb, var(--text-primary) 72%, var(--text-secondary));
+}
+
+.cyber-card {
+  border-radius: 16px;
+}
+
+/* 2. Landing Page Reading Sections (Steps, Offer Cards, Showcase, FAQ) */
+.landing-section-title {
+  line-height: 1.38;
+}
+
+.landing-step-card {
+  border-radius: 18px;
+  padding: 1.6rem 1.45rem;
+  gap: 0.85rem;
+}
+
+.landing-step-card .text-body {
+  font-size: 0.98rem;
+  line-height: 1.85;
+  color: #cbd5e1;
+}
+
+.offer-card__text,
+.offer-timeline__label {
+  color: #cbd5e1;
+  line-height: 1.82;
+}
+
+.landing-rail-item {
+  padding: 0.88rem 1.05rem;
+}
+
+.landing-rail-item__text .text-caption {
+  font-size: 0.86rem;
+  color: #cbd5e1;
+}
+
+.landing-faq-item {
+  border-radius: 14px;
+}
+
+.landing-faq-q {
+  font-size: 1.02rem;
+  font-weight: 800;
+}
+
+.landing-faq-panel .text-body {
+  font-size: 0.98rem;
+  line-height: 1.88;
+  color: #cbd5e1;
+}
+
+/* 3. Welcome Hub & 15-Unit Roadmap Cards */
+.hub-welcome-subtitle {
+  font-size: 0.98rem;
+  line-height: 1.8;
+  color: #cbd5e1;
+}
+
+.roadmap-v-card,
+.roadmap-boss-card {
+  border-radius: 16px;
+}
+
+.roadmap-v-card__title {
+  font-size: 1.04rem;
+}
+
+.roadmap-v-card__desc {
+  font-size: 0.86rem;
+  line-height: 1.55;
+  color: color-mix(in srgb, var(--text-primary) 78%, var(--text-secondary));
+}
+
+.roadmap-side-telemetry {
+  border-radius: 14px;
+  padding: 1.05rem 1.2rem;
+}
+
+.roadmap-side-telemetry__desc {
+  font-size: 0.88rem;
+  line-height: 1.72;
+  color: color-mix(in srgb, var(--text-primary) 80%, var(--text-secondary));
+}
+
+.unit-syllabus-card {
+  border-radius: 16px;
+}
+
+.unit-syllabus-outcomes li {
+  border-radius: 10px;
+  padding: 0.72rem 0.9rem;
+  font-size: 0.9rem;
+  line-height: 1.65;
+}
+
+/* 4. Progress, Leaderboard, Profile & Verify Pages */
+.ret-kpi-card,
+.prog-phases-card,
+.ret-badge-tile,
+.prof-kpi-card,
+.lb-row,
+.ret-verify-portal {
+  border-radius: 16px;
+}
+
+.ret-activity-row,
+.ret-mini-board__row,
+.prog-phase-row,
+.prof-skill-item,
+.prof-lab-stat,
+.ret-verify-result {
+  border-radius: 12px;
+  padding: 0.78rem 0.98rem;
+}
+
+.ret-trust-banner {
+  border-radius: 12px;
+  padding: 0.92rem 1.15rem;
+  line-height: 1.8;
+}
+
+/* 5. Cheat Sheets, Terminal Guide, Network Lab, Live Labs & Tools */
+.cheat-toolbar,
+.cheat-cmd-row,
+.calm-sim-box,
+.calm-sim-screen,
+.p2-inline-lab,
+.net-inspector-panel,
+.term-pro-guide-card,
+.term-pro-mission-brief,
+.exp-mission-box,
+.exp-dom-preview,
+.soc-closure-card,
+.rnw-action-box,
+.hdr-find-card,
+.chef-io-box,
+.chef-jwt-box,
+.chef-exif-card,
+.audit-item-card {
+  border-radius: 14px;
+}
+
+.cheat-cmd-row {
+  padding: 0.82rem 0.98rem;
+  gap: 0.42rem;
+}
+
+.term-pro-guide-card {
+  padding: 0.88rem 1rem;
+  gap: 0.35rem;
+}
+
+.term-pro-mission-brief {
+  padding: 1rem 1.1rem;
+  gap: 0.45rem;
+}
+
+.term-pro-step {
+  border-radius: 10px;
+  padding: 0.65rem 0.85rem;
+  font-size: 0.88rem;
+  line-height: 1.6;
+}
+
+.exp-step,
+.lab-check-item {
+  font-size: 0.92rem;
+  line-height: 1.68;
+}
+
+.lab-check-item {
+  border-radius: 10px;
+  padding: 0.82rem 1rem;
+}
+
+.p2-writeup-box,
+.ctf-hint-box {
+  border-radius: 12px;
+  padding: 0.88rem 1.05rem;
+  font-size: 0.92rem;
+  line-height: 1.75;
+}
+
+.audit-item-text strong {
+  font-size: 0.98rem;
+  line-height: 1.5;
+}
+
+/* 6. Academic Light Mode Overrides for All Remaining Lab & Section Cards */
+[data-theme='light'] .term-pro-guide-card,
+[data-theme='light'] .term-pro-mission-brief,
+[data-theme='light'] .term-pro-step,
+[data-theme='light'] .term-pro-explorer,
+[data-theme='light'] .term-pro-vfs-chip,
+[data-theme='light'] .term-pro-task-pill,
+[data-theme='light'] .exp-browser__bar,
+[data-theme='light'] .exp-defense-toggle-bar,
+[data-theme='light'] .exp-mission-box,
+[data-theme='light'] .exp-dom-preview,
+[data-theme='light'] .exp-cookie-jar,
+[data-theme='light'] .exp-siem-box,
+[data-theme='light'] .soc-filter-bar,
+[data-theme='light'] .soc-mitre-step,
+[data-theme='light'] .soc-tl-row,
+[data-theme='light'] .rnw-action-box,
+[data-theme='light'] .chef-io-box,
+[data-theme='light'] .chef-jwt-box,
+[data-theme='light'] .chef-exif-card,
+[data-theme='light'] .chef-meta-item,
+[data-theme='light'] .chef-shift-row,
+[data-theme='light'] .hdr-grade-card,
+[data-theme='light'] .hdr-find-card,
+[data-theme='light'] .net-controls-row,
+[data-theme='light'] .net-node-card,
+[data-theme='light'] .net-inspector-panel,
+[data-theme='light'] .cheat-toolbar,
+[data-theme='light'] .cheat-search-wrap,
+[data-theme='light'] .cheat-cmd-row,
+[data-theme='light'] .p2-inline-lab,
+[data-theme='light'] .p2-chmod-col,
+[data-theme='light'] .lab-check-item,
+[data-theme='light'] .lab-pwd-meter-box,
+[data-theme='light'] .lab-crit-chip,
+[data-theme='light'] .lab-hash-card,
+[data-theme='light'] .lab-domain-anatomy,
+[data-theme='light'] .ret-verify-result,
+[data-theme='light'] .prof-demo-box,
+[data-theme='light'] .prof-badge-chip,
+[data-theme='light'] .prog-cert-goal,
+[data-theme='light'] .ret-day-btn,
+[data-theme='light'] .ret-b64-tool,
+[data-theme='light'] .hub-welcome-panel,
+[data-theme='light'] .hub-steps-row {
+  background: #f8fafc !important;
+  border-color: rgba(15, 23, 42, 0.14);
+  color: #0f172a;
+}
+
+[data-theme='light'] .hub-welcome-title,
+[data-theme='light'] .hub-welcome-subtitle,
+[data-theme='light'] .hub-step-text strong {
+  color: #0f172a;
+}
+
+[data-theme='light'] .cheat-cmd-code,
+[data-theme='light'] .term-pro-guide-code {
+  color: #0369a1;
+}
+
+[data-theme='light'] .calm-sim-screen {
+  background: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.16);
+}
+
+[data-theme='light'] .calm-sim-cmd {
+  color: #0369a1;
+}
+
+[data-theme='light'] .calm-sim-screen--attack .calm-sim-cmd,
+[data-theme='light'] .lesson-mistake-wrong {
+  color: #b91c1c;
+}
+
+[data-theme='light'] .calm-sim-screen--defense .calm-sim-cmd {
+  color: #047857;
+}
+
+[data-theme='light'] .p2-term-topbar,
+[data-theme='light'] .p2-term-prompt-row,
+[data-theme='light'] .exp-query-box,
+[data-theme='light'] .exp-code-review-box,
+[data-theme='light'] .soc-logs-stack,
+[data-theme='light'] .soc-pkt-table,
+[data-theme='light'] .jwt-visual-strip {
+  background: #0f172a !important;
+  color: #e2e8f0;
+}
+
+[data-theme='light'] .ctf-hint-box {
+  background: rgba(245, 158, 11, 0.12);
+  color: #92400e;
+}
+
+/* ==========================================================================
+   Modern Glassmorphism Upgrade for Landing Sections (Offer, Console, Stats)
+   ========================================================================== */
+.hero-metric-pill {
+  clip-path: none !important;
+  border-radius: 12px;
+  border: 1px solid rgba(56, 189, 248, 0.22);
+  border-inline-start: 3px solid var(--metric-accent, #00f0ff);
+  padding: 0.78rem 0.95rem;
+}
+
+.offer-stats-console {
+  clip-path: none !important;
+  border-radius: 18px;
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  box-shadow: 0 14px 34px rgba(2, 6, 18, 0.65);
+}
+
+.offer-stats-console::before,
+.offer-card::before,
+.landing-console::before,
+.landing-bottom-cta::before {
+  display: none !important;
+}
+
+.offer-card {
+  clip-path: none !important;
+  border-radius: 20px;
+  border: 1px solid rgba(56, 189, 248, 0.2);
+  border-top: 3px solid var(--offer-accent, #00f0ff);
+  box-shadow: 0 16px 36px rgba(2, 6, 18, 0.65);
+  padding: 1.65rem 1.75rem;
+}
+
+.offer-card:hover {
+  border-color: color-mix(in srgb, var(--offer-accent, #00f0ff) 60%, transparent);
+}
+
+.offer-card__label,
+.offer-chip-red,
+.offer-roadmap-btn {
+  clip-path: none !important;
+  border-radius: 8px;
+}
+
+.landing-console {
+  clip-path: none !important;
+  border-radius: 18px;
+  border: 1px solid color-mix(in srgb, var(--console-accent, #00f0ff) 38%, rgba(148, 163, 184, 0.2));
+  box-shadow: 0 18px 40px rgba(2, 6, 18, 0.72);
+  overflow: hidden;
+}
+
+.landing-rail-item {
+  clip-path: none !important;
+  border-radius: 14px;
+  border: 1px solid rgba(56, 189, 248, 0.18);
+  border-inline-start: 3.5px solid var(--eco-accent, #00f0ff);
+}
+
+.landing-rail-item__icon {
+  clip-path: none !important;
+  border-radius: 11px;
+  border: 1px solid color-mix(in srgb, var(--eco-accent, #00f0ff) 40%, transparent);
+}
+
+.landing-bottom-cta {
+  clip-path: none !important;
+  border-radius: 20px;
+  border: 1.5px solid rgba(16, 232, 138, 0.36);
+  box-shadow: 0 18px 44px rgba(2, 6, 18, 0.72);
+}
+
+.cyber-chamfer-btn {
+  clip-path: none !important;
+  border-radius: 12px;
+}
