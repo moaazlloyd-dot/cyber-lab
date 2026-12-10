@@ -408,8 +408,7 @@ export function createPrepQuizView({ lang = 'ar', onNavigate } = {}) {
             )
           )
         )
-      ),
-      el('p', { className: 'p2-quiz-disclaimer' }, isAr ? 'إخلاء مسؤولية: هذا بنك أسئلة تدريبي غير رسمي للمراجعة الذاتية فقط.' : 'Disclaimer: Unofficial practice bank for self-study only.')
+      )
     );
     refreshIcons();
   };

@@ -522,6 +522,10 @@ export function createToolsView({ lang = 'ar', initialTool = '', onNavigate } = 
 
     const renderUrlResult = (res) => {
       clearElement(resultSlot);
+      if (!res.empty && !res.invalid && !getLabsState().urlScanned) {
+        updateLabsState((labs) => { labs.urlScanned = true; });
+        recordLearningAction({ type: 'lesson', titleAr: 'فحص رابط في أداة تحليل الروابط', titleEn: 'Analyzed URL in URL Scanner', xpGain: 15 });
+      }
       if (res.empty) {
         const tips = isAr
           ? [
@@ -726,6 +730,10 @@ export function createToolsView({ lang = 'ar', initialTool = '', onNavigate } = 
     const updatePwdInPlace = async () => {
       const token = ++activeHashToken;
       const metrics = evaluatePassword(pwdValue, lang);
+      if (metrics.level >= 3 && !getLabsState().passwordTested) {
+        updateLabsState((labs) => { labs.passwordTested = true; });
+        recordLearningAction({ type: 'lesson', titleAr: 'توليد وفحص كلمة مرور قوية بـ SHA-256', titleEn: 'Tested Strong Password & SHA-256', xpGain: 15 });
+      }
       const rawToHash = pwdValue ? (useSalt ? `${saltValue}:${pwdValue}` : pwdValue) : '';
       const digest = rawToHash ? await computeSha256Hex(rawToHash) : '';
       const av1 = showAvalanche ? await computeSha256Hex('Cyber123') : '';

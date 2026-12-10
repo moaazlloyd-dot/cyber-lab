@@ -18,8 +18,8 @@ export const BADGE_DEFINITIONS = [
     titleAr: 'أول تحدي محلول', titleEn: 'First Challenge Solved',
     conditionAr: 'حل أول تحدي أو لغز يومي', conditionEn: 'Solve your first challenge',
     target: 1,
-    getCurrent: (p) => Math.min(1, (p.solvedCtfs?.length || 0) + (p.dailySolvedDates?.length || 0)),
-    check: (p) => (p.solvedCtfs?.length || 0) >= 1 || (p.dailySolvedDates?.length || 0) >= 1
+    getCurrent: (p) => Math.min(1, (p.solvedCtfs?.length || 0) + (p.dailySolvedDates?.length || 0) + (p.terminalLabsSolved?.length || 0) + (p.labs?.socCases?.solvedIds?.length || 0) + (p.labs?.ransomwareSolved ? 1 : 0)),
+    check: (p) => (p.solvedCtfs?.length || 0) >= 1 || (p.dailySolvedDates?.length || 0) >= 1 || (p.terminalLabsSolved?.length || 0) >= 1 || (p.labs?.socCases?.solvedIds?.length || 0) >= 1 || Boolean(p.labs?.ransomwareSolved)
   },
   {
     id: 'unit-1', icon: 'shield', accent: 'var(--color-green-500)',

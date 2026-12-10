@@ -113,7 +113,10 @@ function createDefaultLabs() {
       checked: [],
       rewarded: false
     },
-    chefRewarded: false
+    chefRewarded: false,
+    urlScanned: false,
+    passwordTested: false,
+    networkHardened: false
   };
 }
 
@@ -152,7 +155,10 @@ function normalizeLabs(rawLabs) {
       checked: Array.isArray(aud.checked) ? Array.from(new Set(aud.checked)) : [],
       rewarded: Boolean(aud.rewarded)
     },
-    chefRewarded: Boolean(rawLabs.chefRewarded)
+    chefRewarded: Boolean(rawLabs.chefRewarded),
+    urlScanned: Boolean(rawLabs.urlScanned),
+    passwordTested: Boolean(rawLabs.passwordTested),
+    networkHardened: Boolean(rawLabs.networkHardened)
   };
 }
 
@@ -193,7 +199,10 @@ function mergeLabs(a, b) {
       checked: [...la.personalAudit.checked, ...lb.personalAudit.checked],
       rewarded: la.personalAudit.rewarded || lb.personalAudit.rewarded
     },
-    chefRewarded: la.chefRewarded || lb.chefRewarded
+    chefRewarded: la.chefRewarded || lb.chefRewarded,
+    urlScanned: la.urlScanned || lb.urlScanned,
+    passwordTested: la.passwordTested || lb.passwordTested,
+    networkHardened: la.networkHardened || lb.networkHardened
   });
 }
 
@@ -679,6 +688,9 @@ export function hasGuestMigrationData() {
     guest.labs.exploitSandbox.codeSolved.length > 0 ||
     guest.labs.ransomwareSolved ||
     guest.labs.headersRewarded ||
+    guest.labs.urlScanned ||
+    guest.labs.passwordTested ||
+    guest.labs.networkHardened ||
     guest.labs.personalAudit.checked.length > 0
   );
 }
@@ -1073,7 +1085,10 @@ export function enableReviewerDemoMode() {
       checked: ['aud-1', 'aud-2', 'aud-3', 'aud-4', 'aud-5', 'aud-6', 'aud-7', 'aud-8', 'aud-9'],
       rewarded: true
     },
-    chefRewarded: true
+    chefRewarded: true,
+    urlScanned: true,
+    passwordTested: true,
+    networkHardened: true
   });
   saveProgress(p);
   issueCertificate({ isPreview: false });

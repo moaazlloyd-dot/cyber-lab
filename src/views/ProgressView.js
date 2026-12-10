@@ -153,7 +153,17 @@ export function createProgressView({ lang = 'ar', onNavigate }) {
 
     const solvedCtfsCount = (progress.solvedCtfs || []).length;
     const termSolvedCount = (progress.terminalLabsSolved || []).length;
-    const labsPct = Math.round(((solvedCtfsCount + termSolvedCount) / 9) * 100);
+    const socSolvedCount = (progress.labs?.socCases?.solvedIds || []).length;
+    const extraLabsDone =
+      socSolvedCount +
+      (progress.labs?.ransomwareSolved ? 1 : 0) +
+      (progress.labs?.headersRewarded ? 1 : 0) +
+      (progress.labs?.personalAudit?.rewarded ? 1 : 0) +
+      (progress.labs?.networkHardened ? 1 : 0) +
+      [progress.labs?.exploitSandbox?.sqliRewarded, progress.labs?.exploitSandbox?.xssRewarded, progress.labs?.exploitSandbox?.idorRewarded].filter(Boolean).length;
+    const totalPracticalDone = solvedCtfsCount + termSolvedCount + extraLabsDone;
+    const totalPracticalMax = 17;
+    const labsPct = Math.min(100, Math.round((totalPracticalDone / totalPracticalMax) * 100));
 
     const unlockedBadgesCount = BADGE_DEFINITIONS.filter((b) =>
       isBadgeUnlocked(b, progress)
@@ -532,15 +542,12 @@ export function createProgressView({ lang = 'ar', onNavigate }) {
                 'div',
                 { className: 'prog-account-bar' },
                 session.isGuest
-                  ? [
-                      el('span', { className: 'ret-guest-note' }, createIcon('info'), el('span', {}, copy.guestWarning)),
-                      el(
-                        'button',
-                        { type: 'button', className: 'cyber-btn ret-btn-outline cyber-btn--sm', onClick: () => openAuth('register') },
-                        createIcon('user'),
-                        el('span', {}, copy.upgradeAccountBtn)
-                      )
-                    ]
+                  ? el(
+                      'button',
+                      { type: 'button', className: 'cyber-btn ret-btn-outline cyber-btn--sm', onClick: () => openAuth('register') },
+                      createIcon('user'),
+                      el('span', {}, copy.upgradeAccountBtn)
+                    )
                   : el(
                       'button',
                       { type: 'button', className: 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => { logOut(); draw(); } },
@@ -609,9 +616,9 @@ export function createProgressView({ lang = 'ar', onNavigate }) {
           'article',
           { className: 'cyber-card ret-kpi-card', style: { '--kpi-accent': 'var(--color-purple-400)' } },
           el('span', { className: 'ret-kpi-label' }, isAr ? 'التطبيق العملي' : 'Hands-On Labs'),
-         el('bdi', { dir: 'ltr', className: 'ret-kpi-value' }, `${solvedCtfsCount + termSolvedCount} / 9`),
+         el('bdi', { dir: 'ltr', className: 'ret-kpi-value' }, `${totalPracticalDone} / ${totalPracticalMax}`),
           el('div', { className: 'ret-level-track' }, el('div', { className: 'ret-level-fill', style: { width: `${labsPct}%` } })),
-          el('span', { className: 'ret-note-text' }, isAr ? `CTF (${solvedCtfsCount}/5) · الطرفية (${termSolvedCount}/4)` : `CTF (${solvedCtfsCount}/5) · Shell (${termSolvedCount}/4)`)
+          el('span', { className: 'ret-note-text' }, isAr ? `CTF (${solvedCtfsCount}/5) · الطرفية (${termSolvedCount}/4) · SOC (${socSolvedCount}/2)` : `CTF (${solvedCtfsCount}/5) · Shell (${termSolvedCount}/4) · SOC (${socSolvedCount}/2)`)
         )
       ),
 

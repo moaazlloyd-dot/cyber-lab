@@ -32,6 +32,8 @@ import {
   getUserCertificates,
   isBadgeUnlocked,
   syncSha256Hex,
+  getProgress,
+  updateLabsState,
   saveProgress,
   recordLearningAction
 } from '../core/dataStore.js';
@@ -2513,7 +2515,7 @@ function renderNetworkLabPage(lang, onNavigate) {
               'div',
               { className: 'p2-domain-stat-item' },
               el('div', { className: 'p2-domain-stat-item__head' }, el('bdi', { dir: 'ltr', className: 'text-mono' }, rule.name), el('bdi', { dir: 'ltr', className: 'cyber-badge cyber-badge--cyan text-mono' }, fwRules[rule.port])),
-              el('div', { className: 'cluster' }, rule.opts.map((opt) => el('button', { type: 'button', className: fwRules[rule.port] === opt ? 'cyber-btn cyber-btn--primary cyber-btn--sm text-mono' : 'cyber-btn cyber-btn--ghost cyber-btn--sm text-mono', onClick: () => { fwRules[rule.port] = opt; draw(); } }, opt)))
+              el('div', { className: 'cluster' }, rule.opts.map((opt) => el('button', { type: 'button', className: fwRules[rule.port] === opt ? 'cyber-btn cyber-btn--primary cyber-btn--sm text-mono' : 'cyber-btn cyber-btn--ghost cyber-btn--sm text-mono', onClick: () => { fwRules[rule.port] = opt; if (fwRules[443] === 'ALLOW' && fwRules[3306] === 'DENY' && fwRules[22] !== 'ALLOW_ALL' && !getProgress().labs?.networkHardened) { updateLabsState((labs) => { labs.networkHardened = true; }); recordLearningAction({ type: 'lesson', titleAr: 'ضبط سياسة جدار الحماية UFW بنجاح', titleEn: 'Hardened UFW Firewall Policy', xpGain: 25 }); } draw(); } }, opt)))
             )
           )
         ),
@@ -2705,10 +2707,16 @@ function renderProfilePage(lang, onNavigate) {
       return { done, total, pct: Math.min(100, Math.round((done / total) * 100)) };
     };
 
+    const exploitDoneCount =
+      [jState.labs?.exploitSandbox?.sqliRewarded, jState.labs?.exploitSandbox?.xssRewarded, jState.labs?.exploitSandbox?.idorRewarded].filter(Boolean).length +
+      ((jState.labs?.exploitSandbox?.codeSolved || []).length >= 4 ? 1 : 0);
+    const socDoneCount = (jState.labs?.socCases?.solvedIds || []).length + (jState.labs?.ransomwareSolved ? 1 : 0);
+
     const skills = [
-      { label: isRtl ? 'الأساسيات و Linux' : 'Foundations & Linux', color: '#10e88a', ...calcSkill([1, 3, 4], (jState.terminalLabsSolved || []).length, 4) },
-      { label: isRtl ? 'الويب والتشفير و CTF' : 'Web, Crypto & CTF', color: '#3b82f6', ...calcSkill([6, 7], (jState.solvedCtfs || []).length, 5) },
-      { label: isRtl ? 'التحليل الجنائي و SOC' : 'DFIR & SOC Ops', color: '#a855f7', ...calcSkill([8, 9, 10, 12, 13, 14, 15]) }
+      { label: isRtl ? 'الأساسيات و Linux' : 'Foundations & Linux', color: '#10e88a', ...calcSkill([0, 1, 3, 4], (jState.terminalLabsSolved || []).length, 4) },
+      { label: isRtl ? 'الشبكات والدفاع' : 'Networking & Defense', color: '#00f0ff', ...calcSkill([2, 5, 11], jState.labs?.networkHardened ? 1 : 0, 1) },
+      { label: isRtl ? 'الويب والتشفير و CTF' : 'Web, Crypto & CTF', color: '#3b82f6', ...calcSkill([6, 7], (jState.solvedCtfs || []).length + exploitDoneCount + (jState.labs?.headersRewarded ? 1 : 0), 10) },
+      { label: isRtl ? 'التحليل الجنائي و SOC' : 'DFIR & SOC Ops', color: '#a855f7', ...calcSkill([8, 9, 10, 12, 13, 14, 15], socDoneCount, 3) }
     ];
 
     const displayName = session.isGuest ? (isRtl ? 'متدرّب (ضيف)' : 'Trainee (Guest)') : session.displayName;

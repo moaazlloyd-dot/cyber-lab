@@ -175,8 +175,7 @@ export function createVerifyCertificateView({ lang = 'ar', initialCode = '', onN
                 ),
                 el('p', { className: 'ret-note-text' }, copy.invalidDesc)
               )
-          : null,
-        el('p', { className: 'ret-trust-banner' }, copy.trustNotice)
+          : null
       )
     );
     refreshIcons();
