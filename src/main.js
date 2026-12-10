@@ -360,4 +360,11 @@ window.addEventListener('keydown', (e) => {
   }
 });
 
+window.addEventListener('cyberlab:auth-complete', () => {
+  if (appState.currentRoute !== 'landing') {
+    cachedKey = null;
+    renderApp();
+  }
+});
+
 renderApp();

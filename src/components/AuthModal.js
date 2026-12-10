@@ -45,6 +45,10 @@ export function createAuthModal({ lang = 'ar', initialMode = 'login', onClose, o
     document.body.classList.remove('modal-open-lock');
   };
 
+  const notifyAuthComplete = () => {
+    window.dispatchEvent(new CustomEvent('cyberlab:auth-complete'));
+  };
+
   const handleClose = () => {
     cleanupListeners();
     host.remove();
@@ -84,6 +88,7 @@ export function createAuthModal({ lang = 'ar', initialMode = 'login', onClose, o
     }
     cleanupListeners();
     host.remove();
+    notifyAuthComplete();
     if (onSuccess) onSuccess();
   };
 
@@ -132,6 +137,7 @@ export function createAuthModal({ lang = 'ar', initialMode = 'login', onClose, o
                   migrateGuestProgressToAccount();
                   cleanupListeners();
                   host.remove();
+                  notifyAuthComplete();
                   if (onSuccess) onSuccess();
                 }
               },
@@ -147,6 +153,7 @@ export function createAuthModal({ lang = 'ar', initialMode = 'login', onClose, o
                   discardGuestMigration();
                   cleanupListeners();
                   host.remove();
+                  notifyAuthComplete();
                   if (onSuccess) onSuccess();
                 }
               },
@@ -185,7 +192,7 @@ export function createAuthModal({ lang = 'ar', initialMode = 'login', onClose, o
       className: 'auth-input auth-input--with-icon auth-input--password',
       dir: 'ltr',
       required: true,
-      minLength: 6,
+      minlength: 6,
       value: passwordVal,
       placeholder: '••••••••',
       onInput: (e) => { passwordVal = e.target.value; }
@@ -268,12 +275,6 @@ export function createAuthModal({ lang = 'ar', initialMode = 'login', onClose, o
           eyeBtn
         )
       ),
-      el(
-        'div',
-        { className: 'auth-privacy-box' },
-        createIcon('shield-check'),
-        el('span', {}, copy.passwordSafetyNote)
-      ),
       errorMsg ? el('p', { className: 'auth-error-banner', role: 'alert' }, errorMsg) : null,
       el(
         'div',
@@ -293,6 +294,7 @@ export function createAuthModal({ lang = 'ar', initialMode = 'login', onClose, o
               continueAsGuest();
               cleanupListeners();
               host.remove();
+              notifyAuthComplete();
               if (onSuccess) onSuccess();
             }
           },

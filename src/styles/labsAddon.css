@@ -2794,3 +2794,42 @@
     padding: 1.1rem;
   }
 }
+
+/* ==========================================================================
+   Auth Modal Fit, Scroll Safety & Light Mode Polish
+   ========================================================================== */
+.auth-modal {
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  max-height: 92dvh !important;
+  padding: 1.35rem 1.45rem !important;
+  gap: 0.85rem !important;
+}
+
+.auth-form {
+  gap: 0.72rem;
+}
+
+.auth-input {
+  height: 43px;
+}
+
+.auth-submit-btn {
+  height: 44px;
+}
+
+[data-theme='light'] .auth-modal {
+  background: #ffffff !important;
+  border-color: rgba(2, 132, 199, 0.35);
+}
+
+[data-theme='light'] .auth-tab--active {
+  background: rgba(2, 132, 199, 0.12);
+  color: #0284c7;
+  border-color: rgba(2, 132, 199, 0.4);
+}
+
+[data-theme='light'] .auth-guest-btn {
+  background: #f1f5f9;
+  color: #334155;
+}
