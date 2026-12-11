@@ -332,12 +332,17 @@ export function createLandingView({ lang, onToggleLang, onEnterRoute }) {
       onEnterRoute('paths');
       return;
     }
-    const overlay = createIntroStoryOverlay({
-      lang,
-      onFinish: (targetRoute = 'paths') => onEnterRoute(targetRoute || 'paths')
-    });
-    document.body.append(overlay);
-    refreshIcons();
+    try {
+      const overlay = createIntroStoryOverlay({
+        lang,
+        onFinish: (targetRoute = 'paths') => onEnterRoute(targetRoute || 'paths')
+      });
+      document.body.append(overlay);
+      refreshIcons();
+    } catch (err) {
+      console.error('Intro failed:', err);
+      onEnterRoute('paths');
+    }
   };
 
   const hudTitleEl = el('strong', { className: 'hud-bar__title' }, t.landing.hudMainTitle);

@@ -26,6 +26,7 @@ import { createLandingView } from './views/LandingView.js';
 
 const VIEW_LOADERS = {
   dashboard: () => import('./views/DashboardView.js').then((m) => m.createDashboardView),
+  basics: () => import('./views/CyberBasicsView.js').then((m) => m.createCyberBasicsView),
   tools: () => import('./views/ToolsView.js').then((m) => m.createToolsView),
   arsenal: () => import('./views/ArsenalView.js').then((m) => m.createArsenalView),
   progress: () => import('./views/ProgressView.js').then((m) => m.createProgressView),

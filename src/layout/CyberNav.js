@@ -240,6 +240,7 @@ export function createCyberNav({
   );
 
   const desktopDropdownRoutes = [
+    { id: 'basics', icon: 'play', label: copy.nav.basics },
     { id: 'progress', icon: 'activity', label: copy.nav.progress },
     { id: 'leaderboard', icon: 'trophy', label: copy.nav.leaderboard },
     { id: 'glossary', icon: 'book-open', label: copy.nav.glossary },

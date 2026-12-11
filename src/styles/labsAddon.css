@@ -3075,3 +3075,270 @@ pre.arsenal-code,
 [data-theme='light'] .cyber-bar {
   background: rgba(255, 255, 255, 0.9);
 }
+
+/* ==========================================================================
+   CYBER BASICS – Video Library, 16:9 Player & Post-Video Quiz
+   ========================================================================== */
+.cb-header-meter {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.35rem;
+}
+
+.cb-player-card {
+  border-top: 3px solid var(--cb-accent, #00f0ff) !important;
+  gap: 0.9rem;
+}
+
+.cb-player-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 460px;
+  border-radius: 14px;
+  background: #030712;
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cb-player-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.cb-player-brand-mark {
+  position: absolute;
+  top: 0.75rem;
+  inset-inline-end: 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.22rem 0.6rem;
+  border-radius: 99px;
+  background: rgba(5, 8, 17, 0.78);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #00f0ff;
+  pointer-events: none;
+}
+
+.cb-wm-svg {
+  width: 18px;
+  height: 18px;
+}
+
+.cb-subtitle-bar {
+  position: absolute;
+  bottom: 0.85rem;
+  inset-inline: 1rem;
+  margin-inline: auto;
+  max-width: 68ch;
+  padding: 0.58rem 1rem;
+  border-radius: 10px;
+  background: rgba(2, 6, 18, 0.86);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  color: #f8fafc;
+  font-size: clamp(0.84rem, 1.5vw, 1rem);
+  font-weight: 700;
+  line-height: 1.65;
+  text-align: center;
+  pointer-events: none;
+}
+
+.cb-player-center-play {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.8rem 1.55rem;
+  border-radius: var(--radius-full);
+  background: linear-gradient(135deg, #10e88a 0%, #00f0ff 100%);
+  color: #030712;
+  font-size: 0.96rem;
+  font-weight: 800;
+  box-shadow: 0 12px 32px rgba(0, 240, 255, 0.35);
+  transition: transform var(--transition-fast);
+}
+
+.cb-player-center-play:hover {
+  transform: scale(1.04);
+}
+
+.cb-seek-bar {
+  width: 100%;
+  height: 8px;
+  border-radius: 99px;
+  background: rgba(148, 163, 184, 0.18);
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.cb-seek-fill {
+  height: 100%;
+  border-radius: 99px;
+  transition: width 120ms linear;
+}
+
+.cb-player-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+}
+
+.cb-time-text {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+
+.cb-player-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.cb-quiz-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.cb-main-feature {
+  width: 100%;
+  padding: 0.95rem;
+  border-radius: 14px;
+  background: rgba(10, 18, 38, 0.72);
+  border: 1.5px solid rgba(0, 240, 255, 0.28);
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  align-items: center;
+  gap: 1rem;
+  text-align: start;
+  transition: transform var(--transition-fast), border-color var(--transition-fast);
+}
+
+.cb-main-feature:hover,
+.cb-main-feature--active {
+  transform: translateY(-2px);
+  border-color: #00f0ff;
+}
+
+.cb-main-feature__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.cb-video-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.95rem;
+}
+
+.cb-video-card {
+  border-radius: 14px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-top: 2.5px solid var(--cb-accent, #00f0ff);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  text-align: start;
+  transition: transform var(--transition-fast), border-color var(--transition-fast);
+}
+
+.cb-video-card:hover,
+.cb-video-card--active {
+  transform: translateY(-3px);
+  border-color: var(--cb-accent, #00f0ff);
+}
+
+.cb-thumb-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #050811;
+}
+
+.cb-thumb-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.cb-dur-pill {
+  position: absolute;
+  bottom: 0.45rem;
+  inset-inline-end: 0.5rem;
+  padding: 0.14rem 0.48rem;
+  border-radius: 6px;
+  background: rgba(2, 6, 18, 0.88);
+  color: #f8fafc;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.cb-video-card__body {
+  padding: 0.88rem 0.95rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+  flex: 1;
+}
+
+.cb-video-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+
+.cb-card-title {
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 1.4;
+}
+
+[data-theme='light'] .cb-main-feature,
+[data-theme='light'] .cb-video-card {
+  background: #ffffff;
+  border-color: rgba(15, 23, 42, 0.14);
+}
+
+@media (max-width: 960px) {
+  .cb-video-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cb-quiz-grid,
+  .cb-main-feature {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .cb-video-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .cb-player-stage {
+    aspect-ratio: 16 / 10;
+  }
+
+  .cb-subtitle-bar {
+    font-size: 0.78rem;
+    padding: 0.42rem 0.65rem;
+  }
+}

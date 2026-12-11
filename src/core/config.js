@@ -58,6 +58,7 @@ export const SECURITY_TOOLS_META = [
 
 export const APP_ROUTES = [
   { id: 'paths', hash: '#/paths', icon: 'layers', group: 'core' },
+  { id: 'basics', hash: '#/basics', icon: 'play', group: 'learn' },
   { id: 'progress', hash: '#/progress', icon: 'activity', group: 'core' },
   { id: 'tools', hash: '#/tools', icon: 'shield-check', group: 'lab' },
   { id: 'arsenal', hash: '#/arsenal', icon: 'flag', group: 'lab' },

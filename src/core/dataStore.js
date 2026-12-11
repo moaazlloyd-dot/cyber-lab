@@ -116,7 +116,9 @@ function createDefaultLabs() {
     chefRewarded: false,
     urlScanned: false,
     passwordTested: false,
-    networkHardened: false
+    networkHardened: false,
+    basicsWatched: [],
+    basicsQuizPassed: []
   };
 }
 
@@ -158,7 +160,9 @@ function normalizeLabs(rawLabs) {
     chefRewarded: Boolean(rawLabs.chefRewarded),
     urlScanned: Boolean(rawLabs.urlScanned),
     passwordTested: Boolean(rawLabs.passwordTested),
-    networkHardened: Boolean(rawLabs.networkHardened)
+    networkHardened: Boolean(rawLabs.networkHardened),
+    basicsWatched: Array.isArray(rawLabs.basicsWatched) ? Array.from(new Set(rawLabs.basicsWatched)) : [],
+    basicsQuizPassed: Array.isArray(rawLabs.basicsQuizPassed) ? Array.from(new Set(rawLabs.basicsQuizPassed)) : []
   };
 }
 
@@ -202,7 +206,9 @@ function mergeLabs(a, b) {
     chefRewarded: la.chefRewarded || lb.chefRewarded,
     urlScanned: la.urlScanned || lb.urlScanned,
     passwordTested: la.passwordTested || lb.passwordTested,
-    networkHardened: la.networkHardened || lb.networkHardened
+    networkHardened: la.networkHardened || lb.networkHardened,
+    basicsWatched: [...la.basicsWatched, ...lb.basicsWatched],
+    basicsQuizPassed: [...la.basicsQuizPassed, ...lb.basicsQuizPassed]
   });
 }
 
@@ -691,6 +697,8 @@ export function hasGuestMigrationData() {
     guest.labs.urlScanned ||
     guest.labs.passwordTested ||
     guest.labs.networkHardened ||
+    guest.labs.basicsWatched.length > 0 ||
+    guest.labs.basicsQuizPassed.length > 0 ||
     guest.labs.personalAudit.checked.length > 0
   );
 }
@@ -1088,7 +1096,9 @@ export function enableReviewerDemoMode() {
     chefRewarded: true,
     urlScanned: true,
     passwordTested: true,
-    networkHardened: true
+    networkHardened: true,
+    basicsWatched: ['main', 'v1', 'v2', 'v3', 'v4', 'v5', 'v6', 'v7'],
+    basicsQuizPassed: ['main', 'v1', 'v2', 'v3', 'v4', 'v5', 'v6', 'v7']
   });
   saveProgress(p);
   issueCertificate({ isPreview: false });
