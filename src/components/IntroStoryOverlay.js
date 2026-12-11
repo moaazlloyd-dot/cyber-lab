@@ -1,7 +1,7 @@
 import { el, svgEl, clearElement } from '../core/dom.js';
 import { createIcon, refreshIcons } from '../core/icons.js';
 
-export const INTRO_STORY_SESSION_KEY = 'cyber_lab_intro_story_seen_v2';
+export const INTRO_STORY_SESSION_KEY = 'cyber_lab_intro_story_seen_v3';
 
 export function hasSeenIntroStory() {
   try {
@@ -26,99 +26,76 @@ function createPauseSvg() {
   );
 }
 
-function drawHexagon(ctx, cx, cy, r) {
+function drawRoundedRect(ctx, x, y, w, h, r) {
+  const rad = Math.min(r, w / 2, h / 2);
   ctx.beginPath();
-  for (let i = 0; i < 6; i++) {
-    const a = (Math.PI / 3) * i - Math.PI / 2;
-    const x = cx + Math.cos(a) * r;
-    const y = cy + Math.sin(a) * r;
-    if (i === 0) ctx.moveTo(x, y);
-    else ctx.lineTo(x, y);
-  }
+  ctx.moveTo(x + rad, y);
+  ctx.lineTo(x + w - rad, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+  ctx.lineTo(x + w, y + h - rad);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+  ctx.lineTo(x + rad, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+  ctx.lineTo(x, y + rad);
+  ctx.quadraticCurveTo(x, y, x + rad, y);
   ctx.closePath();
 }
 
-const STORY_DATA = {
+const STORY_COPY = {
   ar: {
-    skip: 'تخطي العرض',
+    skip: 'تخطي المشهد',
     replay: 'إعادة المشهد',
     pause: 'إيقاف مؤقت',
     resume: 'تشغيل',
-    probeTitle: 'محطة الاستطلاع (EXT_NET)',
-    socTitle: 'مراقب الأمان (SOC SIEM)',
-    nodes: ['المستخدم / المهاجم', 'بوابة الحماية (Gateway)', 'قاعدة البيانات'],
-    blockedText: '403 BLOCKED ✓',
+    attacker: 'المهاجم (يرصد الثغرات)',
+    firewallOpen: 'بوابة حماية بها ثغرة 🔓',
+    firewallSafe: 'بوابة محصّنة ومغلقة 🔒',
+    defenderScan: 'خبير الأمن: يفحص',
+    defenderPatch: 'خبير الأمن: يرقع الثغرة',
+    defenderShield: 'خبير الأمن: يفعّل الدرع ✓',
+    server: 'المطوّر وخادم البيانات',
+    dataPills: ['🔑 كلمات سر', '📄 بيانات العملاء'],
+    defChips: ['1. كشف', '2. ترقيع', '3. صدّ'],
+    blocked: 'تم الصد 403 ✓',
     stages: [
       {
-        label: '01 / 04 · الثغرة الصامتة',
+        label: '01 / 04 · ثغرة منسية',
         accent: '#f59e0b',
-        probeLines: [
-          '$ recon --target app.company.example',
-          '[OPEN] 8080/tcp (Unpatched API)',
-          '[INFO] /login accepts raw SQL input'
-        ],
-        socLines: [
-          'WAF SHIELD : INACTIVE',
-          'INPUT CHECK: STRING CONCAT',
-          'MONITORING : OFF'
-        ],
         dialogue: [
-          { who: 'المطوّر', tone: 'dev', text: 'الموقع شغال وسريع وكلمة سر السيرفر قوية.. كده إحنا جاهزين للناس؟' },
-          { who: 'خبير الأمن', tone: 'sec', text: 'استنى ثانية! إنت قافل الباب الرئيسي، بس سايب حقل الدخول بيدمج كلام المستخدم جوه SQL بدون فحص!' }
+          { who: 'المطوّر', tone: 'dev', text: 'الموقع شغال بسرعة وكلمة سر السيرفر قوية.. كده إحنا في الأمان؟' },
+          { who: 'خبير الأمن', tone: 'sec', text: 'استنى! إنت قفلت السيرفر، بس سايب ثغرة في بوابة الدخول.. والمهاجم بره رصدها خلاص!' }
         ]
       },
       {
-        label: '02 / 04 · ثانية واحدة تكفي',
+        label: '02 / 04 · لحظة الاختراق',
         accent: '#ef4444',
-        probeLines: [
-          '$ POST /login user="\' OR \'1\'=\'1"',
-          '[200 OK] Auth Bypassed -> ADMIN!',
-          '[LEAK] Extracting users_db (48.2 MB)...'
-        ],
-        socLines: [
-          'ALERT [CRIT] : SQLi T1190 DETECTED',
-          'DB INTEGRITY : 42% (EXPOSED!)',
-          'OUTBOUND     : UNENCRYPTED LEAK'
-        ],
         dialogue: [
-          { who: 'المطوّر', tone: 'dev', text: 'إيه ده؟! السيرفر عليه باسورد قوية.. إزاي البيانات بتتسحب كده؟!' },
-          { who: 'خبير الأمن', tone: 'sec', text: 'المهاجم ما كسرش الباب.. دخل من أضعف سطر كود ما اتفحصش! في الأمن السيبراني، ثغرة واحدة تفتح النظام كله.' }
+          { who: 'المطوّر', tone: 'dev', text: 'إيه ده؟! البيانات بتتسحب من الخادم دلوقتي إزاي وأنا عامل كلمة سر صعبة؟!' },
+          { who: 'خبير الأمن', tone: 'sec', text: 'المهاجم ما كسرش كلمة السر.. هو دخل من الثغرة المفتوحة في الكود والبوابة!' }
         ]
       },
       {
-        label: '03 / 04 · الدفاع متعدد الطبقات',
-        accent: '#10e88a',
-        probeLines: [
-          '$ POST /login user="\' OR \'1\'=\'1"',
-          '[403 FORBIDDEN] WAF Dropped Payload',
-          '[LOG] Source IP 198.51.100.44 Banned'
-        ],
-        socLines: [
-          'SQL QUERIES : PARAMETERIZED (?) ✓',
-          'WAF + TLS   : ENFORCED 100% ✓',
-          'DB HEALTH   : PROTECTED ✓'
-        ],
+        label: '03 / 04 · تدخل الأمن السيبراني',
+        accent: '#10b981',
         dialogue: [
-          { who: 'خبير الأمن', tone: 'sec', text: 'الحل 3 طبقات: عزل الجلسة، فصل الكود عن البيانات (Prepared)، ورفع درع WAF + 2FA.' },
+          { who: 'خبير الأمن', tone: 'sec', text: 'دوري هنا: أوقف التسريب، أرقع الثغرة في البوابة، وأرفع درع الحماية!' },
           { who: 'المطوّر', tone: 'dev', text: 'يعني لو هاجم تاني دلوقتي؟' },
-          { who: 'خبير الأمن', tone: 'sec', text: 'اتفرّج بنفسك — هيتصدّ على البوابة قبل ما يلمس بايت واحد من البيانات!' }
+          { who: 'خبير الأمن', tone: 'sec', text: 'اتفرّج — كل هجماته بتتكسر على الدرع قبل ما تلمس ملف واحد!' }
         ]
       },
       {
-        label: '04 / 04 · دورك الآن',
+        label: '04 / 04 · نظام محمي 100%',
         accent: '#00f0ff',
-        probeLines: [],
-        socLines: [],
         dialogue: []
       }
     ],
-    finalBadge: 'CYBER LAB · بيئة تدريب عملية 100%',
-    finalTitle: 'الأمن السيبراني مش حفظ أوامر.. دي طريقة تفكير!',
-    finalDesc: 'في CYBER LAB هتتدرّب بإيدك إزاي تفكر زي المهاجم عشان تكتشف الثغرة، وتبني دفاعات حقيقية خطوة بخطوة:',
+    finalBadge: 'مرحبًا بك في CYBER LAB · بيئة تدريب آمنة 100%',
+    finalTitle: 'كل ثغرة ليها حل.. وكل هجوم ليه درع!',
+    finalDesc: 'الأمن السيبراني هو خط الدفاع عن عالمنا الرقمي — وفي CYBER LAB هتتعلّم وتطبّق بإيدك خطوة بخطوة:',
     mergedSteps: [
-      { num: '01', color: '#10e88a', title: 'منهج متكامل', desc: 'مستوى التأسيس + 15 وحدة' },
-      { num: '02', color: '#00f0ff', title: 'مختبرات حية', desc: 'SQLi وXSS وقضايا SOC' },
-      { num: '03', color: '#ffb800', title: 'طرفية وCTF', desc: 'تطبيق عملي وشهادة QR' }
+      { num: '01', color: '#10e88a', title: 'تعلّم بالتدريج', desc: 'مستوى التأسيس + 15 وحدة' },
+      { num: '02', color: '#00f0ff', title: 'افهم الثغرات', desc: 'شروحات عملية وأدوات فحص' },
+      { num: '03', color: '#ffb800', title: 'طبّق بنفسك', desc: 'طرفية آمنة وتحديات CTF' }
     ],
     finalCta: 'ابدأ رحلتك الآن',
     practiceCta: 'الميدان التطبيقي'
@@ -128,86 +105,263 @@ const STORY_DATA = {
     replay: 'Replay',
     pause: 'Pause',
     resume: 'Play',
-    probeTitle: 'Recon Probe (EXT_NET)',
-    socTitle: 'SOC Monitor (SIEM)',
-    nodes: ['External / Attacker', 'Security Gateway', 'Core Database'],
-    blockedText: '403 BLOCKED ✓',
+    attacker: 'Attacker (Probing)',
+    firewallOpen: 'Firewall Gap 🔓',
+    firewallSafe: 'Gateway Sealed 🔒',
+    defenderScan: 'Sec Specialist: Scanning',
+    defenderPatch: 'Sec Specialist: Patching',
+    defenderShield: 'Sec Specialist: Shield On ✓',
+    server: 'Developer & User Server',
+    dataPills: ['🔑 Passwords', '📄 User Data'],
+    defChips: ['1. Detect', '2. Patch', '3. Block'],
+    blocked: '403 BLOCKED ✓',
     stages: [
       {
-        label: '01 / 04 · The Silent Gap',
+        label: '01 / 04 · Forgotten Gap',
         accent: '#f59e0b',
-        probeLines: [
-          '$ recon --target app.company.example',
-          '[OPEN] 8080/tcp (Unpatched API)',
-          '[INFO] /login accepts raw SQL input'
-        ],
-        socLines: [
-          'WAF SHIELD : INACTIVE',
-          'INPUT CHECK: STRING CONCAT',
-          'MONITORING : OFF'
-        ],
         dialogue: [
-          { who: 'Developer', tone: 'dev', text: 'The app is fast and the server password is strong. Ready to launch?' },
-          { who: 'Sec Analyst', tone: 'sec', text: 'Hold on! You locked the front door, but left raw user input flowing straight into SQL!' }
+          { who: 'Developer', tone: 'dev', text: 'The site is fast and the server password is strong. Are we safe to launch?' },
+          { who: 'Sec Analyst', tone: 'sec', text: 'Hold on! You left an unpatched gap in the gateway—and an attacker just spotted it!' }
         ]
       },
       {
-        label: '02 / 04 · One Second Is Enough',
+        label: '02 / 04 · The Breach',
         accent: '#ef4444',
-        probeLines: [
-          '$ POST /login user="\' OR \'1\'=\'1"',
-          '[200 OK] Auth Bypassed -> ADMIN!',
-          '[LEAK] Extracting users_db (48.2 MB)...'
-        ],
-        socLines: [
-          'ALERT [CRIT] : SQLi T1190 DETECTED',
-          'DB INTEGRITY : 42% (EXPOSED!)',
-          'OUTBOUND     : UNENCRYPTED LEAK'
-        ],
         dialogue: [
-          { who: 'Developer', tone: 'dev', text: 'Wait—how are they pulling database rows?! We never shared the admin password!' },
-          { who: 'Sec Analyst', tone: 'sec', text: 'Attackers don’t break strong doors; they slip through the single unchecked line of code.' }
+          { who: 'Developer', tone: 'dev', text: 'Wait—how are they pulling user data when the server password is so strong?!' },
+          { who: 'Sec Analyst', tone: 'sec', text: 'Attackers don’t break strong doors; they walk right through the unchecked vulnerability!' }
         ]
       },
       {
-        label: '03 / 04 · Defense-in-Depth',
-        accent: '#10e88a',
-        probeLines: [
-          '$ POST /login user="\' OR \'1\'=\'1"',
-          '[403 FORBIDDEN] WAF Dropped Payload',
-          '[LOG] Source IP 198.51.100.44 Banned'
-        ],
-        socLines: [
-          'SQL QUERIES : PARAMETERIZED (?) ✓',
-          'WAF + TLS   : ENFORCED 100% ✓',
-          'DB HEALTH   : PROTECTED ✓'
-        ],
+        label: '03 / 04 · Cyber Defense',
+        accent: '#10b981',
         dialogue: [
-          { who: 'Sec Analyst', tone: 'sec', text: 'Three layers: isolate the session, bind SQL parameters, and raise WAF + 2FA.' },
-          { who: 'Developer', tone: 'dev', text: 'What if the exact same attack hits again?' },
-          { who: 'Sec Analyst', tone: 'sec', text: 'Watch—it shatters at the gateway before touching a single byte of data!' }
+          { who: 'Sec Analyst', tone: 'sec', text: 'Watch my workflow: isolate the threat, patch the gateway, and raise the shield!' },
+          { who: 'Developer', tone: 'dev', text: 'And if they attack again now?' },
+          { who: 'Sec Analyst', tone: 'sec', text: 'Every payload shatters at the shield before touching a single byte!' }
         ]
       },
       {
-        label: '04 / 04 · Your Turn',
+        label: '04 / 04 · System Secured',
         accent: '#00f0ff',
-        probeLines: [],
-        socLines: [],
         dialogue: []
       }
     ],
-    finalBadge: 'CYBER LAB · 100% Safe Hands-On Range',
-    finalTitle: 'Cybersecurity isn’t memorizing commands—it’s a mindset!',
-    finalDesc: 'In CYBER LAB you learn to spot weaknesses like an attacker and engineer layered defenses step by step:',
+    finalBadge: 'Welcome to CYBER LAB · 100% Safe Browser Sandbox',
+    finalTitle: 'Every vulnerability has a fix.. every attack has a shield!',
+    finalDesc: 'Cybersecurity protects our digital world—in CYBER LAB you will learn and practice step by step:',
     mergedSteps: [
-      { num: '01', color: '#10e88a', title: 'Structured Path', desc: 'Level 0 + 15 guided units' },
-      { num: '02', color: '#00f0ff', title: 'Live Exploits', desc: 'SQLi, XSS & SOC Cases' },
-      { num: '03', color: '#ffb800', title: 'Shell & CTF', desc: 'Safe labs & QR certificate' }
+      { num: '01', color: '#10e88a', title: 'Learn Step-by-Step', desc: 'Level 0 + 15 guided units' },
+      { num: '02', color: '#00f0ff', title: 'Spot Threats', desc: 'Practical guides & scanners' },
+      { num: '03', color: '#ffb800', title: 'Practice Safely', desc: 'Terminal sandbox & mini CTFs' }
     ],
     finalCta: 'Start Your Journey',
     practiceCta: 'Practice Lab & CTF'
   }
 };
+
+function createRealisticAttackerSvg() {
+  return svgEl(
+    'svg',
+    { viewBox: '0 0 180 176', className: 'intro-actor__svg', 'aria-hidden': 'true' },
+    svgEl(
+      'defs',
+      {},
+      svgEl('radialGradient', { id: 'atkScreenGlow', cx: '50%', cy: '55%', r: '50%' }, svgEl('stop', { offset: '0%', 'stop-color': 'rgba(239, 68, 68, 0.35)' }), svgEl('stop', { offset: '100%', 'stop-color': 'rgba(239, 68, 68, 0)' })),
+      svgEl('linearGradient', { id: 'atkJacket', x1: '0%', y1: '0%', x2: '100%', y2: '100%' }, svgEl('stop', { offset: '0%', 'stop-color': '#27172b' }), svgEl('stop', { offset: '100%', 'stop-color': '#100c18' })),
+      svgEl('linearGradient', { id: 'atkSkin', x1: '0%', y1: '0%', x2: '0%', y2: '100%' }, svgEl('stop', { offset: '0%', 'stop-color': '#c79b80' }), svgEl('stop', { offset: '100%', 'stop-color': '#8f654e' }))
+    ),
+    svgEl('ellipse', { cx: 90, cy: 158, rx: 66, ry: 11, fill: 'rgba(239, 68, 68, 0.22)' }),
+    svgEl('circle', { cx: 90, cy: 96, r: 70, fill: 'url(#atkScreenGlow)' }),
+    // Desk
+    svgEl('rect', { x: 16, y: 142, width: 148, height: 10, rx: 4, fill: '#0b1224', stroke: 'rgba(239,68,68,0.35)', 'stroke-width': 1.2 }),
+    // Background secondary monitors
+    svgEl('rect', { x: 14, y: 40, width: 46, height: 34, rx: 4, fill: '#070c18', stroke: 'rgba(239,68,68,0.45)', 'stroke-width': 1.3 }),
+    svgEl('line', { x1: 20, y1: 50, x2: 46, y2: 50, stroke: '#ef4444', 'stroke-width': 2 }),
+    svgEl('line', { x1: 20, y1: 57, x2: 52, y2: 57, stroke: '#f59e0b', 'stroke-width': 1.8 }),
+    svgEl('line', { x1: 20, y1: 64, x2: 38, y2: 64, stroke: '#ef4444', 'stroke-width': 1.8 }),
+    svgEl('rect', { x: 120, y: 40, width: 46, height: 34, rx: 4, fill: '#070c18', stroke: 'rgba(239,68,68,0.45)', 'stroke-width': 1.3 }),
+    svgEl('line', { x1: 126, y1: 50, x2: 158, y2: 50, stroke: '#ef4444', 'stroke-width': 2 }),
+    svgEl('line', { x1: 126, y1: 57, x2: 148, y2: 57, stroke: '#fca5a5', 'stroke-width': 1.6 }),
+    // Realistic Shoulders & Hooded Coat
+    svgEl('path', { d: 'M36 142 C38 102, 56 88, 90 88 C124 88, 142 102, 144 142 Z', fill: 'url(#atkJacket)', stroke: '#ef4444', 'stroke-width': 1.6 }),
+    svgEl('path', { d: 'M64 90 L90 112 L116 90', fill: 'none', stroke: 'rgba(239, 68, 68, 0.5)', 'stroke-width': 1.8 }),
+    // Neck & Realistic Head Proportions
+    svgEl('rect', { x: 81, y: 74, width: 18, height: 18, rx: 6, fill: '#8a604a' }),
+    svgEl('path', { d: 'M63 62 C62 34, 118 34, 117 62 C117 78, 104 88, 90 88 C76 88, 63 78, 63 62 Z', fill: 'url(#atkJacket)', stroke: '#ef4444', 'stroke-width': 1.5 }),
+    // Realistic Face Shadowed Inside Hood
+    svgEl('path', { d: 'M71 54 C71 42, 109 42, 109 54 C109 70, 101 80, 90 80 C79 80, 71 70, 71 54 Z', fill: 'url(#atkSkin)' }),
+    svgEl('path', { d: 'M70 50 C70 39, 110 39, 110 50 C102 46, 78 46, 70 50 Z', fill: '#0b0a14' }),
+    // Focused Eyes & Brows lit by screen
+    svgEl('path', { d: 'M76 54 L85 56', stroke: '#1e1b2e', 'stroke-width': 2.1, 'stroke-linecap': 'round' }),
+    svgEl('path', { d: 'M104 54 L95 56', stroke: '#1e1b2e', 'stroke-width': 2.1, 'stroke-linecap': 'round' }),
+    svgEl('ellipse', { cx: 81, cy: 59, rx: 2.6, ry: 1.7, fill: '#1e1b2e' }),
+    svgEl('ellipse', { cx: 99, cy: 59, rx: 2.6, ry: 1.7, fill: '#1e1b2e' }),
+    svgEl('circle', { cx: 81.5, cy: 58.6, r: 0.7, fill: '#fca5a5' }),
+    svgEl('circle', { cx: 99.5, cy: 58.6, r: 0.7, fill: '#fca5a5' }),
+    svgEl('path', { d: 'M85 69 Q90 70.5 95 69', fill: 'none', stroke: '#6b4634', 'stroke-width': 1.6, 'stroke-linecap': 'round' }),
+    // Sleek Open Laptop Facing Attacker (Back Lid with Glowing Emblem)
+    svgEl('path', { d: 'M50 104 L130 104 L126 140 L54 140 Z', fill: '#111827', stroke: '#ef4444', 'stroke-width': 1.7 }),
+    svgEl('polygon', { points: '85,117 95,117 90,127', fill: '#ef4444', opacity: '0.85' }),
+    // Hands on Keyboard edges
+    svgEl('ellipse', { cx: 47, cy: 136, rx: 7, ry: 4.5, fill: '#b88b70' }),
+    svgEl('ellipse', { cx: 133, cy: 136, rx: 7, ry: 4.5, fill: '#b88b70' })
+  );
+}
+
+function createFirewallVerticalSvg() {
+  return svgEl(
+    'svg',
+    { viewBox: '0 0 96 184', className: 'intro-actor__svg intro-fw-v', 'aria-hidden': 'true' },
+    svgEl('rect', { x: 34, y: 8, width: 28, height: 32, rx: 6, fill: 'rgba(12, 24, 50, 0.92)', stroke: 'currentColor', 'stroke-width': 2 }),
+    svgEl('rect', { x: 34, y: 45, width: 28, height: 32, rx: 6, fill: 'rgba(12, 24, 50, 0.92)', stroke: 'currentColor', 'stroke-width': 2 }),
+    svgEl(
+      'g',
+      { className: 'intro-firewall-crack-v' },
+      svgEl('rect', { x: 34, y: 82, width: 28, height: 32, rx: 6, fill: 'rgba(24, 38, 68, 0.96)', stroke: 'currentColor', 'stroke-width': 2.3 }),
+      svgEl('circle', { cx: 48, cy: 98, r: 4, fill: 'currentColor' })
+    ),
+    svgEl('rect', { x: 34, y: 119, width: 28, height: 32, rx: 6, fill: 'rgba(12, 24, 50, 0.92)', stroke: 'currentColor', 'stroke-width': 2 }),
+    svgEl('line', { x1: 48, y1: 15, x2: 48, y2: 33, stroke: 'currentColor', 'stroke-width': 1.8, opacity: '0.6' }),
+    svgEl('line', { x1: 48, y1: 52, x2: 48, y2: 70, stroke: 'currentColor', 'stroke-width': 1.8, opacity: '0.6' }),
+    svgEl('line', { x1: 48, y1: 126, x2: 48, y2: 144, stroke: 'currentColor', 'stroke-width': 1.8, opacity: '0.6' })
+  );
+}
+
+function createFirewallHorizontalSvg() {
+  return svgEl(
+    'svg',
+    { viewBox: '0 0 184 54', className: 'intro-actor__svg intro-fw-h', 'aria-hidden': 'true' },
+    svgEl('rect', { x: 8, y: 13, width: 28, height: 28, rx: 5, fill: '#0f1d38', stroke: 'currentColor', 'stroke-width': 2 }),
+    svgEl('rect', { x: 42, y: 13, width: 28, height: 28, rx: 5, fill: '#0f1d38', stroke: 'currentColor', 'stroke-width': 2 }),
+    svgEl(
+      'g',
+      { className: 'intro-firewall-crack-h' },
+      svgEl('rect', { x: 78, y: 13, width: 28, height: 28, rx: 5, fill: '#172544', stroke: 'currentColor', 'stroke-width': 2.2 }),
+      svgEl('circle', { cx: 92, cy: 27, r: 3.5, fill: 'currentColor' })
+    ),
+    svgEl('rect', { x: 114, y: 13, width: 28, height: 28, rx: 5, fill: '#0f1d38', stroke: 'currentColor', 'stroke-width': 2 }),
+    svgEl('rect', { x: 148, y: 13, width: 28, height: 28, rx: 5, fill: '#0f1d38', stroke: 'currentColor', 'stroke-width': 2 })
+  );
+}
+
+function createRealisticDefenderSvg() {
+  const toolScan = svgEl(
+    'g',
+    { className: 'intro-def-prop intro-def-prop--scan' },
+    svgEl('rect', { x: 12, y: 82, width: 32, height: 22, rx: 4, fill: '#08142b', stroke: '#06b6d4', 'stroke-width': 1.8 }),
+    svgEl('line', { x1: 18, y1: 89, x2: 38, y2: 89, stroke: '#38bdf8', 'stroke-width': 2 }),
+    svgEl('line', { x1: 18, y1: 95, x2: 30, y2: 95, stroke: '#10e88a', 'stroke-width': 2 })
+  );
+
+  const toolRepair = svgEl(
+    'g',
+    { className: 'intro-def-prop intro-def-prop--repair', hidden: true },
+    svgEl('line', { x1: 46, y1: 96, x2: 14, y2: 80, stroke: '#10e88a', 'stroke-width': 4, 'stroke-linecap': 'round' }),
+    svgEl('circle', { cx: 14, cy: 80, r: 6.5, fill: '#00f0ff', stroke: '#ffffff', 'stroke-width': 1.4 })
+  );
+
+  const toolShield = svgEl(
+    'g',
+    { className: 'intro-def-prop intro-def-prop--shield', hidden: true },
+    svgEl('path', {
+      d: 'M24 52 L44 63 V90 C44 106 34 117 24 122 C14 117 4 106 4 90 V63 Z',
+      fill: 'rgba(16, 232, 138, 0.24)',
+      stroke: '#10e88a',
+      'stroke-width': 2.6
+    }),
+    svgEl('path', { d: 'M16 86 L22 92 L33 79', fill: 'none', stroke: '#6ee7b7', 'stroke-width': 2.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' })
+  );
+
+  const svg = svgEl(
+    'svg',
+    { viewBox: '0 0 180 184', className: 'intro-actor__svg', 'aria-hidden': 'true' },
+    svgEl(
+      'defs',
+      {},
+      svgEl('linearGradient', { id: 'defBlazer', x1: '0%', y1: '0%', x2: '100%', y2: '100%' }, svgEl('stop', { offset: '0%', 'stop-color': '#13315c' }), svgEl('stop', { offset: '100%', 'stop-color': '#091832' })),
+      svgEl('linearGradient', { id: 'defSkin', x1: '0%', y1: '0%', x2: '0%', y2: '100%' }, svgEl('stop', { offset: '0%', 'stop-color': '#f0c6ab' }), svgEl('stop', { offset: '100%', 'stop-color': '#d29c7c' }))
+    ),
+    svgEl('ellipse', { cx: 96, cy: 164, rx: 56, ry: 10, fill: 'rgba(16, 232, 138, 0.2)' }),
+    // Shoulders & Tech Jacket
+    svgEl('path', { d: 'M46 154 C48 100, 70 88, 98 88 C126 88, 146 100, 148 154 Z', fill: 'url(#defBlazer)', stroke: 'currentColor', 'stroke-width': 1.8 }),
+    // Inner Shirt & Collar
+    svgEl('polygon', { points: '84,88 112,88 98,124', fill: '#e2e8f0' }),
+    svgEl('path', { d: 'M82 90 L98 124 L114 90', fill: 'none', stroke: '#00f0ff', 'stroke-width': 1.8 }),
+    // SOC ID Badge on Jacket
+    svgEl('rect', { x: 112, y: 118, width: 20, height: 12, rx: 2, fill: '#050c1d', stroke: 'currentColor', 'stroke-width': 1.1 }),
+    svgEl('line', { x1: 115, y1: 124, x2: 129, y2: 124, stroke: '#10e88a', 'stroke-width': 1.8 }),
+    // Neck & Realistic Face
+    svgEl('rect', { x: 89, y: 74, width: 18, height: 18, rx: 6, fill: '#cf997a' }),
+    svgEl('path', { d: 'M76 50 C76 31, 120 31, 120 50 C120 70, 111 81, 98 81 C85 81, 76 70, 76 50 Z', fill: 'url(#defSkin)', stroke: 'rgba(15,23,42,0.4)', 'stroke-width': 1 }),
+    // Realistic Styled Hair & Ears
+    svgEl('path', { d: 'M74 49 C73 28, 123 26, 122 49 C116 37, 84 36, 74 49 Z', fill: '#0f172a' }),
+    svgEl('path', { d: 'M82 32 C92 26, 110 27, 118 37', fill: 'none', stroke: '#334155', 'stroke-width': 2.2, 'stroke-linecap': 'round' }),
+    // Eyebrows & Cyber Analyst Glasses
+    svgEl('path', { d: 'M82 48 L91 49', stroke: '#1e293b', 'stroke-width': 1.9, 'stroke-linecap': 'round' }),
+    svgEl('path', { d: 'M105 49 L114 48', stroke: '#1e293b', 'stroke-width': 1.9, 'stroke-linecap': 'round' }),
+    svgEl('rect', { x: 80, y: 51, width: 15, height: 8.5, rx: 2.5, fill: 'rgba(0, 240, 255, 0.2)', stroke: '#00f0ff', 'stroke-width': 1.5 }),
+    svgEl('rect', { x: 101, y: 51, width: 15, height: 8.5, rx: 2.5, fill: 'rgba(0, 240, 255, 0.2)', stroke: '#00f0ff', 'stroke-width': 1.5 }),
+    svgEl('line', { x1: 95, y1: 55, x2: 101, y2: 55, stroke: '#00f0ff', 'stroke-width': 1.5 }),
+    svgEl('circle', { cx: 87.5, cy: 55.2, r: 1.5, fill: '#0f172a' }),
+    svgEl('circle', { cx: 108.5, cy: 55.2, r: 1.5, fill: '#0f172a' }),
+    svgEl('path', { d: 'M92 68 Q98 72 104 68', fill: 'none', stroke: '#9f6b53', 'stroke-width': 1.8, 'stroke-linecap': 'round' }),
+    // Arm extending toward Firewall
+    svgEl('path', { d: 'M60 104 L36 96', stroke: 'url(#defBlazer)', 'stroke-width': 14, 'stroke-linecap': 'round' }),
+    svgEl('circle', { cx: 34, cy: 96, r: 6.5, fill: '#e5b293' }),
+    toolScan,
+    toolRepair,
+    toolShield
+  );
+
+  return { svg, toolScan, toolRepair, toolShield };
+}
+
+function createRealisticDevServerSvg() {
+  return svgEl(
+    'svg',
+    { viewBox: '0 0 210 176', className: 'intro-actor__svg intro-actor__svg--server', 'aria-hidden': 'true' },
+    svgEl(
+      'defs',
+      {},
+      svgEl('linearGradient', { id: 'devShirt', x1: '0%', y1: '0%', x2: '100%', y2: '100%' }, svgEl('stop', { offset: '0%', 'stop-color': '#1e293b' }), svgEl('stop', { offset: '100%', 'stop-color': '#0f172a' })),
+      svgEl('linearGradient', { id: 'devSkin', x1: '0%', y1: '0%', x2: '0%', y2: '100%' }, svgEl('stop', { offset: '0%', 'stop-color': '#e9bfa4' }), svgEl('stop', { offset: '100%', 'stop-color': '#c79577' }))
+    ),
+    svgEl('ellipse', { cx: 105, cy: 158, rx: 86, ry: 11, fill: 'rgba(56, 189, 248, 0.16)' }),
+    // Realistic Enterprise Server Rack (Left Half)
+    svgEl('rect', { x: 18, y: 24, width: 82, height: 124, rx: 10, fill: '#0b1428', stroke: 'currentColor', 'stroke-width': 2 }),
+    svgEl('rect', { x: 26, y: 38, width: 66, height: 24, rx: 4, fill: '#040916', stroke: 'rgba(148,163,184,0.3)', 'stroke-width': 1.1 }),
+    svgEl('circle', { cx: 36, cy: 50, r: 3.4, fill: 'currentColor' }),
+    svgEl('rect', { x: 45, y: 47, width: 38, height: 3, rx: 1, fill: 'rgba(148,163,184,0.45)' }),
+    svgEl('rect', { x: 45, y: 53, width: 24, height: 3, rx: 1, fill: 'currentColor', opacity: '0.8' }),
+    svgEl('rect', { x: 26, y: 70, width: 66, height: 24, rx: 4, fill: '#040916', stroke: 'rgba(148,163,184,0.3)', 'stroke-width': 1.1 }),
+    svgEl('circle', { cx: 36, cy: 82, r: 3.4, fill: 'currentColor' }),
+    svgEl('rect', { x: 45, y: 79, width: 38, height: 3, rx: 1, fill: 'rgba(148,163,184,0.45)' }),
+    svgEl('rect', { x: 45, y: 85, width: 28, height: 3, rx: 1, fill: 'currentColor', opacity: '0.8' }),
+    svgEl('rect', { x: 26, y: 102, width: 66, height: 24, rx: 4, fill: '#040916', stroke: 'rgba(148,163,184,0.3)', 'stroke-width': 1.1 }),
+    svgEl('circle', { cx: 36, cy: 114, r: 3.4, fill: 'currentColor' }),
+    svgEl('rect', { x: 45, y: 111, width: 38, height: 3, rx: 1, fill: 'rgba(148,163,184,0.45)' }),
+    svgEl('rect', { x: 45, y: 117, width: 20, height: 3, rx: 1, fill: 'currentColor', opacity: '0.8' }),
+    // Realistic Developer Character Standing Next to Server (Right Half)
+    svgEl('path', { d: 'M112 150 C114 104, 130 94, 154 94 C178 94, 192 104, 194 150 Z', fill: 'url(#devShirt)', stroke: '#38bdf8', 'stroke-width': 1.4 }),
+    svgEl('path', { d: 'M142 94 L154 114 L166 94', fill: '#f1f5f9' }),
+    svgEl('rect', { x: 146, y: 80, width: 16, height: 16, rx: 5, fill: '#c79577' }),
+    svgEl('path', { d: 'M135 58 C135 40, 173 40, 173 58 C173 75, 165 85, 154 85 C143 85, 135 75, 135 58 Z', fill: 'url(#devSkin)' }),
+    svgEl('path', { d: 'M133 56 C132 36, 176 36, 175 56 C168 45, 140 45, 133 56 Z', fill: '#1e293b' }),
+    // Headset on Developer
+    svgEl('path', { d: 'M133 58 A21 21 0 0 1 175 58', fill: 'none', stroke: '#64748b', 'stroke-width': 2.6 }),
+    svgEl('rect', { x: 130, y: 55, width: 6, height: 12, rx: 3, fill: '#38bdf8' }),
+    svgEl('rect', { x: 172, y: 55, width: 6, height: 12, rx: 3, fill: '#38bdf8' }),
+    // Eyes & Expression
+    svgEl('circle', { cx: 146, cy: 61, r: 1.7, fill: '#0f172a' }),
+    svgEl('circle', { cx: 162, cy: 61, r: 1.7, fill: '#0f172a' }),
+    svgEl('path', { d: 'M148 73 Q154 75 160 73', fill: 'none', stroke: '#8d5b44', 'stroke-width': 1.7, 'stroke-linecap': 'round' }),
+    // Developer Tablet / Monitor
+    svgEl('rect', { x: 102, y: 114, width: 42, height: 28, rx: 4, fill: '#060e20', stroke: '#38bdf8', 'stroke-width': 1.4 }),
+    svgEl('line', { x1: 108, y1: 122, x2: 136, y2: 122, stroke: '#10e88a', 'stroke-width': 2 }),
+    svgEl('line', { x1: 108, y1: 129, x2: 128, y2: 129, stroke: '#38bdf8', 'stroke-width': 2 })
+  );
+}
 
 export function createIntroStoryOverlay({ lang = 'ar', onFinish }) {
   const isAr = lang === 'ar';
@@ -223,19 +377,56 @@ export function createIntroStoryOverlay({ lang = 'ar', onFinish }) {
   let animId = null;
   let closed = false;
   let isPaused = false;
+  let lastSceneIdx = -1;
+  let lastDefSub = -1;
   let forceReplay = false;
   let elapsedMs = reducedMotion ? TOTAL_MS : 0;
-  let lastFrameTs = performance.now();
-  let lastSceneIdx = -1;
-  let pktTimer = 0;
+  let lastFrameTime = performance.now();
+  let attackTimer = 0;
   let leakTimer = 0;
+  let sparkTimer = 0;
 
   const packets = [];
+  const leaks = [];
   const sparks = [];
-  const floatLabels = [];
+  const floatingTexts = [];
 
-  const canvas = el('canvas', { className: 'intro-cinema-canvas', 'aria-hidden': 'true' });
+  const canvas = el('canvas', { className: 'intro-story-canvas', 'aria-hidden': 'true' });
   const ctx = canvas.getContext('2d');
+
+  const attackerNode = el('div', { className: 'intro-actor intro-actor--attacker' }, createRealisticAttackerSvg(), el('span', { className: 'intro-actor__label' }, copy.attacker));
+
+  const firewallLabelEl = el('span', { className: 'intro-actor__label' }, copy.firewallOpen);
+  const firewallNode = el(
+    'div',
+    { className: 'intro-actor intro-actor--firewall is-broken' },
+    createFirewallVerticalSvg(),
+    createFirewallHorizontalSvg(),
+    firewallLabelEl
+  );
+
+  const defChips = copy.defChips.map((txt) => el('span', { className: 'intro-def-chip' }, txt));
+  const defenderArt = createRealisticDefenderSvg();
+  const defenderLabelEl = el('span', { className: 'intro-actor__label' }, copy.defenderScan);
+  const defenderNode = el(
+    'div',
+    { className: 'intro-actor intro-actor--defender' },
+    el('div', { className: 'intro-defender-steps', dir: isAr ? 'rtl' : 'ltr' }, defChips),
+    defenderArt.svg,
+    defenderLabelEl
+  );
+
+  const defenseZone = el('div', { className: 'intro-defense-zone' }, firewallNode, defenderNode);
+
+  const serverNode = el(
+    'div',
+    { className: 'intro-actor intro-actor--server' },
+    createRealisticDevServerSvg(),
+    el('span', { className: 'intro-actor__label' }, copy.server),
+    el('div', { className: 'intro-server-data-pills', dir: isAr ? 'rtl' : 'ltr' }, copy.dataPills.map((d) => el('span', { className: 'intro-data-pill' }, d)))
+  );
+
+  const cinemaStage = el('div', { className: 'intro-cinema-stage', dir: 'ltr' }, attackerNode, defenseZone, serverNode);
 
   const stageLabelEl = el('span', {}, copy.stages[0].label);
   const stagePillEl = el(
@@ -250,16 +441,22 @@ export function createIntroStoryOverlay({ lang = 'ar', onFinish }) {
   const jumpToScene = (idx) => {
     const offsets = [0, T1, T2, T3];
     forceReplay = true;
-    elapsedMs = offsets[idx] ?? 0;
+    elapsedMs = offsets[idx] || 0;
+    lastFrameTime = performance.now();
     lastSceneIdx = -1;
-    packets.length = 0;
-    sparks.length = 0;
-    floatLabels.length = 0;
+    lastDefSub = -1;
     if (idx < 3) {
-      theaterWrap.classList.remove('intro-theater--dim');
+      cinemaStage.classList.remove('intro-cinema-stage--dim');
       finalCard.classList.remove('intro-story-card--show');
+      attackerNode.classList.remove('is-defeated');
     }
-    lastFrameTs = performance.now();
+    if (idx < 2) {
+      defenderNode.classList.remove('is-visible', 'is-shielding');
+      firewallNode.classList.add('is-broken');
+      firewallNode.classList.remove('is-patched');
+      firewallLabelEl.textContent = copy.firewallOpen;
+      serverNode.classList.remove('is-secured');
+    }
     if (!animId) animId = window.requestAnimationFrame(renderFrame);
   };
 
@@ -272,6 +469,51 @@ export function createIntroStoryOverlay({ lang = 'ar', onFinish }) {
       onClick: () => jumpToScene(idx)
     })
   );
+
+  const dialogueHost = el('div', { className: 'intro-dialogue-box', role: 'status' });
+  const dialogueWrap = el('div', { className: 'intro-story-caption-wrap' }, dialogueHost);
+
+  const progressFill = el('div', { className: 'intro-story-progress__fill' });
+
+  const teardownListeners = () => {
+    if (animId) window.cancelAnimationFrame(animId);
+    window.removeEventListener('resize', resizeCanvas);
+    window.removeEventListener('keydown', onEsc);
+    window.removeEventListener('hashchange', onRouteChange);
+    document.body.classList.remove('modal-open-lock');
+  };
+
+  const cleanupOnly = () => {
+    if (closed) return;
+    closed = true;
+    teardownListeners();
+    backdrop.remove();
+  };
+
+  const finish = (targetRoute = 'paths') => {
+    if (closed) return;
+    closed = true;
+    markIntroStorySeen();
+    teardownListeners();
+    backdrop.classList.add('intro-story-backdrop--closing');
+    window.setTimeout(() => {
+      backdrop.remove();
+      if (onFinish) onFinish(targetRoute);
+    }, 240);
+  };
+
+  const replay = () => {
+    packets.length = 0;
+    leaks.length = 0;
+    sparks.length = 0;
+    floatingTexts.length = 0;
+    isPaused = false;
+    clearElement(pauseBtn);
+    pauseBtn.append(createPauseSvg());
+    attackerNode.classList.remove('is-attacking', 'is-defeated');
+    serverNode.classList.remove('is-under-attack', 'is-secured');
+    jumpToScene(0);
+  };
 
   const pauseBtn = el(
     'button',
@@ -305,63 +547,6 @@ export function createIntroStoryOverlay({ lang = 'ar', onFinish }) {
     el('div', { className: 'intro-story-stage-group' }, stagePillEl, el('div', { className: 'intro-story-steps' }, stepDots), timeEl),
     el('div', { className: 'cluster' }, pauseBtn, skipBtn)
   );
-
-  const probePreEl = el('div', { className: 'intro-hud-lines text-mono', dir: 'ltr' });
-  const socPreEl = el('div', { className: 'intro-hud-lines text-mono', dir: 'ltr' });
-  const probeCard = el(
-    'aside',
-    { className: 'intro-hud-panel intro-hud-panel--atk' },
-    el('div', { className: 'intro-hud-panel__head' }, el('span', { className: 'intro-hud-led intro-hud-led--atk' }), el('strong', {}, copy.probeTitle)),
-    probePreEl
-  );
-  const socCard = el(
-    'aside',
-    { className: 'intro-hud-panel intro-hud-panel--soc' },
-    el('div', { className: 'intro-hud-panel__head' }, el('span', { className: 'intro-hud-led intro-hud-led--soc' }), el('strong', {}, copy.socTitle)),
-    socPreEl
-  );
-
-  const canvasBox = el('div', { className: 'intro-canvas-stage' }, canvas);
-  const theaterRow = el('div', { className: 'intro-theater-grid', dir: isAr ? 'rtl' : 'ltr' }, probeCard, canvasBox, socCard);
-
-  const dialogueHost = el('div', { className: 'intro-dialogue-box', role: 'status' });
-  const theaterWrap = el('div', { className: 'intro-theater-wrap' }, theaterRow, dialogueHost);
-
-  const progressFill = el('div', { className: 'intro-story-progress__fill' });
-
-  const teardown = () => {
-    if (animId) window.cancelAnimationFrame(animId);
-    window.removeEventListener('resize', resizeCanvas);
-    window.removeEventListener('keydown', onEsc);
-    window.removeEventListener('hashchange', onRouteChange);
-    document.body.classList.remove('modal-open-lock');
-  };
-
-  const cleanupOnly = () => {
-    if (closed) return;
-    closed = true;
-    teardown();
-    backdrop.remove();
-  };
-
-  const finish = (targetRoute = 'paths') => {
-    if (closed) return;
-    closed = true;
-    markIntroStorySeen();
-    teardown();
-    backdrop.classList.add('intro-story-backdrop--closing');
-    window.setTimeout(() => {
-      backdrop.remove();
-      if (onFinish) onFinish(targetRoute);
-    }, 240);
-  };
-
-  const replay = () => {
-    isPaused = false;
-    clearElement(pauseBtn);
-    pauseBtn.append(createPauseSvg());
-    jumpToScene(0);
-  };
 
   const finalCard = el(
     'article',
@@ -402,7 +587,9 @@ export function createIntroStoryOverlay({ lang = 'ar', onFinish }) {
     },
     el('div', { className: 'intro-story-grid-bg', 'aria-hidden': 'true' }),
     topbar,
-    theaterWrap,
+    cinemaStage,
+    dialogueWrap,
+    canvas,
     el('div', { className: 'intro-story-card-wrap' }, finalCard),
     el('div', { className: 'intro-story-progress' }, progressFill)
   );
@@ -414,82 +601,70 @@ export function createIntroStoryOverlay({ lang = 'ar', onFinish }) {
   window.addEventListener('keydown', onEsc);
   window.addEventListener('hashchange', onRouteChange);
 
-  let cw = 640;
-  let ch = 260;
+  let width = 0;
+  let height = 0;
 
   const resizeCanvas = () => {
-    const rect = canvasBox.getBoundingClientRect();
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    cw = Math.max(280, rect.width || window.innerWidth - 40);
-    ch = Math.max(190, rect.height || 240);
-    canvas.width = Math.round(cw * dpr);
-    canvas.height = Math.round(ch * dpr);
+    width = window.innerWidth;
+    height = window.innerHeight;
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
     if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   };
 
-  const spawnBurst = (x, y, color, count = 8) => {
+  resizeCanvas();
+  window.addEventListener('resize', resizeCanvas);
+
+  const getVisibleSvgCenter = (node) => {
+    const svgs = Array.from(node.querySelectorAll('svg'));
+    const visible = svgs.find((s) => s.getBoundingClientRect().width > 0) || node;
+    const r = visible.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  };
+
+  const spawnBurst = (x, y, color, count = 10) => {
     for (let i = 0; i < count; i++) {
       const a = Math.random() * Math.PI * 2;
-      const spd = 45 + Math.random() * 115;
-      sparks.push({ x, y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, alpha: 1, r: 1.8 + Math.random() * 2, color });
+      const spd = 40 + Math.random() * 120;
+      sparks.push({ x, y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, alpha: 1, r: 2 + Math.random() * 2, color });
     }
   };
 
-  const syncSceneUi = (sceneIdx) => {
-    const st = copy.stages[sceneIdx];
-    backdrop.style.setProperty('--story-accent', st.accent);
-    stageLabelEl.textContent = st.label;
+  const setDefenderPhase = (subPhase) => {
+    if (subPhase === lastDefSub) return;
+    lastDefSub = subPhase;
 
-    stepDots.forEach((dot, idx) => {
-      dot.classList.toggle('intro-story-step-dot--active', idx === sceneIdx);
-      dot.classList.toggle('intro-story-step-dot--done', idx < sceneIdx);
+    defenderArt.toolScan.hidden = subPhase !== 0;
+    defenderArt.toolRepair.hidden = subPhase !== 1;
+    defenderArt.toolShield.hidden = subPhase !== 2;
+
+    defChips.forEach((chip, i) => {
+      chip.classList.toggle('intro-def-chip--active', i === subPhase);
+      chip.classList.toggle('intro-def-chip--done', i < subPhase);
     });
 
-    clearElement(probePreEl);
-    st.probeLines.forEach((line, i) => {
-      probePreEl.append(
-        el('div', { className: 'intro-hud-line', style: { '--line-delay': `${i * 180}ms` } }, line)
-      );
-    });
-
-    clearElement(socPreEl);
-    st.socLines.forEach((line, i) => {
-      socPreEl.append(
-        el('div', { className: 'intro-hud-line', style: { '--line-delay': `${i * 180}ms` } }, line)
-      );
-    });
-
-    clearElement(dialogueHost);
-    if (st.dialogue.length > 0) {
-      dialogueHost.classList.remove('intro-dialogue-box--hidden');
-      st.dialogue.forEach((turn, idx) => {
-        dialogueHost.append(
-          el(
-            'div',
-            { className: `intro-chat-turn intro-chat-turn--${turn.tone}`, style: { '--turn-delay': `${idx * 320}ms` } },
-            el('span', { className: 'intro-chat-who' }, turn.who),
-            el('p', { className: 'intro-chat-text' }, turn.text)
-          )
-        );
-      });
+    if (subPhase === 0) {
+      defenderLabelEl.textContent = copy.defenderScan;
+      defenderNode.classList.remove('is-shielding');
+    } else if (subPhase === 1) {
+      defenderLabelEl.textContent = copy.defenderPatch;
+      firewallNode.classList.remove('is-broken');
+      firewallNode.classList.add('is-patched');
+      firewallLabelEl.textContent = copy.firewallSafe;
+      serverNode.classList.remove('is-under-attack');
     } else {
-      dialogueHost.classList.add('intro-dialogue-box--hidden');
-    }
-
-    if (sceneIdx === 3) {
-      theaterWrap.classList.add('intro-theater--dim');
-      finalCard.classList.add('intro-story-card--show');
-    } else {
-      theaterWrap.classList.remove('intro-theater--dim');
-      finalCard.classList.remove('intro-story-card--show');
+      defenderLabelEl.textContent = copy.defenderShield;
+      defenderNode.classList.add('is-shielding');
+      serverNode.classList.add('is-secured');
     }
   };
 
   const renderFrame = (now) => {
     if (closed || !ctx) return;
 
-    const dt = Math.min(0.05, (now - lastFrameTs) / 1000);
-    lastFrameTs = now;
+    const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+    lastFrameTime = now;
 
     if (!isPaused && (!reducedMotion || forceReplay)) {
       elapsedMs = Math.min(TOTAL_MS, elapsedMs + dt * 1000);
@@ -502,156 +677,211 @@ export function createIntroStoryOverlay({ lang = 'ar', onFinish }) {
 
     if (sceneIdx !== lastSceneIdx) {
       lastSceneIdx = sceneIdx;
-      syncSceneUi(sceneIdx);
+      const st = copy.stages[sceneIdx];
+      backdrop.style.setProperty('--story-accent', st.accent);
+      stageLabelEl.textContent = st.label;
+
+      stepDots.forEach((dot, idx) => {
+        dot.classList.toggle('intro-story-step-dot--active', idx === sceneIdx);
+        dot.classList.toggle('intro-story-step-dot--done', idx < sceneIdx);
+      });
+
+      clearElement(dialogueHost);
+      if (st.dialogue.length > 0) {
+        st.dialogue.forEach((turn, idx) => {
+          dialogueHost.append(
+            el(
+              'div',
+              { className: `intro-chat-turn intro-chat-turn--${turn.tone}`, style: { '--turn-delay': `${idx * 340}ms` } },
+              el('span', { className: 'intro-chat-who' }, turn.who),
+              el('p', { className: 'intro-chat-text' }, turn.text)
+            )
+          );
+        });
+        dialogueWrap.classList.remove('intro-story-caption-wrap--hidden');
+      } else {
+        dialogueWrap.classList.add('intro-story-caption-wrap--hidden');
+      }
+
+      if (sceneIdx === 1) {
+        attackerNode.classList.add('is-attacking');
+        serverNode.classList.add('is-under-attack');
+      } else if (sceneIdx === 2) {
+        attackerNode.classList.remove('is-attacking');
+        defenderNode.classList.add('is-visible');
+      } else if (sceneIdx === 3) {
+        setDefenderPhase(2);
+        attackerNode.classList.add('is-defeated');
+        cinemaStage.classList.add('intro-cinema-stage--dim');
+        finalCard.classList.add('intro-story-card--show');
+      }
+    }
+
+    if (sceneIdx === 2) {
+      const subElapsed = elapsedMs - T2;
+      if (subElapsed < 1700) setDefenderPhase(0);
+      else if (subElapsed < 3400) setDefenderPhase(1);
+      else setDefenderPhase(2);
     }
 
     const sec = Math.floor(elapsedMs / 1000);
     timeEl.textContent = `00:${String(Math.min(15, sec)).padStart(2, '0')} / 00:15`;
     progressFill.style.width = `${Math.min(100, (elapsedMs / TOTAL_MS) * 100).toFixed(1)}%`;
 
-    if (cw <= 0 || ch <= 0) resizeCanvas();
-    ctx.clearRect(0, 0, cw, ch);
+    ctx.clearRect(0, 0, width, height);
 
-    const n1 = { x: cw * 0.16, y: ch * 0.5 };
-    const n2 = { x: cw * 0.5, y: ch * 0.5 };
-    const n3 = { x: cw * 0.84, y: ch * 0.5 };
-    const shieldActive = sceneIdx >= 2;
-    const underAttack = sceneIdx === 1;
+    const isMobile = width <= 760;
+    const atkC = getVisibleSvgCenter(attackerNode);
+    const fwC = getVisibleSvgCenter(firewallNode);
+    const defC = getVisibleSvgCenter(defenderNode);
+    const srvC = getVisibleSvgCenter(serverNode);
 
-    // Fiber Links
-    const linkColor = shieldActive ? '#10e88a' : underAttack ? '#ef4444' : '#f59e0b';
-    ctx.strokeStyle = 'rgba(148, 163, 184, 0.18)';
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.moveTo(n1.x, n1.y);
-    ctx.lineTo(n3.x, n3.y);
-    ctx.stroke();
+    if (!isPaused && !reducedMotion && sceneIdx === 0) {
+      const osc = Math.sin(now * 0.0045) * 12;
+      ctx.save();
+      ctx.setLineDash([6, 6]);
+      ctx.strokeStyle = 'rgba(245, 158, 11, 0.72)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(atkC.x, atkC.y);
+      ctx.lineTo(isMobile ? fwC.x + osc : fwC.x, isMobile ? fwC.y : fwC.y + osc);
+      ctx.stroke();
+      ctx.restore();
 
-    ctx.strokeStyle = linkColor;
-    ctx.globalAlpha = 0.45;
-    ctx.lineWidth = 1.6;
-    ctx.setLineDash([7, 7]);
-    ctx.lineDashOffset = -(now * 0.03);
-    ctx.beginPath();
-    ctx.moveTo(n1.x, n1.y);
-    ctx.lineTo(n3.x, n3.y);
-    ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.globalAlpha = 1;
-
-    // Spawn Packets
-    if (!isPaused && elapsedMs < T3 - 200) {
-      pktTimer += dt;
-      if (sceneIdx === 0 && pktTimer > 0.7) {
-        pktTimer = 0;
-        packets.push({ t: 0, speed: 0.7, kind: 'probe', offset: (Math.random() - 0.5) * 10 });
-      } else if (sceneIdx >= 1 && pktTimer > 0.34) {
-        pktTimer = 0;
-        packets.push({ t: 0, speed: 0.9, kind: 'attack', offset: (Math.random() - 0.5) * 12 });
+      sparkTimer += dt;
+      if (sparkTimer > 0.28) {
+        sparkTimer = 0;
+        spawnBurst(fwC.x, fwC.y, '#f59e0b', 4);
       }
-      if (sceneIdx === 1) {
+    }
+
+    if (!isPaused && !reducedMotion && sceneIdx === 2 && lastDefSub === 0) {
+      const grad = ctx.createLinearGradient(defC.x, defC.y, fwC.x, fwC.y);
+      grad.addColorStop(0, 'rgba(6, 182, 212, 0.55)');
+      grad.addColorStop(1, 'rgba(6, 182, 212, 0.12)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.moveTo(defC.x - 10, defC.y);
+      ctx.lineTo(fwC.x - (isMobile ? 22 : 0), fwC.y - (isMobile ? 0 : 24));
+      ctx.lineTo(fwC.x + (isMobile ? 22 : 0), fwC.y + (isMobile ? 0 : 24));
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    if (!isPaused && !reducedMotion && sceneIdx === 2 && lastDefSub === 1) {
+      sparkTimer += dt;
+      if (sparkTimer > 0.14) {
+        sparkTimer = 0;
+        spawnBurst(fwC.x, fwC.y, '#06b6d4', 5);
+        spawnBurst(fwC.x, fwC.y, '#10b981', 4);
+      }
+    }
+
+    if (!isPaused && !reducedMotion && elapsedMs >= T1 && elapsedMs < T3 - 250) {
+      attackTimer += dt;
+      if (attackTimer > 0.34) {
+        attackTimer = 0;
+        packets.push({ t: 0, speed: 0.78, offset: (Math.random() - 0.5) * 14 });
+      }
+      if (elapsedMs < T2 + 1700) {
         leakTimer += dt;
-        if (leakTimer > 0.75) {
+        if (leakTimer > 0.85) {
           leakTimer = 0;
-          packets.push({ t: 1, speed: -0.55, kind: 'leak', offset: (Math.random() - 0.5) * 12 });
+          leaks.push({ t: 0, speed: 0.48, offset: (Math.random() - 0.5) * 14 });
         }
       }
     }
 
-    // Update & Draw Packets
+    const firewallPatched = sceneIdx >= 3 || (sceneIdx === 2 && lastDefSub >= 1);
+    const totalDx = srvC.x - atkC.x;
+    const totalDy = srvC.y - atkC.y;
+    const fwT = isMobile
+      ? Math.max(0.2, Math.min(0.7, (fwC.y - atkC.y) / (totalDy || 1)))
+      : Math.max(0.2, Math.min(0.7, (fwC.x - atkC.x) / (totalDx || 1)));
+
     for (let i = packets.length - 1; i >= 0; i--) {
       const p = packets[i];
       if (!isPaused) p.t += p.speed * dt;
+      const px = atkC.x + totalDx * p.t + (isMobile ? p.offset : 0);
+      const py = atkC.y + totalDy * p.t + (isMobile ? 0 : p.offset);
 
-      if (p.kind === 'probe' && p.t >= 0.48) {
-        spawnBurst(n2.x, n2.y, '#f59e0b', 5);
+      if (firewallPatched && p.t >= fwT - 0.02) {
+        const hitX = fwC.x + (isMobile ? p.offset * 0.5 : 0);
+        const hitY = fwC.y + (isMobile ? 0 : p.offset * 0.5);
+        spawnBurst(hitX, hitY, '#10b981', 8);
+        spawnBurst(hitX, hitY, '#ef4444', 5);
+        floatingTexts.push({ x: hitX, y: hitY - 14, text: copy.blocked, color: '#10b981', alpha: 1 });
         packets.splice(i, 1);
         continue;
       }
 
-      if (shieldActive && p.kind === 'attack' && p.t >= 0.44) {
-        const hitX = n2.x - cw * 0.04;
-        const hitY = n2.y + p.offset;
-        spawnBurst(hitX, hitY, '#10e88a', 9);
-        floatLabels.push({ x: hitX, y: hitY - 16, text: copy.blockedText, alpha: 1 });
+      if (p.t >= 0.96) {
+        spawnBurst(srvC.x, srvC.y, '#ef4444', 7);
         packets.splice(i, 1);
         continue;
       }
 
-      if (p.t >= 0.98 || p.t <= 0.02) {
-        if (p.kind === 'attack') spawnBurst(n3.x, n3.y, '#ef4444', 6);
-        packets.splice(i, 1);
-        continue;
-      }
-
-      const px = n1.x + (n3.x - n1.x) * p.t;
-      const py = n1.y + p.offset;
-      const col = p.kind === 'attack' ? '#ef4444' : p.kind === 'leak' ? '#fbbf24' : '#f59e0b';
-
-      ctx.fillStyle = col;
+      const tailT = Math.max(0, p.t - 0.09);
+      const tx = atkC.x + totalDx * tailT + (isMobile ? p.offset : 0);
+      const ty = atkC.y + totalDy * tailT + (isMobile ? 0 : p.offset);
+      const grad = ctx.createLinearGradient(tx, ty, px, py);
+      grad.addColorStop(0, 'rgba(239, 68, 68, 0)');
+      grad.addColorStop(1, '#ef4444');
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = 3.2;
       ctx.beginPath();
-      ctx.arc(px, py, p.kind === 'attack' ? 4.5 : 3.5, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.globalAlpha = 0.35;
-      ctx.beginPath();
-      ctx.arc(px, py, 9, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.globalAlpha = 1;
-    }
-
-    // Draw Nodes
-    const drawNode = (pt, label, accent, pulse = false, showShield = false) => {
-      const rad = Math.min(30, cw * 0.065);
-      if (pulse) {
-        const pR = rad + 6 + Math.sin(now * 0.008) * 5;
-        ctx.strokeStyle = accent;
-        ctx.globalAlpha = 0.35;
-        ctx.lineWidth = 2;
-        drawHexagon(ctx, pt.x, pt.y, pR);
-        ctx.stroke();
-        ctx.globalAlpha = 1;
-      }
-
-      ctx.fillStyle = '#070f22';
-      ctx.strokeStyle = accent;
-      ctx.lineWidth = 2.2;
-      drawHexagon(ctx, pt.x, pt.y, rad);
-      ctx.fill();
+      ctx.moveTo(tx, ty);
+      ctx.lineTo(px, py);
       ctx.stroke();
 
-      if (showShield) {
-        ctx.strokeStyle = '#10e88a';
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.arc(pt.x, pt.y, rad + 12, -Math.PI * 0.7, Math.PI * 0.7);
-        ctx.stroke();
+      ctx.fillStyle = '#fca5a5';
+      ctx.beginPath();
+      ctx.arc(px, py, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    for (let i = leaks.length - 1; i >= 0; i--) {
+      const lk = leaks[i];
+      if (!isPaused) lk.t += lk.speed * dt;
+      const lx = srvC.x - totalDx * lk.t + (isMobile ? lk.offset : 0);
+      const ly = srvC.y - totalDy * lk.t + (isMobile ? 0 : lk.offset);
+
+      if (firewallPatched && lk.t >= 1 - fwT) {
+        spawnBurst(fwC.x, fwC.y, '#10b981', 6);
+        leaks.splice(i, 1);
+        continue;
+      }
+      if (lk.t >= 0.94) {
+        leaks.splice(i, 1);
+        continue;
       }
 
-      ctx.fillStyle = accent;
-      ctx.beginPath();
-      ctx.arc(pt.x, pt.y, 4.5, 0, Math.PI * 2);
+      ctx.save();
+      ctx.translate(lx, ly);
+      ctx.fillStyle = '#0f172a';
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 1.6;
+      drawRoundedRect(ctx, -10, -12, 20, 24, 4);
       ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#fbbf24';
+      ctx.fillRect(-5, -6, 10, 2.5);
+      ctx.fillRect(-5, -1, 8, 2.5);
+      ctx.fillRect(-5, 4, 10, 2.5);
+      ctx.restore();
+    }
 
-      ctx.fillStyle = '#e2e8f0';
-      ctx.font = '700 12px "Cairo", sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(label, pt.x, pt.y + rad + 20);
-    };
-
-    drawNode(n1, copy.nodes[0], underAttack || shieldActive ? '#ef4444' : '#38bdf8', false);
-    drawNode(n2, copy.nodes[1], shieldActive ? '#10e88a' : underAttack ? '#ef4444' : '#f59e0b', true, shieldActive);
-    drawNode(n3, copy.nodes[2], shieldActive ? '#10e88a' : underAttack ? '#ef4444' : '#38bdf8', underAttack);
-
-    // Sparks & Blocked Labels
     for (let i = sparks.length - 1; i >= 0; i--) {
       const s = sparks[i];
       if (!isPaused) {
         s.x += s.vx * dt;
         s.y += s.vy * dt;
-        s.alpha -= dt * 2.1;
+        s.alpha -= dt * 1.9;
       }
-      if (s.alpha <= 0) { sparks.splice(i, 1); continue; }
+      if (s.alpha <= 0) {
+        sparks.splice(i, 1);
+        continue;
+      }
       ctx.globalAlpha = s.alpha;
       ctx.fillStyle = s.color;
       ctx.beginPath();
@@ -660,19 +890,23 @@ export function createIntroStoryOverlay({ lang = 'ar', onFinish }) {
       ctx.globalAlpha = 1;
     }
 
-    for (let i = floatLabels.length - 1; i >= 0; i--) {
-      const ft = floatLabels[i];
+    for (let i = floatingTexts.length - 1; i >= 0; i--) {
+      const ft = floatingTexts[i];
       if (!isPaused) {
-        ft.y -= dt * 24;
-        ft.alpha -= dt * 1.3;
+        ft.y -= dt * 26;
+        ft.alpha -= dt * 1.4;
       }
-      if (ft.alpha <= 0) { floatLabels.splice(i, 1); continue; }
+      if (ft.alpha <= 0) {
+        floatingTexts.splice(i, 1);
+        continue;
+      }
+      ctx.save();
       ctx.globalAlpha = ft.alpha;
-      ctx.font = '800 11px "JetBrains Mono", monospace';
-      ctx.fillStyle = '#10e88a';
+      ctx.font = '800 12px "Cairo", "IBM Plex Sans Arabic", sans-serif';
+      ctx.fillStyle = ft.color;
       ctx.textAlign = 'center';
       ctx.fillText(ft.text, ft.x, ft.y);
-      ctx.globalAlpha = 1;
+      ctx.restore();
     }
 
     if (!closed && (!reducedMotion || elapsedMs < TOTAL_MS)) {
@@ -682,10 +916,8 @@ export function createIntroStoryOverlay({ lang = 'ar', onFinish }) {
     }
   };
 
-  window.addEventListener('resize', resizeCanvas);
   window.requestAnimationFrame(() => {
     backdrop.classList.add('intro-story-backdrop--visible');
-    resizeCanvas();
     refreshIcons();
     animId = window.requestAnimationFrame(renderFrame);
   });
