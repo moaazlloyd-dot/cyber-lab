@@ -182,9 +182,25 @@ export function createCyberChefMini({ lang = 'ar' } = {}) {
           ? el('div', { className: 'p2-mode-switch' }, el('button', { type: 'button', className: direction === 'encode' ? 'p2-mode-btn p2-mode-btn--active' : 'p2-mode-btn', onClick: () => { direction = 'encode'; draw(); } }, isAr ? 'تشفير / ترميز' : 'Encode'), el('button', { type: 'button', className: direction === 'decode' ? 'p2-mode-btn p2-mode-btn--active' : 'p2-mode-btn', onClick: () => { direction = 'decode'; draw(); } }, isAr ? 'فك الترميز' : 'Decode'))
           : null
       ),
-      recipe === 'caesar' ? el('div', { className: 'chef-shift-row' }, shiftLabel, el('input', { type: 'range', min: 1, max: 25, value: shift, className: 'chef-range', onInput: (e) => { shift = Number(e.target.value); shiftLabel.textContent = isAr ? `مقدار الإزاحة (Shift): ${shift}` : `Caesar Shift: ${shift}`; updateOut(); } })) : null,
-      ),
-      recipe === 'caesar' ? el('div', { className: 'chef-shift-row' }, el('span', { className: 'ret-note-text' }, isAr ? `مقدار الإزاحة (Shift): ${shift}` : `Caesar Shift: ${shift}`), el('input', { type: 'range', min: 1, max: 25, value: shift, className: 'chef-range', onInput: (e) => { shift = Number(e.target.value); draw(); } })) : null,
+      recipe === 'caesar'
+        ? el(
+            'div',
+            { className: 'chef-shift-row' },
+            shiftLabel,
+            el('input', {
+              type: 'range',
+              min: 1,
+              max: 25,
+              value: shift,
+              className: 'chef-range',
+              onInput: (e) => {
+                shift = Number(e.target.value);
+                shiftLabel.textContent = isAr ? `مقدار الإزاحة (Shift): ${shift}` : `Caesar Shift: ${shift}`;
+                updateOut();
+              }
+            })
+          )
+        : null,
       el('div', { className: 'lab-presets-row' }, el('span', { className: 'ret-note-text' }, isAr ? 'أمثلة CTF:' : 'CTF Samples:'), el('button', { type: 'button', className: 'cyber-btn cyber-btn--ghost cyber-btn--sm text-mono', onClick: () => { recipe = 'base64'; direction = 'decode'; encoderInput = 'Q1lCRVJ7Q1lCRVJfQ0hFRn0='; draw(); } }, 'Base64 Flag'), el('button', { type: 'button', className: 'cyber-btn cyber-btn--ghost cyber-btn--sm text-mono', onClick: () => { recipe = 'hex'; direction = 'decode'; encoderInput = '43 59 42 45 52 7b 48 45 58 7d'; draw(); } }, 'Hex Flag'), el('button', { type: 'button', className: 'cyber-btn cyber-btn--ghost cyber-btn--sm text-mono', onClick: () => { recipe = 'caesar'; direction = 'decode'; shift = 3; encoderInput = 'FBEHU{FDHVDU}'; draw(); } }, 'Caesar (+3)')),
       el(
         'div',
@@ -192,6 +208,7 @@ export function createCyberChefMini({ lang = 'ar' } = {}) {
         el('div', { className: 'chef-io-box' }, el('span', { className: 'auth-label' }, isAr ? 'المدخل (Input)' : 'Input'), inpArea),
         el('div', { className: 'chef-io-box' }, el('div', { className: 'cyber-card__header' }, el('span', { className: 'auth-label' }, isAr ? 'الناتج (Output)' : 'Output'), el('div', { className: 'cluster' }, el('button', { type: 'button', className: 'cheat-copy-btn', onClick: () => { const r = runCryptoTransform({ recipe, direction, shift, input: encoderInput, isAr }); if (r.ok && r.out) { encoderInput = r.out; direction = direction === 'encode' ? 'decode' : 'encode'; draw(); } } }, isAr ? 'تبديل ⇄' : 'Swap ⇄'), el('button', { type: 'button', className: copiedOut ? 'cheat-copy-btn cheat-copy-btn--done' : 'cheat-copy-btn', onClick: async () => { const r = runCryptoTransform({ recipe, direction, shift, input: encoderInput, isAr }); try { await navigator.clipboard?.writeText(r.out); } catch {} copiedOut = true; draw(); window.setTimeout(() => { copiedOut = false; draw(); }, 1200); } }, createIcon(copiedOut ? 'check' : 'copy'), el('span', {}, copiedOut ? (isAr ? 'تم' : 'Copied') : (isAr ? 'نسخ' : 'Copy'))))), outBox)
       )
+    );
   };
 
 const renderJwtInspector = () => {

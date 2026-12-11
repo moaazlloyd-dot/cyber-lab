@@ -365,7 +365,7 @@ function createRealisticDevServerSvg() {
 
 export function createIntroStoryOverlay({ lang = 'ar', onFinish }) {
   const isAr = lang === 'ar';
-  const copy = STORY_DATA[lang] || STORY_DATA.ar;
+  const copy = STORY_COPY[lang] || STORY_COPY.ar;
   const arrowIcon = isAr ? 'arrow-left' : 'arrow-right';
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 

@@ -2,24 +2,31 @@ export const MAX_DAILY_ATTEMPTS = 3;
 export const DAILY_HINT_COST = 10;
 
 export const LEVEL_CURVE = [
-  { level: 1, minXp: 0, titleAr: 'مبتدئ أمني', titleEn: 'Cyber Recruit', color: 'var(--color-cyan-400)' },
-  { level: 2, minXp: 150, titleAr: 'مستكشف الشبكات', titleEn: 'Network Explorer', color: 'var(--color-green-500)' },
-  { level: 3, minXp: 350, titleAr: 'محلل مبتدئ', titleEn: 'Junior Analyst', color: 'var(--color-green-500)' },
-  { level: 4, minXp: 650, titleAr: 'مدافع رقمي', titleEn: 'Digital Defender', color: 'var(--color-cyan-400)' },
-  { level: 5, minXp: 1050, titleAr: 'صائد ثغرات', titleEn: 'Bug Hunter', color: 'var(--color-purple-400)' },
-  { level: 6, minXp: 1600, titleAr: 'محقق حوادث', titleEn: 'Incident Responder', color: 'var(--color-purple-400)' },
-  { level: 7, minXp: 2300, titleAr: 'محلل SOC متقدم', titleEn: 'Senior SOC Analyst', color: 'var(--color-amber-400)' },
-  { level: 8, minXp: 3200, titleAr: 'مهندس أمن سيبراني', titleEn: 'Security Architect', color: 'var(--color-amber-400)' }
+  { level: 1, minXp: 0, minBadges: 0, titleAr: 'مبتدئ سيبراني', titleEn: 'Cyber Rookie', color: 'var(--color-cyan-400)' },
+  { level: 2, minXp: 150, minBadges: 1, titleAr: 'متدرّب سيبراني', titleEn: 'Cyber Trainee', color: 'var(--color-green-500)' },
+  { level: 3, minXp: 400, minBadges: 2, titleAr: 'محلل مبتدئ', titleEn: 'Junior Analyst', color: 'var(--color-green-500)' },
+  { level: 4, minXp: 800, minBadges: 3, titleAr: 'أخصائي أمن', titleEn: 'Security Specialist', color: 'var(--color-cyan-400)' },
+  { level: 5, minXp: 1350, minBadges: 4, titleAr: 'مدافع سيبراني', titleEn: 'Cyber Defender', color: 'var(--color-purple-400)' },
+  { level: 6, minXp: 2100, minBadges: 6, titleAr: 'مشغّل نخبة', titleEn: 'Elite Operator', color: 'var(--color-purple-400)' },
+  { level: 7, minXp: 3000, minBadges: 7, titleAr: 'خبير أمن سيبراني', titleEn: 'Cyber Expert', color: 'var(--color-amber-400)' }
 ];
 
 export const BADGE_DEFINITIONS = [
   {
+    id: 'first-lesson', icon: 'book-open', accent: 'var(--color-green-500)',
+    titleAr: 'أول درس مكتمل', titleEn: 'First Lesson Completed',
+    conditionAr: 'أنهِ أول درس في أي وحدة', conditionEn: 'Complete your first lesson',
+    target: 1,
+    getCurrent: (p) => (Object.values(p.completedLessons || {}).flat().some((id) => !String(id).endsWith('-exam')) ? 1 : 0),
+    check: (p) => Object.values(p.completedLessons || {}).flat().some((id) => !String(id).endsWith('-exam'))
+  },
+  {
     id: 'first-challenge', icon: 'flag', accent: 'var(--color-cyan-400)',
     titleAr: 'أول تحدي محلول', titleEn: 'First Challenge Solved',
-    conditionAr: 'حل أول تحدي أو لغز يومي', conditionEn: 'Solve your first challenge',
+    conditionAr: 'حل أول تحدي أو لغز عملي', conditionEn: 'Solve your first challenge',
     target: 1,
-    getCurrent: (p) => Math.min(1, (p.solvedCtfs?.length || 0) + (p.dailySolvedDates?.length || 0) + (p.terminalLabsSolved?.length || 0) + (p.labs?.socCases?.solvedIds?.length || 0) + (p.labs?.ransomwareSolved ? 1 : 0)),
-    check: (p) => (p.solvedCtfs?.length || 0) >= 1 || (p.dailySolvedDates?.length || 0) >= 1 || (p.terminalLabsSolved?.length || 0) >= 1 || (p.labs?.socCases?.solvedIds?.length || 0) >= 1 || Boolean(p.labs?.ransomwareSolved)
+    getCurrent: (p) => Math.min(1, (p.solvedCtfs?.length || 0) + (p.terminalLabsSolved?.length || 0) + (p.labs?.socCases?.solvedIds?.length || 0) + (p.labs?.ransomwareSolved ? 1 : 0)),
+    check: (p) => (p.solvedCtfs?.length || 0) >= 1 || (p.terminalLabsSolved?.length || 0) >= 1 || (p.labs?.socCases?.solvedIds?.length || 0) >= 1 || Boolean(p.labs?.ransomwareSolved)
   },
   {
     id: 'unit-1', icon: 'shield', accent: 'var(--color-green-500)',
@@ -28,6 +35,22 @@ export const BADGE_DEFINITIONS = [
     target: 1,
     getCurrent: (p) => (Array.isArray(p.completedUnits) && p.completedUnits.includes(1) ? 1 : 0),
     check: (p) => Array.isArray(p.completedUnits) && p.completedUnits.includes(1)
+  },
+  {
+    id: 'perfect-score', icon: 'star', accent: 'var(--color-amber-400)',
+    titleAr: 'الدرجة الكاملة 100%', titleEn: 'Perfect Assessment Score',
+    conditionAr: 'احصل على 100% في أي اختبار وحدة', conditionEn: 'Score 100% on any unit exam',
+    target: 1,
+    getCurrent: (p) => (Object.values(p.moduleQuizScores || {}).some((r) => r && r.total > 0 && r.score === r.total) ? 1 : 0),
+    check: (p) => Object.values(p.moduleQuizScores || {}).some((r) => r && r.total > 0 && r.score === r.total)
+  },
+  {
+    id: 'daily-mission', icon: 'zap', accent: 'var(--color-cyan-400)',
+    titleAr: 'منجز المهمة اليومية', titleEn: 'Daily Mission Finisher',
+    conditionAr: 'أكمل تحدي اليوم بنجاح', conditionEn: 'Complete a daily mission',
+    target: 1,
+    getCurrent: (p) => Math.min(1, p.dailySolvedDates?.length || 0),
+    check: (p) => (p.dailySolvedDates?.length || 0) >= 1
   },
   {
     id: 'networking-module', icon: 'network', accent: 'var(--color-cyan-400)',
@@ -206,7 +229,10 @@ export const RETENTION_COPY = {
       subtitle: 'أعلى المتعلّمين نشاطًا في المختبر',
       weeklyTab: 'هذا الأسبوع',
       allTimeTab: 'الإجمالي العام',
-      youTag: 'أنت'
+      youTag: 'أنت',
+      privacyPublic: 'اسمي ظاهر للعامة',
+      privacyHidden: 'اسمي مخفي (خاص)',
+      privacyNote: 'حسابك مخفي عن باقي المتدرّبين في لوحة المتصدرين ويظهر لك فقط.'
     },
     certificate: {
       title: 'شهادة إتمام مسار الأمن السيبراني',
@@ -285,7 +311,10 @@ export const RETENTION_COPY = {
       subtitle: 'Top active learners in the lab',
       weeklyTab: 'This Week',
       allTimeTab: 'All Time',
-      youTag: 'You'
+      youTag: 'You',
+      privacyPublic: 'Visible on Board',
+      privacyHidden: 'Private Mode',
+      privacyNote: 'Your name is hidden from other learners and visible only to you.'
     },
     certificate: {
       title: 'Cybersecurity Fundamentals Certificate',

@@ -10,6 +10,7 @@ import {
   clearCtfAttempts,
   recordLearningAction
 } from '../core/dataStore.js';
+import { solveMiniCtf } from '../core/mockBlueprint.js';
 import { el, clearElement } from '../core/dom.js';
 import { createIcon, refreshIcons } from '../core/icons.js';
 import { createStatusBadge } from '../components/StatusBadge.js';

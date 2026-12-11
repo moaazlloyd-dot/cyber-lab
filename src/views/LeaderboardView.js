@@ -1,6 +1,6 @@
 import { el, svgEl, clearElement } from '../core/dom.js';
 import { RETENTION_COPY, LEVEL_CURVE } from '../core/retentionConfig.js';
-import { getLeaderboard } from '../core/dataStore.js';
+import { getLeaderboard, getProgress, setLeaderboardVisibility } from '../core/dataStore.js';
 import { createIcon, refreshIcons } from '../core/icons.js';
 
 function createRankMedalSvg(place) {
@@ -50,6 +50,9 @@ export function createLeaderboardView({ lang = 'ar', onNavigate } = {}) {
   const draw = () => {
     clearElement(root);
     const rows = getLeaderboard(period);
+    const progress = getProgress();
+    const isPublic = progress.leaderboardVisible !== false;
+
     const maxXp = Math.max(1, rows[0]?.displayXp || 1);
     const thirdXp = rows[2]?.displayXp || 0;
     const myRow = rows.find((r) => r.isCurrentUser) || rows[rows.length - 1];
@@ -88,7 +91,7 @@ export function createLeaderboardView({ lang = 'ar', onNavigate } = {}) {
     const challengers = rows.slice(3);
 
     root.append(
-      // 1. Cyber Command Header
+      // 1. Cyber Command Header + Privacy Toggle
       el(
         'header',
         { className: 'cyber-card lb-clean-header' },
@@ -119,31 +122,59 @@ export function createLeaderboardView({ lang = 'ar', onNavigate } = {}) {
         ),
         el(
           'div',
-          { className: 'arsenal-tabs', role: 'tablist', 'aria-label': isAr ? 'نطاق الترتيب' : 'Period' },
+          { className: 'cluster' },
           el(
             'button',
             {
               type: 'button',
-              role: 'tab',
-              'aria-selected': period === 'weekly' ? 'true' : 'false',
-              className: period === 'weekly' ? 'arsenal-tab arsenal-tab--active' : 'arsenal-tab',
-              onClick: () => { period = 'weekly'; draw(); }
+              className: isPublic ? 'cyber-btn cyber-btn--ghost cyber-btn--sm' : 'cyber-btn cyber-btn--secondary cyber-btn--sm',
+              'aria-pressed': String(!isPublic),
+              onClick: () => {
+                setLeaderboardVisibility(!isPublic);
+                draw();
+              }
             },
-            copy.weeklyTab
+            createIcon(isPublic ? 'eye' : 'eye-off'),
+            el('span', {}, isPublic ? copy.privacyPublic : copy.privacyHidden)
           ),
           el(
-            'button',
-            {
-              type: 'button',
-              role: 'tab',
-              'aria-selected': period === 'alltime' ? 'true' : 'false',
-              className: period === 'alltime' ? 'arsenal-tab arsenal-tab--active' : 'arsenal-tab',
-              onClick: () => { period = 'alltime'; draw(); }
-            },
-            copy.allTimeTab
+            'div',
+            { className: 'arsenal-tabs', role: 'tablist', 'aria-label': isAr ? 'نطاق الترتيب' : 'Period' },
+            el(
+              'button',
+              {
+                type: 'button',
+                role: 'tab',
+                'aria-selected': period === 'weekly' ? 'true' : 'false',
+                className: period === 'weekly' ? 'arsenal-tab arsenal-tab--active' : 'arsenal-tab',
+                onClick: () => { period = 'weekly'; draw(); }
+              },
+              copy.weeklyTab
+            ),
+            el(
+              'button',
+              {
+                type: 'button',
+                role: 'tab',
+                'aria-selected': period === 'alltime' ? 'true' : 'false',
+                className: period === 'alltime' ? 'arsenal-tab arsenal-tab--active' : 'arsenal-tab',
+                onClick: () => { period = 'alltime'; draw(); }
+              },
+              copy.allTimeTab
+            )
           )
         )
       ),
+
+      !isPublic
+        ? el(
+            'div',
+            { className: 'ret-trust-banner', role: 'status' },
+            createIcon('lock'),
+            ' ',
+            copy.privacyNote
+          )
+        : null,
 
       // 2. Stepped 3-Tier Championship Podium (#2 — #1 — #3)
       el(

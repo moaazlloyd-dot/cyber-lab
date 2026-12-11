@@ -465,7 +465,9 @@ function renderPathsPage(lang, onNavigate) {
   const getUnitStatus = (unit, jState) => {
     if (jState.completedUnits.includes(unit.num)) return 'completed';
     if (jState.unlockedUnits.includes(unit.num)) {
-      return jState.activeUnitNum === unit.num ? 'active' : 'unlocked';
+      const doneCount = (jState.completedLessons[unit.num] || []).length;
+      if (doneCount > 0) return 'in_progress';
+      return jState.activeUnitNum === unit.num ? 'active' : 'available';
     }
     return 'locked';
   };
@@ -807,7 +809,8 @@ function renderPathsPage(lang, onNavigate) {
   const renderUnitNode = (unit, jState, indexAll) => {
     const status = getUnitStatus(unit, jState);
     const isCompleted = status === 'completed';
-    const isActive = status === 'active' || status === 'unlocked';
+    const isInProgress = status === 'in_progress';
+    const isActive = status === 'active' || status === 'available' || isInProgress;
     const isLocked = status === 'locked';
     const isExpanded = expandedUnitNum === unit.num;
     const isFocused = focusedUnitNum === unit.num;
@@ -828,10 +831,12 @@ function renderPathsPage(lang, onNavigate) {
     if (isSurging) cardCls.push('journey-node--entering');
 
     const pill = isCompleted
-      ? el('span', { className: 'roadmap-pill roadmap-pill--done' }, el('span', {}, isRtl ? 'مكتملة' : 'Done'), createIcon('check'))
-      : isActive
-        ? el('span', { className: 'roadmap-pill roadmap-pill--active' }, el('span', {}, isRtl ? 'متاحة' : 'Open'), createIcon(isExpanded ? 'chevron-left' : arrowIcon))
-        : el('span', { className: 'roadmap-pill roadmap-pill--locked' }, el('span', {}, isRtl ? 'مقفلة' : 'Locked'), createIcon('lock'));
+      ? el('span', { className: 'roadmap-pill roadmap-pill--done' }, el('span', {}, isRtl ? 'مكتملة' : 'Completed'), createIcon('check'))
+      : isInProgress
+        ? el('span', { className: 'roadmap-pill roadmap-pill--active', style: { background: '#ffb800', color: '#030712' } }, el('span', {}, isRtl ? 'قيد التعلّم' : 'In Progress'), createIcon('play'))
+        : isActive
+          ? el('span', { className: 'roadmap-pill roadmap-pill--active' }, el('span', {}, isRtl ? 'متاحة' : 'Available'), createIcon(isExpanded ? 'chevron-left' : arrowIcon))
+          : el('span', { className: 'roadmap-pill roadmap-pill--locked' }, el('span', {}, isRtl ? 'مقفلة' : 'Locked'), createIcon('lock'));
 
     const allTasks = [
       ...unit.lessons.map((l, idx) => ({ id: l.id, title: l[lang].title, isExam: false, idx })),

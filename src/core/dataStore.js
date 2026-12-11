@@ -17,10 +17,42 @@ const GUEST_PROGRESS_KEY = 'cyber_lab_progress_guest_v1';
 const USER_PROGRESS_PREFIX = 'cyber_lab_progress_user_';
 const CERTIFICATES_KEY = 'cyber_lab_certificates_v1';
 const LEGACY_ROADMAP_KEY = 'cyber_lab_roadmap_v5';
+const API_TOKEN_KEY = 'cyber_lab_api_token_v1';
+const API_BASE = (typeof import.meta !== 'undefined' && import.meta.env?.VITE_API_URL) || '';
 
 export const CTF_HINT_COSTS = [5, 10, 15];
 export const CTF_MAX_FAILS = 3;
 export const CTF_COOLDOWN_MS = 30000;
+
+export function getApiToken() {
+  try {
+    return window.localStorage.getItem(API_TOKEN_KEY) || '';
+  } catch {
+    return '';
+  }
+}
+
+function setApiToken(token) {
+  try {
+    if (token) window.localStorage.setItem(API_TOKEN_KEY, token);
+    else window.localStorage.removeItem(API_TOKEN_KEY);
+  } catch {}
+}
+
+export async function apiRequest(path, options = {}) {
+  if (!API_BASE) return null;
+  const token = getApiToken();
+  const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
+  if (token) headers.Authorization = `Bearer ${token}`;
+  try {
+    const res = await fetch(`${API_BASE}${path}`, { ...options, headers });
+    const data = await res.json().catch(() => null);
+    if (!res.ok) return { ok: false, status: res.status, ...(data || {}) };
+    return data;
+  } catch {
+    return null;
+  }
+}
 
 export function syncSha256Hex(str) {
   const bytes = new TextEncoder().encode(str || '');
@@ -80,6 +112,7 @@ function sanitizeSessionAccount(acc) {
     id: acc.id,
     displayName: acc.displayName,
     email: acc.email,
+    role: acc.role || 'learner',
     isGuest: false,
     createdAt: acc.createdAt
   };
@@ -234,6 +267,12 @@ function createDefaultProgress() {
     dailyHintsUsed: [],
     activeDates: [],
     unlockedBadges: [],
+    rewardLedger: [],
+    completedMissions: [],
+    forensicsSolved: [],
+    malwareSolved: [],
+    networkScenariosSolved: [],
+    leaderboardVisible: true,
     streak: {
       currentStreak: 0,
       longestStreak: 0,
@@ -296,7 +335,9 @@ function readLegacyLabsForSession(sessionId = 'guest') {
   const exploit = readJson(`cyber_lab_exploit_sandbox_v1_${sid}`, null);
   const soc = readJson(`cyber_lab_soc_cases_v1_${sid}`, null);
   const audit = readJson(`cyber_lab_personal_audit_v1_${sid}`, null);
-  const gloss = readJson(`cyber_lab_glossary_reviewed_v2_${sid}`, null) || (sid === 'guest' ? readJson('cyber_lab_glossary_reviewed_v1', null) : null);
+  const gloss =
+    readJson(`cyber_lab_glossary_reviewed_v2_${sid}`, null) ||
+    (sid === 'guest' ? readJson('cyber_lab_glossary_reviewed_v1', null) : null);
   const glossXp = readJson(`cyber_lab_glossary_xp_v1_${sid}`, null);
 
   let rnw = false;
@@ -365,6 +406,12 @@ function normalizeProgress(raw) {
     dailyHintsUsed: Array.isArray(raw.dailyHintsUsed) ? raw.dailyHintsUsed : [],
     activeDates: Array.isArray(raw.activeDates) ? raw.activeDates.slice(-30) : [],
     unlockedBadges: Array.isArray(raw.unlockedBadges) ? raw.unlockedBadges : [],
+    rewardLedger: Array.isArray(raw.rewardLedger) ? Array.from(new Set(raw.rewardLedger)) : [],
+    completedMissions: Array.isArray(raw.completedMissions) ? Array.from(new Set(raw.completedMissions)) : [],
+    forensicsSolved: Array.isArray(raw.forensicsSolved) ? Array.from(new Set(raw.forensicsSolved)) : [],
+    malwareSolved: Array.isArray(raw.malwareSolved) ? Array.from(new Set(raw.malwareSolved)) : [],
+    networkScenariosSolved: Array.isArray(raw.networkScenariosSolved) ? Array.from(new Set(raw.networkScenariosSolved)) : [],
+    leaderboardVisible: raw.leaderboardVisible !== false,
     streak: {
       currentStreak: Number.isFinite(raw.streak?.currentStreak) ? raw.streak.currentStreak : 0,
       longestStreak: Number.isFinite(raw.streak?.longestStreak) ? raw.streak.longestStreak : 0,
@@ -424,12 +471,16 @@ function loadProgressForSession(session) {
 export function getSession() {
   const saved = readJson(SESSION_KEY, null);
   if (saved && typeof saved === 'object' && saved.id) {
-    return saved;
+    return {
+      ...saved,
+      role: saved.role || 'learner'
+    };
   }
   return {
     id: 'guest',
     displayName: 'ضيف',
     email: '',
+    role: 'learner',
     isGuest: true,
     createdAt: getTodayKey()
   };
@@ -471,12 +522,16 @@ export function resetProgressStore() {
   return fresh;
 }
 
-export function getLevelInfo(xp = 0) {
+export function getLevelInfo(xp = 0, badgeCount = null) {
+  const badges = Number.isFinite(badgeCount)
+    ? badgeCount
+    : (getProgress().unlockedBadges?.length || 0);
   let current = LEVEL_CURVE[0];
   let next = LEVEL_CURVE[1] || null;
 
   for (let i = 0; i < LEVEL_CURVE.length; i++) {
-    if (xp >= LEVEL_CURVE[i].minXp) {
+    const reqBadges = LEVEL_CURVE[i].minBadges || 0;
+    if (xp >= LEVEL_CURVE[i].minXp && badges >= reqBadges) {
       current = LEVEL_CURVE[i];
       next = LEVEL_CURVE[i + 1] || null;
     }
@@ -581,6 +636,41 @@ export function recordLearningAction({ type, titleAr, titleEn, xpGain = 0 }) {
   return saveProgress(progress);
 }
 
+export function grantUniqueReward({ sourceType, sourceId, xpGain = 0, titleAr, titleEn, actionType = 'lesson' }) {
+  const progress = getProgress();
+  const ledgerKey = `${String(sourceType || '').trim()}:${String(sourceId || '').trim()}`;
+  if (!sourceType || !sourceId || progress.rewardLedger.includes(ledgerKey)) {
+    return { granted: false, progress };
+  }
+  progress.rewardLedger.push(ledgerKey);
+  saveProgress(progress);
+
+  const updated = recordLearningAction({
+    type: actionType,
+    titleAr,
+    titleEn,
+    xpGain
+  });
+
+  apiRequest('/api/progress/reward', {
+    method: 'POST',
+    body: JSON.stringify({ sourceType, sourceId, xpGain, titleAr, titleEn })
+  });
+
+  return { granted: true, progress: updated };
+}
+
+export function setLeaderboardVisibility(visible) {
+  const progress = getProgress();
+  progress.leaderboardVisible = Boolean(visible);
+  const saved = saveProgress(progress);
+  apiRequest('/api/progress/privacy', {
+    method: 'PUT',
+    body: JSON.stringify({ leaderboardVisible: saved.leaderboardVisible })
+  });
+  return saved;
+}
+
 export function signUp({ displayName, email, password = '', lang = 'ar' }) {
   const authCopy = (RETENTION_COPY[lang] || RETENTION_COPY.ar).auth;
   const cleanName = String(displayName || '').trim();
@@ -608,6 +698,7 @@ export function signUp({ displayName, email, password = '', lang = 'ar' }) {
     id: `usr_${Date.now().toString(36)}`,
     displayName: cleanName,
     email: cleanEmail,
+    role: accounts.length === 0 ? 'admin' : 'learner',
     isGuest: false,
     createdAt: getTodayKey(),
     salt,
@@ -618,6 +709,18 @@ export function signUp({ displayName, email, password = '', lang = 'ar' }) {
 
   const publicUser = sanitizeSessionAccount(account);
   writeJson(SESSION_KEY, publicUser);
+
+  if (API_BASE) {
+    apiRequest('/api/auth/register', {
+      method: 'POST',
+      body: JSON.stringify({ displayName: cleanName, email: cleanEmail, password: cleanPwd })
+    }).then((res) => {
+      if (res?.ok && res.token) {
+        setApiToken(res.token);
+      }
+    });
+  }
+
   emitDataChange();
   return { ok: true, user: publicUser };
 }
@@ -656,15 +759,29 @@ export function logIn({ email, password = '', lang = 'ar' }) {
 
   const publicUser = sanitizeSessionAccount(found);
   writeJson(SESSION_KEY, publicUser);
+
+  if (API_BASE) {
+    apiRequest('/api/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ email: cleanEmail, password: cleanPwd })
+    }).then((res) => {
+      if (res?.ok && res.token) {
+        setApiToken(res.token);
+      }
+    });
+  }
+
   emitDataChange();
   return { ok: true, user: publicUser };
 }
 
 export function continueAsGuest() {
+  setApiToken('');
   const guest = {
     id: 'guest',
     displayName: 'ضيف',
     email: '',
+    role: 'learner',
     isGuest: true,
     createdAt: getTodayKey()
   };
@@ -736,6 +853,11 @@ export function migrateGuestProgressToAccount() {
     terminalLabsSolved: Array.from(new Set([...user.terminalLabsSolved, ...guest.terminalLabsSolved])),
     dailySolvedDates: Array.from(new Set([...user.dailySolvedDates, ...guest.dailySolvedDates])),
     activeDates: Array.from(new Set([...user.activeDates, ...guest.activeDates])),
+    rewardLedger: Array.from(new Set([...(user.rewardLedger || []), ...(guest.rewardLedger || [])])),
+    completedMissions: Array.from(new Set([...(user.completedMissions || []), ...(guest.completedMissions || [])])),
+    forensicsSolved: Array.from(new Set([...(user.forensicsSolved || []), ...(guest.forensicsSolved || [])])),
+    malwareSolved: Array.from(new Set([...(user.malwareSolved || []), ...(guest.malwareSolved || [])])),
+    networkScenariosSolved: Array.from(new Set([...(user.networkScenariosSolved || []), ...(guest.networkScenariosSolved || [])])),
     streak: {
       currentStreak: Math.max(user.streak.currentStreak, guest.streak.currentStreak),
       longestStreak: Math.max(user.streak.longestStreak, guest.streak.longestStreak),
@@ -818,8 +940,10 @@ export function submitDailyChallenge(answer) {
     progress.dailySolvedDates.push(daily.dateKey);
   }
   saveProgress(progress);
-  recordLearningAction({
-    type: 'daily',
+  grantUniqueReward({
+    sourceType: 'daily',
+    sourceId: daily.dateKey,
+    actionType: 'daily',
     titleAr: `تحدي اليوم: ${daily.titleAr}`,
     titleEn: `Daily Challenge: ${daily.titleEn}`,
     xpGain: daily.xp
@@ -896,8 +1020,10 @@ export function solveTerminalLab(labId, titleAr, xpGain = 50) {
   }
   progress.terminalLabsSolved.push(labId);
   saveProgress(progress);
-  const updated = recordLearningAction({
-    type: 'ctf',
+  const { progress: updated } = grantUniqueReward({
+    sourceType: 'terminal',
+    sourceId: labId,
+    actionType: 'ctf',
     titleAr: `مختبر الطرفية: ${titleAr}`,
     titleEn: `Terminal Lab: ${labId}`,
     xpGain
@@ -907,7 +1033,14 @@ export function solveTerminalLab(labId, titleAr, xpGain = 50) {
 
 export function saveModuleQuizResult(unitNum, score, total, passed) {
   const progress = getProgress();
-  progress.moduleQuizScores[unitNum] = { score, total, passed, date: getTodayKey() };
+  const prev = progress.moduleQuizScores[unitNum];
+  const bestScore = prev ? Math.max(prev.score || 0, score) : score;
+  progress.moduleQuizScores[unitNum] = {
+    score: bestScore,
+    total,
+    passed: Boolean(prev?.passed || passed),
+    date: getTodayKey()
+  };
   return saveProgress(progress);
 }
 
@@ -917,12 +1050,14 @@ export function completeBossCheckpoint(bossId, titleAr, badgeAr, xpGain = 250) {
   if (!progress.completedBosses.includes(bossId)) {
     progress.completedBosses.push(bossId);
     saveProgress(progress);
-    return recordLearningAction({
-      type: 'exam',
+    return grantUniqueReward({
+      sourceType: 'boss',
+      sourceId: bossId,
+      actionType: 'exam',
       titleAr: `اجتياز نقطة التفتيش: ${titleAr} (${badgeAr})`,
       titleEn: `Cleared Boss Checkpoint: ${bossId}`,
       xpGain
-    });
+    }).progress;
   }
   return progress;
 }
@@ -933,8 +1068,10 @@ export function recordPrepAnswer(questionId, isCorrect) {
   progress.prepQuizAnswered[questionId] = Boolean(isCorrect);
   saveProgress(progress);
   if (!alreadyAnswered && isCorrect) {
-    recordLearningAction({
-      type: 'lesson',
+    grantUniqueReward({
+      sourceType: 'prep',
+      sourceId: questionId,
+      actionType: 'lesson',
       titleAr: 'حل سؤال تدريبي من بنك الشهادات',
       titleEn: 'Solved certification prep question',
       xpGain: 15
@@ -948,15 +1085,19 @@ export function getLeaderboard(period = 'alltime') {
   const progress = getProgress();
   const streak = getEffectiveStreak(progress);
   const levelInfo = getLevelInfo(progress.xp);
+  const isVisible = progress.leaderboardVisible !== false;
 
   const currentUserEntry = {
     id: session.id,
-    displayName: session.isGuest ? 'أنت (ضيف)' : session.displayName,
+    displayName: !isVisible
+      ? (session.isGuest ? 'أنت (مخفي)' : `${session.displayName} (مخفي)`)
+      : (session.isGuest ? 'أنت (ضيف)' : session.displayName),
     level: levelInfo.level,
     allTimeXp: progress.xp,
     weeklyXp: progress.weeklyXp,
     streak: streak.current,
-    isCurrentUser: true
+    isCurrentUser: true,
+    isPrivate: !isVisible
   };
 
   const combined = [...MOCK_LEADERBOARD_SEED.map((p) => ({ ...p, isCurrentUser: false })), currentUserEntry];
@@ -1058,11 +1199,12 @@ export function enableReviewerDemoMode() {
   p.activeLessonId = 'u15-l1';
   for (let u = 0; u <= 15; u++) {
     p.completedLessons[u] = [`u${u}-l1`, `u${u}-l2`, `u${u}-l3`, `u${u}-exam`];
+    p.moduleQuizScores[u] = { score: 5, total: 5, passed: true, date: getTodayKey() };
   }
   p.completedBosses = ['boss-1', 'boss-2', 'boss-3'];
   p.solvedCtfs = ['ctf-1', 'ctf-2', 'ctf-3', 'ctf-4', 'ctf-5'];
   p.terminalLabsSolved = ['term-1', 'term-2', 'term-3', 'term-4'];
-  p.xp = Math.max(p.xp, 2450);
+  p.xp = Math.max(p.xp, 3050);
   p.weeklyXp = Math.max(p.weeklyXp, 620);
   p.streak = {
     currentStreak: Math.max(p.streak?.currentStreak || 0, 7),

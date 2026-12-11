@@ -728,8 +728,8 @@ export function createTerminalLabView({ lang = 'ar', onNavigate }) {
             el('span', {}, showHint ? (isAr ? 'إخفاء التلميح' : 'Hide Hint') : (isAr ? 'تلميح' : 'Hint'))
           )
         )
-      ),
-      );
+      )
+    );
     if (showHint) {
       taskAsideHost.append(el('p', { className: 'ctf-hint-box' }, isAr ? task.hintAr : task.hintEn));
     }

@@ -534,8 +534,8 @@ export function createProgressView({ lang = 'ar', onNavigate }) {
                 { className: 'ret-note-text' },
                 levelInfo.remainingXp > 0
                   ? (isAr
-                      ? `متبقي ${levelInfo.remainingXp.toLocaleString()} XP للوصول للمستوى ${Math.min(8, levelInfo.level + 1)} (${levelInfo.pct}%)`
-                      : `${levelInfo.remainingXp.toLocaleString()} XP to Level ${Math.min(8, levelInfo.level + 1)} (${levelInfo.pct}%)`)
+                      ? `متبقي ${levelInfo.remainingXp.toLocaleString()} XP للوصول للمستوى ${Math.min(7, levelInfo.level + 1)} (${levelInfo.pct}%)`
+                      : `${levelInfo.remainingXp.toLocaleString()} XP to Level ${Math.min(7, levelInfo.level + 1)} (${levelInfo.pct}%)`)
                   : (isAr ? 'وصلت إلى أعلى مستوى في المنصة!' : 'Maximum rank achieved!')
               ),
               el(
