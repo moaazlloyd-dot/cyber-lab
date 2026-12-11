@@ -18,7 +18,6 @@ import { parseRouteDetails, navigateTo } from './core/router.js';
 import { markWelcomeSeen } from './core/mockBlueprint.js';
 import { getSession, getProgress } from './core/dataStore.js';
 import { BADGE_DEFINITIONS } from './core/retentionConfig.js';
-import { playSuccessFx } from './core/soundFx.js';
 import { createAppCyberBackdrop } from './components/AppCyberBackdrop.js';
 import { createCyberCanvasBg } from './components/CyberCanvasBg.js';
 import { createCyberNav } from './layout/CyberNav.js';
@@ -329,7 +328,6 @@ window.addEventListener('cyberlab:retention-update', () => {
 
   const xpGain = p.xp - lastXpSnapshot;
   if (xpGain > 0 && xpGain <= 1000) {
-    playSuccessFx();
     showCyberToast({
       title: appState.lang === 'ar' ? 'أحسنت! تقدّم جديد' : 'Progress Recorded!',
       badgeText: `+${xpGain} XP`,
