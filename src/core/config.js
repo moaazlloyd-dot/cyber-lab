@@ -72,6 +72,7 @@ export const APP_ROUTES = [
 export const ALL_ROUTE_IDS = [
   'landing',
   'dashboard',
+  'basics',
   'paths',
   'progress',
   'leaderboard',

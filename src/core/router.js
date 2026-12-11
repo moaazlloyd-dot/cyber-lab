@@ -1,6 +1,6 @@
 import { ALL_ROUTE_IDS } from './config.js';
 
-const VALID_IDS = new Set(ALL_ROUTE_IDS);
+const VALID_IDS = new Set([...ALL_ROUTE_IDS, 'basics']);
 
 export function parseRouteDetails() {
   const rawHash = window.location.hash.replace(/^#\/?/, '').trim();
