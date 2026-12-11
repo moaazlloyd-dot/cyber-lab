@@ -1,15 +1,16 @@
 import { el, clearElement } from '../core/dom.js';
 import { createIcon, refreshIcons } from '../core/icons.js';
-import { getLabsState, updateLabsState, recordLearningAction } from '../core/dataStore.js';
-
-const SOC_STORAGE_PREFIX = 'cyber_lab_soc_cases_v1';
+import { getLabsState, updateLabsState, grantUniqueReward } from '../core/dataStore.js';
 
 const INCIDENT_CASES = [
   {
     id: 'inc-endpoint-c2',
     code: 'INC-2026-041',
+    host: 'ACC-PC-18 (02:14)',
     severity: 'CRITICAL',
     severityTone: 'danger',
+    classificationAr: 'تهريب بيانات عبر قناة تحكم C2',
+    classificationEn: 'C2 Data Exfiltration',
     xp: 60,
     mitreChain: [
       { id: 'T1566.001', tacticAr: 'الوصول الأولي', tacticEn: 'Initial Access', nameAr: 'مرفق تصيد خبيث', nameEn: 'Spearphishing Attachment' },
@@ -120,8 +121,11 @@ const INCIDENT_CASES = [
   {
     id: 'inc-web-breach',
     code: 'INC-2026-042',
+    host: 'WEB-APP-01 (14:08)',
     severity: 'HIGH',
     severityTone: 'amber',
+    classificationAr: 'استغلال تطبيق ويب (SQLi + Stored XSS)',
+    classificationEn: 'Web Exploitation (SQLi + Stored XSS)',
     xp: 60,
     mitreChain: [
       { id: 'T1190', tacticAr: 'اختراق التطبيق', tacticEn: 'Initial Access', nameAr: 'استغلال واجهة عامة (SQLi)', nameEn: 'Exploit Public-Facing App' },
@@ -249,6 +253,8 @@ export function createSocIncidentLab({ lang = 'ar', onStateChange } = {}) {
   let selectedPacketNo = 1;
   let pktFilter = 'all';
   let completedScreen = false;
+  let analystSeverity = '';
+  let analystNotes = '';
   const decisionLog = [];
 
   const root = el('div', { className: 'soc-lab-root', dir: isAr ? 'rtl' : 'ltr' });
@@ -261,6 +267,8 @@ export function createSocIncidentLab({ lang = 'ar', onStateChange } = {}) {
     selectedPacketNo = 1;
     pktFilter = 'all';
     completedScreen = false;
+    analystSeverity = '';
+    analystNotes = '';
     decisionLog.length = 0;
     draw();
   };
@@ -271,6 +279,35 @@ export function createSocIncidentLab({ lang = 'ar', onStateChange } = {}) {
     const activeCase = INCIDENT_CASES.find((c) => c.id === activeCaseId) || INCIDENT_CASES[0];
     const caseInfo = activeCase[lang] || activeCase.ar;
     const isCaseSolved = socData.solvedIds.includes(activeCase.id);
+
+    const alertQueueBar = el(
+      'div',
+      { className: 'soc-alert-queue' },
+      el(
+        'div',
+        { className: 'cyber-card__header' },
+        el('strong', { className: 'ret-section-heading' }, isAr ? 'طابور تنبيهات مركز العمليات (SIEM Queue)' : 'SIEM Alert Queue'),
+        el('span', { className: 'cyber-badge cyber-badge--cyan' }, isAr ? `${socData.solvedIds.length}/${INCIDENT_CASES.length} مُحتواة` : `${socData.solvedIds.length}/${INCIDENT_CASES.length} Contained`)
+      ),
+      el(
+        'div',
+        { className: 'soc-queue-strip' },
+        INCIDENT_CASES.map((c) => {
+          const solved = socData.solvedIds.includes(c.id);
+          return el(
+            'button',
+            {
+              type: 'button',
+              className: c.id === activeCase.id ? 'soc-q-pill soc-q-pill--active' : 'soc-q-pill',
+              onClick: () => resetCaseRun(c.id)
+            },
+            el('span', { className: `cyber-badge cyber-badge--${solved ? 'success' : c.severityTone}` }, solved ? (isAr ? 'مُحتوى ✓' : 'CONTAINED ✓') : c.severity),
+            el('bdi', { dir: 'ltr', className: 'text-mono' }, c.code),
+            el('bdi', { dir: 'ltr', className: 'ret-note-text text-mono' }, c.host)
+          );
+        })
+      )
+    );
 
     const caseCards = el(
       'div',
@@ -295,14 +332,23 @@ export function createSocIncidentLab({ lang = 'ar', onStateChange } = {}) {
     );
 
     if (completedScreen) {
+      const sevBonusOk = analystSeverity === activeCase.severity;
       const finalScore = Math.max(0, score);
       const grade = finalScore >= 90 ? 'S' : finalScore >= 75 ? 'A' : 'B';
+      const rightDecisions = decisionLog.filter((d) => d.correct).length;
       root.append(
+        alertQueueBar,
         caseCards,
         el(
           'section',
           { className: 'cyber-card soc-closure-card' },
           el('div', { className: 'soc-closure-head' }, el('div', { className: 'soc-closure-icon' }, createIcon('shield-check')), el('div', {}, el('span', { className: 'cyber-badge cyber-badge--success' }, isAr ? 'تم إغلاق الحادث بنجاح' : 'Incident Closed & Secured'), el('h3', { className: 'ret-page-title', style: { marginTop: '0.35rem' } }, caseInfo.title)), el('div', { className: 'soc-grade-pill' }, el('span', { className: 'ret-note-text' }, isAr ? 'التقييم' : 'Grade'), el('strong', { className: 'text-mono' }, `${grade} (${finalScore}%)`))),
+          el(
+            'div',
+            { className: 'prof-lab-stats' },
+            el('div', { className: 'prof-lab-stat' }, el('span', { className: 'ret-note-text' }, isAr ? 'دقة القرارات' : 'Decision Accuracy'), el('strong', { className: 'text-mono', dir: 'ltr' }, `${rightDecisions}/${decisionLog.length}`)),
+            el('div', { className: 'prof-lab-stat' }, el('span', { className: 'ret-note-text' }, isAr ? 'تصنيف الخطورة' : 'Severity Triage'), el('strong', {}, analystSeverity ? (sevBonusOk ? (isAr ? `دقيق (${activeCase.severity}) ✓` : `Accurate (${activeCase.severity}) ✓`) : `${analystSeverity} / ${activeCase.severity}`) : (isAr ? 'مُعتمد' : 'Logged')))
+          ),
           el(
             'div',
             {},
@@ -320,6 +366,9 @@ export function createSocIncidentLab({ lang = 'ar', onStateChange } = {}) {
               )
             )
           ),
+          analystNotes.trim()
+            ? el('div', { className: 'lab-clue-note' }, el('strong', {}, isAr ? 'ملاحظات المحلل: ' : 'Analyst Notes: '), analystNotes)
+            : null,
           el('div', { className: 'p2-writeup-box' }, el('strong', { className: 'p2-writeup-title' }, isAr ? 'أهم الدروس المستفادة من هذه القضية:' : 'Key Lessons Learned:'), el('ul', { className: 'attack-defense-list' }, caseInfo.takeaways.map((tk) => el('li', {}, tk)))),
           el('div', { className: 'soc-timeline-list' }, decisionLog.map((d, i) => el('div', { className: d.correct ? 'soc-tl-row soc-tl-row--ok' : 'soc-tl-row soc-tl-row--warn' }, createIcon(d.correct ? 'check' : 'info'), el('span', {}, `${i + 1}. ${d.stage}: `), el('strong', {}, d.choice)))),
           el('div', { className: 'cyber-card__footer' }, el('span', { className: 'cyber-badge cyber-badge--purple' }, isCaseSolved ? (isAr ? `مكتملة ✓ (+${activeCase.xp} XP)` : `Solved ✓ (+${activeCase.xp} XP)`) : `+${activeCase.xp} XP`), el('div', { className: 'cluster' }, el('button', { type: 'button', className: 'cyber-btn cyber-btn--ghost ret-btn', onClick: () => resetCaseRun(activeCase.id) }, createIcon('play'), el('span', {}, isAr ? 'إعادة التحقيق' : 'Replay Case')), el('button', { type: 'button', className: 'cyber-btn cyber-btn--primary ret-btn', onClick: () => { const nextCase = INCIDENT_CASES.find((c) => c.id !== activeCase.id) || INCIDENT_CASES[0]; resetCaseRun(nextCase.id); } }, el('span', {}, isAr ? 'الانتقال للقضية التالية' : 'Next Incident Case'), createIcon(nextArrow))))
@@ -437,7 +486,14 @@ export function createSocIncidentLab({ lang = 'ar', onStateChange } = {}) {
         socData.bestScores[activeCase.id] = Math.max(Number(socData.bestScores[activeCase.id] || 0), score);
         saveSocState(storageKey, socData);
         if (firstSolve) {
-          recordLearningAction({ type: 'ctf', titleAr: `إغلاق قضية SOC: ${activeCase.ar.title}`, titleEn: `Closed SOC Incident: ${activeCase.en.title}`, xpGain: activeCase.xp });
+          grantUniqueReward({
+            sourceType: 'soc',
+            sourceId: activeCase.id,
+            actionType: 'ctf',
+            titleAr: `إغلاق قضية SOC: ${activeCase.ar.title}`,
+            titleEn: `Closed SOC Incident: ${activeCase.en.title}`,
+            xpGain: activeCase.xp
+          });
           if (onStateChange) onStateChange();
         }
         draw();
@@ -445,6 +501,7 @@ export function createSocIncidentLab({ lang = 'ar', onStateChange } = {}) {
     };
 
     root.append(
+      alertQueueBar,
       caseCards,
       el(
         'div',
@@ -454,13 +511,43 @@ export function createSocIncidentLab({ lang = 'ar', onStateChange } = {}) {
           { className: 'cyber-card soc-evidence-card' },
           el('div', { className: 'cyber-card__header' }, el('div', { className: 'cyber-card__title-group' }, el('div', { className: 'cyber-card__icon' }, createIcon('activity')), el('div', {}, el('span', { className: 'ret-note-text' }, isAr ? activeCase.ar.category : activeCase.en.category), el('h3', { className: 'ret-section-heading' }, isAr ? step.artifactTitleAr : step.artifactTitleEn))), el('bdi', { dir: 'ltr', className: 'cyber-badge cyber-badge--neutral text-mono', style: { color: scoreColor, borderColor: scoreColor } }, `SOC Score: ${score}%`)),
           el('div', { className: 'layer-progress-bar' }, el('div', { className: 'layer-progress-bar__fill', style: { width: `${score}%`, background: scoreColor } })),
-          artifactBody
+          artifactBody,
+          el(
+            'div',
+            { className: 'auth-field' },
+            el('span', { className: 'auth-label' }, isAr ? 'ملاحظات المحلل (تظهر في تقرير الإغلاق):' : 'Analyst Investigation Notes:'),
+            el('textarea', {
+              className: 'chef-textarea',
+              rows: 2,
+              value: analystNotes,
+              placeholder: isAr ? 'سجّل مؤشرات الاختراق أو ملاحظاتك هنا...' : 'Note suspicious IPs, processes, or hashes...',
+              onInput: (e) => { analystNotes = e.target.value; }
+            })
+          )
         ),
         el(
           'section',
           { className: 'cyber-card soc-decision-card' },
           el('div', { className: 'cyber-card__header' }, el('span', { className: 'cyber-badge cyber-badge--purple' }, isAr ? step.stageAr : step.stageEn), el('bdi', { dir: 'ltr', className: 'ret-note-text text-mono' }, `${stepIdx + 1} / ${activeCase.steps.length}`)),
           el('div', { className: 'soc-steps-rail', 'aria-hidden': 'true' }, activeCase.steps.map((_, i) => el('span', { className: i < stepIdx ? 'soc-step-dot soc-step-dot--done' : i === stepIdx ? 'soc-step-dot soc-step-dot--active' : 'soc-step-dot' }))),
+          stepIdx === 0
+            ? el(
+                'div',
+                { className: 'lab-presets-row' },
+                el('span', { className: 'ret-note-text' }, isAr ? 'تحديد خطورة الحادث:' : 'Classify Severity:'),
+                ['CRITICAL', 'HIGH', 'MEDIUM'].map((sev) =>
+                  el(
+                    'button',
+                    {
+                      type: 'button',
+                      className: analystSeverity === sev ? 'cyber-btn cyber-btn--secondary cyber-btn--sm text-mono' : 'cyber-btn cyber-btn--ghost cyber-btn--sm text-mono',
+                      onClick: () => { analystSeverity = sev; draw(); }
+                    },
+                    sev
+                  )
+                )
+              )
+            : null,
           el('p', { className: 'p2-quiz-q-title' }, isAr ? step.promptAr : step.promptEn),
           el('div', { className: 'p2-quiz-options', style: { gridTemplateColumns: '1fr' } }, step.options.map((opt, idx) => {
             let cls = 'p2-quiz-opt';

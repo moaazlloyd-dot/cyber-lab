@@ -23,22 +23,26 @@ const TOOL_THEME = {
 const PHISHING_EMAILS = [
   {
     id: 'mail-1',
+    verdict: 'phishing',
     isPhishing: true,
+    diff: 'easy',
     senderEmail: 'alerts@noorbank-verify-sec.example',
     linkUrl: 'http://noorbank.security-update.example/login.php',
     ar: {
+      diffLabel: 'سهل',
       senderName: 'مركز أمان بنك النور (NoorBank)',
       subject: 'عاجل: سيتم إيقاف بطاقتك خلال 3 ساعات!',
       body: 'تم رصد محاولة دخول مشبوهة على حسابك في بنك النور. يجب تأكيد هويتك وإدخال كلمة السر الآن عبر الرابط التالي قبل إغلاق الحساب نهائيًا:',
       attachment: 'invoice_urgent.zip',
       clues: {
-        sender: 'النطاق ينتهي بـ noorbank-verify-sec.example وليس نطاق البنك الوهمي الرسمي (noorbank.example).',
+        sender: 'النطاق ينتهي بـ noorbank-verify-sec.example وليس نطاق البنك الرسمي (noorbank.example).',
         link: 'اتصال HTTP غير مشفّر، والنطاق الفعلي هو security-update.example (خدعة النطاق الفرعي).',
         tone: 'نبرة تهديد واستعجال (خلال 3 ساعات) مع مرفق .zip مريب.'
       },
       points: ['نطاق المرسل منتحل ولا يطابق النطاق الأصلي noorbank.example.', 'الرابط غير مشفّر ويخفي النطاق الحقيقي.', 'أسلوب التخويف علامة واضحة على التصيد.']
     },
     en: {
+      diffLabel: 'Easy',
       senderName: 'NoorBank Security Center',
       subject: 'URGENT: Your card will be suspended in 3 hours!',
       body: 'Suspicious login activity was detected on your NoorBank account. Verify your identity and enter your password immediately before permanent closure:',
@@ -53,10 +57,13 @@ const PHISHING_EMAILS = [
   },
   {
     id: 'mail-2',
+    verdict: 'legitimate',
     isPhishing: false,
+    diff: 'easy',
     senderEmail: 'noreply@codeforge.example',
     linkUrl: 'https://codeforge.example/settings/security',
     ar: {
+      diffLabel: 'سهل',
       senderName: 'CodeForge Security',
       subject: 'تنبيه أمني: تمت إضافة مفتاح SSH جديد لحسابك',
       body: 'تمت إضافة مفتاح SSH جديد إلى حسابك في منصة CodeForge. إذا كنت أنت من أضافه فلا يلزم أي إجراء، وإلا يمكنك مراجعة إعدادات الأمان من حسابك:',
@@ -69,6 +76,7 @@ const PHISHING_EMAILS = [
       points: ['المُرسل والرابط يتطابقان مع codeforge.example.', 'لا يوجد طلب لكلمة المرور ولا تهديد.', 'رسالة إشعار أمني سليمة وموثوقة.']
     },
     en: {
+      diffLabel: 'Easy',
       senderName: 'CodeForge Security',
       subject: 'Security Alert: A new SSH key was added to your account',
       body: 'A new SSH key was added to your CodeForge account. If this was you, no action is needed. Otherwise, review your security settings:',
@@ -83,10 +91,13 @@ const PHISHING_EMAILS = [
   },
   {
     id: 'mail-3',
+    verdict: 'phishing',
     isPhishing: true,
+    diff: 'medium',
     senderEmail: 'helpdesk@univeristy-portal.example',
     linkUrl: 'https://portal-edu.example@login-sync.example/auth',
     ar: {
+      diffLabel: 'متوسط',
       senderName: 'الدعم الفني للجامعة',
       subject: 'ترقية البريد الجامعي — مطلوب الدخول فورًا',
       body: 'يرجى تحديث بريدك قبل نهاية اليوم لتجنب حذف حسابك. افتح الرابط وأدخل بريدك وكلمة السر الحالية:',
@@ -99,6 +110,7 @@ const PHISHING_EMAILS = [
       points: ['تبديل الحروف في البريد (univeristy) للتمويه.', 'علامة @ في الرابط توجّه المستخدم لنطاق مختلف.', 'الدعم الفني الحقيقي لا يطلب كلمة مرورك.']
     },
     en: {
+      diffLabel: 'Medium',
       senderName: 'University IT Helpdesk',
       subject: 'Email Upgrade — Immediate Sign-In Required',
       body: 'Update your mailbox before end of day to avoid deletion. Open the link and enter your email and current password:',
@@ -113,10 +125,13 @@ const PHISHING_EMAILS = [
   },
   {
     id: 'mail-4',
+    verdict: 'legitimate',
     isPhishing: false,
+    diff: 'medium',
     senderEmail: 'billing@cloudvault.example',
     linkUrl: 'https://console.cloudvault.example/billing',
     ar: {
+      diffLabel: 'متوسط',
       senderName: 'فواتير CloudVault',
       subject: 'ملخص الفاتورة الشهرية (#CV-4821)',
       body: 'تم إصدار ملخص الاستخدام الشهري الخاص بمشروعك التدريبي بمبلغ 0.00$. يمكنك مراجعة التفاصيل من لوحة التحكم:',
@@ -129,6 +144,7 @@ const PHISHING_EMAILS = [
       points: ['النطاق الرسمي متطابق في البريد والرابط.', 'اتصال HTTPS بدون مرفقات مشبوهة.', 'لا يطلب إدخال أي بيانات سرية.']
     },
     en: {
+      diffLabel: 'Medium',
       senderName: 'CloudVault Billing',
       subject: 'Monthly Invoice Summary (#CV-4821)',
       body: 'Your monthly usage summary for your training project is $0.00. You can review details in your control panel:',
@@ -139,6 +155,74 @@ const PHISHING_EMAILS = [
         tone: 'Neutral informational notice with no pressure.'
       },
       points: ['Official domain matches in both sender and destination link.', 'Encrypted HTTPS link with no risky attachments.', 'Does not ask for credentials.']
+    }
+  },
+  {
+    id: 'mail-5',
+    verdict: 'suspicious',
+    isPhishing: true,
+    diff: 'medium',
+    senderEmail: 'hr-survey@external-forms-cloud.example',
+    linkUrl: 'https://external-forms-cloud.example/staff-bonus-2026',
+    ar: {
+      diffLabel: 'متوسط',
+      senderName: 'استطلاع الموارد البشرية',
+      subject: 'مطلوب تأكيد بيانات الراتب لاستلام المكافأة السنوية',
+      body: 'مرحبًا، يُرجى تعبئة استبيان المكافأة عبر النموذج الخارجي وإدخال الرقم الوظيفي وكود التحقق المرسل لهاتفك قبل الساعة 5 مساءً.',
+      attachment: 'بدون مرفقات',
+      clues: {
+        sender: 'المُرسل يستخدم نطاقًا خارجيًا غريبًا عن نطاق الشركة الرسمي.',
+        link: 'رابط HTTPS شكليًا لكنه يطلب رقمًا وظيفيًا وكود تحقق خارج بوابة الشركة.',
+        tone: 'طلب معلومات حساسة عبر طرف ثالث غير معتمد (رسالة مشبوهة تستدعي التحقق من الموارد البشرية).'
+      },
+      points: ['هذه رسالة مشبوهة (Suspicious): لا تنتحل شعارًا مباشرًا لكنها تطلب أكواد تحقق عبر نموذج خارجي.', 'تواصل مع القسم الرسمي داخليًا قبل مشاركة أي بيانات.']
+    },
+    en: {
+      diffLabel: 'Medium',
+      senderName: 'HR Bonus Survey',
+      subject: 'Confirm payroll details for annual bonus',
+      body: 'Please submit your employee ID and SMS verification code in this external form before 5 PM.',
+      attachment: 'No attachments',
+      clues: {
+        sender: 'External domain unrelated to corporate HR.',
+        link: 'Valid HTTPS certificate, yet requests employee ID and OTP outside company portal.',
+        tone: 'Classic Suspicious lure requesting internal codes via a third-party form.'
+      },
+      points: ['Classified as Suspicious: verify with internal HR before submitting any verification codes.']
+    }
+  },
+  {
+    id: 'mail-6',
+    verdict: 'phishing',
+    isPhishing: true,
+    diff: 'hard',
+    senderEmail: 'security@cloudvault-sso.auth-reset.example',
+    linkUrl: 'https://xn--cloudvalt-90a.example/sso-reset',
+    ar: {
+      diffLabel: 'صعب',
+      senderName: 'CloudVault SSO',
+      subject: 'تنبيه تسجيل دخول من جهاز جديد (Tokyo)',
+      body: 'إذا لم تقم بهذا الدخول، اضغط فورًا لإلغاء الجلسة وتحديث كلمة المرور الرئيسية خلال 15 دقيقة:',
+      attachment: 'session_details.html',
+      clues: {
+        sender: 'نطاق منتهٍ بـ auth-reset.example وليس cloudvault.example.',
+        link: 'يستخدم ترميز Punycode (xn--) لانتحال اسم CloudVault + مرفق HTML غير متوقع.',
+        tone: 'تصعيد نفسي باستغلال الخوف من اختراق فوري.'
+      },
+      points: ['خدعة Punycode (xn--) + نطاق فرعي مضلّل + مرفق HTML.', 'تصيد احترافي متقدم (Phishing).']
+    },
+    en: {
+      diffLabel: 'Hard',
+      senderName: 'CloudVault SSO',
+      subject: 'New Sign-in Alert from Tokyo',
+      body: 'If this was not you, click immediately to revoke the session and reset your master password within 15 minutes:',
+      attachment: 'session_details.html',
+      clues: {
+        sender: 'Root domain is auth-reset.example instead of cloudvault.example.',
+        link: 'Uses Punycode (xn--) homograph spoofing plus an unexpected HTML attachment.',
+        tone: 'Panic inducement with a 15-minute countdown.'
+      },
+      points: ['Punycode spoofing + unexpected HTML attachment = high-confidence Phishing.']
     }
   }
 ];
@@ -404,6 +488,7 @@ export function createToolsView({ lang = 'ar', initialTool = '', onNavigate } = 
   const activeTool = validIds.has(initialTool) ? initialTool : null;
 
   let activeEmailId = PHISHING_EMAILS[0].id;
+  let phishDiffFilter = 'all';
   let activeClueKey = null;
   const emailVerdictMap = new Map();
   let mobileNavOpen = false;
@@ -667,20 +752,50 @@ export function createToolsView({ lang = 'ar', initialTool = '', onNavigate } = 
 
   const renderPhishingLab = () => {
     const solvedIds = getSessionScopedList('cyber_lab_phish').list;
-    const mailIdx = Math.max(0, PHISHING_EMAILS.findIndex((m) => m.id === activeEmailId));
-    const mail = PHISHING_EMAILS[mailIdx] || PHISHING_EMAILS[0];
+    const filteredMails = PHISHING_EMAILS.filter(
+      (m) => phishDiffFilter === 'all' || m.diff === phishDiffFilter
+    );
+    const activePool = filteredMails.length > 0 ? filteredMails : PHISHING_EMAILS;
+    let mailIdx = activePool.findIndex((m) => m.id === activeEmailId);
+    if (mailIdx < 0) {
+      mailIdx = 0;
+      activeEmailId = activePool[0].id;
+    }
+
+    const mail = activePool[mailIdx] || activePool[0];
     const mailInfo = mail[lang] || mail.ar;
-    const nextMail = PHISHING_EMAILS[(mailIdx + 1) % PHISHING_EMAILS.length];
+    const nextMail = activePool[(mailIdx + 1) % activePool.length];
     const isSolved = solvedIds.includes(mail.id);
     const localVerdict = emailVerdictMap.get(mail.id);
+    const expectedVerdict = mail.verdict || (mail.isPhishing ? 'phishing' : 'legitimate');
 
-    const handleJudge = (pickedPhishing) => {
-      if (pickedPhishing === mail.isPhishing) {
+    const handleJudge = (pickedVerdict) => {
+      if (pickedVerdict === expectedVerdict) {
         const added = saveSessionScopedItem('cyber_lab_phish', mail.id);
-        if (added) recordLearningAction({ type: 'ctf', titleAr: `فحص رسالة: ${mail.ar.subject}`, titleEn: `Inspected email: ${mail.en.subject}`, xpGain: 25 });
-        emailVerdictMap.set(mail.id, { ok: true, msg: added ? (isAr ? 'تشخيص صحيح! حصلت على +25 XP.' : 'Correct verdict! +25 XP awarded.') : (isAr ? 'تشخيص صحيح!' : 'Correct verdict!') });
+        if (added) {
+          recordLearningAction({
+            type: 'ctf',
+            titleAr: `فحص رسالة: ${mail.ar.subject}`,
+            titleEn: `Inspected email: ${mail.en.subject}`,
+            xpGain: 25
+          });
+        }
+        emailVerdictMap.set(mail.id, {
+          ok: true,
+          msg: added
+            ? (isAr ? 'تشخيص صحيح! حصلت على +25 XP.' : 'Correct verdict! +25 XP awarded.')
+            : (isAr ? 'تشخيص صحيح!' : 'Correct verdict!')
+        });
       } else {
-        emailVerdictMap.set(mail.id, { ok: false, msg: mail.isPhishing ? (isAr ? 'انتبه: هذه الرسالة خبيثة — افحص عنوان المُرسل والرابط.' : 'Careful: this message is malicious — inspect the sender address and link.') : (isAr ? 'راجع الرسالة جيدًا: المُرسل والرابط رسميان والرسالة سليمة.' : 'Look closely: both the sender and URL belong to the official domain.') });
+        emailVerdictMap.set(mail.id, {
+          ok: false,
+          msg:
+            expectedVerdict === 'phishing'
+              ? (isAr ? 'انتبه: هذه الرسالة تصيد خبيث — افحص عنوان المُرسل والرابط.' : 'Careful: this message is Phishing — inspect the sender address and link.')
+              : expectedVerdict === 'suspicious'
+                ? (isAr ? 'تقييم قريب: الرسالة مشبوهة وتطلب بيانات حساسة عبر نموذج خارجي.' : 'Close: this message is Suspicious and asks for sensitive codes externally.')
+                : (isAr ? 'راجع الرسالة جيدًا: المُرسل والرابط رسميان والرسالة سليمة.' : 'Look closely: both the sender and URL belong to the official domain.')
+        });
       }
       draw();
     };
@@ -691,46 +806,68 @@ export function createToolsView({ lang = 'ar', initialTool = '', onNavigate } = 
       { key: 'tone', label: isAr ? 'فحص الأسلوب' : 'Inspect Tone', icon: 'info' }
     ];
 
+    const diffFilters = [
+      { id: 'all', ar: 'الكل', en: 'All' },
+      { id: 'easy', ar: 'سهل', en: 'Easy' },
+      { id: 'medium', ar: 'متوسط', en: 'Medium' },
+      { id: 'hard', ar: 'صعب', en: 'Hard' }
+    ];
+
+    const revealBtns = Boolean(localVerdict || isSolved);
+    const legitCls = revealBtns
+      ? (expectedVerdict === 'legitimate' ? 'cyber-btn cyber-btn--primary ret-btn' : 'cyber-btn cyber-btn--ghost ret-btn')
+      : 'cyber-btn cyber-btn--ghost ret-btn';
+    const suspCls = revealBtns
+      ? (expectedVerdict === 'suspicious' ? 'cyber-btn cyber-btn--secondary ret-btn' : 'cyber-btn cyber-btn--ghost ret-btn')
+      : 'cyber-btn cyber-btn--ghost ret-btn';
+    const phishCls = revealBtns
+      ? (expectedVerdict === 'phishing' ? 'cyber-btn cyber-btn--danger ret-btn' : 'cyber-btn cyber-btn--ghost ret-btn')
+      : 'cyber-btn cyber-btn--ghost ret-btn';
+
     return el(
       'div',
-      { className: 'lab-phish-grid' },
+      { className: 'lab-inspector-wrap' },
       el(
-        'aside',
-        { className: mobileNavOpen ? 'cyber-card calm-nav-card calm-nav-card--open' : 'cyber-card calm-nav-card' },
-        renderMobilePicker({ label: isAr ? 'الرسالة الحالية (اضغط للتبديل):' : 'Current Email (tap to switch):', value: `#${mailIdx + 1} · ${mailInfo.senderName}`, badgeText: `${solvedIds.length}/${PHISHING_EMAILS.length}` }),
-        el('div', { className: 'cyber-card__header calm-nav-desktop-head' }, el('strong', { className: 'ret-section-heading' }, isAr ? 'صندوق الوارد' : 'Inbox'), el('span', { className: 'cyber-badge cyber-badge--neutral' }, `${solvedIds.length}/${PHISHING_EMAILS.length}`)),
-        el('div', { className: 'calm-nav-list' }, PHISHING_EMAILS.map((item, idx) => {
-          const itInfo = item[lang] || item.ar;
-          const done = solvedIds.includes(item.id);
-          return el('button', { type: 'button', className: item.id === mail.id ? 'calm-nav-item calm-nav-item--active' : 'calm-nav-item', onClick: () => { activeEmailId = item.id; activeClueKey = null; mobileNavOpen = false; draw(); } }, el('div', { className: 'calm-nav-item__text' }, el('div', { className: 'lab-mail-item__top' }, el('strong', {}, itInfo.senderName), el('bdi', { dir: 'ltr', className: 'ret-note-text text-mono lab-mail-num' }, done ? '✓' : `#${idx + 1}`)), el('span', { className: 'ret-note-text' }, itInfo.subject)));
-        }))
+        'div',
+        { className: 'cyber-card', style: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', padding: '0.85rem 1.1rem' } },
+        el('div', { className: 'cluster' }, el('span', { className: 'ret-note-text' }, isAr ? 'المستوى:' : 'Difficulty:'), diffFilters.map((df) =>
+          el('button', { type: 'button', className: phishDiffFilter === df.id ? 'cyber-btn cyber-btn--secondary cyber-btn--sm' : 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => { phishDiffFilter = df.id; draw(); } }, isAr ? df.ar : df.en)
+        )),
+        el('span', { className: 'cyber-badge cyber-badge--success' }, isAr ? `تم الفحص: ${solvedIds.length}/${PHISHING_EMAILS.length}` : `Completed: ${solvedIds.length}/${PHISHING_EMAILS.length}`)
       ),
       el(
-        'section',
-        { className: 'cyber-card lab-mail-viewer' },
-        el('div', { className: 'lab-mail-header' }, el('h3', { className: 'ret-section-heading' }, mailInfo.subject), el('div', { className: 'lab-mail-meta' }, el('span', { className: 'ret-note-text' }, isAr ? 'من: ' : 'From: ', el('strong', {}, mailInfo.senderName)), el('bdi', { dir: 'ltr', className: 'lab-email-pill text-mono' }, mail.senderEmail))),
-        el('p', { className: 'lab-mail-body' }, mailInfo.body),
-        el('div', { className: 'lab-mail-artifact' }, el('div', { className: 'lab-artifact-row' }, el('span', { className: 'ret-note-text' }, isAr ? 'الرابط:' : 'Link:'), el('bdi', { dir: 'ltr', className: 'lab-url-preview text-mono' }, mail.linkUrl)), el('div', { className: 'lab-artifact-row' }, el('span', { className: 'ret-note-text' }, isAr ? 'المرفق:' : 'Attachment:'), el('bdi', { dir: /\.[a-z0-9]{2,5}$/i.test(mailInfo.attachment) ? 'ltr' : (isAr ? 'rtl' : 'ltr'), className: 'text-mono ret-note-text' }, mailInfo.attachment))),
-        el('div', { className: 'lab-clue-bar' }, el('div', { className: 'cluster' }, clueButtons.map((cb) => el('button', { type: 'button', className: activeClueKey === cb.key ? 'cyber-btn cyber-btn--secondary cyber-btn--sm' : 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => { activeClueKey = activeClueKey === cb.key ? null : cb.key; draw(); } }, createIcon(cb.icon), el('span', {}, cb.label)))), activeClueKey ? el('div', { className: 'lab-clue-note', role: 'status' }, mailInfo.clues[activeClueKey]) : null),
-        (() => {
-          const revealBtns = Boolean(localVerdict || isSolved);
-          const phishCls = revealBtns
-            ? (mail.isPhishing ? 'cyber-btn cyber-btn--danger ret-btn' : 'cyber-btn cyber-btn--ghost ret-btn')
-            : 'cyber-btn cyber-btn--ghost ret-btn';
-          const legitCls = revealBtns
-            ? (!mail.isPhishing ? 'cyber-btn cyber-btn--primary ret-btn' : 'cyber-btn cyber-btn--ghost ret-btn')
-            : 'cyber-btn cyber-btn--ghost ret-btn';
-          return el(
+        'div',
+        { className: 'lab-phish-grid' },
+        el(
+          'aside',
+          { className: mobileNavOpen ? 'cyber-card calm-nav-card calm-nav-card--open' : 'cyber-card calm-nav-card' },
+          renderMobilePicker({ label: isAr ? 'الرسالة الحالية (اضغط للتبديل):' : 'Current Email (tap to switch):', value: `#${mailIdx + 1} · ${mailInfo.senderName}`, badgeText: `${solvedIds.length}/${PHISHING_EMAILS.length}` }),
+          el('div', { className: 'cyber-card__header calm-nav-desktop-head' }, el('strong', { className: 'ret-section-heading' }, isAr ? 'صندوق الوارد' : 'Inbox'), el('span', { className: 'cyber-badge cyber-badge--neutral' }, `${solvedIds.length}/${PHISHING_EMAILS.length}`)),
+          el('div', { className: 'calm-nav-list' }, activePool.map((item, idx) => {
+            const itInfo = item[lang] || item.ar;
+            const done = solvedIds.includes(item.id);
+            return el('button', { type: 'button', className: item.id === mail.id ? 'calm-nav-item calm-nav-item--active' : 'calm-nav-item', onClick: () => { activeEmailId = item.id; activeClueKey = null; mobileNavOpen = false; draw(); } }, el('div', { className: 'calm-nav-item__text' }, el('div', { className: 'lab-mail-item__top' }, el('strong', {}, itInfo.senderName), el('bdi', { dir: 'ltr', className: 'ret-note-text text-mono lab-mail-num' }, done ? '✓' : `#${idx + 1}`)), el('span', { className: 'ret-note-text' }, `${itInfo.diffLabel} · ${itInfo.subject}`)));
+          }))
+        ),
+        el(
+          'section',
+          { className: 'cyber-card lab-mail-viewer' },
+          el('div', { className: 'lab-mail-header' }, el('div', { className: 'cyber-card__header' }, el('h3', { className: 'ret-section-heading' }, mailInfo.subject), el('span', { className: mail.diff === 'hard' ? 'cyber-badge cyber-badge--danger' : mail.diff === 'medium' ? 'cyber-badge cyber-badge--amber' : 'cyber-badge cyber-badge--success' }, mailInfo.diffLabel)), el('div', { className: 'lab-mail-meta' }, el('span', { className: 'ret-note-text' }, isAr ? 'من: ' : 'From: ', el('strong', {}, mailInfo.senderName)), el('bdi', { dir: 'ltr', className: 'lab-email-pill text-mono' }, mail.senderEmail))),
+          el('p', { className: 'lab-mail-body' }, mailInfo.body),
+          el('div', { className: 'lab-mail-artifact' }, el('div', { className: 'lab-artifact-row' }, el('span', { className: 'ret-note-text' }, isAr ? 'الرابط:' : 'Link:'), el('bdi', { dir: 'ltr', className: 'lab-url-preview text-mono' }, mail.linkUrl)), el('div', { className: 'lab-artifact-row' }, el('span', { className: 'ret-note-text' }, isAr ? 'المرفق:' : 'Attachment:'), el('bdi', { dir: /\.[a-z0-9]{2,5}$/i.test(mailInfo.attachment) ? 'ltr' : (isAr ? 'rtl' : 'ltr'), className: 'text-mono ret-note-text' }, mailInfo.attachment))),
+          el('div', { className: 'lab-clue-bar' }, el('div', { className: 'cluster' }, clueButtons.map((cb) => el('button', { type: 'button', className: activeClueKey === cb.key ? 'cyber-btn cyber-btn--secondary cyber-btn--sm' : 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => { activeClueKey = activeClueKey === cb.key ? null : cb.key; draw(); } }, createIcon(cb.icon), el('span', {}, cb.label)))), activeClueKey ? el('div', { className: 'lab-clue-note', role: 'status' }, mailInfo.clues[activeClueKey]) : null),
+          el(
             'div',
-            { className: 'lab-verdict-bar' },
-            el('button', { type: 'button', className: phishCls, onClick: () => handleJudge(true) }, createIcon('mail-warning'), el('span', {}, isAr ? 'رسالة تصيد خبيثة' : 'Phishing Threat')),
-            el('button', { type: 'button', className: legitCls, onClick: () => handleJudge(false) }, createIcon('inbox'), el('span', {}, isAr ? 'رسالة سليمة' : 'Legitimate Email'))
-          );
-        })(),
-        localVerdict ? el('p', { className: localVerdict.ok ? 'ctf-feedback ctf-feedback--ok' : 'ctf-feedback ctf-feedback--err', role: 'status' }, localVerdict.msg) : null,
-        isSolved || localVerdict?.ok
-          ? el('div', { className: 'lab-explain-card' }, el('strong', { className: 'lab-explain-title' }, mail.isPhishing ? (isAr ? 'علامات التصيد:' : 'Phishing Clues:') : (isAr ? 'مؤشرات الأمان:' : 'Safety Indicators:')), el('ul', { className: 'attack-defense-list' }, mailInfo.points.map((pt) => el('li', {}, pt))), el('button', { type: 'button', className: 'cyber-btn cyber-btn--secondary cyber-btn--sm', style: { alignSelf: 'flex-end', marginTop: '0.3rem' }, onClick: () => { activeEmailId = nextMail.id; activeClueKey = null; mobileNavOpen = false; draw(); } }, el('span', {}, isAr ? 'الرسالة التالية' : 'Next Email'), createIcon(nextArrow)))
-          : null
+            { className: 'lab-verdict-bar lab-verdict-bar--3' },
+            el('button', { type: 'button', className: legitCls, onClick: () => handleJudge('legitimate') }, createIcon('inbox'), el('span', {}, isAr ? 'رسالة سليمة' : 'Legitimate')),
+            el('button', { type: 'button', className: suspCls, onClick: () => handleJudge('suspicious') }, createIcon('shield-alert'), el('span', {}, isAr ? 'مشبوهة (تحتاج تحقق)' : 'Suspicious')),
+            el('button', { type: 'button', className: phishCls, onClick: () => handleJudge('phishing') }, createIcon('mail-warning'), el('span', {}, isAr ? 'تصيد خبيث' : 'Phishing'))
+          ),
+          localVerdict ? el('p', { className: localVerdict.ok ? 'ctf-feedback ctf-feedback--ok' : 'ctf-feedback ctf-feedback--err', role: 'status' }, localVerdict.msg) : null,
+          isSolved || localVerdict?.ok
+            ? el('div', { className: 'lab-explain-card' }, el('strong', { className: 'lab-explain-title' }, expectedVerdict === 'legitimate' ? (isAr ? 'مؤشرات الأمان:' : 'Safety Indicators:') : (isAr ? 'المؤشرات الأمنية المكتشفة:' : 'Indicators Explained:')), el('ul', { className: 'attack-defense-list' }, mailInfo.points.map((pt) => el('li', {}, pt))), activePool.length > 1 ? el('button', { type: 'button', className: 'cyber-btn cyber-btn--secondary cyber-btn--sm', style: { alignSelf: 'flex-end', marginTop: '0.3rem' }, onClick: () => { activeEmailId = nextMail.id; activeClueKey = null; mobileNavOpen = false; draw(); } }, el('span', {}, isAr ? 'الرسالة التالية' : 'Next Email'), createIcon(nextArrow)) : null)
+            : null
+        )
       )
     );
   };

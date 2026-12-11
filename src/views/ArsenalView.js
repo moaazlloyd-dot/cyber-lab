@@ -17,6 +17,7 @@ import { createStatusBadge } from '../components/StatusBadge.js';
 import { createInteractiveExploitLab } from '../components/InteractiveExploitLab.js';
 import { createSocIncidentLab } from '../components/SocIncidentLab.js';
 import { createRansomwareDrill } from '../components/RansomwareDrill.js';
+import { createForensicsRoom } from '../components/ForensicsRoom.js';
 import { setPendingTerminalCmd } from './TerminalLabView.js';
 
 let pendingInitialTab = 'attacks';
@@ -26,6 +27,7 @@ export function setArsenalInitialTab(tabId) {
     tabId === 'attacks' ||
     tabId === 'sandbox' ||
     tabId === 'soc' ||
+    tabId === 'forensics' ||
     tabId === 'cheatsheets' ||
     tabId === 'ctf'
   ) {
@@ -272,40 +274,79 @@ const CHEAT_SHEETS = [
   }
 ];
 
+const CTF_CATEGORIES = [
+  { id: 'all', ar: 'الكل (8)', en: 'All (8)' },
+  { id: 'crypto', ar: 'التشفير', en: 'Cryptography' },
+  { id: 'web', ar: 'أمن الويب', en: 'Web Security' },
+  { id: 'logs', ar: 'تحليل السجلات', en: 'Log Analysis' },
+  { id: 'linux', ar: 'Linux', en: 'Linux' },
+  { id: 'networking', ar: 'الشبكات', en: 'Networking' },
+  { id: 'forensics', ar: 'التحقيق الجنائي', en: 'Digital Forensics' },
+  { id: 'fundamentals', ar: 'أساسيات الأمان', en: 'Fundamentals' },
+  { id: 'ir', ar: 'الاستجابة للحوادث', en: 'Incident Response' }
+];
+
+const CTF_DIFFICULTIES = [
+  { id: 'all', ar: 'كل المستويات', en: 'All Levels' },
+  { id: 'easy', ar: 'سهل', en: 'Easy' },
+  { id: 'medium', ar: 'متوسط', en: 'Medium' },
+  { id: 'hard', ar: 'صعب', en: 'Hard' },
+  { id: 'expert', ar: 'خبير', en: 'Expert' }
+];
+
 const MINI_CTFS = [
   {
-    id: 'ctf-1', xp: 50, diffTone: 'success', flag: 'CYBER{BASE64}',
+    id: 'ctf-1', cat: 'crypto', diffKey: 'easy', xp: 50, diffTone: 'success', flag: 'CYBER{BASE64}',
     code: 'Q1lCRVJ7QkFTRTY0fQ==', hasBase64Tool: true,
-    ar: { difficulty: 'سهل', category: 'تشفير Base64', title: 'الرسالة المعترضة', prompt: 'فك ترميز الرسالة التالية (Base64) لاستخراج العلم:', hints: ['وجود == في النهاية يدل على ترميز Base64.', 'استخدم أداة الفك أدناه أو أمر base64 -d في الطرفية.', 'بداية الناتج هي CYBER{BASE...'], writeup: 'النص Q1lCRVJ7QkFTRTY0fQ== هو ترميز Base64 وعند فكه ينتج CYBER{BASE64}.' },
-    en: { difficulty: 'Easy', category: 'Base64 Encoding', title: 'The Intercepted Message', prompt: 'Decode the Base64 string below to extract the flag:', hints: ['The == padding indicates Base64 encoding.', 'Use the decoder tool below or base64 -d in Terminal.', 'The decoded text starts with CYBER{BASE...'], writeup: 'Q1lCRVJ7QkFTRTY0fQ== decodes from Base64 to CYBER{BASE64}.' }
+    ar: { difficulty: 'سهل', category: 'التشفير', title: 'الرسالة المعترضة', objectives: ['التمييز بين الترميز والتشفير', 'فك Base64 محليًا بأمان'], prompt: 'فك ترميز الرسالة التالية (Base64) لاستخراج العلم:', hints: ['وجود == في النهاية يدل على ترميز Base64.', 'استخدم أداة الفك أدناه أو أمر base64 -d في الطرفية.', 'بداية الناتج هي CYBER{BASE...'], writeup: 'النص Q1lCRVJ7QkFTRTY0fQ== هو ترميز Base64 وعند فكه ينتج CYBER{BASE64}.' },
+    en: { difficulty: 'Easy', category: 'Cryptography', title: 'The Intercepted Message', objectives: ['Distinguish encoding from encryption', 'Decode Base64 safely'], prompt: 'Decode the Base64 string below to extract the flag:', hints: ['The == padding indicates Base64 encoding.', 'Use the decoder tool below or base64 -d in Terminal.', 'The decoded text starts with CYBER{BASE...'], writeup: 'Q1lCRVJ7QkFTRTY0fQ== decodes from Base64 to CYBER{BASE64}.' }
   },
   {
-    id: 'ctf-2', xp: 60, diffTone: 'success', flag: 'CYBER{HTML_VIEW}',
+    id: 'ctf-2', cat: 'web', diffKey: 'easy', xp: 60, diffTone: 'success', flag: 'CYBER{HTML_VIEW}',
     code: `<form action="/login" method="POST">\n  <input type="text" name="username" />\n  <!-- DEBUG_FLAG: CYBER{HTML_VIEW} -->\n</form>`,
-    ar: { difficulty: 'سهل', category: 'فحص الويب', title: 'سر المبرمج المنسي', prompt: 'نسي المطور رمزًا سريًا داخل تعليق HTML. استخرج العلم من الكود:', hints: ['ابحث عن تعليقات HTML المخفية.', 'التعليق يبدأ بـ <!-- وينتهي بـ -->.', 'انظر للسطر الثالث في الكود.'], writeup: 'تعليقات HTML تصل لمتصفح الزائر عبر View Source، لذلك يجب حذف الأسرار قبل النشر.' },
-    en: { difficulty: 'Easy', category: 'Web Inspection', title: 'Forgotten Developer Comment', prompt: 'A developer left a secret token inside an HTML comment. Extract the flag:', hints: ['Look for hidden HTML comments.', 'HTML comments start with <!-- and end with -->.', 'Check line 3 in the snippet.'], writeup: 'HTML comments are sent to every browser via View Source.' }
+    ar: { difficulty: 'سهل', category: 'أمن الويب', title: 'سر المبرمج المنسي', objectives: ['كشف تسريب المعلومات في الكود المصدري للواجهة'], prompt: 'نسي المطور رمزًا سريًا داخل تعليق HTML. استخرج العلم من الكود:', hints: ['ابحث عن تعليقات HTML المخفية.', 'التعليق يبدأ بـ <!-- وينتهي بـ -->.', 'انظر للسطر الثالث في الكود.'], writeup: 'تعليقات HTML تصل لمتصفح الزائر عبر View Source، لذلك يجب حذف الأسرار قبل النشر.' },
+    en: { difficulty: 'Easy', category: 'Web Security', title: 'Forgotten Developer Comment', objectives: ['Spot information disclosure in HTML source'], prompt: 'A developer left a secret token inside an HTML comment. Extract the flag:', hints: ['Look for hidden HTML comments.', 'HTML comments start with <!-- and end with -->.', 'Check line 3 in the snippet.'], writeup: 'HTML comments are sent to every browser via View Source.' }
   },
   {
-    id: 'ctf-3', xp: 70, diffTone: 'amber', flag: 'CYBER{LOG_HUNT}',
+    id: 'ctf-3', cat: 'logs', diffKey: 'medium', xp: 70, diffTone: 'amber', flag: 'CYBER{LOG_HUNT}',
     code: `198.51.100.12 | LOGIN_OK   | user=omar\n198.51.100.44 | LOGIN_FAIL | attempts=420 (BRUTE_FORCE)\n203.0.113.9   | LOGIN_OK   | user=sara\n198.51.100.44 | PAYLOAD    | CYBER{LOG_HUNT}`,
-    ar: { difficulty: 'متوسط', category: 'تحليل السجلات', title: 'تتبّع المهاجم في السجلات', prompt: 'افحص السجل واستخرج العلم المرتبط بعنوان IP صاحب هجوم التخمين:', hints: ['ابحث عن العنوان صاحب أكبر عدد محاولات فاشلة.', 'العنوان المشبوه هو 198.51.100.44.', 'انظر لنفس العنوان في السطر الأخير.'], writeup: 'تصفية السجلات وفق العنوان المشبوه (198.51.100.44) تكشف حقل PAYLOAD في السطر الأخير.' },
-    en: { difficulty: 'Medium', category: 'Log Analysis', title: 'Hunting the Attacker IP', prompt: 'Inspect the server log and extract the flag linked to the brute-force IP:', hints: ['Look for the IP with the highest failed login count.', 'The suspicious IP is 198.51.100.44.', 'Check the last line for that same IP.'], writeup: 'Filtering logs by 198.51.100.44 reveals the PAYLOAD entry on the final line.' }
+    ar: { difficulty: 'متوسط', category: 'تحليل السجلات', title: 'تتبّع المهاجم في السجلات', objectives: ['تحديد عنوان IP المهاجم في سجلات الدخول'], prompt: 'افحص السجل واستخرج العلم المرتبط بعنوان IP صاحب هجوم التخمين:', hints: ['ابحث عن العنوان صاحب أكبر عدد محاولات فاشلة.', 'العنوان المشبوه هو 198.51.100.44.', 'انظر لنفس العنوان في السطر الأخير.'], writeup: 'تصفية السجلات وفق العنوان المشبوه (198.51.100.44) تكشف حقل PAYLOAD في السطر الأخير.' },
+    en: { difficulty: 'Medium', category: 'Log Analysis', title: 'Hunting the Attacker IP', objectives: ['Correlate brute-force IP indicators in auth logs'], prompt: 'Inspect the server log and extract the flag linked to the brute-force IP:', hints: ['Look for the IP with the highest failed login count.', 'The suspicious IP is 198.51.100.44.', 'Check the last line for that same IP.'], writeup: 'Filtering logs by 198.51.100.44 reveals the PAYLOAD entry on the final line.' }
   },
   {
-    id: 'ctf-4', xp: 80, diffTone: 'amber', flag: 'CYBER{CHMOD_750}',
+    id: 'ctf-4', cat: 'linux', diffKey: 'medium', xp: 80, diffTone: 'amber', flag: 'CYBER{CHMOD_750}',
     code: '-rwxr-x--- 1 root sec_team 4096 vault.sh',
-    ar: { difficulty: 'متوسط', category: 'صلاحيات Linux', title: 'لغز صلاحيات Linux', prompt: 'ما الرقم الثلاثي المكافئ للصلاحية rwxr-x---؟ اكتبه بصيغة CYBER{CHMOD_XXX}:', hints: ['القيم: r=4 و w=2 و x=1 و -=0.', 'المالك rwx = 7 والمجموعة r-x = 5.', 'آخر 3 خانات --- تساوي 0، فالرقم 750.'], writeup: 'بجمع القيم لكل مجموعة من 3 خانات: rwx=7، r-x=5، ---=0، إذن CYBER{CHMOD_750}.' },
-    en: { difficulty: 'Medium', category: 'Linux Permissions', title: 'Linux Permission Puzzle', prompt: 'Convert rwxr-x--- into its 3-digit chmod number in format CYBER{CHMOD_XXX}:', hints: ['Weights: r=4, w=2, x=1, -=0.', 'Owner rwx = 7 and Group r-x = 5.', 'Last group --- equals 0, giving 750.'], writeup: 'Summing each triad gives rwx=7, r-x=5, ---=0 -> CYBER{CHMOD_750}.' }
+    ar: { difficulty: 'متوسط', category: 'Linux', title: 'لغز صلاحيات Linux', objectives: ['تحويل الصلاحيات النصية rwx إلى رقم chmod'], prompt: 'ما الرقم الثلاثي المكافئ للصلاحية rwxr-x---؟ اكتبه بصيغة CYBER{CHMOD_XXX}:', hints: ['القيم: r=4 و w=2 و x=1 و -=0.', 'المالك rwx = 7 والمجموعة r-x = 5.', 'آخر 3 خانات --- تساوي 0، فالرقم 750.'], writeup: 'بجمع القيم لكل مجموعة من 3 خانات: rwx=7، r-x=5، ---=0، إذن CYBER{CHMOD_750}.' },
+    en: { difficulty: 'Medium', category: 'Linux', title: 'Linux Permission Puzzle', objectives: ['Convert rwx triads into numeric chmod notation'], prompt: 'Convert rwxr-x--- into its 3-digit chmod number in format CYBER{CHMOD_XXX}:', hints: ['Weights: r=4, w=2, x=1, -=0.', 'Owner rwx = 7 and Group r-x = 5.', 'Last group --- equals 0, giving 750.'], writeup: 'Summing each triad gives rwx=7, r-x=5, ---=0 -> CYBER{CHMOD_750}.' }
   },
   {
-    id: 'ctf-5', xp: 90, diffTone: 'danger', flag: 'CYBER{N0_PH1SH}',
+    id: 'ctf-5', cat: 'fundamentals', diffKey: 'easy', xp: 60, diffTone: 'success', flag: 'CYBER{N0_PH1SH}',
     phishOptions: [
       { url: 'https://accounts.cloudvault.example/signin', malicious: false },
       { url: 'https://n00rpay-verify.example/auth', malicious: true },
       { url: 'https://codeforge.example/login', malicious: false }
     ],
-    ar: { difficulty: 'متقدم', category: 'كشف التصيد', title: 'اصطياد الرابط المزيف', prompt: 'اضغط على الرابط المزيف من الثلاثة لاستخراج العلم وإرساله:', hints: ['راجع تهجئة اسم الشركة في كل رابط.', 'انتبه لاستخدام أصفار 00 بدل حرفي oo.', 'افحص رابط n00rpay-verify.example.'], writeup: 'الرابط المزيف استبدل حرفي oo بالأصفار 00 (n00rpay) لخداع العين.' },
-    en: { difficulty: 'Advanced', category: 'Phishing Detection', title: 'Spot the Fake Link', prompt: 'Click the malicious phishing URL below to reveal the flag, then submit it:', hints: ['Check brand spelling carefully.', 'Watch for zeros "00" replacing "oo".', 'Inspect n00rpay-verify.example.'], writeup: 'The spoofed link swapped "oo" with zeros "00" (n00rpay) to deceive the eye.' }
+    ar: { difficulty: 'سهل', category: 'أساسيات الأمان', title: 'اصطياد الرابط المزيف', objectives: ['التفريق بين النطاق الرسمي والمنتحل'], prompt: 'اضغط على الرابط المزيف من الثلاثة لاستخراج العلم وإرساله:', hints: ['راجع تهجئة اسم الشركة في كل رابط.', 'انتبه لاستخدام أصفار 00 بدل حرفي oo.', 'افحص رابط n00rpay-verify.example.'], writeup: 'الرابط المزيف استبدل حرفي oo بالأصفار 00 (n00rpay) لخداع العين.' },
+    en: { difficulty: 'Easy', category: 'Fundamentals', title: 'Spot the Fake Link', objectives: ['Identify lookalike domains in URLs'], prompt: 'Click the malicious phishing URL below to reveal the flag, then submit it:', hints: ['Check brand spelling carefully.', 'Watch for zeros "00" replacing "oo".', 'Inspect n00rpay-verify.example.'], writeup: 'The spoofed link swapped "oo" with zeros "00" (n00rpay) to deceive the eye.' }
+  },
+  {
+    id: 'ctf-6', cat: 'networking', diffKey: 'medium', xp: 85, diffTone: 'amber', flag: 'CYBER{PORT_4444}',
+    code: 'Frame 1: 10.0.0.5 -> 10.0.0.53:53   UDP DNS A corp.local\nFrame 2: 10.0.0.5 -> 198.51.100.9:443 TLSv1.3 Encrypted\nFrame 3: 10.0.0.5 -> 203.0.113.77:4444 TCP RAW [BEACON_PORT]',
+    ar: { difficulty: 'متوسط', category: 'الشبكات', title: 'اصطياد المنفذ الشاذ', objectives: ['تحليل حزم الشبكة واكتشاف منافذ الاتصال المشبوهة'], prompt: 'ما رقم المنفذ المشبوه المتصل بعنوان خارجي؟ اكتبه بصيغة CYBER{PORT_XXXX}:', hints: ['DNS (:53) و HTTPS (:443) منافذ طبيعية.', 'ابحث عن الحزمة الثالثة المتصلة بـ 203.0.113.77.', 'المنفذ هو 4444.'], writeup: 'الاتصالات غير القياسية مثل TCP:4444 نحو عنوان خارجي مؤشر قوي على قناة C2.' },
+    en: { difficulty: 'Medium', category: 'Networking', title: 'Rogue Port Beacon', objectives: ['Identify anomalous outbound TCP ports in packet captures'], prompt: 'Identify the suspicious outbound port number in format CYBER{PORT_XXXX}:', hints: ['DNS (:53) and HTTPS (:443) are standard.', 'Check Frame 3 targeting 203.0.113.77.', 'The port is 4444.'], writeup: 'Raw outbound TCP on 4444 is a classic reverse shell / C2 indicator.' }
+  },
+  {
+    id: 'ctf-7', cat: 'forensics', diffKey: 'hard', xp: 100, diffTone: 'danger', flag: 'CYBER{EXIF_GPS_LEAK}',
+    code: 'Image: evidence_photo.jpg\nCamera: PhonePro 15\nGPS: 30.0444 N, 31.2357 E\nUserComment: Q1lCRVJ7RVhJRl9HUFNfTEVBS30=',
+    hasBase64Tool: true,
+    ar: { difficulty: 'صعب', category: 'التحقيق الجنائي', title: 'دليل ميتاداتا الصور (Exif)', objectives: ['استخراج البيانات الوصفية المخفية وفك ترميزها'], prompt: 'استخرج التعليق المخفي في حقل UserComment وفك ترميزه للحصول على العلم:', hints: ['حقل UserComment مرمّز بصيغة Base64.', 'انسخ Q1lCRVJ7RVhJRl9HUFNfTEVBS30= في أداة الفك.', 'النتيجة هي CYBER{EXIF_GPS_LEAK}.'], writeup: 'ميتاداتا الصور قد تسرب إحداثيات GPS وتعليقات نصية مرمّزة بـ Base64.' },
+    en: { difficulty: 'Hard', category: 'Digital Forensics', title: 'Exif Metadata Leak', objectives: ['Inspect EXIF headers and decode hidden artifacts'], prompt: 'Decode the Base64 UserComment artifact from the image metadata:', hints: ['UserComment is Base64 encoded.', 'Decode Q1lCRVJ7RVhJRl9HUFNfTEVBS30= below.', 'Flag is CYBER{EXIF_GPS_LEAK}.'], writeup: 'Image EXIF tags can leak GPS locations and hidden encoded comments.' }
+  },
+  {
+    id: 'ctf-8', cat: 'ir', diffKey: 'expert', xp: 120, diffTone: 'danger', flag: 'CYBER{ISOLATE_FIRST}',
+    code: 'ALERT: Ransomware locker.exe active in RAM on FIN-09\n[A] Power off host immediately (wipes RAM)\n[B] Isolate host via EDR + preserve memory dump\n[C] Format C: drive immediately\nSubmit flag format: CYBER{ISOLATE_FIRST}',
+    ar: { difficulty: 'خبير', category: 'الاستجابة للحوادث', title: 'قرار احتواء حادث حرج', objectives: ['تطبيق ترتيب الاستجابة للحوادث مع حفظ الأدلة المتطايرة'], prompt: 'ما المبدأ الصحيح عند رصد برمجية نشطة في الذاكرة؟ أرسل العلم بعد التحقق من الخيار [B]:', hints: ['إطفاء الكهرباء يمسح أدلة الذاكرة (RAM).', 'الخيار الصحيح هو العزل الشبكي أولًا.', 'العلم المذكور هو CYBER{ISOLATE_FIRST}.'], writeup: 'في الاستجابة للحوادث، العزل الشبكي عبر EDR يوقف الانتشار ويحفظ أدلة RAM.' },
+    en: { difficulty: 'Expert', category: 'Incident Response', title: 'Critical IR Containment', objectives: ['Prioritize network isolation while preserving volatile memory'], prompt: 'Verify the right first containment principle [B] and submit the flag:', hints: ['Powering off wipes RAM.', 'Choose network isolation via EDR.', 'Submit CYBER{ISOLATE_FIRST}.'], writeup: 'Isolating via EDR halts lateral movement without wiping volatile forensic evidence.' }
   }
 ];
 
@@ -334,6 +375,8 @@ export function createArsenalView({ lang = 'ar', onNavigate } = {}) {
   let activeAttackId = ATTACK_GUIDES[0].id;
   const attackSimState = new Map();
   let activeCtfId = MINI_CTFS[0].id;
+  let ctfCatFilter = 'all';
+  let ctfDiffFilter = 'all';
   let socSubMode = 'cases';
   let mobileNavOpen = false;
 
@@ -523,10 +566,41 @@ export function createArsenalView({ lang = 'ar', onNavigate } = {}) {
 
   const renderCtfTab = (progress) => {
     const solvedSet = new Set(progress.solvedCtfs || []);
-    const ctfIdx = Math.max(0, MINI_CTFS.findIndex((c) => c.id === activeCtfId));
-    const ctf = MINI_CTFS[ctfIdx] || MINI_CTFS[0];
+    const filteredCtfs = MINI_CTFS.filter((c) =>
+      (ctfCatFilter === 'all' || c.cat === ctfCatFilter) &&
+      (ctfDiffFilter === 'all' || c.diffKey === ctfDiffFilter)
+    );
+
+    const filterBar = el(
+      'div',
+      { className: 'cyber-card ctf-filter-card' },
+      el('div', { className: 'cluster' }, CTF_CATEGORIES.map((cat) =>
+        el('button', { type: 'button', className: ctfCatFilter === cat.id ? 'cyber-btn cyber-btn--secondary cyber-btn--sm' : 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => { ctfCatFilter = cat.id; draw(); } }, isAr ? cat.ar : cat.en)
+      )),
+      el('div', { className: 'cluster' }, CTF_DIFFICULTIES.map((df) =>
+        el('button', { type: 'button', className: ctfDiffFilter === df.id ? 'cyber-btn cyber-btn--primary cyber-btn--sm' : 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => { ctfDiffFilter = df.id; draw(); } }, isAr ? df.ar : df.en)
+      ))
+    );
+
+    if (filteredCtfs.length === 0) {
+      return el(
+        'div',
+        { className: 'lab-inspector-wrap' },
+        filterBar,
+        el(
+          'div',
+          { className: 'cyber-card', style: { alignItems: 'center', textAlign: 'center' } },
+          el('p', { className: 'ret-body-text' }, isAr ? 'لا توجد تحديات مطابقة للتصنيف والمستوى المختارين.' : 'No challenges match the selected category and difficulty.'),
+          el('button', { type: 'button', className: 'cyber-btn cyber-btn--primary cyber-btn--sm', onClick: () => { ctfCatFilter = 'all'; ctfDiffFilter = 'all'; draw(); } }, isAr ? 'عرض جميع التحديات' : 'Show All Challenges')
+        )
+      );
+    }
+
+    let ctfIdx = filteredCtfs.findIndex((c) => c.id === activeCtfId);
+    if (ctfIdx < 0) { ctfIdx = 0; activeCtfId = filteredCtfs[0].id; }
+    const ctf = filteredCtfs[ctfIdx] || filteredCtfs[0];
     const ctfInfo = ctf[lang] || ctf.ar;
-    const nextCtf = MINI_CTFS[(ctfIdx + 1) % MINI_CTFS.length];
+    const nextCtf = filteredCtfs[(ctfIdx + 1) % filteredCtfs.length];
     const isSolved = solvedSet.has(ctf.id);
     const hintLevel = getCtfHintLevel(ctf.id);
     const rateLimit = getCtfRateLimitState(ctf.id);
@@ -561,32 +635,40 @@ export function createArsenalView({ lang = 'ar', onNavigate } = {}) {
     ensureCooldownRefresh(rateLimit.locked && !isSolved, ctf.id, submitTextNode);
 
     return el(
-      'section',
-      { className: 'calm-split' },
+      'div',
+      { className: 'lab-inspector-wrap' },
+      filterBar,
       el(
-        'aside',
-        { className: mobileNavOpen ? 'cyber-card calm-nav-card calm-nav-card--open' : 'cyber-card calm-nav-card' },
-        renderMobilePicker({ label: isAr ? 'التحدي الحالي (اضغط للتبديل):' : 'Challenge (tap to switch):', value: `0${ctfIdx + 1} · ${ctfInfo.title}`, badgeText: `${solvedSet.size}/${MINI_CTFS.length}` }),
-        el('div', { className: 'cyber-card__header calm-nav-desktop-head' }, el('strong', { className: 'ret-section-heading' }, isAr ? 'التحديات' : 'Challenges'), el('span', { className: 'cyber-badge cyber-badge--neutral' }, `${solvedSet.size}/${MINI_CTFS.length}`)),
-        el('div', { className: 'calm-nav-list', role: 'tablist', 'aria-label': isAr ? 'قائمة تحديات CTF' : 'CTF list' }, MINI_CTFS.map((item, idx) => {
-          const itemInfo = item[lang] || item.ar;
-          const done = solvedSet.has(item.id);
-          const active = item.id === ctf.id;
-          return el('button', { type: 'button', role: 'tab', 'aria-selected': active ? 'true' : 'false', className: active ? 'calm-nav-item calm-nav-item--active' : 'calm-nav-item', onClick: () => { activeCtfId = item.id; mobileNavOpen = false; draw(); } }, el('span', { className: 'calm-nav-num text-mono', dir: 'ltr' }, done ? '✓' : `0${idx + 1}`), el('div', { className: 'calm-nav-item__text' }, el('strong', {}, itemInfo.title), el('span', { className: 'ret-note-text' }, `${itemInfo.difficulty} • `, el('bdi', { dir: 'ltr', className: 'text-mono' }, `+${item.xp} XP`))));
-        }))
-      ),
-      el(
-        'article',
-        { className: 'cyber-card calm-detail-card' },
-        el('div', { className: 'cyber-card__header' }, el('div', {}, el('span', { className: 'cyber-badge cyber-badge--purple' }, ctfInfo.category), el('h3', { className: 'ret-section-heading', style: { marginTop: '0.35rem' } }, ctfInfo.title)), el('div', { className: 'cluster' }, createStatusBadge({ label: ctfInfo.difficulty, variant: ctf.diffTone || 'neutral' }), isSolved ? createStatusBadge({ label: isAr ? 'تم الحل ✓' : 'Solved ✓', variant: 'success' }) : createStatusBadge({ label: `+${ctf.xp} XP`, variant: 'cyan' }))),
-        el('p', { className: 'ret-body-text' }, ctfInfo.prompt),
-        ctf.code ? el('div', { className: 'calm-code-wrap' }, el('pre', { className: 'arsenal-code text-mono', dir: 'ltr' }, ctf.code), el('button', { type: 'button', className: copiedCtfCodeId === ctf.id ? 'cheat-copy-btn cheat-copy-btn--done calm-code-copy' : 'cheat-copy-btn calm-code-copy', onClick: async () => { try { await navigator.clipboard?.writeText(ctf.code); } catch {} copiedCtfCodeId = ctf.id; draw(); window.setTimeout(() => { if (copiedCtfCodeId === ctf.id) { copiedCtfCodeId = null; draw(); } }, 1200); } }, createIcon(copiedCtfCodeId === ctf.id ? 'check' : 'copy'), el('span', {}, copiedCtfCodeId === ctf.id ? (isAr ? 'تم' : 'Copied') : (isAr ? 'نسخ' : 'Copy')))) : null,
-        ctf.hasBase64Tool ? el('div', { className: 'ret-b64-tool' }, el('span', { className: 'ret-note-text' }, isAr ? 'أداة فك ' : 'Decoder ', el('bdi', { dir: 'ltr', className: 'ret-mono' }, 'Base64'), ':'), el('div', { className: 'ret-b64-row' }, el('input', { type: 'text', className: 'ret-daily-input ret-mono', dir: 'ltr', 'aria-label': isAr ? 'إدخال نص Base64' : 'Base64 input', placeholder: isAr ? 'الصق النص هنا...' : 'Paste Base64...', value: b64UserText, onInput: (e) => { b64UserText = e.target.value; } }), el('button', { type: 'button', className: 'cyber-btn cyber-btn--ghost ret-btn', onClick: () => { try { const clean = b64UserText.trim(); if (!clean) { b64Decoded = ''; } else { const bin = window.atob(clean); b64Decoded = new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0))); } } catch { b64Decoded = isAr ? 'نص غير صالح' : 'Invalid Base64'; } draw(); } }, isAr ? 'فك النص' : 'Decode')), b64Decoded ? el('code', { className: 'ctf-decoded-pill text-mono', dir: 'ltr' }, b64Decoded) : null) : null,
-        ctf.phishOptions ? el('div', { className: 'ctf-url-list' }, ctf.phishOptions.map((opt) => el('button', { type: 'button', className: phishRevealed && opt.malicious ? 'ctf-url-btn ctf-url-btn--caught text-mono' : 'ctf-url-btn text-mono', dir: 'ltr', onClick: () => { if (opt.malicious) { revealedPhish.add(ctf.id); ctfDraftMap.set(ctf.id, ctf.flag); feedbackMap.set(ctf.id, { ok: true, msg: isAr ? `إجابة صحيحة! تم تجهيز العلم (${ctf.flag}) — اضغط "تحقق" للاعتماد.` : `Good catch! Flag (${ctf.flag}) filled below — click Submit.` }); } else { feedbackMap.set(ctf.id, { ok: false, msg: isAr ? 'هذا النطاق سليم، ابحث عن الانتحال.' : 'That domain is legitimate.' }); } draw(); } }, opt.url))) : null,
-        el('form', { className: 'ret-daily-form', onSubmit: submitFlag }, inputNode, el('div', { className: 'ret-daily-btns' }, el('button', { type: 'submit', className: isSolved ? 'cyber-btn cyber-btn--ghost ret-btn' : 'cyber-btn cyber-btn--primary ret-btn', disabled: isSolved || rateLimit.locked }, createIcon(isSolved ? 'check' : 'flag'), submitTextNode), el('button', { type: 'button', className: 'cyber-btn cyber-btn--ghost ret-btn', disabled: hintLevel >= ctfInfo.hints.length || isSolved, onClick: () => { unlockNextCtfHint(ctf.id, ctfInfo.hints.length); draw(); } }, createIcon('lightbulb'), el('span', {}, hintLevel >= ctfInfo.hints.length ? (isAr ? 'كل التلميحات مفتوحة' : 'All Hints Unlocked') : progress.xp >= nextCost ? (isAr ? `تلميح (-${nextCost} XP)` : `Hint (-${nextCost} XP)`) : (isAr ? `تلميح (${hintLevel + 1}/${ctfInfo.hints.length})` : `Hint (${hintLevel + 1}/${ctfInfo.hints.length})`))))),
-        hintLevel > 0 ? el('div', { className: 'p2-hints-stack' }, ctfInfo.hints.slice(0, hintLevel).map((hText, hIdx) => el('p', { className: 'ctf-hint-box' }, el('strong', {}, isAr ? `تلميح ${hIdx + 1}: ` : `Hint ${hIdx + 1}: `), hText))) : null,
-        fb ? el('p', { className: fb.ok ? 'ctf-feedback ctf-feedback--ok' : 'ctf-feedback ctf-feedback--err', role: 'status' }, fb.msg) : null,
-        isSolved ? el('div', { className: 'p2-writeup-box' }, el('strong', { className: 'p2-writeup-title' }, isAr ? 'تفسير الحل:' : 'Solution Write-up:'), el('p', { className: 'ret-note-text' }, ctfInfo.writeup), el('button', { type: 'button', className: 'cyber-btn cyber-btn--secondary cyber-btn--sm', style: { alignSelf: 'flex-end', marginTop: '0.25rem' }, onClick: () => { activeCtfId = nextCtf.id; mobileNavOpen = false; draw(); } }, el('span', {}, isAr ? 'التحدي التالي' : 'Next Challenge'), createIcon(nextArrow))) : null
+        'section',
+        { className: 'calm-split' },
+        el(
+          'aside',
+          { className: mobileNavOpen ? 'cyber-card calm-nav-card calm-nav-card--open' : 'cyber-card calm-nav-card' },
+          renderMobilePicker({ label: isAr ? 'التحدي الحالي (اضغط للتبديل):' : 'Challenge (tap to switch):', value: `0${ctfIdx + 1} · ${ctfInfo.title}`, badgeText: `${solvedSet.size}/${MINI_CTFS.length}` }),
+          el('div', { className: 'cyber-card__header calm-nav-desktop-head' }, el('strong', { className: 'ret-section-heading' }, isAr ? 'التحديات' : 'Challenges'), el('span', { className: 'cyber-badge cyber-badge--neutral' }, `${solvedSet.size}/${MINI_CTFS.length}`)),
+          el('div', { className: 'calm-nav-list', role: 'tablist', 'aria-label': isAr ? 'قائمة تحديات CTF' : 'CTF list' }, filteredCtfs.map((item, idx) => {
+            const itemInfo = item[lang] || item.ar;
+            const done = solvedSet.has(item.id);
+            const active = item.id === ctf.id;
+            return el('button', { type: 'button', role: 'tab', 'aria-selected': active ? 'true' : 'false', className: active ? 'calm-nav-item calm-nav-item--active' : 'calm-nav-item', onClick: () => { activeCtfId = item.id; mobileNavOpen = false; draw(); } }, el('span', { className: 'calm-nav-num text-mono', dir: 'ltr' }, done ? '✓' : `0${idx + 1}`), el('div', { className: 'calm-nav-item__text' }, el('strong', {}, itemInfo.title), el('span', { className: 'ret-note-text' }, `${itemInfo.category} · ${itemInfo.difficulty} • `, el('bdi', { dir: 'ltr', className: 'text-mono' }, `+${item.xp} XP`))));
+          }))
+        ),
+        el(
+          'article',
+          { className: 'cyber-card calm-detail-card' },
+          el('div', { className: 'cyber-card__header' }, el('div', {}, el('span', { className: 'cyber-badge cyber-badge--purple' }, ctfInfo.category), el('h3', { className: 'ret-section-heading', style: { marginTop: '0.35rem' } }, ctfInfo.title)), el('div', { className: 'cluster' }, createStatusBadge({ label: ctfInfo.difficulty, variant: ctf.diffTone || 'neutral' }), isSolved ? createStatusBadge({ label: isAr ? 'تم الحل ✓' : 'Solved ✓', variant: 'success' }) : createStatusBadge({ label: `+${ctf.xp} XP`, variant: 'cyan' }))),
+          el('p', { className: 'ret-body-text' }, ctfInfo.prompt),
+          ctfInfo.objectives?.length
+            ? el('ul', { className: 'attack-defense-list' }, ctfInfo.objectives.map((ob) => el('li', {}, ob)))
+            : null,
+          ctf.code ? el('div', { className: 'calm-code-wrap' }, el('pre', { className: 'arsenal-code text-mono', dir: 'ltr' }, ctf.code), el('button', { type: 'button', className: copiedCtfCodeId === ctf.id ? 'cheat-copy-btn cheat-copy-btn--done calm-code-copy' : 'cheat-copy-btn calm-code-copy', onClick: async () => { try { await navigator.clipboard?.writeText(ctf.code); } catch {} copiedCtfCodeId = ctf.id; draw(); window.setTimeout(() => { if (copiedCtfCodeId === ctf.id) { copiedCtfCodeId = null; draw(); } }, 1200); } }, createIcon(copiedCtfCodeId === ctf.id ? 'check' : 'copy'), el('span', {}, copiedCtfCodeId === ctf.id ? (isAr ? 'تم' : 'Copied') : (isAr ? 'نسخ' : 'Copy')))) : null,
+          ctf.hasBase64Tool ? el('div', { className: 'ret-b64-tool' }, el('span', { className: 'ret-note-text' }, isAr ? 'أداة فك ' : 'Decoder ', el('bdi', { dir: 'ltr', className: 'ret-mono' }, 'Base64'), ':'), el('div', { className: 'ret-b64-row' }, el('input', { type: 'text', className: 'ret-daily-input ret-mono', dir: 'ltr', 'aria-label': isAr ? 'إدخال نص Base64' : 'Base64 input', placeholder: isAr ? 'الصق النص هنا...' : 'Paste Base64...', value: b64UserText, onInput: (e) => { b64UserText = e.target.value; } }), el('button', { type: 'button', className: 'cyber-btn cyber-btn--ghost ret-btn', onClick: () => { try { const clean = b64UserText.trim(); if (!clean) { b64Decoded = ''; } else { const bin = window.atob(clean); b64Decoded = new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0))); } } catch { b64Decoded = isAr ? 'نص غير صالح' : 'Invalid Base64'; } draw(); } }, isAr ? 'فك النص' : 'Decode')), b64Decoded ? el('code', { className: 'ctf-decoded-pill text-mono', dir: 'ltr' }, b64Decoded) : null) : null,
+          ctf.phishOptions ? el('div', { className: 'ctf-url-list' }, ctf.phishOptions.map((opt) => el('button', { type: 'button', className: phishRevealed && opt.malicious ? 'ctf-url-btn ctf-url-btn--caught text-mono' : 'ctf-url-btn text-mono', dir: 'ltr', onClick: () => { if (opt.malicious) { revealedPhish.add(ctf.id); ctfDraftMap.set(ctf.id, ctf.flag); feedbackMap.set(ctf.id, { ok: true, msg: isAr ? `إجابة صحيحة! تم تجهيز العلم (${ctf.flag}) — اضغط "تحقق" للاعتماد.` : `Good catch! Flag (${ctf.flag}) filled below — click Submit.` }); } else { feedbackMap.set(ctf.id, { ok: false, msg: isAr ? 'هذا النطاق سليم، ابحث عن الانتحال.' : 'That domain is legitimate.' }); } draw(); } }, opt.url))) : null,
+          el('form', { className: 'ret-daily-form', onSubmit: submitFlag }, inputNode, el('div', { className: 'ret-daily-btns' }, el('button', { type: 'submit', className: isSolved ? 'cyber-btn cyber-btn--ghost ret-btn' : 'cyber-btn cyber-btn--primary ret-btn', disabled: isSolved || rateLimit.locked }, createIcon(isSolved ? 'check' : 'flag'), submitTextNode), el('button', { type: 'button', className: 'cyber-btn cyber-btn--ghost ret-btn', disabled: hintLevel >= ctfInfo.hints.length || isSolved, onClick: () => { unlockNextCtfHint(ctf.id, ctfInfo.hints.length); draw(); } }, createIcon('lightbulb'), el('span', {}, hintLevel >= ctfInfo.hints.length ? (isAr ? 'كل التلميحات مفتوحة' : 'All Hints Unlocked') : progress.xp >= nextCost ? (isAr ? `تلميح (-${nextCost} XP)` : `Hint (-${nextCost} XP)`) : (isAr ? `تلميح (${hintLevel + 1}/${ctfInfo.hints.length})` : `Hint (${hintLevel + 1}/${ctfInfo.hints.length})`))))),
+          hintLevel > 0 ? el('div', { className: 'p2-hints-stack' }, ctfInfo.hints.slice(0, hintLevel).map((hText, hIdx) => el('p', { className: 'ctf-hint-box' }, el('strong', {}, isAr ? `تلميح ${hIdx + 1}: ` : `Hint ${hIdx + 1}: `), hText))) : null,
+          fb ? el('p', { className: fb.ok ? 'ctf-feedback ctf-feedback--ok' : 'ctf-feedback ctf-feedback--err', role: 'status' }, fb.msg) : null,
+          isSolved ? el('div', { className: 'p2-writeup-box' }, el('strong', { className: 'p2-writeup-title' }, isAr ? 'تفسير الحل:' : 'Solution Write-up:'), el('p', { className: 'ret-note-text' }, ctfInfo.writeup), filteredCtfs.length > 1 ? el('button', { type: 'button', className: 'cyber-btn cyber-btn--secondary cyber-btn--sm', style: { alignSelf: 'flex-end', marginTop: '0.25rem' }, onClick: () => { activeCtfId = nextCtf.id; mobileNavOpen = false; draw(); } }, el('span', {}, isAr ? 'التحدي التالي' : 'Next Challenge'), createIcon(nextArrow)) : null) : null
+        )
       )
     );
   };
@@ -596,13 +678,15 @@ export function createArsenalView({ lang = 'ar', onNavigate } = {}) {
     const progress = getProgress();
     const solvedCount = (progress.solvedCtfs || []).length;
     const testedAttacks = getSessionScopedList('cyber_lab_atk').list.length;
-    const totalDone = solvedCount + testedAttacks;
-    const totalGoal = MINI_CTFS.length + ATTACK_GUIDES.length;
+    const forensicsDone = (progress.forensicsSolved || []).length;
+    const totalDone = solvedCount + testedAttacks + forensicsDone;
+    const totalGoal = MINI_CTFS.length + ATTACK_GUIDES.length + 2;
 
     const tabs = [
       { id: 'attacks', icon: 'shield-alert', label: isAr ? 'الهجمات' : 'Attacks' },
       { id: 'sandbox', icon: 'code', label: isAr ? 'مختبر حي' : 'Live Lab' },
       { id: 'soc', icon: 'activity', label: isAr ? 'قضايا SOC' : 'SOC Cases' },
+      { id: 'forensics', icon: 'search', label: isAr ? 'التحقيق الجنائي' : 'Forensics' },
       { id: 'cheatsheets', icon: 'file-text', label: isAr ? 'الأوامر' : 'Cheat Sheets' },
       { id: 'ctf', icon: 'flag', label: `CTF (${solvedCount}/${MINI_CTFS.length})` }
     ];
@@ -615,7 +699,7 @@ export function createArsenalView({ lang = 'ar', onNavigate } = {}) {
           'div',
           { className: 'calm-top-bar__title' },
           el('div', { className: 'cluster' }, el('h2', { className: 'ret-page-title' }, isAr ? 'الميدان التطبيقي' : 'Practice Lab & CTF'), el('span', { className: 'cyber-badge cyber-badge--success' }, isAr ? `إنجاز الميدان: ${totalDone}/${totalGoal}` : `Lab Mastery: ${totalDone}/${totalGoal}`)),
-          el('p', { className: 'ret-note-text' }, isAr ? 'شروحات الثغرات، مختبر الاختراق الحي، قضايا SOC، الأوامر، وCTF.' : 'Attacks, live exploit labs, SOC incidents, cheat sheets & CTFs.')
+          el('p', { className: 'ret-note-text' }, isAr ? 'شروحات الثغرات، مختبر الاختراق الحي، قضايا SOC، التحقيق الجنائي، الأوامر، وCTF.' : 'Attacks, live exploit labs, SOC incidents, Digital Forensics, cheat sheets & CTFs.')
         ),
         el('div', { className: 'arsenal-tabs', role: 'tablist' }, tabs.map((tab) => el('button', { type: 'button', role: 'tab', 'aria-selected': activeTab === tab.id ? 'true' : 'false', className: activeTab === tab.id ? 'arsenal-tab arsenal-tab--active' : 'arsenal-tab', onClick: () => { activeTab = tab.id; mobileNavOpen = false; draw(); } }, createIcon(tab.icon), el('span', {}, tab.label))))
       ),
@@ -625,9 +709,11 @@ export function createArsenalView({ lang = 'ar', onNavigate } = {}) {
           ? createInteractiveExploitLab({ lang, onStateChange: () => draw() })
           : activeTab === 'soc'
             ? renderSocTab()
-            : activeTab === 'cheatsheets'
-              ? renderCheatSheetsTab()
-              : renderCtfTab(progress)
+            : activeTab === 'forensics'
+              ? createForensicsRoom({ lang, onStateChange: () => draw() })
+              : activeTab === 'cheatsheets'
+                ? renderCheatSheetsTab()
+                : renderCtfTab(progress)
     );
     refreshIcons();
   };

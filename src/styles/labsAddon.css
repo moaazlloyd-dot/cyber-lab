@@ -3342,3 +3342,184 @@ pre.arsenal-code,
     padding: 0.42rem 0.65rem;
   }
 }
+
+/* ==========================================================================
+   Phase 4: 8-Category CTF Filters, 3-Way Phishing, Forensics Room & SOC Queue
+   ========================================================================== */
+.ctf-filter-card {
+  gap: 0.65rem;
+  border-top: 2.5px solid var(--color-purple-400) !important;
+}
+
+.lab-verdict-bar--3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+}
+
+.soc-alert-queue {
+  padding: 0.9rem 1.05rem;
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-inline-start: 3px solid var(--color-cyan-400);
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.soc-queue-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.soc-q-pill {
+  padding: 0.45rem 0.78rem;
+  border-radius: var(--radius-sm);
+  background: rgba(3, 7, 18, 0.75);
+  border: 1px solid var(--border-subtle);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.82rem;
+  transition: border-color var(--transition-fast);
+}
+
+.soc-q-pill--active {
+  border-color: var(--color-cyan-400);
+  background: rgba(0, 240, 255, 0.1);
+}
+
+/* Digital Forensics Room */
+.fr-root {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.fr-grid {
+  display: grid;
+  grid-template-columns: 1.08fr 0.92fr;
+  align-items: start;
+  gap: 1rem;
+}
+
+.fr-locker-card {
+  border-top: 2.5px solid var(--color-cyan-400) !important;
+  gap: 0.85rem;
+}
+
+.fr-report-card {
+  border-top: 2.5px solid var(--color-green-500) !important;
+  gap: 0.85rem;
+}
+
+.fr-evidence-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.fr-evidence-row {
+  padding: 0.58rem 0.75rem;
+  border-radius: var(--radius-sm);
+  background: #02050e;
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.78rem;
+  color: var(--text-primary);
+  text-align: left;
+}
+
+.fr-evidence-row--pinned {
+  border-color: rgba(16, 232, 138, 0.52);
+  background: rgba(16, 232, 138, 0.08);
+}
+
+.fr-ev-time {
+  color: var(--color-cyan-400);
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.fr-ev-tag {
+  padding: 0.08rem 0.42rem;
+  border-radius: 4px;
+  background: rgba(56, 189, 248, 0.14);
+  color: #7dd3fc;
+  font-size: 0.7rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.fr-ev-text {
+  flex: 1 1 200px;
+  word-break: break-word;
+}
+
+.fr-pin-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.24rem 0.55rem;
+  border-radius: 6px;
+  background: rgba(148, 163, 184, 0.1);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.fr-pin-btn .cyber-icon {
+  width: 12px;
+  height: 12px;
+}
+
+.fr-pin-btn--on {
+  background: var(--color-green-soft);
+  border-color: var(--color-green-500);
+  color: var(--color-green-500);
+}
+
+.fr-timeline-box {
+  padding: 0.8rem 0.92rem;
+  border-radius: var(--radius-md);
+  background: rgba(3, 7, 18, 0.75);
+  border: 1px dashed rgba(0, 240, 255, 0.32);
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.fr-timeline-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.fr-tl-item {
+  font-size: 0.76rem;
+  color: #6ee7b7;
+  display: flex;
+  gap: 0.5rem;
+  word-break: break-word;
+}
+
+[data-theme='light'] .soc-q-pill,
+[data-theme='light'] .fr-timeline-box {
+  background: #f8fafc;
+}
+
+@media (max-width: 960px) {
+  .fr-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .lab-verdict-bar--3 {
+    grid-template-columns: 1fr !important;
+  }
+}
