@@ -3523,3 +3523,148 @@ pre.arsenal-code,
     grid-template-columns: 1fr !important;
   }
 }
+
+/* ==========================================================================
+   Organized Practice Hub & Compact CTF Controls
+   ========================================================================== */
+.arsenal-hub-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 1.35rem;
+}
+
+.arsenal-hub-hero {
+  border-top: 3px solid var(--color-cyan-400) !important;
+  gap: 1rem;
+}
+
+.arsenal-hub-hero__main {
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr;
+  align-items: center;
+  gap: 1.15rem;
+}
+
+.arsenal-next-nudge {
+  padding: 0.95rem 1.1rem;
+  border-radius: var(--radius-md);
+  background: rgba(3, 7, 18, 0.78);
+  border: 1px solid color-mix(in srgb, var(--nudge-c, #00f0ff) 42%, transparent);
+  border-inline-start: 4px solid var(--nudge-c, #00f0ff);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.45rem;
+}
+
+.arsenal-next-nudge strong {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.arsenal-group-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.arsenal-group-head {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-inline-start: 4px solid var(--grp-color, #00f0ff);
+}
+
+.arsenal-group-num {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--grp-color, #00f0ff) 16%, #030712);
+  border: 1px solid color-mix(in srgb, var(--grp-color, #00f0ff) 45%, transparent);
+  color: var(--grp-color, #00f0ff);
+  font-size: 0.84rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.arsenal-group-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.arsenal-group-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.arsenal-step-pill {
+  padding: 0.16rem 0.55rem;
+  border-radius: var(--radius-full);
+  background: rgba(148, 163, 184, 0.12);
+  color: var(--text-secondary);
+  font-size: 0.74rem;
+  font-weight: 800;
+}
+
+.ctf-compact-bar {
+  padding: 0.72rem 1rem;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.ctf-select-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.ctf-select-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.ctf-compact-select {
+  height: 38px;
+  padding: 0 0.75rem;
+  border-radius: var(--radius-sm);
+  background: #030712;
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  color: var(--text-primary);
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+.ctf-compact-select:focus {
+  outline: none;
+  border-color: var(--color-cyan-400);
+}
+
+[data-theme='light'] .arsenal-next-nudge,
+[data-theme='light'] .ctf-compact-select {
+  background: #f8fafc;
+  color: #0f172a;
+}
+
+@media (max-width: 960px) {
+  .arsenal-hub-hero__main,
+  .arsenal-group-grid {
+    grid-template-columns: 1fr;
+  }
+}

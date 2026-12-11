@@ -20,7 +20,7 @@ import { createRansomwareDrill } from '../components/RansomwareDrill.js';
 import { createForensicsRoom } from '../components/ForensicsRoom.js';
 import { setPendingTerminalCmd } from './TerminalLabView.js';
 
-let pendingInitialTab = 'attacks';
+let pendingInitialTab = null;
 
 export function setArsenalInitialTab(tabId) {
   if (
@@ -32,8 +32,87 @@ export function setArsenalInitialTab(tabId) {
     tabId === 'ctf'
   ) {
     pendingInitialTab = tabId;
+  } else {
+    pendingInitialTab = null;
   }
 }
+
+const ARSENAL_GROUPS = [
+  {
+    id: 'offense',
+    color: '#00f0ff',
+    ar: { num: '01', title: 'فهم الهجمات وترقيع الثغرات', sub: 'ابدأ هنا لتفهم كيف يفكر المهاجم وكيف تحمي الكود' },
+    en: { num: '01', title: 'Attacks & Vulnerability Patching', sub: 'Start here to see how attacks work and how to patch code' },
+    modules: [
+      {
+        id: 'attacks',
+        step: '1',
+        icon: 'shield-alert',
+        color: '#ff4d6d',
+        ar: { title: 'موسوعة الهجمات الحيّة', desc: 'شرح 6 هجمات شهيرة (تصيد، SQLi، XSS، تخمين، MitM، DDoS) مع محاكي هجوم ضد دفاع.', cta: 'ابدأ من هنا' },
+        en: { title: 'Interactive Attack Guides', desc: 'Learn 6 classic attacks with a live Attack vs Defense simulator.', cta: 'Start Here' }
+      },
+      {
+        id: 'sandbox',
+        step: '2',
+        icon: 'code',
+        color: '#00f0ff',
+        ar: { title: 'مختبر الثغرات والترقيع الحي', desc: 'جرّب اختراق ثم حماية SQL Injection، XSS، ثغرة IDOR، ومراجعة الكود المصدري.', cta: 'افتح المختبر' },
+        en: { title: 'Live Exploit & Patch Sandbox', desc: 'Test and patch SQLi, XSS, IDOR Repeater, and Secure Code Review.', cta: 'Open Lab' }
+      }
+    ]
+  },
+  {
+    id: 'defense',
+    color: '#10e88a',
+    ar: { num: '02', title: 'التحقيق والاستجابة للحوادث (Blue Team)', sub: 'تحليل التنبيهات، فحص الحزم، وجمع الأدلة الجنائية' },
+    en: { num: '02', title: 'Defense & Incident Investigation', sub: 'SIEM triage, Wireshark inspection, ransomware drill, and forensics' },
+    modules: [
+      {
+        id: 'soc',
+        step: '3',
+        icon: 'activity',
+        color: '#10e88a',
+        ar: { title: 'محاكي عمليات الأمن (SOC & الفدية)', desc: 'فرز تنبيهات SIEM، فحص حزم الشبكة (Mini Wireshark)، وتدريب احتواء الفدية في 60 ثانية.', cta: 'دخول غرفة العمليات' },
+        en: { title: 'SOC Simulator & Ransomware Drill', desc: 'Triage SIEM alerts, inspect packets, and contain ransomware in 60s.', cta: 'Enter SOC' }
+      },
+      {
+        id: 'forensics',
+        step: '4',
+        icon: 'search',
+        color: '#38bdf8',
+        ar: { title: 'غرفة التحقيق الجنائي الرقمي', desc: 'فحص سجلات الدخول والنظام والشبكة وتثبيت الأدلة لبناء الخط الزمني وتقرير الحادث.', cta: 'افتح القضية' },
+        en: { title: 'Digital Forensics Room', desc: 'Inspect auth, file metadata, and network logs to build incident timelines.', cta: 'Investigate' }
+      }
+    ]
+  },
+  {
+    id: 'challenge',
+    color: '#a855f7',
+    ar: { num: '03', title: 'التحديات ومرجع الأوامر', sub: 'اختبر مهاراتك في تحديات CTF أو انسخ الأوامر الجاهزة' },
+    en: { num: '03', title: 'CTF Arena & Command Reference', sub: 'Test your skills with CTF flags or copy quick security commands' },
+    modules: [
+      {
+        id: 'ctf',
+        step: '5',
+        icon: 'flag',
+        color: '#a855f7',
+        ar: { title: 'ساحة التحديات (CTF Arena)', desc: '8 تحديات في التشفير، الويب، السجلات، الشبكات، Linux، والتحقيق مع تلميحات متدرجة.', cta: 'ابدأ التحديات' },
+        en: { title: 'Cyber Challenge Arena (CTF)', desc: '8 categorized challenges across Web, Crypto, Forensics, Logs, Linux & IR.', cta: 'Enter Arena' }
+      },
+      {
+        id: 'cheatsheets',
+        step: '6',
+        icon: 'file-text',
+        color: '#ffb800',
+        ar: { title: 'ملخصات الأوامر (Cheat Sheets)', desc: 'أوامر Linux و Nmap والمنافذ والتشفير جاهزة للنسخ أو التشغيل المباشر في الطرفية.', cta: 'عرض الأوامر' },
+        en: { title: 'Quick Cheat Sheets', desc: 'Linux, Nmap, Ports & Crypto commands with 1-click copy and terminal run.', cta: 'View Sheets' }
+      }
+    ]
+  }
+];
+
+const ALL_MODULES_FLAT = ARSENAL_GROUPS.flatMap((g) => g.modules);
 
 const ATTACK_GUIDES = [
   {
@@ -275,7 +354,7 @@ const CHEAT_SHEETS = [
 ];
 
 const CTF_CATEGORIES = [
-  { id: 'all', ar: 'الكل (8)', en: 'All (8)' },
+  { id: 'all', ar: 'كل التصنيفات (8)', en: 'All Categories (8)' },
   { id: 'crypto', ar: 'التشفير', en: 'Cryptography' },
   { id: 'web', ar: 'أمن الويب', en: 'Web Security' },
   { id: 'logs', ar: 'تحليل السجلات', en: 'Log Analysis' },
@@ -368,9 +447,10 @@ function saveSessionScopedItem(_prefix, itemId) {
 export function createArsenalView({ lang = 'ar', onNavigate } = {}) {
   const isAr = lang === 'ar';
   const nextArrow = isAr ? 'arrow-left' : 'arrow-right';
+  const backArrow = isAr ? 'arrow-right' : 'arrow-left';
 
-  let activeTab = pendingInitialTab || 'attacks';
-  pendingInitialTab = 'attacks';
+  let activeModule = pendingInitialTab || null;
+  pendingInitialTab = null;
 
   let activeAttackId = ATTACK_GUIDES[0].id;
   const attackSimState = new Map();
@@ -394,6 +474,42 @@ export function createArsenalView({ lang = 'ar', onNavigate } = {}) {
 
   const root = el('div', { className: 'app-workspace p2-workspace portal-enter-view', dir: isAr ? 'rtl' : 'ltr' });
 
+  const clearCooldown = () => {
+    if (cooldownTicker) {
+      window.clearInterval(cooldownTicker);
+      cooldownTicker = null;
+    }
+  };
+
+  const getModuleStats = (progress) => {
+    const labs = progress.labs || {};
+    const atkDone = (labs.attacksTested || []).length;
+    const ex = labs.exploitSandbox || {};
+    const sandboxDone =
+      [ex.sqliRewarded, ex.xssRewarded, ex.idorRewarded].filter(Boolean).length +
+      ((ex.codeSolved || []).length >= 4 ? 1 : 0);
+    const socDone = (labs.socCases?.solvedIds || []).length + (labs.ransomwareSolved ? 1 : 0);
+    const frDone = (progress.forensicsSolved || []).length;
+    const ctfDone = (progress.solvedCtfs || []).length;
+
+    return {
+      attacks: { done: atkDone, total: ATTACK_GUIDES.length, badge: `${atkDone}/${ATTACK_GUIDES.length}` },
+      sandbox: { done: sandboxDone, total: 4, badge: `${sandboxDone}/4` },
+      soc: { done: socDone, total: 3, badge: `${socDone}/3` },
+      forensics: { done: frDone, total: 2, badge: `${frDone}/2` },
+      ctf: { done: ctfDone, total: MINI_CTFS.length, badge: `${ctfDone}/${MINI_CTFS.length}` },
+      cheatsheets: { done: 0, total: 0, badge: isAr ? '4 مراجع' : '4 Guides' }
+    };
+  };
+
+  const openModule = (modId) => {
+    clearCooldown();
+    activeModule = modId || null;
+    mobileNavOpen = false;
+    draw();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const renderMobilePicker = ({ label, value, badgeText }) =>
     el(
       'button',
@@ -408,19 +524,138 @@ export function createArsenalView({ lang = 'ar', onNavigate } = {}) {
     );
 
   const ensureCooldownRefresh = (anyLocked, ctfId, textNode) => {
-    if (cooldownTicker) {
-      window.clearInterval(cooldownTicker);
-      cooldownTicker = null;
-    }
+    clearCooldown();
     if (!anyLocked) return;
     cooldownTicker = window.setInterval(() => {
-      if (!root.isConnected) { window.clearInterval(cooldownTicker); cooldownTicker = null; return; }
+      if (!root.isConnected || activeModule !== 'ctf') { clearCooldown(); return; }
       const rl = getCtfRateLimitState(ctfId);
-      if (!rl.locked) { window.clearInterval(cooldownTicker); cooldownTicker = null; draw(); return; }
+      if (!rl.locked) { clearCooldown(); draw(); return; }
       if (textNode) textNode.textContent = isAr ? `انتظر ${rl.secondsLeft}ث` : `Wait ${rl.secondsLeft}s`;
     }, 1000);
   };
 
+  // =========================================================================
+  // Clean Practice Hub (3 Guided Sections, Zero Nested Clutter)
+  // =========================================================================
+  const renderArsenalHub = (progress) => {
+    const stats = getModuleStats(progress);
+    const totalDone = stats.attacks.done + stats.sandbox.done + stats.soc.done + stats.forensics.done + stats.ctf.done;
+    const totalGoal = stats.attacks.total + stats.sandbox.total + stats.soc.total + stats.forensics.total + stats.ctf.total;
+    const overallPct = Math.round((totalDone / Math.max(1, totalGoal)) * 100);
+
+    const recommendedMod =
+      ALL_MODULES_FLAT.find((m) => stats[m.id]?.total > 0 && stats[m.id].done < stats[m.id].total) ||
+      ALL_MODULES_FLAT[0];
+    const recInfo = recommendedMod[lang] || recommendedMod.ar;
+
+    return el(
+      'div',
+      { className: 'arsenal-hub-wrap' },
+      el(
+        'header',
+        { className: 'cyber-card arsenal-hub-hero' },
+        el(
+          'div',
+          { className: 'arsenal-hub-hero__main' },
+          el(
+            'div',
+            { className: 'calm-top-bar__title' },
+            el(
+              'div',
+              { className: 'cluster' },
+              el('span', { className: 'cyber-badge cyber-badge--cyan' }, isAr ? 'مركز التطبيق العملي' : 'Practice Ecosystem'),
+              el('span', { className: 'cyber-badge cyber-badge--success' }, isAr ? `إنجازك: ${totalDone}/${totalGoal} (${overallPct}%)` : `Mastery: ${totalDone}/${totalGoal} (${overallPct}%)`)
+            ),
+            el('h2', { className: 'ret-page-title' }, isAr ? 'الميدان التطبيقي' : 'Practice Lab & CTF'),
+            el('p', { className: 'ret-body-text' }, isAr ? 'اختر المختبر المناسب من الأقسام الثلاثة المرتبة بالأسفل — كل مختبر يفتح لك في صفحة هادئة ومستقلة.' : 'Pick any lab from the 3 organized tracks below — each opens in its own clean, focused workspace.')
+          ),
+          el(
+            'div',
+            { className: 'arsenal-next-nudge', style: { '--nudge-c': recommendedMod.color } },
+            el('span', { className: 'ret-note-text' }, isAr ? `الخطوة الموصى بها الآن (الخطوة ${recommendedMod.step}):` : `Recommended Next Step (Step ${recommendedMod.step}):`),
+            el('strong', {}, recInfo.title),
+            el(
+              'button',
+              {
+                type: 'button',
+                className: 'cyber-btn cyber-btn--primary cyber-btn--sm',
+                onClick: () => openModule(recommendedMod.id)
+              },
+              createIcon('zap'),
+              el('span', {}, recInfo.cta),
+              createIcon(nextArrow)
+            )
+          )
+        ),
+        el('div', { className: 'layer-progress-bar', 'aria-hidden': 'true' }, el('div', { className: 'layer-progress-bar__fill', style: { width: `${Math.max(4, overallPct)}%`, background: 'linear-gradient(90deg, #10e88a, #00f0ff)' } }))
+      ),
+
+      ARSENAL_GROUPS.map((group) => {
+        const gInfo = group[lang] || group.ar;
+        return el(
+          'section',
+          { className: 'arsenal-group-section' },
+          el(
+            'div',
+            { className: 'arsenal-group-head', style: { '--grp-color': group.color } },
+            el('span', { className: 'arsenal-group-num text-mono', dir: 'ltr' }, gInfo.num),
+            el(
+              'div',
+              { className: 'arsenal-group-text' },
+              el('h3', { className: 'ret-section-heading' }, gInfo.title),
+              el('p', { className: 'ret-note-text' }, gInfo.sub)
+            )
+          ),
+          el(
+            'div',
+            { className: 'arsenal-group-grid' },
+            group.modules.map((mod) => {
+              const mInfo = mod[lang] || mod.ar;
+              const st = stats[mod.id];
+              const isDoneAll = st.total > 0 && st.done >= st.total;
+              const pct = st.total > 0 ? Math.round((st.done / st.total) * 100) : 0;
+
+              return el(
+                'button',
+                {
+                  type: 'button',
+                  className: 'tool-hub-card arsenal-mod-card',
+                  style: { '--tool-accent': mod.color },
+                  onClick: () => openModule(mod.id)
+                },
+                el(
+                  'div',
+                  { className: 'tool-hub-card__top' },
+                  el(
+                    'div',
+                    { className: 'cluster' },
+                    el('div', { className: 'tool-hub-card__icon' }, createIcon(mod.icon)),
+                    el('span', { className: 'arsenal-step-pill text-mono' }, isAr ? `خطوة ${mod.step}` : `Step ${mod.step}`)
+                  ),
+                  el('span', { className: isDoneAll ? 'cyber-badge cyber-badge--success' : 'tool-hub-card__badge text-mono' }, isDoneAll ? `${st.badge} ✓` : st.badge)
+                ),
+                el('h4', { className: 'tool-hub-card__title' }, mInfo.title),
+                el('p', { className: 'tool-hub-card__desc' }, mInfo.desc),
+                st.total > 0
+                  ? el('div', { className: 'layer-progress-bar', 'aria-hidden': 'true' }, el('div', { className: 'layer-progress-bar__fill', style: { width: `${pct}%`, background: mod.color } }))
+                  : null,
+                el(
+                  'div',
+                  { className: 'tool-hub-card__foot' },
+                  el('span', {}, mInfo.cta),
+                  createIcon(nextArrow)
+                )
+              );
+            })
+          )
+        );
+      })
+    );
+  };
+
+  // =========================================================================
+  // Focused Sub-Workspaces
+  // =========================================================================
   const renderAttacksTab = () => {
     const selected = ATTACK_GUIDES.find((a) => a.id === activeAttackId) || ATTACK_GUIDES[0];
     const info = selected[lang] || selected.ar;
@@ -571,27 +806,55 @@ export function createArsenalView({ lang = 'ar', onNavigate } = {}) {
       (ctfDiffFilter === 'all' || c.diffKey === ctfDiffFilter)
     );
 
-    const filterBar = el(
+    const catSelect = el(
+      'select',
+      {
+        className: 'ctf-compact-select',
+        'aria-label': isAr ? 'تصنيف التحدي' : 'Challenge Category',
+        onChange: (e) => { ctfCatFilter = e.target.value; draw(); }
+      },
+      CTF_CATEGORIES.map((cat) =>
+        el('option', { value: cat.id, selected: ctfCatFilter === cat.id }, isAr ? cat.ar : cat.en)
+      )
+    );
+
+    const diffSelect = el(
+      'select',
+      {
+        className: 'ctf-compact-select',
+        'aria-label': isAr ? 'مستوى الصعوبة' : 'Difficulty Level',
+        onChange: (e) => { ctfDiffFilter = e.target.value; draw(); }
+      },
+      CTF_DIFFICULTIES.map((df) =>
+        el('option', { value: df.id, selected: ctfDiffFilter === df.id }, isAr ? df.ar : df.en)
+      )
+    );
+
+    const compactFilterBar = el(
       'div',
-      { className: 'cyber-card ctf-filter-card' },
-      el('div', { className: 'cluster' }, CTF_CATEGORIES.map((cat) =>
-        el('button', { type: 'button', className: ctfCatFilter === cat.id ? 'cyber-btn cyber-btn--secondary cyber-btn--sm' : 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => { ctfCatFilter = cat.id; draw(); } }, isAr ? cat.ar : cat.en)
-      )),
-      el('div', { className: 'cluster' }, CTF_DIFFICULTIES.map((df) =>
-        el('button', { type: 'button', className: ctfDiffFilter === df.id ? 'cyber-btn cyber-btn--primary cyber-btn--sm' : 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => { ctfDiffFilter = df.id; draw(); } }, isAr ? df.ar : df.en)
-      ))
+      { className: 'ctf-compact-bar' },
+      el(
+        'div',
+        { className: 'ctf-select-group' },
+        el('label', { className: 'ctf-select-wrap' }, el('span', { className: 'ret-note-text' }, isAr ? 'التصنيف:' : 'Category:'), catSelect),
+        el('label', { className: 'ctf-select-wrap' }, el('span', { className: 'ret-note-text' }, isAr ? 'المستوى:' : 'Level:'), diffSelect),
+        (ctfCatFilter !== 'all' || ctfDiffFilter !== 'all')
+          ? el('button', { type: 'button', className: 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => { ctfCatFilter = 'all'; ctfDiffFilter = 'all'; draw(); } }, createIcon('x'), el('span', {}, isAr ? 'الكل' : 'Reset'))
+          : null
+      ),
+      el('span', { className: 'cyber-badge cyber-badge--success' }, isAr ? `تم الحل: ${solvedSet.size}/${MINI_CTFS.length}` : `Solved: ${solvedSet.size}/${MINI_CTFS.length}`)
     );
 
     if (filteredCtfs.length === 0) {
       return el(
         'div',
         { className: 'lab-inspector-wrap' },
-        filterBar,
+        compactFilterBar,
         el(
           'div',
-          { className: 'cyber-card', style: { alignItems: 'center', textAlign: 'center' } },
-          el('p', { className: 'ret-body-text' }, isAr ? 'لا توجد تحديات مطابقة للتصنيف والمستوى المختارين.' : 'No challenges match the selected category and difficulty.'),
-          el('button', { type: 'button', className: 'cyber-btn cyber-btn--primary cyber-btn--sm', onClick: () => { ctfCatFilter = 'all'; ctfDiffFilter = 'all'; draw(); } }, isAr ? 'عرض جميع التحديات' : 'Show All Challenges')
+          { className: 'cyber-card', style: { alignItems: 'center', textAlign: 'center', paddingBlock: '1.8rem' } },
+          el('p', { className: 'ret-body-text' }, isAr ? 'لا توجد تحديات مطابقة للتصنيف والمستوى المختارين.' : 'No challenges match this filter combination.'),
+          el('button', { type: 'button', className: 'cyber-btn cyber-btn--primary cyber-btn--sm', onClick: () => { ctfCatFilter = 'all'; ctfDiffFilter = 'all'; draw(); } }, isAr ? 'إظهار جميع التحديات' : 'Show All Challenges')
         )
       );
     }
@@ -637,15 +900,15 @@ export function createArsenalView({ lang = 'ar', onNavigate } = {}) {
     return el(
       'div',
       { className: 'lab-inspector-wrap' },
-      filterBar,
+      compactFilterBar,
       el(
         'section',
         { className: 'calm-split' },
         el(
           'aside',
           { className: mobileNavOpen ? 'cyber-card calm-nav-card calm-nav-card--open' : 'cyber-card calm-nav-card' },
-          renderMobilePicker({ label: isAr ? 'التحدي الحالي (اضغط للتبديل):' : 'Challenge (tap to switch):', value: `0${ctfIdx + 1} · ${ctfInfo.title}`, badgeText: `${solvedSet.size}/${MINI_CTFS.length}` }),
-          el('div', { className: 'cyber-card__header calm-nav-desktop-head' }, el('strong', { className: 'ret-section-heading' }, isAr ? 'التحديات' : 'Challenges'), el('span', { className: 'cyber-badge cyber-badge--neutral' }, `${solvedSet.size}/${MINI_CTFS.length}`)),
+          renderMobilePicker({ label: isAr ? 'التحدي الحالي (اضغط للتبديل):' : 'Challenge (tap to switch):', value: `0${ctfIdx + 1} · ${ctfInfo.title}`, badgeText: `${filteredCtfs.length}` }),
+          el('div', { className: 'cyber-card__header calm-nav-desktop-head' }, el('strong', { className: 'ret-section-heading' }, isAr ? 'قائمة التحديات' : 'Challenges'), el('span', { className: 'cyber-badge cyber-badge--neutral' }, `${filteredCtfs.length}`)),
           el('div', { className: 'calm-nav-list', role: 'tablist', 'aria-label': isAr ? 'قائمة تحديات CTF' : 'CTF list' }, filteredCtfs.map((item, idx) => {
             const itemInfo = item[lang] || item.ar;
             const done = solvedSet.has(item.id);
@@ -673,48 +936,70 @@ export function createArsenalView({ lang = 'ar', onNavigate } = {}) {
     );
   };
 
+  const renderFocusedModule = (modId, progress) => {
+    const mod = ALL_MODULES_FLAT.find((m) => m.id === modId) || ALL_MODULES_FLAT[0];
+    const mInfo = mod[lang] || mod.ar;
+    const st = getModuleStats(progress)[mod.id];
+
+    const bodyNode =
+      mod.id === 'attacks'
+        ? renderAttacksTab()
+        : mod.id === 'sandbox'
+          ? createInteractiveExploitLab({ lang, onStateChange: () => draw() })
+          : mod.id === 'soc'
+            ? renderSocTab()
+            : mod.id === 'forensics'
+              ? createForensicsRoom({ lang, onStateChange: () => draw() })
+              : mod.id === 'cheatsheets'
+                ? renderCheatSheetsTab()
+                : renderCtfTab(progress);
+
+    return el(
+      'div',
+      { className: 'tool-standalone-wrap' },
+      el(
+        'header',
+        { className: 'cyber-card tool-solo-header', style: { '--tool-accent': mod.color } },
+        el(
+          'div',
+          { className: 'tool-solo-header__top' },
+          el(
+            'button',
+            {
+              type: 'button',
+              className: 'cyber-btn cyber-btn--ghost cyber-btn--sm',
+              onClick: () => openModule(null)
+            },
+            createIcon(backArrow),
+            el('span', {}, isAr ? 'العودة لكل مختبرات التطبيق' : 'All Practice Labs')
+          ),
+          el(
+            'div',
+            { className: 'cluster' },
+            el('span', { className: 'tool-hub-card__badge text-mono' }, st.badge),
+            el('span', { className: 'cyber-badge cyber-badge--success' }, isAr ? 'بيئة آمنة 100%' : '100% Safe Sandbox')
+          )
+        ),
+        el(
+          'div',
+          { className: 'tool-solo-header__main' },
+          el('div', { className: 'tool-solo-header__icon' }, createIcon(mod.icon)),
+          el(
+            'div',
+            { className: 'tool-solo-header__text' },
+            el('h2', { className: 'ret-page-title' }, mInfo.title),
+            el('p', { className: 'ret-body-text' }, mInfo.desc)
+          )
+        )
+      ),
+      bodyNode
+    );
+  };
+
   const draw = () => {
     clearElement(root);
     const progress = getProgress();
-    const solvedCount = (progress.solvedCtfs || []).length;
-    const testedAttacks = getSessionScopedList('cyber_lab_atk').list.length;
-    const forensicsDone = (progress.forensicsSolved || []).length;
-    const totalDone = solvedCount + testedAttacks + forensicsDone;
-    const totalGoal = MINI_CTFS.length + ATTACK_GUIDES.length + 2;
-
-    const tabs = [
-      { id: 'attacks', icon: 'shield-alert', label: isAr ? 'الهجمات' : 'Attacks' },
-      { id: 'sandbox', icon: 'code', label: isAr ? 'مختبر حي' : 'Live Lab' },
-      { id: 'soc', icon: 'activity', label: isAr ? 'قضايا SOC' : 'SOC Cases' },
-      { id: 'forensics', icon: 'search', label: isAr ? 'التحقيق الجنائي' : 'Forensics' },
-      { id: 'cheatsheets', icon: 'file-text', label: isAr ? 'الأوامر' : 'Cheat Sheets' },
-      { id: 'ctf', icon: 'flag', label: `CTF (${solvedCount}/${MINI_CTFS.length})` }
-    ];
-
-    root.append(
-      el(
-        'header',
-        { className: 'cyber-card calm-top-bar' },
-        el(
-          'div',
-          { className: 'calm-top-bar__title' },
-          el('div', { className: 'cluster' }, el('h2', { className: 'ret-page-title' }, isAr ? 'الميدان التطبيقي' : 'Practice Lab & CTF'), el('span', { className: 'cyber-badge cyber-badge--success' }, isAr ? `إنجاز الميدان: ${totalDone}/${totalGoal}` : `Lab Mastery: ${totalDone}/${totalGoal}`)),
-          el('p', { className: 'ret-note-text' }, isAr ? 'شروحات الثغرات، مختبر الاختراق الحي، قضايا SOC، التحقيق الجنائي، الأوامر، وCTF.' : 'Attacks, live exploit labs, SOC incidents, Digital Forensics, cheat sheets & CTFs.')
-        ),
-        el('div', { className: 'arsenal-tabs', role: 'tablist' }, tabs.map((tab) => el('button', { type: 'button', role: 'tab', 'aria-selected': activeTab === tab.id ? 'true' : 'false', className: activeTab === tab.id ? 'arsenal-tab arsenal-tab--active' : 'arsenal-tab', onClick: () => { activeTab = tab.id; mobileNavOpen = false; draw(); } }, createIcon(tab.icon), el('span', {}, tab.label))))
-      ),
-      activeTab === 'attacks'
-        ? renderAttacksTab()
-        : activeTab === 'sandbox'
-          ? createInteractiveExploitLab({ lang, onStateChange: () => draw() })
-          : activeTab === 'soc'
-            ? renderSocTab()
-            : activeTab === 'forensics'
-              ? createForensicsRoom({ lang, onStateChange: () => draw() })
-              : activeTab === 'cheatsheets'
-                ? renderCheatSheetsTab()
-                : renderCtfTab(progress)
-    );
+    root.append(activeModule ? renderFocusedModule(activeModule, progress) : renderArsenalHub(progress));
     refreshIcons();
   };
 
