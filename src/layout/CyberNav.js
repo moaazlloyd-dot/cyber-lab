@@ -392,6 +392,18 @@ export function createCyberNav({
               )
             ]
           : null,
+        el(
+          'button',
+          {
+            type: 'button',
+            className: 'cyber-bar__icon-btn',
+            style: { borderColor: 'rgba(168, 85, 247, 0.45)', color: 'var(--color-purple-400)' },
+            title: 'AI Cyber Mentor',
+            'aria-label': 'AI Cyber Mentor',
+            onClick: () => window.dispatchEvent(new CustomEvent('cyberlab:open-mentor'))
+          },
+          createIcon('sparkles')
+        ),
         createThemeToggleBtn(lang),
         el(
           'button',

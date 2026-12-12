@@ -827,6 +827,106 @@ export function createProgressView({ lang = 'ar', onNavigate }) {
       ),
 
       // =====================================================================
+      // 3.5 Real Learning Analytics Charts (Zero Hardcoded Values)
+      // =====================================================================
+      (() => {
+        const weeklyStats = recentDays.map((dayKey) => {
+          const dayXp = (progress.recentActivity || [])
+            .filter((act) => (act.timestamp || '').startsWith(dayKey))
+            .reduce((sum, act) => sum + (Number(act.xp) || 0), 0);
+          const wasActive = (progress.activeDates || []).includes(dayKey);
+          return {
+            dayKey,
+            label: getDayShortLabel(dayKey, lang),
+            xp: dayXp,
+            active: wasActive || dayXp > 0
+          };
+        });
+        const maxDayXp = Math.max(10, ...weeklyStats.map((d) => d.xp));
+
+        const quizRecords = Object.values(progress.moduleQuizScores || {});
+        const examAccuracyPct = quizRecords.length > 0
+          ? Math.round(quizRecords.reduce((s, r) => s + ((r.score || 0) / Math.max(1, r.total || 1)) * 100, 0) / quizRecords.length)
+          : 0;
+
+        const prepEntries = Object.values(progress.prepQuizAnswered || {});
+        const prepCorrect = prepEntries.filter(Boolean).length;
+        const prepAccuracyPct = prepEntries.length > 0
+          ? Math.round((prepCorrect / prepEntries.length) * 100)
+          : 0;
+
+        const domainBars = [
+          {
+            label: isAr ? 'الأساسيات و Linux (1–5)' : 'Basics & Linux (1–5)',
+            pct: Math.round(([1, 2, 3, 4, 5].filter((n) => progress.completedUnits.includes(n)).length / 5) * 100),
+            color: '#10e88a'
+          },
+          {
+            label: isAr ? 'الويب والتشفير والتحليل (6–10)' : 'Web, Crypto & DFIR (6–10)',
+            pct: Math.round(([6, 7, 8, 9, 10].filter((n) => progress.completedUnits.includes(n)).length / 5) * 100),
+            color: '#00f0ff'
+          },
+          {
+            label: isAr ? 'الدفاع و SOC (11–15)' : 'Defense & SOC (11–15)',
+            pct: Math.round(([11, 12, 13, 14, 15].filter((n) => progress.completedUnits.includes(n)).length / 5) * 100),
+            color: '#a855f7'
+          }
+        ];
+
+        return el(
+          'section',
+          { className: 'cyber-card prog-analytics-card' },
+          el(
+            'div',
+            { className: 'cyber-card__header' },
+            el('div', {}, el('h3', { className: 'ret-section-heading' }, isAr ? 'تحليلات الأداء الأسبوعي والدقة' : 'Weekly Learning Analytics & Accuracy'), el('p', { className: 'ret-note-text' }, isAr ? 'إحصائيات حية محسوبة من سجل نشاطك ونتائج اختباراتك الفعلية.' : 'Live metrics computed strictly from your activity logs and quiz scores.')),
+            el('div', { className: 'cluster' },
+              el('bdi', { dir: 'ltr', className: 'cyber-badge cyber-badge--cyan text-mono' }, `${isAr ? 'دقة الامتحانات' : 'Exam Avg'}: ${quizRecords.length ? `${examAccuracyPct}%` : '—'}`),
+              el('bdi', { dir: 'ltr', className: 'cyber-badge cyber-badge--purple text-mono' }, `${isAr ? 'بنك الأسئلة' : 'Prep Accuracy'}: ${prepEntries.length ? `${prepAccuracyPct}%` : '—'}`)
+            )
+          ),
+          el(
+            'div',
+            { className: 'prog-analytics-grid' },
+            // Weekly XP Bar Chart
+            el(
+              'div',
+              { className: 'prog-chart-panel' },
+              el('strong', { className: 'ret-note-text', style: { fontWeight: 800 } }, isAr ? 'النقاط المكتسبة خلال آخر 7 أيام (XP)' : 'XP Earned Over Last 7 Days'),
+              el(
+                'div',
+                { className: 'prog-bar-chart' },
+                weeklyStats.map((st) => {
+                  const hPct = st.xp > 0 ? Math.max(16, Math.round((st.xp / maxDayXp) * 100)) : (st.active ? 10 : 4);
+                  return el(
+                    'div',
+                    { className: 'prog-bar-col', title: `${st.dayKey}: ${st.xp} XP` },
+                    el('bdi', { dir: 'ltr', className: 'prog-bar-val text-mono' }, st.xp > 0 ? `+${st.xp}` : '0'),
+                    el('div', { className: 'prog-bar-track' }, el('div', { className: st.xp > 0 ? 'prog-bar-fill prog-bar-fill--lit' : 'prog-bar-fill', style: { height: `${hPct}%` } })),
+                    el('span', { className: 'prog-bar-lbl' }, st.label)
+                  );
+                })
+              )
+            ),
+            // Track Domain Progress Bars + Recommendations
+            el(
+              'div',
+              { className: 'prog-chart-panel' },
+              el('strong', { className: 'ret-note-text', style: { fontWeight: 800 } }, isAr ? 'التقدّم حسب مجالات المنهج' : 'Curriculum Domain Progress'),
+              domainBars.map((db) =>
+                el(
+                  'div',
+                  { className: 'prof-skill-item' },
+                  el('div', { className: 'prof-skill-head' }, el('strong', {}, db.label), el('bdi', { dir: 'ltr', className: 'text-mono', style: { color: db.color, fontWeight: 800 } }, `${db.pct}%`)),
+                  el('div', { className: 'layer-progress-bar' }, el('div', { className: 'layer-progress-bar__fill', style: { width: `${db.pct}%`, background: db.color } }))
+                )
+              )
+            )
+          )
+        );
+      })(),
+
+      // =====================================================================
       // 4. Full-Width 3x2 Badges Shelf
       // =====================================================================
       el(

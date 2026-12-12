@@ -20,6 +20,7 @@ import { getSession, getProgress } from './core/dataStore.js';
 import { BADGE_DEFINITIONS } from './core/retentionConfig.js';
 import { createAppCyberBackdrop } from './components/AppCyberBackdrop.js';
 import { createCyberCanvasBg } from './components/CyberCanvasBg.js';
+import { createAiMentorDrawer } from './components/AiMentorDrawer.js';
 import { createCyberNav } from './layout/CyberNav.js';
 import { createLandingView } from './views/LandingView.js';
 
@@ -28,7 +29,6 @@ const VIEW_LOADERS = {
   basics: () => import('./views/CyberBasicsView.js').then((m) => m.createCyberBasicsView),
   tools: () => import('./views/ToolsView.js').then((m) => m.createToolsView),
   arsenal: () => import('./views/ArsenalView.js').then((m) => m.createArsenalView),
-  missions: () => import('./views/MissionsView.js').then((m) => m.createMissionsView),
   progress: () => import('./views/ProgressView.js').then((m) => m.createProgressView),
   leaderboard: () => import('./views/LeaderboardView.js').then((m) => m.createLeaderboardView),
   certificate: () => import('./views/CertificateView.js').then((m) => m.createCertificateView),
@@ -36,13 +36,15 @@ const VIEW_LOADERS = {
   terminal: () => import('./views/TerminalLabView.js').then((m) => m.createTerminalLabView),
   glossary: () => import('./views/GlossaryView.js').then((m) => m.createGlossaryView),
   careers: () => import('./views/CareersView.js').then((m) => m.createCareersView),
-  quiz: () => import('./views/PrepQuizView.js').then((m) => m.createPrepQuizView)
+  quiz: () => import('./views/PrepQuizView.js').then((m) => m.createPrepQuizView),
+  missions: () => import('./views/MissionsView.js').then((m) => m.createMissionsView)
 };
 
 let backdropRoot = null;
 let viewRoot = null;
 let backdropMode = null;
 let activeBackdropDestroy = null;
+let activeMentorDrawer = null;
 let cachedKey = null;
 let cachedView = null;
 let routeLoadToken = 0;
@@ -66,6 +68,13 @@ const appState = {
   dockMinimized: false,
   cmdOpen: false
 };
+
+function closeMentorDrawer() {
+  if (activeMentorDrawer) {
+    activeMentorDrawer.remove();
+    activeMentorDrawer = null;
+  }
+}
 
 function showCyberToast({ title, badgeText = '', variant = 'success' }) {
   const stack =
@@ -149,6 +158,7 @@ function ensureContainers(root) {
 
 function handleNavigate(routeId, param = '') {
   appState.cmdOpen = false;
+  closeMentorDrawer();
   navigateTo(routeId, param);
 }
 
@@ -156,6 +166,7 @@ function handleToggleLang() {
   appState.lang = appState.lang === 'ar' ? 'en' : 'ar';
   cachedKey = null;
   cachedView = null;
+  closeMentorDrawer();
   renderApp();
 }
 
@@ -180,7 +191,6 @@ function buildViewFactory(routeId) {
 
 function instantiateView(routeId, factory, lang, routeParam) {
   if (routeId === 'tools') return factory({ lang, initialTool: routeParam, onNavigate: handleNavigate });
-  if (routeId === 'missions') return factory({ lang, initialMissionId: routeParam, onNavigate: handleNavigate });
   if (routeId === 'glossary') return factory({ lang, initialTermId: routeParam, onNavigate: handleNavigate });
   if (routeId === 'verify') return factory({ lang, initialCode: routeParam, onNavigate: handleNavigate });
   if (VIEW_LOADERS[routeId]) return factory({ lang, onNavigate: handleNavigate });
@@ -306,6 +316,7 @@ async function renderApp() {
 window.addEventListener('hashchange', () => {
   const details = parseRouteDetails();
   window.scrollTo({ top: 0 });
+  closeMentorDrawer();
   appState.currentRoute = details.routeId;
   appState.routeParam = details.param;
   appState.cmdOpen = false;
@@ -355,10 +366,31 @@ window.addEventListener('cyberlab:retention-update', () => {
 });
 
 window.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && appState.cmdOpen) {
-    appState.cmdOpen = false;
-    renderApp();
+  if (e.key === 'Escape') {
+    if (activeMentorDrawer) {
+      closeMentorDrawer();
+      return;
+    }
+    if (appState.cmdOpen) {
+      appState.cmdOpen = false;
+      renderApp();
+    }
   }
+});
+
+window.addEventListener('cyberlab:open-mentor', () => {
+  if (activeMentorDrawer) {
+    closeMentorDrawer();
+    return;
+  }
+  activeMentorDrawer = createAiMentorDrawer({
+    lang: appState.lang,
+    currentRoute: appState.currentRoute,
+    onNavigate: handleNavigate,
+    onClose: closeMentorDrawer
+  });
+  document.body.append(activeMentorDrawer);
+  refreshIcons();
 });
 
 window.addEventListener('cyberlab:auth-complete', () => {
