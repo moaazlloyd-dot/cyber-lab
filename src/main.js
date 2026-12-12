@@ -37,7 +37,8 @@ const VIEW_LOADERS = {
   glossary: () => import('./views/GlossaryView.js').then((m) => m.createGlossaryView),
   careers: () => import('./views/CareersView.js').then((m) => m.createCareersView),
   quiz: () => import('./views/PrepQuizView.js').then((m) => m.createPrepQuizView),
-  missions: () => import('./views/MissionsView.js').then((m) => m.createMissionsView)
+  missions: () => import('./views/MissionsView.js').then((m) => m.createMissionsView),
+  admin: () => import('./views/AdminView.js').then((m) => m.createAdminView)
 };
 
 let backdropRoot = null;

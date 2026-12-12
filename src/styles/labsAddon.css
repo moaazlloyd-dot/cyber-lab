@@ -4606,3 +4606,66 @@ pre.arsenal-code,
     grid-template-columns: 1fr;
   }
 }
+
+/* ==========================================================================
+   Phase 7: Admin Console Styles
+   ========================================================================== */
+.adm-denied-card {
+  max-width: 520px;
+  margin-inline: auto;
+  align-items: center;
+  text-align: center;
+  padding-block: 2.2rem;
+}
+
+.adm-content-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.adm-two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.adm-items-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.adm-item-row {
+  padding: 0.78rem 0.9rem;
+  border-radius: var(--radius-sm);
+  background: rgba(3, 7, 18, 0.78);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+}
+
+.adm-item-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.adm-ranks-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 0.65rem;
+}
+
+[data-theme='light'] .adm-item-row {
+  background: #f8fafc;
+}
+
+@media (max-width: 640px) {
+  .adm-two-col {
+    grid-template-columns: 1fr;
+  }
+}

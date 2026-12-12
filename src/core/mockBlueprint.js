@@ -501,7 +501,9 @@ export const UI_COPY = {
       network: 'المحاكي البصري',
       quiz: 'بنك الأسئلة',
       achievements: 'الإنجازات',
-      profile: 'حسابي'
+      profile: 'حسابي',
+      missions: 'المهمات السيبرانية',
+      admin: 'لوحة الإدارة'
     }
   },
   en: {
@@ -531,7 +533,9 @@ export const UI_COPY = {
       network: 'Network Sim',
       quiz: 'Prep Bank',
       achievements: 'Achievements',
-      profile: 'Profile'
+      profile: 'Profile',
+      missions: 'Cyber Missions',
+      admin: 'Admin Panel'
     }
   }
 };

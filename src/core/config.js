@@ -89,5 +89,7 @@ export const ALL_ROUTE_IDS = [
   'network',
   'quiz',
   'achievements',
-  'profile'
+  'profile',
+  'missions',
+  'admin'
 ];

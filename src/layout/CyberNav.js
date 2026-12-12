@@ -1,7 +1,7 @@
 import { APP_ROUTES, SECURITY_TOOLS_META } from '../core/config.js';
 import { JOURNEY_UNITS, UI_COPY, loadJourneyState, setPendingFocusUnit } from '../core/mockBlueprint.js';
 import { GLOSSARY_TERMS } from '../data/glossaryData.js';
-import { getEffectiveStreak, getLevelInfo, getProgress } from '../core/dataStore.js';
+import { getEffectiveStreak, getLevelInfo, getProgress, getSession } from '../core/dataStore.js';
 import { el, svgEl, clearElement } from '../core/dom.js';
 import { createIcon, refreshIcons } from '../core/icons.js';
 import { createBrandLogoSvg } from '../components/BrandLogo.js';
@@ -114,6 +114,8 @@ export function createCyberNav({
   const copy = UI_COPY[lang] || UI_COPY.ar;
   const shortMap = SHORT_LABELS[lang] || SHORT_LABELS.ar;
   const jState = loadJourneyState();
+  const curSession = getSession();
+  const isAdminUser = !curSession.isGuest && curSession.role === 'admin';
   const streakInfo = getEffectiveStreak(jState);
   const lvlInfo = getLevelInfo(jState.xp || 0);
   const missionsLabel = copy.nav.missions || (lang === 'ar' ? 'المهمات' : 'Missions');
@@ -252,7 +254,8 @@ export function createCyberNav({
     { id: 'quiz', icon: 'target', label: copy.nav.quiz },
     { id: 'network', icon: 'network', label: copy.nav.network },
     { id: 'certificate', icon: 'award', label: copy.nav.certificate },
-    { id: 'achievements', icon: 'star', label: copy.nav.achievements }
+    { id: 'achievements', icon: 'star', label: copy.nav.achievements },
+    ...(isAdminUser ? [{ id: 'admin', icon: 'shield', label: copy.nav.admin }] : [])
   ];
   const isDdActive = desktopDropdownRoutes.some((r) => r.id === effectiveRoute);
   let desktopDdBtn = null;
