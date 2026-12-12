@@ -71,6 +71,17 @@ function renderAvatarThumb(avatarDataUrl, displayName, sizeClass = 'cyber-nav-av
   return el('span', { className: 'cyber-nav-avatar-fallback' }, initial);
 }
 
+function createAiNavSvg() {
+  return svgEl(
+    'svg',
+    { viewBox: '0 0 28 28', className: 'cyber-ai-nav-svg', 'aria-hidden': 'true' },
+    svgEl('polygon', { points: '14,2 24,8 24,20 14,26 4,20 4,8', fill: 'rgba(168,85,247,0.18)', stroke: 'currentColor', 'stroke-width': '1.9', 'stroke-linejoin': 'round' }),
+    svgEl('circle', { cx: 14, cy: 14, r: 4.3, fill: 'none', stroke: '#00f0ff', 'stroke-width': '1.8' }),
+    svgEl('circle', { cx: 14, cy: 14, r: 1.7, fill: '#10e88a' }),
+    svgEl('path', { d: 'M14 5 V9 M14 19 V23 M6.5 9.5 L10 11.5 M18 16.5 L21.5 18.5', stroke: 'currentColor', 'stroke-width': '1.3', 'stroke-linecap': 'round' })
+  );
+}
+
 export function createCyberNav({
   lang,
   currentRoute,
@@ -512,12 +523,13 @@ export function createCyberNav({
           'button',
           {
             type: 'button',
-            className: 'cyber-bar__icon-btn cyber-bar__icon-btn--mentor',
+            className: 'cyber-mentor-pill',
             title: 'AI Cyber Mentor',
             'aria-label': 'AI Cyber Mentor',
             onClick: () => window.dispatchEvent(new CustomEvent('cyberlab:open-mentor'))
           },
-          createIcon('sparkles')
+          createAiNavSvg(),
+          el('span', { className: 'text-mono' }, 'AI')
         ),
         profileBtn
       )

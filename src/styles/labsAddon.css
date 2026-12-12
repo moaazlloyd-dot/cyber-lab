@@ -4922,3 +4922,116 @@ pre.arsenal-code,
 [data-theme='light'] .prof-edit-drawer {
   background: #f8fafc;
 }
+
+/* ==========================================================================
+   AI Mentor Pill/Core SVG + Interactive Mission Lobby & Theater
+   ========================================================================== */
+.cyber-mentor-pill {
+  height: 36px;
+  padding: 0 0.65rem;
+  border-radius: var(--radius-full);
+  background: linear-gradient(135deg, rgba(168, 85, 247, 0.16), rgba(0, 240, 255, 0.12));
+  border: 1px solid rgba(168, 85, 247, 0.5);
+  color: var(--color-purple-400);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.78rem;
+  font-weight: 800;
+  box-shadow: 0 0 16px rgba(168, 85, 247, 0.18);
+  transition: transform var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.cyber-mentor-pill:hover {
+  transform: translateY(-1px);
+  border-color: var(--color-cyan-400);
+  color: var(--color-cyan-400);
+  box-shadow: 0 0 20px rgba(0, 240, 255, 0.28);
+}
+
+.cyber-ai-nav-svg {
+  width: 20px;
+  height: 20px;
+  display: block;
+}
+
+.mentor-core-svg {
+  width: 24px;
+  height: 24px;
+  display: block;
+}
+
+/* Mission Lobby & Active Workspace */
+.mission-lobby-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.mission-lobby-card {
+  padding: 1.2rem;
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-top: 3px solid var(--color-cyan-400);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: start;
+  gap: 0.65rem;
+  transition: transform var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.mission-lobby-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--color-cyan-400);
+  box-shadow: 0 12px 26px rgba(2, 6, 18, 0.55);
+}
+
+.mission-lobby-card--done {
+  border-top-color: var(--color-green-500);
+}
+
+.mission-lobby-card__title {
+  font-family: var(--font-display);
+  font-size: 1.04rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 1.4;
+}
+
+.mission-lobby-card__foot {
+  margin-top: auto;
+  width: 100%;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.mission-enter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: var(--color-cyan-400);
+}
+
+.mission-enter-pill .cyber-icon {
+  width: 15px;
+  height: 15px;
+}
+
+.mission-stage-card {
+  border-top: 2.5px solid var(--color-cyan-400) !important;
+  gap: 1rem;
+}
+
+@media (max-width: 960px) {
+  .mission-lobby-grid {
+    grid-template-columns: 1fr;
+  }
+}
