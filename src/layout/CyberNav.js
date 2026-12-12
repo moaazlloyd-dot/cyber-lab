@@ -14,6 +14,7 @@ const SHORT_LABELS = {
     progress: 'تقدّمي',
     tools: 'الأدوات',
     arsenal: 'التطبيق',
+    missions: 'المهمات',
     terminal: 'الطرفية',
     glossary: 'المصطلحات',
     careers: 'الوظائف',
@@ -25,6 +26,7 @@ const SHORT_LABELS = {
     progress: 'Progress',
     tools: 'Tools',
     arsenal: 'Practice',
+    missions: 'Missions',
     terminal: 'Terminal',
     glossary: 'Glossary',
     careers: 'Careers',
@@ -114,6 +116,7 @@ export function createCyberNav({
   const jState = loadJourneyState();
   const streakInfo = getEffectiveStreak(jState);
   const lvlInfo = getLevelInfo(jState.xp || 0);
+  const missionsLabel = copy.nav.missions || (lang === 'ar' ? 'المهمات' : 'Missions');
 
   if (window.__cyberCmdShortcutCleanup) window.__cyberCmdShortcutCleanup();
   if (window.__cyberMoreMenuCleanup) window.__cyberMoreMenuCleanup();
@@ -240,6 +243,7 @@ export function createCyberNav({
   );
 
   const desktopDropdownRoutes = [
+    { id: 'missions', icon: 'flag', label: missionsLabel },
     { id: 'basics', icon: 'play', label: copy.nav.basics },
     { id: 'progress', icon: 'activity', label: copy.nav.progress },
     { id: 'leaderboard', icon: 'trophy', label: copy.nav.leaderboard },
@@ -440,6 +444,7 @@ export function createCyberNav({
 
   const mobilePrimarySet = new Set(MOBILE_PRIMARY_IDS);
   const mobileExtraRoutes = [
+    { id: 'missions', icon: 'flag', label: missionsLabel },
     ...APP_ROUTES.filter((r) => !mobilePrimarySet.has(r.id)).map((r) => ({
       id: r.id,
       icon: r.icon,
@@ -603,6 +608,7 @@ export function createCyberNav({
     let firstMatchAction = null;
     const allCmdRoutes = [
       ...APP_ROUTES,
+      { id: 'missions', icon: 'flag' },
       { id: 'network', icon: 'network' },
       { id: 'certificate', icon: 'award' },
       { id: 'verify', icon: 'shield-check' },
@@ -626,7 +632,7 @@ export function createCyberNav({
       });
 
       const routeItems = allCmdRoutes.filter((r) => {
-        const label = copy.nav[r.id] || r.id;
+        const label = (r.id === 'missions' ? missionsLabel : copy.nav[r.id]) || r.id;
         return !term || label.toLowerCase().includes(term) || r.id.includes(term);
       });
 
@@ -678,7 +684,7 @@ export function createCyberNav({
             'button',
             { type: 'button', className: r.id === effectiveRoute ? 'cmd-result cmd-result--active' : 'cmd-result', onClick: action },
             createIcon(r.icon),
-            el('span', { className: 'cmd-result__title' }, copy.nav[r.id]),
+            el('span', { className: 'cmd-result__title' }, r.id === 'missions' ? missionsLabel : copy.nav[r.id]),
             el('span', { className: 'cmd-result__tag' }, lang === 'ar' ? 'صفحة' : 'Page')
           )
         );

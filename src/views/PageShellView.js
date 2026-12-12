@@ -37,6 +37,7 @@ import {
   saveProgress,
   recordLearningAction
 } from '../core/dataStore.js';
+import { createNetworkBuilderSim } from '../components/NetworkBuilderSim.js';
 import { BADGE_DEFINITIONS } from '../core/retentionConfig.js';
 import { createAuthModal } from '../components/AuthModal.js';
 import { el, svgEl, clearElement } from '../core/dom.js';
@@ -2383,6 +2384,7 @@ function renderLessonPage(lang, onNavigate) {
 
 function renderNetworkLabPage(lang, onNavigate) {
   const isRtl = lang === 'ar';
+  let netMode = 'builder';
   let scenarioId = 'https_ok';
   let selectedNodeId = 'firewall';
   const fwRules = { 22: 'RATE_LIMIT', 80: 'REDIRECT_443', 443: 'ALLOW', 3306: 'DENY' };
@@ -2476,19 +2478,7 @@ function renderNetworkLabPage(lang, onNavigate) {
     const activeNodeObj = nodeMeta.find((n) => n.id === selectedNodeId) || nodeMeta[2];
     const activeNodeInfo = sc.nodes[activeNodeObj.id];
 
-    root.append(
-      el(
-        'header',
-        { className: 'cyber-card p2-header-bar' },
-        el(
-          'div',
-          {},
-          el('span', { className: 'cyber-badge cyber-badge--cyan' }, isRtl ? 'مختبر الشبكة التفاعلي' : 'Interactive Network Lab'),
-          el('h2', { className: 'ret-page-title', style: { marginTop: '0.35rem' } }, isRtl ? 'محاكي الشبكة وفحص الحزم' : 'Visual Network & Packet Inspector'),
-          el('p', { className: 'ret-body-text' }, isRtl ? 'اختر سيناريو بالأسفل ثم اضغط على أي عقدة لفحص دورها في تمرير أو صد الحزمة.' : 'Pick a scenario below and click any node to inspect how traffic is routed, encrypted, or dropped.')
-        ),
-        el('button', { type: 'button', className: 'cyber-btn ret-btn-outline', onClick: () => onNavigate('terminal') }, createIcon('terminal'), el('span', {}, isRtl ? 'فتح محاكي الطرفية' : 'Open Terminal Lab'))
-      ),
+    const inspectorSection = [
       el(
         'section',
         { className: 'cyber-card' },
@@ -2536,6 +2526,30 @@ function renderNetworkLabPage(lang, onNavigate) {
                 : (isRtl ? 'إعداد مثالي! الموقع يعمل بـ HTTPS، وقاعدة البيانات محجوبة عن العامة، وSSH محمي بـ Rate Limit.' : 'Optimal Firewall Policy! HTTPS open, MySQL isolated, and SSH rate-limited.')
         )
       )
+    ];
+
+    root.append(
+      el(
+        'header',
+        { className: 'cyber-card p2-header-bar' },
+        el(
+          'div',
+          {},
+          el('span', { className: 'cyber-badge cyber-badge--cyan' }, isRtl ? 'مختبر الشبكة التفاعلي' : 'Interactive Network Lab'),
+          el('h2', { className: 'ret-page-title', style: { marginTop: '0.35rem' } }, isRtl ? 'منشئ الشبكات ومحاكي الحزم' : 'Network Builder & Packet Simulator'),
+          el('p', { className: 'ret-body-text' }, isRtl ? 'صمّم شبكتك بالسحب والإفلات، قسّم المناطق (DMZ / LAN)، واختبر سياسات الجدار الناري بأمان.' : 'Drag & connect network devices, segment DMZ/LAN zones, and verify firewall traffic.')
+        ),
+        el('button', { type: 'button', className: 'cyber-btn ret-btn-outline', onClick: () => onNavigate('terminal') }, createIcon('terminal'), el('span', {}, isRtl ? 'فتح محاكي الطرفية' : 'Open Terminal Lab'))
+      ),
+      el(
+        'div',
+        { className: 'calm-seg-bar', role: 'tablist' },
+        el('button', { type: 'button', role: 'tab', 'aria-selected': netMode === 'builder' ? 'true' : 'false', className: netMode === 'builder' ? 'calm-seg-btn calm-seg-btn--active' : 'calm-seg-btn', onClick: () => { netMode = 'builder'; draw(); } }, createIcon('layers'), el('span', {}, isRtl ? 'منشئ الشبكات التفاعلي' : 'Network Builder')),
+        el('button', { type: 'button', role: 'tab', 'aria-selected': netMode === 'inspector' ? 'true' : 'false', className: netMode === 'inspector' ? 'calm-seg-btn calm-seg-btn--active' : 'calm-seg-btn', onClick: () => { netMode = 'inspector'; draw(); } }, createIcon('network'), el('span', {}, isRtl ? 'محاكي الحزم و UFW' : 'Packet & UFW Lab'))
+      ),
+      ...(netMode === 'builder'
+        ? [createNetworkBuilderSim({ lang, onStateChange: () => draw() })]
+        : inspectorSection)
     );
     refreshIcons();
   };

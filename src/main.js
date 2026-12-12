@@ -28,6 +28,7 @@ const VIEW_LOADERS = {
   basics: () => import('./views/CyberBasicsView.js').then((m) => m.createCyberBasicsView),
   tools: () => import('./views/ToolsView.js').then((m) => m.createToolsView),
   arsenal: () => import('./views/ArsenalView.js').then((m) => m.createArsenalView),
+  missions: () => import('./views/MissionsView.js').then((m) => m.createMissionsView),
   progress: () => import('./views/ProgressView.js').then((m) => m.createProgressView),
   leaderboard: () => import('./views/LeaderboardView.js').then((m) => m.createLeaderboardView),
   certificate: () => import('./views/CertificateView.js').then((m) => m.createCertificateView),

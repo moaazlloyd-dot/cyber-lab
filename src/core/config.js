@@ -80,6 +80,7 @@ export const ALL_ROUTE_IDS = [
   'verify',
   'tools',
   'arsenal',
+  'missions',
   'terminal',
   'glossary',
   'careers',

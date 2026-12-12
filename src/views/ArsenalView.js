@@ -18,6 +18,7 @@ import { createInteractiveExploitLab } from '../components/InteractiveExploitLab
 import { createSocIncidentLab } from '../components/SocIncidentLab.js';
 import { createRansomwareDrill } from '../components/RansomwareDrill.js';
 import { createForensicsRoom } from '../components/ForensicsRoom.js';
+import { createMalwarePlayground } from '../components/MalwarePlayground.js';
 import { setPendingTerminalCmd } from './TerminalLabView.js';
 
 let pendingInitialTab = null;
@@ -28,6 +29,7 @@ export function setArsenalInitialTab(tabId) {
     tabId === 'sandbox' ||
     tabId === 'soc' ||
     tabId === 'forensics' ||
+    tabId === 'malware' ||
     tabId === 'cheatsheets' ||
     tabId === 'ctf'
   ) {
@@ -65,8 +67,8 @@ const ARSENAL_GROUPS = [
   {
     id: 'defense',
     color: '#10e88a',
-    ar: { num: '02', title: 'التحقيق والاستجابة للحوادث (Blue Team)', sub: 'تحليل التنبيهات، فحص الحزم، وجمع الأدلة الجنائية' },
-    en: { num: '02', title: 'Defense & Incident Investigation', sub: 'SIEM triage, Wireshark inspection, ransomware drill, and forensics' },
+    ar: { num: '02', title: 'التحقيق والاستجابة للحوادث (Blue Team)', sub: 'تحليل التنبيهات، فحص الحزم، البرمجيات الخبيثة، والتحقيق الجنائي' },
+    en: { num: '02', title: 'Defense & Incident Investigation', sub: 'SIEM triage, Wireshark inspection, malware reports, and forensics' },
     modules: [
       {
         id: 'soc',
@@ -83,28 +85,45 @@ const ARSENAL_GROUPS = [
         color: '#38bdf8',
         ar: { title: 'غرفة التحقيق الجنائي الرقمي', desc: 'فحص سجلات الدخول والنظام والشبكة وتثبيت الأدلة لبناء الخط الزمني وتقرير الحادث.', cta: 'افتح القضية' },
         en: { title: 'Digital Forensics Room', desc: 'Inspect auth, file metadata, and network logs to build incident timelines.', cta: 'Investigate' }
+      },
+      {
+        id: 'malware',
+        step: '5',
+        icon: 'shield-alert',
+        color: '#f472b6',
+        ar: { title: 'ملعب تحليل البرمجيات الخبيثة', desc: 'استكشف شجرة العمليات، نشاط الملفات، ومؤشرات الشبكة لتقارير جاهزة آمنة.', cta: 'تحليل العينات' },
+        en: { title: 'Malware Analysis Playground', desc: 'Inspect harmless sandbox process trees, file persistence & network IOCs.', cta: 'Analyze Samples' }
       }
     ]
   },
   {
     id: 'challenge',
     color: '#a855f7',
-    ar: { num: '03', title: 'التحديات ومرجع الأوامر', sub: 'اختبر مهاراتك في تحديات CTF أو انسخ الأوامر الجاهزة' },
-    en: { num: '03', title: 'CTF Arena & Command Reference', sub: 'Test your skills with CTF flags or copy quick security commands' },
+    ar: { num: '03', title: 'التحديات والمهمات ومرجع الأوامر', sub: 'اختبر مهاراتك في تحديات CTF والمهمات القصصية أو انسخ الأوامر الجاهزة' },
+    en: { num: '03', title: 'CTF Arena, Missions & Reference', sub: 'Solve CTF flags, enter Cyber Mission Mode, or copy quick commands' },
     modules: [
       {
         id: 'ctf',
-        step: '5',
+        step: '6',
         icon: 'flag',
         color: '#a855f7',
         ar: { title: 'ساحة التحديات (CTF Arena)', desc: '8 تحديات في التشفير، الويب، السجلات، الشبكات، Linux، والتحقيق مع تلميحات متدرجة.', cta: 'ابدأ التحديات' },
         en: { title: 'Cyber Challenge Arena (CTF)', desc: '8 categorized challenges across Web, Crypto, Forensics, Logs, Linux & IR.', cta: 'Enter Arena' }
       },
       {
+        id: 'missions',
+        step: '7',
+        icon: 'target',
+        color: '#fbbf24',
+        isRouteJump: true,
+        ar: { title: 'وضع المهمات القصصي (Mission Mode)', desc: 'ابدأ بمهمة MISSION 001: تسجيل الدخول المشبوه وعِش سيناريو تحقيق كامل بشهادة.', cta: 'ابدأ المهمة' },
+        en: { title: 'Cyber Mission Mode', desc: 'Start MISSION 001 – THE SUSPICIOUS LOGIN and earn a mission certificate.', cta: 'Launch Mission' }
+      },
+      {
         id: 'cheatsheets',
-        step: '6',
+        step: '8',
         icon: 'file-text',
-        color: '#ffb800',
+        color: '#34d399',
         ar: { title: 'ملخصات الأوامر (Cheat Sheets)', desc: 'أوامر Linux و Nmap والمنافذ والتشفير جاهزة للنسخ أو التشغيل المباشر في الطرفية.', cta: 'عرض الأوامر' },
         en: { title: 'Quick Cheat Sheets', desc: 'Linux, Nmap, Ports & Crypto commands with 1-click copy and terminal run.', cta: 'View Sheets' }
       }
@@ -490,20 +509,29 @@ export function createArsenalView({ lang = 'ar', onNavigate } = {}) {
       ((ex.codeSolved || []).length >= 4 ? 1 : 0);
     const socDone = (labs.socCases?.solvedIds || []).length + (labs.ransomwareSolved ? 1 : 0);
     const frDone = (progress.forensicsSolved || []).length;
+    const malDone = (progress.malwareSolved || []).length;
     const ctfDone = (progress.solvedCtfs || []).length;
+    const misDone = (progress.completedMissions || []).length;
 
     return {
       attacks: { done: atkDone, total: ATTACK_GUIDES.length, badge: `${atkDone}/${ATTACK_GUIDES.length}` },
       sandbox: { done: sandboxDone, total: 4, badge: `${sandboxDone}/4` },
       soc: { done: socDone, total: 3, badge: `${socDone}/3` },
       forensics: { done: frDone, total: 2, badge: `${frDone}/2` },
+      malware: { done: malDone, total: 2, badge: `${malDone}/2` },
       ctf: { done: ctfDone, total: MINI_CTFS.length, badge: `${ctfDone}/${MINI_CTFS.length}` },
+      missions: { done: misDone, total: 2, badge: `${misDone}/2` },
       cheatsheets: { done: 0, total: 0, badge: isAr ? '4 مراجع' : '4 Guides' }
     };
   };
 
-  const openModule = (modId) => {
+  const openModule = (mod) => {
     clearCooldown();
+    if (mod?.isRouteJump && onNavigate) {
+      onNavigate(mod.id);
+      return;
+    }
+    const modId = typeof mod === 'string' ? mod : mod?.id;
     activeModule = modId || null;
     mobileNavOpen = false;
     draw();
@@ -534,13 +562,10 @@ export function createArsenalView({ lang = 'ar', onNavigate } = {}) {
     }, 1000);
   };
 
-  // =========================================================================
-  // Clean Practice Hub (3 Guided Sections, Zero Nested Clutter)
-  // =========================================================================
   const renderArsenalHub = (progress) => {
     const stats = getModuleStats(progress);
-    const totalDone = stats.attacks.done + stats.sandbox.done + stats.soc.done + stats.forensics.done + stats.ctf.done;
-    const totalGoal = stats.attacks.total + stats.sandbox.total + stats.soc.total + stats.forensics.total + stats.ctf.total;
+    const totalDone = stats.attacks.done + stats.sandbox.done + stats.soc.done + stats.forensics.done + stats.malware.done + stats.ctf.done + stats.missions.done;
+    const totalGoal = stats.attacks.total + stats.sandbox.total + stats.soc.total + stats.forensics.total + stats.malware.total + stats.ctf.total + stats.missions.total;
     const overallPct = Math.round((totalDone / Math.max(1, totalGoal)) * 100);
 
     const recommendedMod =
@@ -579,7 +604,7 @@ export function createArsenalView({ lang = 'ar', onNavigate } = {}) {
               {
                 type: 'button',
                 className: 'cyber-btn cyber-btn--primary cyber-btn--sm',
-                onClick: () => openModule(recommendedMod.id)
+                onClick: () => openModule(recommendedMod)
               },
               createIcon('zap'),
               el('span', {}, recInfo.cta),
@@ -621,7 +646,7 @@ export function createArsenalView({ lang = 'ar', onNavigate } = {}) {
                   type: 'button',
                   className: 'tool-hub-card arsenal-mod-card',
                   style: { '--tool-accent': mod.color },
-                  onClick: () => openModule(mod.id)
+                  onClick: () => openModule(mod)
                 },
                 el(
                   'div',
@@ -653,9 +678,6 @@ export function createArsenalView({ lang = 'ar', onNavigate } = {}) {
     );
   };
 
-  // =========================================================================
-  // Focused Sub-Workspaces
-  // =========================================================================
   const renderAttacksTab = () => {
     const selected = ATTACK_GUIDES.find((a) => a.id === activeAttackId) || ATTACK_GUIDES[0];
     const info = selected[lang] || selected.ar;
@@ -950,9 +972,11 @@ export function createArsenalView({ lang = 'ar', onNavigate } = {}) {
             ? renderSocTab()
             : mod.id === 'forensics'
               ? createForensicsRoom({ lang, onStateChange: () => draw() })
-              : mod.id === 'cheatsheets'
-                ? renderCheatSheetsTab()
-                : renderCtfTab(progress);
+              : mod.id === 'malware'
+                ? createMalwarePlayground({ lang, onStateChange: () => draw() })
+                : mod.id === 'cheatsheets'
+                  ? renderCheatSheetsTab()
+                  : renderCtfTab(progress);
 
     return el(
       'div',
