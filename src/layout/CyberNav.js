@@ -1,10 +1,11 @@
 import { APP_ROUTES, SECURITY_TOOLS_META } from '../core/config.js';
 import { JOURNEY_UNITS, UI_COPY, loadJourneyState, setPendingFocusUnit } from '../core/mockBlueprint.js';
 import { GLOSSARY_TERMS } from '../data/glossaryData.js';
-import { getEffectiveStreak, getLevelInfo, getProgress, getSession } from '../core/dataStore.js';
+import { getEffectiveStreak, getLevelInfo, getProgress, getSession, getProfileMeta, logOut } from '../core/dataStore.js';
 import { el, svgEl, clearElement } from '../core/dom.js';
 import { createIcon, refreshIcons } from '../core/icons.js';
 import { createBrandLogoSvg } from '../components/BrandLogo.js';
+import { createAuthModal } from '../components/AuthModal.js';
 
 const MOBILE_PRIMARY_IDS = ['paths', 'tools', 'arsenal', 'terminal'];
 
@@ -14,7 +15,6 @@ const SHORT_LABELS = {
     progress: 'تقدّمي',
     tools: 'الأدوات',
     arsenal: 'التطبيق',
-    missions: 'المهمات',
     terminal: 'الطرفية',
     glossary: 'المصطلحات',
     careers: 'الوظائف',
@@ -26,7 +26,6 @@ const SHORT_LABELS = {
     progress: 'Progress',
     tools: 'Tools',
     arsenal: 'Practice',
-    missions: 'Missions',
     terminal: 'Terminal',
     glossary: 'Glossary',
     careers: 'Careers',
@@ -64,41 +63,12 @@ function createThemeSvg(isLight) {
   );
 }
 
-function createThemeToggleBtn(lang = 'ar') {
-  const isAr = lang === 'ar';
-  let isLight = document.documentElement.dataset.theme === 'light';
-  const btn = el(
-    'button',
-    {
-      type: 'button',
-      className: 'cyber-bar__icon-btn',
-      title: isAr ? (isLight ? 'الوضع الليلي الداكن' : 'الوضع النهاري الأكاديمي') : (isLight ? 'Dark Cyber Theme' : 'Academic Light Theme'),
-      'aria-pressed': String(isLight),
-      onClick: () => {
-        isLight = !isLight;
-        const nextTheme = isLight ? 'light' : 'dark';
-        document.documentElement.dataset.theme = nextTheme;
-        try { window.localStorage.setItem('cyber_lab_theme_v1', nextTheme); } catch {}
-        btn.setAttribute('aria-pressed', String(isLight));
-        btn.title = isAr ? (isLight ? 'الوضع الليلي الداكن' : 'الوضع النهاري الأكاديمي') : (isLight ? 'Dark Cyber Theme' : 'Academic Light Theme');
-        clearElement(btn);
-        btn.append(createThemeSvg(isLight));
-      }
-    },
-    createThemeSvg(isLight)
-  );
-  return btn;
-}
-
-function createStreakFlameSvg() {
-  return svgEl(
-    'svg',
-    { viewBox: '0 0 16 16', className: 'cyber-icon', 'aria-hidden': 'true' },
-    svgEl('path', {
-      d: 'M8.5 1.8 C8.5 4.6 12 5.8 12 9.4 A4 4 0 0 1 4 9.4 C4 7.4 5.4 5.8 6.4 5 C6.6 6.4 7.6 7 8 7 C7.6 5 8.5 3.4 8.5 1.8 Z',
-      fill: 'currentColor'
-    })
-  );
+function renderAvatarThumb(avatarDataUrl, displayName, sizeClass = 'cyber-nav-avatar-img') {
+  if (avatarDataUrl) {
+    return el('img', { src: avatarDataUrl, alt: displayName || 'Avatar', className: sizeClass });
+  }
+  const initial = String(displayName || 'C').replace(/[^\p{L}\p{N}]/gu, '').charAt(0).toUpperCase() || 'C';
+  return el('span', { className: 'cyber-nav-avatar-fallback' }, initial);
 }
 
 export function createCyberNav({
@@ -113,12 +83,15 @@ export function createCyberNav({
 }) {
   const copy = UI_COPY[lang] || UI_COPY.ar;
   const shortMap = SHORT_LABELS[lang] || SHORT_LABELS.ar;
+  const isAr = lang === 'ar';
+
   const jState = loadJourneyState();
   const curSession = getSession();
-  const isAdminUser = !curSession.isGuest && curSession.role === 'admin';
+  const profileMeta = getProfileMeta(curSession);
   const streakInfo = getEffectiveStreak(jState);
   const lvlInfo = getLevelInfo(jState.xp || 0);
-  const missionsLabel = copy.nav.missions || (lang === 'ar' ? 'المهمات' : 'Missions');
+  const isAdminUser = !curSession.isGuest && curSession.role === 'admin';
+  const displayName = curSession.isGuest ? (isAr ? 'ضيف' : 'Guest') : curSession.displayName;
 
   if (window.__cyberCmdShortcutCleanup) window.__cyberCmdShortcutCleanup();
   if (window.__cyberMoreMenuCleanup) window.__cyberMoreMenuCleanup();
@@ -143,28 +116,43 @@ export function createCyberNav({
   window.addEventListener('keydown', onShortcut);
   window.__cyberCmdShortcutCleanup = () => window.removeEventListener('keydown', onShortcut);
 
-  const effectiveRoute =
-    currentRoute === 'course' || currentRoute === 'lesson' ? 'paths' : currentRoute;
+  const effectiveRoute = currentRoute === 'course' || currentRoute === 'lesson' ? 'paths' : currentRoute;
   const activeToolId = effectiveRoute === 'tools' ? (routeParam || '') : '';
 
-  const streakCountTop = el('bdi', { dir: 'ltr' }, `${streakInfo.current}d`);
-  const xpReadoutTop = el('bdi', { dir: 'ltr' }, `L${lvlInfo.level} · ${jState.xp} XP`);
+  const avatarThumbSlot = el('span', { className: 'cyber-nav-avatar-box' }, renderAvatarThumb(profileMeta.avatarDataUrl, displayName));
+  const menuAvatarSlot = el('span', { className: 'cyber-profile-menu__avatar' }, renderAvatarThumb(profileMeta.avatarDataUrl, displayName, 'cyber-profile-menu__img'));
+  const navRankNode = el('bdi', { dir: 'ltr', className: 'cyber-nav-lvl text-mono' }, `L${lvlInfo.level}`);
+  const menuXpNode = el('bdi', { dir: 'ltr', className: 'text-mono' }, `${jState.xp.toLocaleString()} XP`);
+  const menuStreakNode = el('bdi', { dir: 'ltr', className: 'text-mono' }, `${streakInfo.current}d`);
+  const menuRankTitleNode = el('span', { className: 'ret-note-text' }, `L${lvlInfo.level} · ${isAr ? lvlInfo.titleAr : lvlInfo.titleEn}`);
+  const menuNameNode = el('strong', {}, displayName);
 
   const onRetentionSync = () => {
-    if (!streakCountTop.isConnected) return;
+    if (!avatarThumbSlot.isConnected) return;
+    const s = getSession();
+    const pm = getProfileMeta(s);
     const p = getProgress();
-    const s = getEffectiveStreak(p);
-    const l = getLevelInfo(p.xp);
-    streakCountTop.textContent = `${s.current}d`;
-    xpReadoutTop.textContent = `L${l.level} · ${p.xp} XP`;
+    const st = getEffectiveStreak(p);
+    const lv = getLevelInfo(p.xp);
+    const nameStr = s.isGuest ? (isAr ? 'ضيف' : 'Guest') : s.displayName;
+    clearElement(avatarThumbSlot);
+    avatarThumbSlot.append(renderAvatarThumb(pm.avatarDataUrl, nameStr));
+    clearElement(menuAvatarSlot);
+    menuAvatarSlot.append(renderAvatarThumb(pm.avatarDataUrl, nameStr, 'cyber-profile-menu__img'));
+    navRankNode.textContent = `L${lv.level}`;
+    menuXpNode.textContent = `${p.xp.toLocaleString()} XP`;
+    menuStreakNode.textContent = `${st.current}d`;
+    menuNameNode.textContent = nameStr;
+    menuRankTitleNode.textContent = `L${lv.level} · ${isAr ? lv.titleAr : lv.titleEn}`;
   };
   window.addEventListener('cyberlab:retention-update', onRetentionSync);
   window.__cyberNavStreakCleanup = () => window.removeEventListener('cyberlab:retention-update', onRetentionSync);
 
-  const placeMenuUnderButton = (btn, menu) => {
+  const placeMenuUnderButton = (btn, menu, alignEnd = false) => {
     const rect = btn.getBoundingClientRect();
-    menu.style.top = `${Math.round(rect.bottom + 8)}px`;
-    if (lang === 'ar') {
+    menu.style.top = `${Math.round(rect.bottom + 10)}px`;
+    const pinRight = isAr ? !alignEnd : alignEnd;
+    if (pinRight) {
       menu.style.right = `${Math.max(8, Math.round(window.innerWidth - rect.right))}px`;
       menu.style.left = 'auto';
     } else {
@@ -173,9 +161,9 @@ export function createCyberNav({
     }
   };
 
+  // Tools Dropdown
   const isToolsActive = effectiveRoute === 'tools';
   let toolsDdBtn = null;
-
   const toolsDdMenu = el(
     'div',
     { className: 'cyber-desktop-dd cyber-desktop-dd--tools', role: 'menu', hidden: true },
@@ -184,18 +172,11 @@ export function createCyberNav({
       {
         type: 'button',
         role: 'menuitem',
-        className:
-          isToolsActive && !activeToolId
-            ? 'cyber-desktop-dd__item cyber-desktop-dd__item--all cyber-desktop-dd__item--active'
-            : 'cyber-desktop-dd__item cyber-desktop-dd__item--all',
-        onClick: () => {
-          toolsDdMenu.hidden = true;
-          toolsDdBtn?.setAttribute('aria-expanded', 'false');
-          onNavigate('tools');
-        }
+        className: isToolsActive && !activeToolId ? 'cyber-desktop-dd__item cyber-desktop-dd__item--all cyber-desktop-dd__item--active' : 'cyber-desktop-dd__item cyber-desktop-dd__item--all',
+        onClick: () => { toolsDdMenu.hidden = true; toolsDdBtn?.setAttribute('aria-expanded', 'false'); onNavigate('tools'); }
       },
       createIcon('layers'),
-      el('span', {}, lang === 'ar' ? 'بوابة الأدوات (عرض الكل)' : 'Tools Hub (All Tools)')
+      el('span', {}, isAr ? 'بوابة الأدوات (عرض الكل)' : 'Tools Hub (All Tools)')
     ),
     SECURITY_TOOLS_META.map((tool) => {
       const active = isToolsActive && activeToolId === tool.id;
@@ -205,19 +186,10 @@ export function createCyberNav({
           type: 'button',
           role: 'menuitem',
           className: active ? 'cyber-desktop-dd__item cyber-desktop-dd__item--active' : 'cyber-desktop-dd__item',
-          onClick: () => {
-            toolsDdMenu.hidden = true;
-            toolsDdBtn?.setAttribute('aria-expanded', 'false');
-            onNavigate('tools', tool.id);
-          }
+          onClick: () => { toolsDdMenu.hidden = true; toolsDdBtn?.setAttribute('aria-expanded', 'false'); onNavigate('tools', tool.id); }
         },
         createIcon(tool.icon),
-        el(
-          'span',
-          { className: 'cyber-desktop-dd__text' },
-          el('strong', {}, lang === 'ar' ? tool.ar : tool.en),
-          el('small', {}, lang === 'ar' ? tool.descAr : tool.descEn)
-        )
+        el('span', { className: 'cyber-desktop-dd__text' }, el('strong', {}, isAr ? tool.ar : tool.en), el('small', {}, isAr ? tool.descAr : tool.descEn))
       );
     })
   );
@@ -233,6 +205,8 @@ export function createCyberNav({
         e.stopPropagation();
         desktopDdMenu.hidden = true;
         desktopDdBtn?.setAttribute('aria-expanded', 'false');
+        profileMenu.hidden = true;
+        profileBtn?.setAttribute('aria-expanded', 'false');
         const nextOpen = toolsDdMenu.hidden;
         toolsDdMenu.hidden = !nextOpen;
         toolsDdBtn.setAttribute('aria-expanded', String(nextOpen));
@@ -244,9 +218,10 @@ export function createCyberNav({
     createIcon('chevron-left', 'cyber-nav-dd-chev')
   );
 
+  // Progress & Hub Dropdown
   const desktopDropdownRoutes = [
-    { id: 'missions', icon: 'flag', label: missionsLabel },
     { id: 'basics', icon: 'play', label: copy.nav.basics },
+    { id: 'missions', icon: 'target', label: copy.nav.missions },
     { id: 'progress', icon: 'activity', label: copy.nav.progress },
     { id: 'leaderboard', icon: 'trophy', label: copy.nav.leaderboard },
     { id: 'glossary', icon: 'book-open', label: copy.nav.glossary },
@@ -270,11 +245,7 @@ export function createCyberNav({
           type: 'button',
           role: 'menuitem',
           className: effectiveRoute === item.id ? 'cyber-desktop-dd__item cyber-desktop-dd__item--active' : 'cyber-desktop-dd__item',
-          onClick: () => {
-            desktopDdMenu.hidden = true;
-            desktopDdBtn?.setAttribute('aria-expanded', 'false');
-            onNavigate(item.id);
-          }
+          onClick: () => { desktopDdMenu.hidden = true; desktopDdBtn?.setAttribute('aria-expanded', 'false'); onNavigate(item.id); }
         },
         createIcon(item.icon),
         el('span', {}, item.label)
@@ -293,6 +264,8 @@ export function createCyberNav({
         e.stopPropagation();
         toolsDdMenu.hidden = true;
         toolsDdBtn?.setAttribute('aria-expanded', 'false');
+        profileMenu.hidden = true;
+        profileBtn?.setAttribute('aria-expanded', 'false');
         const nextOpen = desktopDdMenu.hidden;
         desktopDdMenu.hidden = !nextOpen;
         desktopDdBtn.setAttribute('aria-expanded', String(nextOpen));
@@ -300,7 +273,163 @@ export function createCyberNav({
       }
     },
     createIcon('book-open'),
-    el('span', {}, lang === 'ar' ? 'التقدّم والمراجع' : 'Progress & Hub'),
+    el('span', {}, isAr ? 'المزيد والاستكشاف' : 'Explore & Hub'),
+    createIcon('chevron-left', 'cyber-nav-dd-chev')
+  );
+
+  // Sleek Profile Popover Menu (Contains XP, Streak, Theme, Language, Globe & Account Actions!)
+  let isLightTheme = document.documentElement.dataset.theme === 'light';
+  const themeBtnIcon = el('span', { className: 'cyber-profile-menu__ico' }, createThemeSvg(isLightTheme));
+  const themeBtnLabel = el('span', {}, isLightTheme ? (isAr ? 'الوضع الليلي' : 'Dark Theme') : (isAr ? 'الوضع النهاري' : 'Light Theme'));
+
+  let profileBtn = null;
+  const profileMenu = el(
+    'div',
+    { className: 'cyber-desktop-dd cyber-profile-menu', role: 'menu', hidden: true },
+    el(
+      'div',
+      { className: 'cyber-profile-menu__head' },
+      menuAvatarSlot,
+      el('div', { className: 'cyber-profile-menu__meta' }, menuNameNode, menuRankTitleNode)
+    ),
+    el(
+      'div',
+      { className: 'cyber-profile-menu__stats' },
+      el('span', { className: 'cyber-badge cyber-badge--success' }, createIcon('zap'), menuXpNode),
+      el('span', { className: 'cyber-badge cyber-badge--amber' }, createIcon('flame'), menuStreakNode)
+    ),
+    el(
+      'button',
+      {
+        type: 'button',
+        role: 'menuitem',
+        className: effectiveRoute === 'profile' ? 'cyber-desktop-dd__item cyber-desktop-dd__item--active' : 'cyber-desktop-dd__item',
+        onClick: () => { profileMenu.hidden = true; profileBtn?.setAttribute('aria-expanded', 'false'); onNavigate('profile'); }
+      },
+      createIcon('user'),
+      el('span', {}, copy.nav.profile)
+    ),
+    el(
+      'button',
+      {
+        type: 'button',
+        role: 'menuitem',
+        className: effectiveRoute === 'progress' ? 'cyber-desktop-dd__item cyber-desktop-dd__item--active' : 'cyber-desktop-dd__item',
+        onClick: () => { profileMenu.hidden = true; profileBtn?.setAttribute('aria-expanded', 'false'); onNavigate('progress'); }
+      },
+      createIcon('activity'),
+      el('span', {}, copy.nav.progress)
+    ),
+    isAdminUser
+      ? el(
+          'button',
+          {
+            type: 'button',
+            role: 'menuitem',
+            className: effectiveRoute === 'admin' ? 'cyber-desktop-dd__item cyber-desktop-dd__item--active' : 'cyber-desktop-dd__item',
+            onClick: () => { profileMenu.hidden = true; profileBtn?.setAttribute('aria-expanded', 'false'); onNavigate('admin'); }
+          },
+          createIcon('shield'),
+          el('span', {}, copy.nav.admin)
+        )
+      : null,
+    el('div', { className: 'cyber-profile-menu__sep', 'aria-hidden': 'true' }),
+    el(
+      'button',
+      {
+        type: 'button',
+        role: 'menuitem',
+        className: 'cyber-desktop-dd__item',
+        onClick: () => {
+          isLightTheme = !isLightTheme;
+          const next = isLightTheme ? 'light' : 'dark';
+          document.documentElement.dataset.theme = next;
+          try { window.localStorage.setItem('cyber_lab_theme_v1', next); } catch {}
+          clearElement(themeBtnIcon);
+          themeBtnIcon.append(createThemeSvg(isLightTheme));
+          themeBtnLabel.textContent = isLightTheme ? (isAr ? 'الوضع الليلي' : 'Dark Theme') : (isAr ? 'الوضع النهاري' : 'Light Theme');
+        }
+      },
+      themeBtnIcon,
+      themeBtnLabel
+    ),
+    el(
+      'button',
+      {
+        type: 'button',
+        role: 'menuitem',
+        className: 'cyber-desktop-dd__item',
+        onClick: () => { profileMenu.hidden = true; onToggleLang(); }
+      },
+      createIcon('languages'),
+      el('span', {}, isAr ? 'التبديل للإنجليزية (EN)' : 'Switch to Arabic (AR)')
+    ),
+    el(
+      'button',
+      {
+        type: 'button',
+        role: 'menuitem',
+        className: 'cyber-desktop-dd__item',
+        onClick: () => { profileMenu.hidden = true; onNavigate('landing'); }
+      },
+      createIcon('globe'),
+      el('span', {}, isAr ? 'خريطة التهديد 3D' : '3D Threat Globe')
+    ),
+    el('div', { className: 'cyber-profile-menu__sep', 'aria-hidden': 'true' }),
+    curSession.isGuest
+      ? el(
+          'button',
+          {
+            type: 'button',
+            role: 'menuitem',
+            className: 'cyber-desktop-dd__item',
+            style: { color: 'var(--color-green-500)' },
+            onClick: () => {
+              profileMenu.hidden = true;
+              const modal = createAuthModal({ lang, initialMode: 'register', onClose: () => {}, onSuccess: () => onRetentionSync() });
+              document.body.append(modal);
+              refreshIcons();
+            }
+          },
+          createIcon('log-in'),
+          el('span', {}, isAr ? 'تسجيل / حفظ الحساب' : 'Sign In / Register')
+        )
+      : el(
+          'button',
+          {
+            type: 'button',
+            role: 'menuitem',
+            className: 'cyber-desktop-dd__item',
+            style: { color: 'var(--color-danger-400)' },
+            onClick: () => { profileMenu.hidden = true; logOut(); onRetentionSync(); }
+          },
+          createIcon('log-in'),
+          el('span', {}, isAr ? 'تسجيل الخروج' : 'Sign Out')
+        )
+  );
+
+  profileBtn = el(
+    'button',
+    {
+      type: 'button',
+      className: effectiveRoute === 'profile' ? 'cyber-nav-avatar-btn cyber-nav-avatar-btn--active' : 'cyber-nav-avatar-btn',
+      'aria-haspopup': 'menu',
+      'aria-expanded': 'false',
+      title: copy.nav.profile,
+      onClick: (e) => {
+        e.stopPropagation();
+        toolsDdMenu.hidden = true;
+        toolsDdBtn?.setAttribute('aria-expanded', 'false');
+        desktopDdMenu.hidden = true;
+        desktopDdBtn?.setAttribute('aria-expanded', 'false');
+        const nextOpen = profileMenu.hidden;
+        profileMenu.hidden = !nextOpen;
+        profileBtn.setAttribute('aria-expanded', String(nextOpen));
+        if (nextOpen) placeMenuUnderButton(profileBtn, profileMenu, true);
+      }
+    },
+    avatarThumbSlot,
+    navRankNode,
     createIcon('chevron-left', 'cyber-nav-dd-chev')
   );
 
@@ -320,8 +449,6 @@ export function createCyberNav({
       el('span', {}, shortMap[route.id] || copy.nav[route.id])
     );
   };
-
-  const showTopXpPills = effectiveRoute !== 'progress' && effectiveRoute !== 'profile';
 
   const topbar = el(
     'header',
@@ -348,7 +475,7 @@ export function createCyberNav({
             'span',
             { className: 'cyber-bar__live' },
             el('span', { className: 'cyber-bar__live-dot', 'aria-hidden': 'true' }),
-            el('span', {}, lang === 'ar' ? 'بيئة آمنة' : 'SANDBOX')
+            el('span', {}, isAr ? 'بيئة آمنة' : 'SANDBOX')
           )
         )
       ),
@@ -357,7 +484,7 @@ export function createCyberNav({
         'nav',
         {
           className: 'cyber-bar__nav',
-          'aria-label': lang === 'ar' ? 'التنقل الرئيسي' : 'Main Navigation'
+          'aria-label': isAr ? 'التنقل الرئيسي' : 'Main Navigation'
         },
         renderDesktopNavBtn('paths'),
         toolsDdBtn,
@@ -366,48 +493,10 @@ export function createCyberNav({
         desktopDdBtn
       ),
 
+      // Ultra-Clean 3-Item Actions Bar: Search, AI Mentor, Profile Avatar Menu
       el(
         'div',
         { className: 'cyber-bar__actions' },
-        showTopXpPills
-          ? [
-              el(
-                'button',
-                {
-                  type: 'button',
-                  className: 'cyber-bar__xp-pill text-mono',
-                  title: lang === 'ar' ? 'تقدّمك ونقاطك' : 'Your XP & Level',
-                  onClick: () => onNavigate('progress')
-                },
-                createIcon('zap'),
-                xpReadoutTop
-              ),
-              el(
-                'button',
-                {
-                  type: 'button',
-                  className: 'cyber-dock__streak-btn',
-                  title: lang === 'ar' ? 'سلسلة الأيام' : 'Daily Streak',
-                  onClick: () => onNavigate('progress')
-                },
-                createStreakFlameSvg(),
-                streakCountTop
-              )
-            ]
-          : null,
-        el(
-          'button',
-          {
-            type: 'button',
-            className: 'cyber-bar__icon-btn',
-            style: { borderColor: 'rgba(168, 85, 247, 0.45)', color: 'var(--color-purple-400)' },
-            title: 'AI Cyber Mentor',
-            'aria-label': 'AI Cyber Mentor',
-            onClick: () => window.dispatchEvent(new CustomEvent('cyberlab:open-mentor'))
-          },
-          createIcon('sparkles')
-        ),
-        createThemeToggleBtn(lang),
         el(
           'button',
           {
@@ -423,52 +512,35 @@ export function createCyberNav({
           'button',
           {
             type: 'button',
-            className: 'cyber-bar__icon-btn text-mono',
-            title: lang === 'ar' ? 'Switch to English' : 'التبديل للعربية',
-            onClick: onToggleLang
+            className: 'cyber-bar__icon-btn cyber-bar__icon-btn--mentor',
+            title: 'AI Cyber Mentor',
+            'aria-label': 'AI Cyber Mentor',
+            onClick: () => window.dispatchEvent(new CustomEvent('cyberlab:open-mentor'))
           },
-          el('span', {}, copy.switchLang)
+          createIcon('sparkles')
         ),
-        el(
-          'button',
-          {
-            type: 'button',
-            className: effectiveRoute === 'profile' ? 'cyber-bar__icon-btn cyber-bar__link--active' : 'cyber-bar__icon-btn',
-            title: copy.nav.profile,
-            'aria-label': copy.nav.profile,
-            onClick: () => onNavigate('profile')
-          },
-          createIcon('user')
-        ),
-        el(
-          'button',
-          {
-            type: 'button',
-            className: 'cyber-bar__icon-btn cyber-bar__icon-btn--globe',
-            title: copy.nav.landing,
-            'aria-label': copy.nav.landing,
-            onClick: () => onNavigate('landing')
-          },
-          createIcon('globe')
-        )
+        profileBtn
       )
     ),
     toolsDdMenu,
-    desktopDdMenu
+    desktopDdMenu,
+    profileMenu
   );
 
+  // Mobile Dock & Sheet
   const mobilePrimarySet = new Set(MOBILE_PRIMARY_IDS);
   const mobileExtraRoutes = [
-    { id: 'missions', icon: 'flag', label: missionsLabel },
     ...APP_ROUTES.filter((r) => !mobilePrimarySet.has(r.id)).map((r) => ({
       id: r.id,
       icon: r.icon,
       label: copy.nav[r.id]
     })),
+    { id: 'missions', icon: 'target', label: copy.nav.missions },
     { id: 'network', icon: 'network', label: copy.nav.network },
     { id: 'certificate', icon: 'award', label: copy.nav.certificate },
     { id: 'verify', icon: 'shield-check', label: copy.nav.verify },
-    { id: 'profile', icon: 'user', label: copy.nav.profile }
+    { id: 'profile', icon: 'user', label: copy.nav.profile },
+    ...(isAdminUser ? [{ id: 'admin', icon: 'shield', label: copy.nav.admin }] : [])
   ];
 
   const isMoreActive = mobileExtraRoutes.some((r) => r.id === effectiveRoute);
@@ -480,13 +552,13 @@ export function createCyberNav({
     el(
       'div',
       { className: 'cyber-mobile-sheet__head' },
-      el('strong', {}, lang === 'ar' ? 'أدوات الفحص المستقلة' : 'Standalone Security Tools'),
+      el('strong', {}, isAr ? 'أدوات الفحص المستقلة' : 'Standalone Security Tools'),
       el(
         'button',
         {
           type: 'button',
           className: 'cmd-icon-btn',
-          'aria-label': lang === 'ar' ? 'إغلاق' : 'Close',
+          'aria-label': isAr ? 'إغلاق' : 'Close',
           onClick: () => { moreMenu.hidden = true; moreBtn?.setAttribute('aria-expanded', 'false'); }
         },
         createIcon('x')
@@ -502,18 +574,14 @@ export function createCyberNav({
             type: 'button',
             role: 'menuitem',
             className: isToolsActive && activeToolId === tool.id ? 'cyber-mobile-sheet__item cyber-mobile-sheet__item--active' : 'cyber-mobile-sheet__item',
-            onClick: () => {
-              moreMenu.hidden = true;
-              moreBtn?.setAttribute('aria-expanded', 'false');
-              onNavigate('tools', tool.id);
-            }
+            onClick: () => { moreMenu.hidden = true; moreBtn?.setAttribute('aria-expanded', 'false'); onNavigate('tools', tool.id); }
           },
           createIcon(tool.icon),
-          el('span', {}, lang === 'ar' ? tool.ar : tool.en)
+          el('span', {}, isAr ? tool.ar : tool.en)
         )
       )
     ),
-    el('span', { className: 'cyber-mobile-sheet__sub' }, lang === 'ar' ? 'التقدّم والمراجع' : 'Progress & References'),
+    el('span', { className: 'cyber-mobile-sheet__sub' }, isAr ? 'التقدّم والمراجع' : 'Progress & References'),
     el(
       'div',
       { className: 'cyber-mobile-sheet__grid' },
@@ -548,7 +616,7 @@ export function createCyberNav({
       }
     },
     createIcon('menu'),
-    el('span', {}, lang === 'ar' ? 'المزيد' : 'More')
+    el('span', {}, isAr ? 'المزيد' : 'More')
   );
 
   const onOutsideClick = (e) => {
@@ -564,21 +632,21 @@ export function createCyberNav({
       toolsDdMenu.hidden = true;
       toolsDdBtn.setAttribute('aria-expanded', 'false');
     }
+    if (!profileMenu.hidden && !profileMenu.contains(e.target) && !profileBtn.contains(e.target)) {
+      profileMenu.hidden = true;
+      profileBtn.setAttribute('aria-expanded', 'false');
+    }
   };
   const onEscMenu = (e) => {
     if (e.key === 'Escape') {
-      if (!moreMenu.hidden) {
-        moreMenu.hidden = true;
-        moreBtn.setAttribute('aria-expanded', 'false');
-      }
-      if (!desktopDdMenu.hidden) {
-        desktopDdMenu.hidden = true;
-        desktopDdBtn.setAttribute('aria-expanded', 'false');
-      }
-      if (!toolsDdMenu.hidden) {
-        toolsDdMenu.hidden = true;
-        toolsDdBtn.setAttribute('aria-expanded', 'false');
-      }
+      moreMenu.hidden = true;
+      moreBtn.setAttribute('aria-expanded', 'false');
+      desktopDdMenu.hidden = true;
+      desktopDdBtn.setAttribute('aria-expanded', 'false');
+      toolsDdMenu.hidden = true;
+      toolsDdBtn.setAttribute('aria-expanded', 'false');
+      profileMenu.hidden = true;
+      profileBtn.setAttribute('aria-expanded', 'false');
     }
   };
   document.addEventListener('click', onOutsideClick);
@@ -590,7 +658,7 @@ export function createCyberNav({
 
   const mobileDock = el(
     'nav',
-    { className: 'cyber-mobile-dock', 'aria-label': lang === 'ar' ? 'شريط الموبايل' : 'Mobile Navigation' },
+    { className: 'cyber-mobile-dock', 'aria-label': isAr ? 'شريط الموبايل' : 'Mobile Navigation' },
     moreMenu,
     el(
       'div',
@@ -623,11 +691,12 @@ export function createCyberNav({
     let firstMatchAction = null;
     const allCmdRoutes = [
       ...APP_ROUTES,
-      { id: 'missions', icon: 'flag' },
+      { id: 'missions', icon: 'target' },
       { id: 'network', icon: 'network' },
       { id: 'certificate', icon: 'award' },
       { id: 'verify', icon: 'shield-check' },
-      { id: 'profile', icon: 'user' }
+      { id: 'profile', icon: 'user' },
+      ...(isAdminUser ? [{ id: 'admin', icon: 'shield' }] : [])
     ];
 
     const updateList = (q = '') => {
@@ -635,109 +704,37 @@ export function createCyberNav({
       clearElement(resultsList);
       firstMatchAction = null;
 
-      const toolItems = SECURITY_TOOLS_META.filter((tool) => {
-        return (
-          !term ||
-          tool.ar.toLowerCase().includes(term) ||
-          tool.en.toLowerCase().includes(term) ||
-          tool.descAr.toLowerCase().includes(term) ||
-          tool.descEn.toLowerCase().includes(term) ||
-          tool.id.includes(term)
-        );
-      });
-
-      const routeItems = allCmdRoutes.filter((r) => {
-        const label = (r.id === 'missions' ? missionsLabel : copy.nav[r.id]) || r.id;
-        return !term || label.toLowerCase().includes(term) || r.id.includes(term);
-      });
-
-      const unitItems = JOURNEY_UNITS.filter((u) => {
-        const info = u[lang];
-        return (
-          !term ||
-          info.title.toLowerCase().includes(term) ||
-          info.subtitle.toLowerCase().includes(term) ||
-          u.code.includes(term) ||
-          String(u.num) === term
-        );
-      });
-
-      const glossaryItems = term
-        ? GLOSSARY_TERMS.filter(
-            (g) => g.termEn.toLowerCase().includes(term) || g.termAr.toLowerCase().includes(term) || g.shortAr.toLowerCase().includes(term)
-          ).slice(0, 5)
-        : [];
+      const toolItems = SECURITY_TOOLS_META.filter((tool) => !term || tool.ar.toLowerCase().includes(term) || tool.en.toLowerCase().includes(term) || tool.id.includes(term));
+      const routeItems = allCmdRoutes.filter((r) => !term || (copy.nav[r.id] || r.id).toLowerCase().includes(term) || r.id.includes(term));
+      const unitItems = JOURNEY_UNITS.filter((u) => !term || u[lang].title.toLowerCase().includes(term) || u.code.includes(term) || String(u.num) === term);
+      const glossaryItems = term ? GLOSSARY_TERMS.filter((g) => g.termEn.toLowerCase().includes(term) || g.termAr.toLowerCase().includes(term)).slice(0, 5) : [];
 
       if (toolItems.length === 0 && routeItems.length === 0 && unitItems.length === 0 && glossaryItems.length === 0) {
-        resultsList.append(el('p', { className: 'text-caption', style: { padding: '0.85rem', textAlign: 'center' } }, lang === 'ar' ? 'لا توجد نتائج مطابقة.' : 'No matches found.'));
+        resultsList.append(el('p', { className: 'text-caption', style: { padding: '0.85rem', textAlign: 'center' } }, isAr ? 'لا توجد نتائج مطابقة.' : 'No matches found.'));
         return;
       }
 
       toolItems.forEach((tool) => {
         const action = () => { onCloseCmd(); onNavigate('tools', tool.id); };
         if (!firstMatchAction) firstMatchAction = action;
-        resultsList.append(
-          el(
-            'button',
-            {
-              type: 'button',
-              className: isToolsActive && activeToolId === tool.id ? 'cmd-result cmd-result--active' : 'cmd-result',
-              onClick: action
-            },
-            createIcon(tool.icon),
-            el('span', { className: 'cmd-result__title' }, lang === 'ar' ? tool.ar : tool.en),
-            el('span', { className: 'cmd-result__tag cmd-result__tag--green' }, lang === 'ar' ? 'أداة مستقلة' : 'Tool')
-          )
-        );
+        resultsList.append(el('button', { type: 'button', className: 'cmd-result', onClick: action }, createIcon(tool.icon), el('span', { className: 'cmd-result__title' }, isAr ? tool.ar : tool.en), el('span', { className: 'cmd-result__tag cmd-result__tag--green' }, isAr ? 'أداة مستقلة' : 'Tool')));
       });
-
       routeItems.forEach((r) => {
         const action = () => { onCloseCmd(); onNavigate(r.id); };
         if (!firstMatchAction) firstMatchAction = action;
-        resultsList.append(
-          el(
-            'button',
-            { type: 'button', className: r.id === effectiveRoute ? 'cmd-result cmd-result--active' : 'cmd-result', onClick: action },
-            createIcon(r.icon),
-            el('span', { className: 'cmd-result__title' }, r.id === 'missions' ? missionsLabel : copy.nav[r.id]),
-            el('span', { className: 'cmd-result__tag' }, lang === 'ar' ? 'صفحة' : 'Page')
-          )
-        );
+        resultsList.append(el('button', { type: 'button', className: r.id === effectiveRoute ? 'cmd-result cmd-result--active' : 'cmd-result', onClick: action }, createIcon(r.icon), el('span', { className: 'cmd-result__title' }, copy.nav[r.id]), el('span', { className: 'cmd-result__tag' }, isAr ? 'صفحة' : 'Page')));
       });
-
       glossaryItems.forEach((g) => {
         const action = () => { onCloseCmd(); onNavigate('glossary', g.id); };
         if (!firstMatchAction) firstMatchAction = action;
-        resultsList.append(
-          el(
-            'button',
-            { type: 'button', className: 'cmd-result', onClick: action },
-            createIcon('book-open'),
-            el('span', { className: 'cmd-result__title' }, `${g.termAr} (${g.termEn})`),
-            el('span', { className: 'cmd-result__tag' }, lang === 'ar' ? 'مصطلح' : 'Term')
-          )
-        );
+        resultsList.append(el('button', { type: 'button', className: 'cmd-result', onClick: action }, createIcon('book-open'), el('span', { className: 'cmd-result__title' }, `${g.termAr} (${g.termEn})`), el('span', { className: 'cmd-result__tag' }, isAr ? 'مصطلح' : 'Term')));
       });
-
       unitItems.forEach((u) => {
         const isLocked = !jState.unlockedUnits.includes(u.num);
-        const action = () => {
-          setPendingFocusUnit(u.num);
-          onCloseCmd();
-          onNavigate('paths');
-        };
+        const action = () => { setPendingFocusUnit(u.num); onCloseCmd(); onNavigate('paths'); };
         if (!firstMatchAction) firstMatchAction = action;
-        resultsList.append(
-          el(
-            'button',
-            { type: 'button', className: isLocked ? 'cmd-result cmd-result--locked' : 'cmd-result', onClick: action },
-            createIcon(isLocked ? 'lock' : 'layers'),
-            el('span', { className: 'cmd-result__title' }, `${u.num}. ${u[lang].title}`),
-            el('span', { className: isLocked ? 'cmd-result__tag' : 'cmd-result__tag cmd-result__tag--green' }, isLocked ? (lang === 'ar' ? 'مقفلة' : 'Locked') : (lang === 'ar' ? 'متاحة' : 'Open'))
-          )
-        );
+        resultsList.append(el('button', { type: 'button', className: isLocked ? 'cmd-result cmd-result--locked' : 'cmd-result', onClick: action }, createIcon(isLocked ? 'lock' : 'layers'), el('span', { className: 'cmd-result__title' }, `${u.num}. ${u[lang].title}`), el('span', { className: isLocked ? 'cmd-result__tag' : 'cmd-result__tag cmd-result__tag--green' }, isLocked ? (isAr ? 'مقفلة' : 'Locked') : (isAr ? 'متاحة' : 'Open'))));
       });
-
       refreshIcons();
     };
 
@@ -749,22 +746,13 @@ export function createCyberNav({
       onInput: (e) => updateList(e.target.value),
       onKeydown: (e) => { if (e.key === 'Enter' && firstMatchAction) { e.preventDefault(); firstMatchAction(); } }
     });
-
     updateList('');
     window.requestAnimationFrame(() => searchInput.focus());
 
     modal = el(
       'div',
-      {
-        className: 'cmd-backdrop', role: 'dialog', 'aria-modal': 'true', 'aria-label': lang === 'ar' ? 'البحث السريع' : 'Quick Search',
-        onClick: (e) => { if (e.target === e.currentTarget) onCloseCmd(); }
-      },
-      el(
-        'div',
-        { className: 'cmd-modal' },
-        el('div', { className: 'cmd-modal__head' }, createIcon('search'), searchInput, el('button', { type: 'button', className: 'cmd-icon-btn', onClick: onCloseCmd, 'aria-label': lang === 'ar' ? 'إغلاق' : 'Close' }, createIcon('x'))),
-        resultsList
-      )
+      { className: 'cmd-backdrop', role: 'dialog', 'aria-modal': 'true', onClick: (e) => { if (e.target === e.currentTarget) onCloseCmd(); } },
+      el('div', { className: 'cmd-modal' }, el('div', { className: 'cmd-modal__head' }, createIcon('search'), searchInput, el('button', { type: 'button', className: 'cmd-icon-btn', onClick: onCloseCmd }, createIcon('x'))), resultsList)
     );
   }
 

@@ -17,6 +17,7 @@ const GUEST_PROGRESS_KEY = 'cyber_lab_progress_guest_v1';
 const USER_PROGRESS_PREFIX = 'cyber_lab_progress_user_';
 const CERTIFICATES_KEY = 'cyber_lab_certificates_v1';
 const LEGACY_ROADMAP_KEY = 'cyber_lab_roadmap_v5';
+const PROFILE_META_PREFIX = 'cyber_lab_profile_meta_';
 const API_TOKEN_KEY = 'cyber_lab_api_token_v1';
 const API_BASE = (typeof import.meta !== 'undefined' && import.meta.env?.VITE_API_URL) || '';
 
@@ -484,6 +485,51 @@ export function getSession() {
     isGuest: true,
     createdAt: getTodayKey()
   };
+}
+
+export function getProfileMeta(session = getSession()) {
+  const sid = session?.isGuest ? 'guest' : session?.id || 'guest';
+  const raw = readJson(`${PROFILE_META_PREFIX}${sid}`, null);
+  return {
+    bio: typeof raw?.bio === 'string' ? raw.bio : '',
+    handle: typeof raw?.handle === 'string' ? raw.handle : '',
+    focusRole: typeof raw?.focusRole === 'string' ? raw.focusRole : 'SOC Analyst',
+    githubUrl: typeof raw?.githubUrl === 'string' ? raw.githubUrl : '',
+    avatarDataUrl: typeof raw?.avatarDataUrl === 'string' ? raw.avatarDataUrl : ''
+  };
+}
+
+export function updateProfileMeta({ displayName, bio, handle, focusRole, githubUrl, avatarDataUrl } = {}) {
+  const session = getSession();
+  const sid = session?.isGuest ? 'guest' : session?.id || 'guest';
+  const current = getProfileMeta(session);
+
+  const nextMeta = {
+    bio: bio !== undefined ? String(bio).trim().slice(0, 220) : current.bio,
+    handle: handle !== undefined ? String(handle).trim().replace(/[^a-zA-Z0-9_.-]/g, '').slice(0, 28) : current.handle,
+    focusRole: focusRole !== undefined ? String(focusRole).trim().slice(0, 48) : current.focusRole,
+    githubUrl: githubUrl !== undefined ? String(githubUrl).trim().slice(0, 120) : current.githubUrl,
+    avatarDataUrl: avatarDataUrl !== undefined ? String(avatarDataUrl) : current.avatarDataUrl
+  };
+
+  writeJson(`${PROFILE_META_PREFIX}${sid}`, nextMeta);
+
+  if (typeof displayName === 'string' && displayName.trim()) {
+    const cleanName = displayName.trim().slice(0, 48);
+    if (!session.isGuest) {
+      const updatedSession = { ...session, displayName: cleanName };
+      writeJson(SESSION_KEY, updatedSession);
+      const accounts = readJson(ACCOUNTS_KEY, []);
+      const hit = accounts.find((a) => a.id === session.id);
+      if (hit) {
+        hit.displayName = cleanName;
+        writeJson(ACCOUNTS_KEY, accounts);
+      }
+    }
+  }
+
+  emitDataChange();
+  return nextMeta;
 }
 
 export function getProgress() {
@@ -1254,6 +1300,7 @@ export function exportLocalBackup() {
       version: 2,
       exportedAt: new Date().toISOString(),
       session: getSession(),
+      profileMeta: getProfileMeta(),
       progress: getProgress()
     },
     null,
@@ -1270,6 +1317,9 @@ export function importLocalBackup(rawJsonText) {
     }
     if (parsed?.session && parsed.session.id && !parsed.session.isGuest && parsed.session.displayName) {
       writeJson(SESSION_KEY, sanitizeSessionAccount(parsed.session));
+    }
+    if (parsed?.profileMeta && typeof parsed.profileMeta === 'object') {
+      updateProfileMeta(parsed.profileMeta);
     }
     const saved = saveProgress({ ...rawProgress, _labsMigrated: true });
     return { ok: true, progress: saved };
