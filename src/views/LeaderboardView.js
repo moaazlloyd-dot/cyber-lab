@@ -42,6 +42,14 @@ export function createLeaderboardView({ lang = 'ar', onNavigate } = {}) {
   const arrowIcon = isAr ? 'arrow-left' : 'arrow-right';
   let period = 'weekly';
 
+  const privacyPublicLabel = copy.privacyPublic || (isAr ? 'اسمي ظاهر للعامة' : 'Visible on Board');
+  const privacyHiddenLabel = copy.privacyHidden || (isAr ? 'اسمي مخفي (خاص)' : 'Private Mode');
+  const privacyNoteLabel =
+    copy.privacyNote ||
+    (isAr
+      ? 'حسابك مخفي عن باقي المتدرّبين في لوحة المتصدرين ويظهر لك فقط.'
+      : 'Your name is hidden from other learners and visible only to you.');
+
   const root = el('div', {
     className: 'app-workspace ret-workspace portal-enter-view',
     dir: isAr ? 'rtl' : 'ltr'
@@ -90,7 +98,7 @@ export function createLeaderboardView({ lang = 'ar', onNavigate } = {}) {
 
     const challengers = rows.slice(3);
 
-    root.append(
+    const sections = [
       // 1. Cyber Command Header + Privacy Toggle
       el(
         'header',
@@ -135,7 +143,7 @@ export function createLeaderboardView({ lang = 'ar', onNavigate } = {}) {
               }
             },
             createIcon(isPublic ? 'eye' : 'eye-off'),
-            el('span', {}, isPublic ? copy.privacyPublic : copy.privacyHidden)
+            el('span', {}, isPublic ? privacyPublicLabel : privacyHiddenLabel)
           ),
           el(
             'div',
@@ -172,7 +180,7 @@ export function createLeaderboardView({ lang = 'ar', onNavigate } = {}) {
             { className: 'ret-trust-banner', role: 'status' },
             createIcon('lock'),
             ' ',
-            copy.privacyNote
+            privacyNoteLabel
           )
         : null,
 
@@ -367,15 +375,16 @@ export function createLeaderboardView({ lang = 'ar', onNavigate } = {}) {
                     'div',
                     { className: 'lb-row-xp-col' },
                     el('bdi', { dir: 'ltr', className: 'lb-row-xp ret-mono' }, `${row.displayXp.toLocaleString()} XP`),
-                    el('bdi', { dir: 'ltr', className: 'lb-row-pct ret-mono' }, `${pct}%`)
+                    el('bdi', { dir: 'ltr', className: 'ret-row-pct lb-row-pct ret-mono' }, `${pct}%`)
                   )
                 );
               })
             )
           )
         : null
-    );
+    ].filter(Boolean);
 
+    root.append(...sections);
     refreshIcons();
   };
 

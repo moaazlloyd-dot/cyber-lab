@@ -4669,3 +4669,9 @@ pre.arsenal-code,
     grid-template-columns: 1fr;
   }
 }
+
+.app-workspace,
+.ret-workspace,
+.p2-workspace {
+  overflow-anchor: none;
+}

@@ -54,7 +54,45 @@ function appendChildren(parent, children) {
 }
 
 export function clearElement(element) {
+  if (!element) return;
+
+  const skipScrollLock =
+    !element.isConnected ||
+    element.id === 'app' ||
+    element.classList?.contains('view-root') ||
+    element.classList?.contains('backdrop-root') ||
+    element.classList?.contains('mentor-chat-body') ||
+    element.classList?.contains('p2-term-screen') ||
+    element.classList?.contains('cyber-modal-backdrop');
+
+  if (skipScrollLock) {
+    while (element.firstChild) {
+      element.removeChild(element.firstChild);
+    }
+    return;
+  }
+
+  const xBefore = window.scrollX;
+  const yBefore = window.scrollY;
+  const prevMinHeight = element.style.minHeight;
+  const rectH = element.getBoundingClientRect().height;
+
+  if (rectH > 40) {
+    element.style.minHeight = `${Math.ceil(rectH)}px`;
+  }
+
   while (element.firstChild) {
     element.removeChild(element.firstChild);
+  }
+
+  if (!element.dataset.scrollRestorePending) {
+    element.dataset.scrollRestorePending = '1';
+    queueMicrotask(() => {
+      delete element.dataset.scrollRestorePending;
+      element.style.minHeight = prevMinHeight;
+      if (yBefore > 20 && window.scrollY < yBefore - 60) {
+        window.scrollTo({ left: xBefore, top: yBefore, behavior: 'auto' });
+      }
+    });
   }
 }

@@ -383,7 +383,7 @@ export function createAdminView({ lang = 'ar', onNavigate } = {}) {
 
   const draw = () => {
     clearElement(root);
-    root.append(
+    const nodes = [
       el(
         'header',
         { className: 'cyber-card p2-header-bar' },
@@ -401,12 +401,13 @@ export function createAdminView({ lang = 'ar', onNavigate } = {}) {
             { id: 'content', icon: 'layers', ar: 'إدارة المحتوى', en: 'Content CMS' },
             { id: 'gamification', icon: 'trophy', ar: 'الـ XP والرتب', en: 'XP & Ranks' },
             { id: 'learners', icon: 'user', ar: 'تقدّم المتعلمين', en: 'Learners' }
-          ].map((t) => el('button', { type: 'button', role: 'tab', 'aria-selected': activeTab === t.id ? 'true' : 'false', className: activeTab === t.id ? 'arsenal-tab arsenal-tab--active' : 'arsenal-tab', onClick: () => { activeTab = t.id; draw(); } }, createIcon(t.icon), el('span', {}, isAr ? t.ar : t.en)))
+          ].map((t) => el('button', { type: 'button', role: 'tab', 'aria-selected': activeTab === t.id ? 'true' : 'false', className: activeTab === t.id ? 'arsenal-tab arsenal-tab--active' : 'arsenal-tab', onClick: () => { activeTab = t.id; statusNotice = null; draw(); } }, createIcon(t.icon), el('span', {}, isAr ? t.ar : t.en)))
         )
       ),
       statusNotice ? el('p', { className: 'ctf-feedback ctf-feedback--ok', role: 'status' }, statusNotice) : null,
       activeTab === 'content' ? renderContentTab() : activeTab === 'gamification' ? renderGamificationTab() : renderLearnersTab()
-    );
+    ].filter(Boolean);
+    root.append(...nodes);
     refreshIcons();
   };
 
