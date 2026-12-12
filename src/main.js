@@ -180,6 +180,7 @@ function buildViewFactory(routeId) {
 
 function instantiateView(routeId, factory, lang, routeParam) {
   if (routeId === 'tools') return factory({ lang, initialTool: routeParam, onNavigate: handleNavigate });
+  if (routeId === 'missions') return factory({ lang, initialMissionId: routeParam, onNavigate: handleNavigate });
   if (routeId === 'glossary') return factory({ lang, initialTermId: routeParam, onNavigate: handleNavigate });
   if (routeId === 'verify') return factory({ lang, initialCode: routeParam, onNavigate: handleNavigate });
   if (VIEW_LOADERS[routeId]) return factory({ lang, onNavigate: handleNavigate });
