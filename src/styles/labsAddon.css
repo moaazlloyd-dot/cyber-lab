@@ -5035,3 +5035,166 @@ pre.arsenal-code,
     grid-template-columns: 1fr;
   }
 }
+
+
+/* ==========================================================================
+   Legendary Story Theater, Live Chat & Lesson Entrance Animations
+   ========================================================================== */
+@keyframes cyberRevealSlide {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.mission-anim-enter,
+.lesson-stage-tracker + .lesson-reading-card .p2-lesson-stage-card {
+  animation: cyberRevealSlide 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.mission-theater-box {
+  padding: 0.75rem;
+  border-radius: var(--radius-md);
+  background: #02050e;
+  border: 1px solid rgba(56, 189, 248, 0.28);
+}
+
+.mission-theater-svg {
+  width: 100%;
+  max-height: 145px;
+  display: block;
+}
+
+.mission-svg-flow {
+  animation: missionFlowDash 1.2s linear infinite;
+}
+
+@keyframes missionFlowDash {
+  from { stroke-dashoffset: 28; }
+  to { stroke-dashoffset: 0; }
+}
+
+.mission-chat-feed {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.mission-chat-bubble {
+  padding: 0.85rem 1.05rem;
+  border-radius: 14px;
+  background: rgba(5, 11, 24, 0.88);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-inline-start: 4px solid var(--color-cyan-400);
+  display: flex;
+  flex-direction: column;
+  gap: 0.32rem;
+  animation: cyberRevealSlide 0.34s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation-delay: var(--stagger, 0ms);
+}
+
+.mission-chat-bubble--danger {
+  border-inline-start-color: var(--color-danger-400);
+  background: rgba(255, 77, 109, 0.08);
+}
+
+.mission-chat-bubble--sec {
+  border-inline-start-color: var(--color-green-500);
+  background: rgba(16, 232, 138, 0.08);
+}
+
+.mission-chat-bubble--alert {
+  border-inline-start-color: var(--color-amber-400);
+}
+
+.mission-chat-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.82rem;
+  color: var(--color-cyan-400);
+}
+
+.mission-chat-bubble--danger .mission-chat-meta { color: #fda4af; }
+.mission-chat-bubble--sec .mission-chat-meta { color: #6ee7b7; }
+.mission-chat-bubble--alert .mission-chat-meta { color: #fcd34d; }
+
+.mission-chat-bubble p {
+  font-size: 0.96rem;
+  line-height: 1.72;
+  color: var(--text-primary);
+}
+
+.mission-ev-btn {
+  width: 100%;
+  padding: 0.7rem 0.85rem;
+  border-radius: var(--radius-sm);
+  background: #02050e;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  text-align: start;
+  transition: transform var(--transition-fast), border-color var(--transition-fast);
+}
+
+.mission-ev-btn:hover {
+  transform: translateY(-1px);
+  border-color: var(--color-cyan-400);
+}
+
+.mission-ev-btn--hit {
+  border-color: rgba(255, 77, 109, 0.65);
+  background: rgba(255, 77, 109, 0.12);
+}
+
+.mission-ev-btn--safe {
+  border-color: rgba(16, 232, 138, 0.5);
+  background: rgba(16, 232, 138, 0.08);
+}
+
+.mission-ev-row {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.mission-ev-why {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.lesson-predict-card {
+  padding: 1.05rem 1.2rem;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(255, 184, 0, 0.1), rgba(10, 18, 38, 0.9));
+  border: 1px solid rgba(255, 184, 0, 0.38);
+  display: flex;
+  flex-direction: column;
+  gap: 0.72rem;
+}
+
+.lesson-vis-svg {
+  width: 100%;
+  max-height: 135px;
+  display: block;
+  background: #02050e;
+  border-radius: 10px;
+  border: 1px solid rgba(56, 189, 248, 0.22);
+}
+
+[data-theme='light'] .mission-chat-bubble {
+  background: #f8fafc;
+}
+
+[data-theme='light'] .lesson-predict-card {
+  background: #fffbeb;
+}

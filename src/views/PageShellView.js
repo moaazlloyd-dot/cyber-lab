@@ -16,6 +16,9 @@ import {
 import MODULE_QUIZZES from '../data/moduleQuizzes.json';
 import { GLOSSARY_TERMS } from '../data/glossaryData.js';
 import { UNIT_LESSON_CONTENT, LESSON_CONTENT_BY_ID } from '../data/lessonContent.js';
+import { getAdvancedLessonContent } from '../data/lessonContentAdvanced.js';
+import { createLessonVisualLab, createLessonPredictionBox } from '../components/LessonInteractiveEngine.js';
+import { playClickFx, playSuccessFx } from '../core/soundFx.js';
 import {
   saveModuleQuizResult,
   completeBossCheckpoint,
@@ -1690,7 +1693,9 @@ function renderLessonPage(lang, onNavigate) {
     .filter(Boolean);
   const lessonGlossaryTerms = mappedTerms.length > 0 ? mappedTerms : GLOSSARY_TERMS.slice(0, 6);
 
-  const richLesson = isRtl ? LESSON_CONTENT_BY_ID[activeLesson.id] || null : null;
+ const richLesson = isRtl
+    ? (LESSON_CONTENT_BY_ID[activeLesson.id] || getAdvancedLessonContent(activeLesson.id, 'ar'))
+    : getAdvancedLessonContent(activeLesson.id, 'en');
   const unitData = UNIT_LESSON_CONTENT[activeUnit.num] ?? UNIT_LESSON_CONTENT[1];
   const unitQuestions = MODULE_QUIZZES[String(activeUnit.num)] || MODULE_QUIZZES['1'] || [];
   const quickQ = unitQuestions[lessonIdx % Math.max(1, unitQuestions.length)];
@@ -1988,6 +1993,7 @@ function renderLessonPage(lang, onNavigate) {
 
   const renderStageShell = (stage) => {
     if (stage.id === 'complete') {
+      playSuccessFx();
       return el(
         'div',
         { className: 'lesson-complete-box' },
@@ -2105,6 +2111,7 @@ function renderLessonPage(lang, onNavigate) {
             el('div', { className: 'lesson-analogy-card__head' }, createIcon('lightbulb'), el('strong', {}, th.analogyTitle)),
             el('p', { className: 'lesson-prose' }, th.analogyText)
           ),
+          createLessonPredictionBox({ lessonId: activeLesson.id, richLesson, lang }),
           el(
             'div',
             { className: 'lesson-concepts-stack' },
@@ -2164,7 +2171,7 @@ function renderLessonPage(lang, onNavigate) {
         'div',
         { className: 'p2-lesson-stage-card' },
         richLesson?.visualizeIntro ? el('p', { className: 'lesson-prose' }, richLesson.visualizeIntro) : null,
-        renderInteractiveMiniLab(),
+        createLessonVisualLab({ type: richLesson?.interactiveType || unitData.interactiveType, unitNum: activeUnit.num, lang }),
         el('button', { type: 'button', className: 'cyber-btn cyber-btn--secondary cyber-btn--sm', style: { alignSelf: 'flex-start' }, onClick: () => { clearFocusMode(); onNavigate('network'); } }, createIcon('network'), el('span', {}, isRtl ? 'فتح محاكي الشبكة' : 'Open Network Simulator'))
       );
     } else if (stage.id === 'practice') {
@@ -2362,7 +2369,7 @@ function renderLessonPage(lang, onNavigate) {
         { className: 'lesson-stage-tracker', 'aria-label': 'Lesson Stages' },
         LESSON_STAGES.map((st, idx) => {
           const cls = idx < stageIdx ? 'stage-pill stage-pill--done' : idx === stageIdx ? 'stage-pill stage-pill--active' : 'stage-pill';
-          return el('button', { type: 'button', className: cls, onClick: () => { stageIdx = idx; draw(); } }, el('span', { className: 'stage-pill__num text-mono', dir: 'ltr' }, idx < stageIdx ? '✓' : `0${idx + 1}`), el('span', {}, st[lang]));
+          return el('button', { type: 'button', className: cls, onClick: () => { playClickFx(); stageIdx = idx; draw(); } }, el('span', { className: 'stage-pill__num text-mono', dir: 'ltr' }, idx < stageIdx ? '✓' : `0${idx + 1}`), el('span', {}, st[lang]));
         })
       ),
       el(
@@ -2372,9 +2379,9 @@ function renderLessonPage(lang, onNavigate) {
         el(
           'footer',
           { className: 'lesson-nav-foot' },
-          el('button', { type: 'button', className: 'cyber-btn cyber-btn--ghost cyber-btn--sm', disabled: stageIdx === 0, onClick: () => { if (stageIdx > 0) { stageIdx--; draw(); window.scrollTo({ top: 0, behavior: 'smooth' }); } } }, createIcon(prevArrow), el('span', {}, isRtl ? 'السابق' : 'Previous')),
+          el('button', { type: 'button', className: 'cyber-btn cyber-btn--ghost cyber-btn--sm', disabled: stageIdx === 0, onClick: () => { if (stageIdx > 0) { playClickFx(); stageIdx--; draw(); window.scrollTo({ top: 0, behavior: 'smooth' }); } } }, createIcon(prevArrow), el('span', {}, isRtl ? 'السابق' : 'Previous')),
           el('span', { className: 'text-mono text-caption', dir: 'ltr' }, `${stageIdx + 1} / ${LESSON_STAGES.length}`),
-          el('button', { type: 'button', className: 'cyber-btn cyber-btn--primary cyber-btn--sm', disabled: stageIdx === LESSON_STAGES.length - 1, onClick: () => { if (stageIdx < LESSON_STAGES.length - 1) { stageIdx++; draw(); window.scrollTo({ top: 0, behavior: 'smooth' }); } } }, el('span', {}, isRtl ? 'التالي' : 'Next'), createIcon(nextArrow))
+          el('button', { type: 'button', className: 'cyber-btn cyber-btn--primary cyber-btn--sm', disabled: stageIdx === LESSON_STAGES.length - 1, onClick: () => { if (stageIdx < LESSON_STAGES.length - 1) { playClickFx(); stageIdx++; draw(); window.scrollTo({ top: 0, behavior: 'smooth' }); } } }, el('span', {}, isRtl ? 'التالي' : 'Next'), createIcon(nextArrow))
         )
       )
     );
