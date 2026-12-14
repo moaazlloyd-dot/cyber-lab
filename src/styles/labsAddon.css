@@ -5198,3 +5198,363 @@ pre.arsenal-code,
 [data-theme='light'] .lesson-predict-card {
   background: #fffbeb;
 }
+
+/* ==========================================================================
+   COMPREHENSIVE MOBILE RESPONSIVE FIX PACK (320px - 960px)
+   ========================================================================== */
+
+/* 1. Prevent Flex/Grid Children From Blowing Out Viewport */
+.app-shell,
+.app-main,
+.app-workspace,
+.cyber-card,
+.cyber-card__header,
+.cyber-card__body,
+.cyber-card__footer,
+.cyber-card__title-group,
+.offer-bento > *,
+.offer-card,
+.offer-terminal,
+.lab-pwd-results,
+.lab-hash-card,
+.lab-url-result-slot,
+.p2-inline-lab,
+.lesson-slot-shell,
+.p2-lesson-stage-card,
+.soc-wireshark-box,
+.ret-transcript-paper,
+.ret-col-stack > *,
+.prof-col > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.soc-wireshark-box,
+.ret-transcript-paper,
+.offer-card {
+  overflow-x: hidden;
+}
+
+/* 2. Mobile Navbar & Floating Dock Fix (iOS / Android Safe) */
+@media (max-width: 960px) {
+  .cyber-nav-wrap {
+    position: static !important;
+  }
+
+  .cyber-bar-wrap {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-overlay);
+    padding: 0 0.5rem 0.2rem;
+  }
+
+  .cyber-mobile-dock {
+    position: fixed;
+    bottom: max(0.45rem, env(safe-area-inset-bottom));
+    inset-inline: 0.5rem;
+    z-index: calc(var(--z-overlay) + 2);
+  }
+
+  .cyber-mobile-sheet {
+    position: fixed;
+    bottom: calc(74px + env(safe-area-inset-bottom));
+    inset-inline: 0.65rem;
+    z-index: calc(var(--z-overlay) + 6);
+  }
+}
+
+@media (max-width: 480px) {
+  .cyber-bar {
+    padding: 0.38rem 0.5rem;
+    gap: 0.35rem;
+  }
+
+  .cyber-bar__logo-wrap,
+  .cyber-bar__logo-svg {
+    width: 28px;
+    height: 28px;
+  }
+
+  .cyber-bar__brand-text strong {
+    font-size: 0.76rem;
+  }
+
+  .cyber-bar__actions {
+    gap: 0.24rem;
+  }
+
+  .cyber-bar__icon-btn {
+    height: 30px;
+    min-width: 30px;
+    padding-inline: 0.32rem;
+    font-size: 0.72rem;
+  }
+
+  .cyber-dock__streak-btn {
+    display: none;
+  }
+}
+
+/* 3. Allow Buttons & Badges to Wrap Cleanly on Narrow Screens */
+@media (max-width: 560px) {
+  .cyber-btn {
+    white-space: normal;
+    text-align: center;
+    height: auto;
+    min-height: 38px;
+    line-height: 1.38;
+  }
+
+  .cyber-badge {
+    white-space: normal;
+    line-height: 1.35;
+  }
+
+  .cyber-modal__head {
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+}
+
+/* 4. Quiz Options Must Stack to 1 Column on Mobile */
+@media (max-width: 640px) {
+  .p2-quiz-options {
+    grid-template-columns: 1fr !important;
+  }
+
+  .p2-quiz-opt {
+    padding: 0.74rem 0.88rem;
+    font-size: 0.9rem;
+  }
+}
+
+/* 5. Tabs & Segmented Bars Without Conflicts or Overflow */
+@media (max-width: 640px) {
+  .arsenal-tabs {
+    width: 100%;
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 0.3rem;
+    padding: 0.28rem;
+  }
+
+  .arsenal-tab {
+    flex: initial !important;
+    min-width: 0 !important;
+    width: 100%;
+    justify-content: center;
+    text-align: center;
+    padding: 0.5rem 0.35rem;
+    font-size: 0.78rem;
+    white-space: normal;
+    line-height: 1.3;
+  }
+
+  .arsenal-tab .cyber-icon {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+  }
+
+  .calm-seg-bar,
+  .calm-seg-bar--5 {
+    width: 100%;
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 0.3rem;
+  }
+
+  .calm-seg-btn {
+    flex: initial !important;
+    width: 100%;
+    padding: 0.5rem 0.35rem;
+    font-size: 0.78rem;
+    white-space: normal;
+    text-align: center;
+  }
+
+  .calm-seg-btn .cyber-icon {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+  }
+}
+
+/* 6. Landing Page Mobile Polish (320px - 480px) */
+@media (max-width: 480px) {
+  .cyber-bridge-header {
+    width: calc(100% - 0.75rem);
+  }
+
+  .cyber-bridge-wing {
+    padding: 0.3rem 0.45rem;
+    gap: 0.28rem;
+  }
+
+  .cyber-bridge-wing:first-child {
+    max-width: 54%;
+  }
+
+  .landing-brand__headline {
+    font-size: 0.74rem;
+  }
+
+  .cyber-lang-pill {
+    height: 30px;
+    padding: 0 0.42rem;
+    font-size: 0.7rem;
+  }
+
+  .cyber-launch-blade {
+    height: 30px;
+    max-width: 112px;
+    padding: 0 0.5rem;
+    font-size: 0.72rem;
+  }
+
+  .offer-terminal {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .offer-terminal__code {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+
+  .offer-copy-btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .globe-callout {
+    white-space: normal;
+    text-align: start;
+    line-height: 1.3;
+    padding: 0.42rem 0.55rem;
+  }
+}
+
+/* 7. Roadmap, Unit Lessons & Lesson Workspace Mobile Fix */
+@media (max-width: 640px) {
+  .roadmap-v-card__top {
+    gap: 0.35rem;
+  }
+
+  .roadmap-boss-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .lesson-nav-foot {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .lesson-nav-foot .cyber-btn {
+    flex: 1 1 42%;
+  }
+}
+
+@media (max-width: 440px) {
+  .lesson-map-node {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.45rem;
+  }
+
+  .holo-stage-3d--lesson {
+    margin-inline: auto;
+  }
+}
+
+/* 8. Terminal Prompt & Steps on Narrow Phones */
+@media (max-width: 520px) {
+  .term-pro-prompt-row {
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    padding: 0.45rem 0.55rem;
+  }
+
+  .term-pro-prompt-badge {
+    width: 100%;
+    white-space: normal;
+    word-break: break-all;
+    font-size: 0.76rem;
+  }
+
+  .term-pro-input {
+    width: 100%;
+    flex: 1 1 100%;
+    padding-inline: 0.25rem;
+  }
+
+  .term-pro-step {
+    flex-wrap: wrap;
+  }
+
+  .term-pro-fill-btn {
+    margin-inline-start: auto;
+  }
+}
+
+/* 9. Audit, Headers, Exploit Bar, Profile & 7-Day Strip on Mobile */
+@media (max-width: 480px) {
+  .audit-item-card {
+    flex-wrap: wrap;
+    gap: 0.55rem;
+  }
+
+  .audit-item-text {
+    flex: 1 1 calc(100% - 50px);
+  }
+
+  .exp-browser__bar {
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .exp-url-pill {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+
+  .prof-identity {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+}
+
+@media (max-width: 440px) {
+  .ret-week-interactive {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.38rem;
+  }
+}
+
+/* 10. Intro Story Characters Separation on Small Phones */
+@media (max-width: 440px) {
+  .intro-actor__svg {
+    width: 86px;
+    height: 84px;
+  }
+
+  .intro-actor__svg--server {
+    width: 112px;
+    height: 86px;
+  }
+
+  .intro-actor--defender {
+    right: 4px;
+  }
+
+  .intro-actor--defender .intro-actor__svg {
+    width: 82px;
+    height: 84px;
+  }
+
+  .intro-defender-steps {
+    display: none;
+  }
+}

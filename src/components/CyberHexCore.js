@@ -401,9 +401,10 @@ export function createCyberHexCore({ lang, onSelectModule, onHoverModule }) {
     const sinX = Math.sin(rotX);
 
     ctx.clearRect(0, 0, canvasW, canvasH);
-    const cx = canvasW * 0.5;
+   const cx = canvasW * 0.5;
     const cy = canvasH * 0.5;
-    const R = Math.min(canvasW, canvasH) * 0.42;
+    const isSquareMobile = canvasW / Math.max(1, canvasH) < 1.15;
+    const R = Math.min(canvasW, canvasH) * (isSquareMobile ? 0.34 : 0.42);
 
     if (R <= 0) {
       if (scheduleNext && !isReducedMotion) animId = window.requestAnimationFrame(() => renderGlobeFrame(true));

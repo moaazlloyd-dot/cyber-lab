@@ -668,10 +668,9 @@ export function createCyberNav({
     window.removeEventListener('keydown', onEscMenu);
   };
 
-  const mobileDock = el(
+ const mobileDock = el(
     'nav',
-    { className: 'cyber-mobile-dock', 'aria-label': isAr ? 'شريط الموبايل' : 'Mobile Navigation' },
-    moreMenu,
+    { className: 'cyber-mobile-dock', 'aria-label': lang === 'ar' ? 'شريط الموبايل' : 'Mobile Navigation' },
     el(
       'div',
       { className: 'cyber-mobile-dock__bar' },
@@ -695,7 +694,7 @@ export function createCyberNav({
     )
   );
 
-  const dock = el('div', { className: 'cyber-nav-wrap' }, topbar, mobileDock);
+  const dock = el('div', { className: 'cyber-nav-wrap' }, topbar, moreMenu, mobileDock);
 
   let modal = null;
   if (cmdOpen) {
