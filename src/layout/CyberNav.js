@@ -39,26 +39,26 @@ function createThemeSvg(isLight) {
     return svgEl(
       'svg',
       { viewBox: '0 0 24 24', className: 'cyber-icon', 'aria-hidden': 'true' },
+      svgEl('circle', { cx: 12, cy: 12, r: 4, fill: 'none', stroke: 'currentColor', 'stroke-width': '1.9' }),
       svgEl('path', {
-        d: 'M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z',
+        d: 'M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41',
         fill: 'none',
         stroke: 'currentColor',
         'stroke-width': '1.9',
-        'stroke-linecap': 'round',
-        'stroke-linejoin': 'round'
+        'stroke-linecap': 'round'
       })
     );
   }
   return svgEl(
     'svg',
     { viewBox: '0 0 24 24', className: 'cyber-icon', 'aria-hidden': 'true' },
-    svgEl('circle', { cx: 12, cy: 12, r: 4, fill: 'none', stroke: 'currentColor', 'stroke-width': '1.9' }),
     svgEl('path', {
-      d: 'M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41',
+      d: 'M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z',
       fill: 'none',
       stroke: 'currentColor',
       'stroke-width': '1.9',
-      'stroke-linecap': 'round'
+      'stroke-linecap': 'round',
+      'stroke-linejoin': 'round'
     })
   );
 }
@@ -108,35 +108,18 @@ export function createCyberNav({
   if (window.__cyberMoreMenuCleanup) window.__cyberMoreMenuCleanup();
   if (window.__cyberNavStreakCleanup) window.__cyberNavStreakCleanup();
 
-  const onShortcut = (e) => {
-    if ((e.ctrlKey || e.metaKey) && e.key?.toLowerCase() === 'k') {
-      e.preventDefault();
-      if (cmdOpen) onCloseCmd();
-      else onOpenCmd();
-      return;
-    }
-    if (e.altKey && !e.ctrlKey && !e.metaKey) {
-      const idx = Number(e.key) - 1;
-      if (idx >= 0 && idx < APP_ROUTES.length) {
-        e.preventDefault();
-        onNavigate(APP_ROUTES[idx].id);
-      }
-    }
-  };
-
-  window.addEventListener('keydown', onShortcut);
-  window.__cyberCmdShortcutCleanup = () => window.removeEventListener('keydown', onShortcut);
-
   const effectiveRoute = currentRoute === 'course' || currentRoute === 'lesson' ? 'paths' : currentRoute;
   const activeToolId = effectiveRoute === 'tools' ? (routeParam || '') : '';
 
   const avatarThumbSlot = el('span', { className: 'cyber-nav-avatar-box' }, renderAvatarThumb(profileMeta.avatarDataUrl, displayName));
-  const menuAvatarSlot = el('span', { className: 'cyber-profile-menu__avatar' }, renderAvatarThumb(profileMeta.avatarDataUrl, displayName, 'cyber-profile-menu__img'));
+  const menuAvatarSlot = el('span', { className: 'gmenu-avatar' }, renderAvatarThumb(profileMeta.avatarDataUrl, displayName, 'cyber-profile-menu__img'));
   const navRankNode = el('bdi', { dir: 'ltr', className: 'cyber-nav-lvl text-mono' }, `L${lvlInfo.level}`);
-  const menuXpNode = el('bdi', { dir: 'ltr', className: 'text-mono' }, `${jState.xp.toLocaleString()} XP`);
-  const menuStreakNode = el('bdi', { dir: 'ltr', className: 'text-mono' }, `${streakInfo.current}d`);
-  const menuRankTitleNode = el('span', { className: 'ret-note-text' }, `L${lvlInfo.level} · ${isAr ? lvlInfo.titleAr : lvlInfo.titleEn}`);
-  const menuNameNode = el('strong', {}, displayName);
+  const menuXpNode = el('bdi', { dir: 'ltr', className: 'gmenu-stat-val text-mono' }, `${jState.xp.toLocaleString()}`);
+  const menuStreakNode = el('bdi', { dir: 'ltr', className: 'gmenu-stat-val text-mono' }, `${streakInfo.current}d`);
+  const menuRankTitleNode = el('span', { className: 'gmenu-sub' }, `L${lvlInfo.level} · ${isAr ? lvlInfo.titleAr : lvlInfo.titleEn}`);
+  const menuNameNode = el('strong', { className: 'gmenu-name' }, displayName);
+  const menuLvlFillNode = el('div', { className: 'gmenu-lvl-fill', style: { width: `${lvlInfo.pct}%` } });
+  const menuLvlPctNode = el('bdi', { dir: 'ltr', className: 'text-mono gmenu-lvl-pct' }, `${lvlInfo.pct}%`);
 
   const onRetentionSync = () => {
     if (!avatarThumbSlot.isConnected) return;
@@ -151,10 +134,12 @@ export function createCyberNav({
     clearElement(menuAvatarSlot);
     menuAvatarSlot.append(renderAvatarThumb(pm.avatarDataUrl, nameStr, 'cyber-profile-menu__img'));
     navRankNode.textContent = `L${lv.level}`;
-    menuXpNode.textContent = `${p.xp.toLocaleString()} XP`;
+    menuXpNode.textContent = `${p.xp.toLocaleString()}`;
     menuStreakNode.textContent = `${st.current}d`;
     menuNameNode.textContent = nameStr;
     menuRankTitleNode.textContent = `L${lv.level} · ${isAr ? lv.titleAr : lv.titleEn}`;
+    menuLvlFillNode.style.width = `${lv.pct}%`;
+    menuLvlPctNode.textContent = `${lv.pct}%`;
   };
   window.addEventListener('cyberlab:retention-update', onRetentionSync);
   window.__cyberNavStreakCleanup = () => window.removeEventListener('cyberlab:retention-update', onRetentionSync);
@@ -172,7 +157,203 @@ export function createCyberNav({
     }
   };
 
-  // Tools Dropdown
+  // =========================================================================
+  // 1. Always-Open Inline Search Bar + Live Results Dropdown
+  // =========================================================================
+  let firstMatchAction = null;
+  let mobileSearchOpen = Boolean(cmdOpen);
+  const searchDropdown = el('div', { className: 'gsearch-dropdown', role: 'listbox', hidden: true });
+  const allCmdRoutes = [
+    ...APP_ROUTES,
+    { id: 'missions', icon: 'target' },
+    { id: 'network', icon: 'network' },
+    { id: 'certificate', icon: 'award' },
+    { id: 'verify', icon: 'shield-check' },
+    { id: 'profile', icon: 'user' },
+    ...(isAdminUser ? [{ id: 'admin', icon: 'shield' }] : [])
+  ];
+
+  const closeSearchDropdown = () => {
+    searchDropdown.hidden = true;
+  };
+
+  const renderSearchResults = (q = '', anchorEl = null) => {
+    const term = q.trim().toLowerCase();
+    clearElement(searchDropdown);
+    firstMatchAction = null;
+
+    const toolItems = SECURITY_TOOLS_META.filter((tool) => !term || tool.ar.toLowerCase().includes(term) || tool.en.toLowerCase().includes(term) || tool.id.includes(term));
+    const routeItems = allCmdRoutes.filter((r) => !term || (copy.nav[r.id] || r.id).toLowerCase().includes(term) || r.id.includes(term));
+    const unitItems = JOURNEY_UNITS.filter((u) => !term || u[lang].title.toLowerCase().includes(term) || u.code.includes(term) || String(u.num) === term).slice(0, 6);
+    const glossaryItems = term ? GLOSSARY_TERMS.filter((g) => g.termEn.toLowerCase().includes(term) || g.termAr.toLowerCase().includes(term)).slice(0, 4) : [];
+
+    if (toolItems.length === 0 && routeItems.length === 0 && unitItems.length === 0 && glossaryItems.length === 0) {
+      searchDropdown.append(el('p', { className: 'text-caption', style: { padding: '0.85rem', textAlign: 'center' } }, isAr ? 'لا توجد نتائج مطابقة.' : 'No matches found.'));
+    } else {
+      const addItem = (iconName, title, tagText, tagGreen, onPick) => {
+        const act = () => {
+          closeSearchDropdown();
+          mobileSearchRow.hidden = true;
+          onPick();
+        };
+        if (!firstMatchAction) firstMatchAction = act;
+        searchDropdown.append(
+          el(
+            'button',
+            { type: 'button', role: 'option', className: 'gsearch-item', onClick: act },
+            el('span', { className: 'gsearch-item__ico' }, createIcon(iconName)),
+            el('span', { className: 'gsearch-item__title' }, title),
+            el('span', { className: tagGreen ? 'gsearch-item__tag gsearch-item__tag--green' : 'gsearch-item__tag' }, tagText)
+          )
+        );
+      };
+
+      toolItems.slice(0, 4).forEach((tool) => addItem(tool.icon, isAr ? tool.ar : tool.en, isAr ? 'أداة' : 'Tool', true, () => onNavigate('tools', tool.id)));
+      routeItems.slice(0, 5).forEach((r) => addItem(r.icon, copy.nav[r.id], isAr ? 'صفحة' : 'Page', false, () => onNavigate(r.id)));
+      glossaryItems.forEach((g) => addItem('book-open', `${g.termAr} (${g.termEn})`, isAr ? 'مصطلح' : 'Term', false, () => onNavigate('glossary', g.id)));
+      unitItems.forEach((u) => {
+        const isLocked = !jState.unlockedUnits.includes(u.num);
+        addItem(isLocked ? 'lock' : 'layers', `${u.num}. ${u[lang].title}`, isLocked ? (isAr ? 'مقفلة' : 'Locked') : (isAr ? 'وحدة' : 'Unit'), !isLocked, () => {
+          setPendingFocusUnit(u.num);
+          onNavigate('paths');
+        });
+      });
+    }
+
+    if (anchorEl) {
+      const r = anchorEl.getBoundingClientRect();
+      searchDropdown.style.top = `${Math.round(r.bottom + 8)}px`;
+      searchDropdown.style.width = `${Math.min(Math.max(300, Math.round(r.width + 60)), window.innerWidth - 16)}px`;
+      if (isAr) {
+        searchDropdown.style.left = `${Math.max(8, Math.round(r.left))}px`;
+        searchDropdown.style.right = 'auto';
+      } else {
+        searchDropdown.style.right = `${Math.max(8, Math.round(window.innerWidth - r.right))}px`;
+        searchDropdown.style.left = 'auto';
+      }
+    }
+    searchDropdown.hidden = false;
+    refreshIcons();
+  };
+
+  let desktopSearchInput = null;
+  let desktopSearchBox = null;
+
+  desktopSearchInput = el('input', {
+    type: 'search',
+    className: 'gsearch-input',
+    placeholder: isAr ? 'ابحث عن درس أو أداة...' : 'Search units or tools...',
+    'aria-label': copy.searchPlaceholder,
+    onFocus: () => {
+      toolsDdMenu.hidden = true;
+      desktopDdMenu.hidden = true;
+      profileMenu.hidden = true;
+      renderSearchResults(desktopSearchInput.value, desktopSearchBox);
+    },
+    onInput: (e) => renderSearchResults(e.target.value, desktopSearchBox),
+    onKeydown: (e) => {
+      if (e.key === 'Enter' && firstMatchAction) {
+        e.preventDefault();
+        firstMatchAction();
+      }
+    }
+  });
+
+  desktopSearchBox = el(
+    'div',
+    { className: 'gsearch-box' },
+    createIcon('search'),
+    desktopSearchInput,
+    el('kbd', { className: 'gsearch-kbd text-mono', dir: 'ltr' }, 'Ctrl K')
+  );
+
+  // Mobile Expandable Open Search Bar
+  const mobileSearchInput = el('input', {
+    type: 'search',
+    className: 'gsearch-input',
+    placeholder: copy.searchPlaceholder,
+    'aria-label': copy.searchPlaceholder,
+    onFocus: () => renderSearchResults(mobileSearchInput.value, mobileSearchRow),
+    onInput: (e) => renderSearchResults(e.target.value, mobileSearchRow),
+    onKeydown: (e) => {
+      if (e.key === 'Enter' && firstMatchAction) {
+        e.preventDefault();
+        firstMatchAction();
+      }
+    }
+  });
+
+  const mobileSearchRow = el(
+    'div',
+    { className: 'gsearch-mobile-bar', hidden: !mobileSearchOpen },
+    createIcon('search'),
+    mobileSearchInput,
+    el(
+      'button',
+      {
+        type: 'button',
+        className: 'cmd-icon-btn',
+        'aria-label': isAr ? 'إغلاق البحث' : 'Close search',
+        onClick: () => {
+          mobileSearchRow.hidden = true;
+          closeSearchDropdown();
+          onCloseCmd?.();
+        }
+      },
+      createIcon('x')
+    )
+  );
+
+  const mobileSearchToggleBtn = el(
+    'button',
+    {
+      type: 'button',
+      className: 'cyber-bar__icon-btn gsearch-mob-trigger',
+      title: copy.searchPlaceholder,
+      'aria-label': copy.searchPlaceholder,
+      onClick: (e) => {
+        e.stopPropagation();
+        mobileSearchRow.hidden = !mobileSearchRow.hidden;
+        if (!mobileSearchRow.hidden) {
+          window.requestAnimationFrame(() => {
+            mobileSearchInput.focus();
+            renderSearchResults(mobileSearchInput.value, mobileSearchRow);
+          });
+        } else {
+          closeSearchDropdown();
+        }
+      }
+    },
+    createIcon('search')
+  );
+
+  const onShortcut = (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key?.toLowerCase() === 'k') {
+      e.preventDefault();
+      if (window.innerWidth > 960) {
+        desktopSearchInput.focus();
+        renderSearchResults(desktopSearchInput.value, desktopSearchBox);
+      } else {
+        mobileSearchRow.hidden = false;
+        mobileSearchInput.focus();
+        renderSearchResults(mobileSearchInput.value, mobileSearchRow);
+      }
+      return;
+    }
+    if (e.altKey && !e.ctrlKey && !e.metaKey) {
+      const idx = Number(e.key) - 1;
+      if (idx >= 0 && idx < APP_ROUTES.length) {
+        e.preventDefault();
+        onNavigate(APP_ROUTES[idx].id);
+      }
+    }
+  };
+  window.addEventListener('keydown', onShortcut);
+  window.__cyberCmdShortcutCleanup = () => window.removeEventListener('keydown', onShortcut);
+
+  // =========================================================================
+  // 2. Tools & Explore Dropdowns (with Basics back inside Explore)
+  // =========================================================================
   const isToolsActive = effectiveRoute === 'tools';
   let toolsDdBtn = null;
   const toolsDdMenu = el(
@@ -218,6 +399,7 @@ export function createCyberNav({
         desktopDdBtn?.setAttribute('aria-expanded', 'false');
         profileMenu.hidden = true;
         profileBtn?.setAttribute('aria-expanded', 'false');
+        closeSearchDropdown();
         const nextOpen = toolsDdMenu.hidden;
         toolsDdMenu.hidden = !nextOpen;
         toolsDdBtn.setAttribute('aria-expanded', String(nextOpen));
@@ -229,7 +411,6 @@ export function createCyberNav({
     createIcon('chevron-left', 'cyber-nav-dd-chev')
   );
 
-  // Explore & Hub Dropdown (includes Basics inside as requested!)
   const desktopDropdownRoutes = [
     { id: 'basics', icon: 'play', label: copy.nav.basics },
     { id: 'missions', icon: 'target', label: copy.nav.missions },
@@ -277,6 +458,7 @@ export function createCyberNav({
         toolsDdBtn?.setAttribute('aria-expanded', 'false');
         profileMenu.hidden = true;
         profileBtn?.setAttribute('aria-expanded', 'false');
+        closeSearchDropdown();
         const nextOpen = desktopDdMenu.hidden;
         desktopDdMenu.hidden = !nextOpen;
         desktopDdBtn.setAttribute('aria-expanded', String(nextOpen));
@@ -288,141 +470,222 @@ export function createCyberNav({
     createIcon('chevron-left', 'cyber-nav-dd-chev')
   );
 
+  // =========================================================================
+  // 3. World-Class Global Profile Menu (Vercel / Linear / Clerk Aesthetic)
+  // =========================================================================
   let isLightTheme = document.documentElement.dataset.theme === 'light';
-  const topThemeBtn = el('button', {
-    type: 'button',
-    className: 'cyber-bar__icon-btn',
-    title: isAr ? 'تبديل الوضع الليلي / النهاري' : 'Toggle Dark / Light Theme',
-    'aria-label': isAr ? 'تبديل المظهر' : 'Toggle Theme',
-    onClick: () => toggleAppTheme()
-  }, createThemeSvg(isLightTheme));
+  let themeDarkBtn = null;
+  let themeLightBtn = null;
 
-  const themeBtnIcon = el('span', { className: 'cyber-profile-menu__ico' }, createThemeSvg(isLightTheme));
-  const themeBtnLabel = el('span', {}, isLightTheme ? (isAr ? 'الوضع الليلي' : 'Dark Theme') : (isAr ? 'الوضع النهاري' : 'Light Theme'));
-
-  const toggleAppTheme = () => {
-    isLightTheme = !isLightTheme;
-    const next = isLightTheme ? 'light' : 'dark';
-    document.documentElement.dataset.theme = next;
-    try { window.localStorage.setItem('cyber_lab_theme_v1', next); } catch {}
-    clearElement(topThemeBtn);
-    topThemeBtn.append(createThemeSvg(isLightTheme));
-    clearElement(themeBtnIcon);
-    themeBtnIcon.append(createThemeSvg(isLightTheme));
-    themeBtnLabel.textContent = isLightTheme ? (isAr ? 'الوضع الليلي' : 'Dark Theme') : (isAr ? 'الوضع النهاري' : 'Light Theme');
+  const setAppTheme = (nextTheme) => {
+    isLightTheme = nextTheme === 'light';
+    document.documentElement.dataset.theme = nextTheme;
+    try { window.localStorage.setItem('cyber_lab_theme_v1', nextTheme); } catch {}
+    themeDarkBtn?.classList.toggle('gmenu-seg__opt--on', !isLightTheme);
+    themeLightBtn?.classList.toggle('gmenu-seg__opt--on', isLightTheme);
   };
+
+  themeDarkBtn = el(
+    'button',
+    {
+      type: 'button',
+      className: !isLightTheme ? 'gmenu-seg__opt gmenu-seg__opt--on' : 'gmenu-seg__opt',
+      onClick: (e) => { e.stopPropagation(); setAppTheme('dark'); }
+    },
+    createThemeSvg(false),
+    el('span', {}, isAr ? 'ليلي' : 'Dark')
+  );
+
+  themeLightBtn = el(
+    'button',
+    {
+      type: 'button',
+      className: isLightTheme ? 'gmenu-seg__opt gmenu-seg__opt--on' : 'gmenu-seg__opt',
+      onClick: (e) => { e.stopPropagation(); setAppTheme('light'); }
+    },
+    createThemeSvg(true),
+    el('span', {}, isAr ? 'نهاري' : 'Light')
+  );
 
   let profileBtn = null;
   const profileMenu = el(
     'div',
-    { className: 'cyber-desktop-dd cyber-profile-menu', role: 'menu', hidden: true },
+    { className: 'gmenu-popover', role: 'menu', hidden: true },
+
+    // Identity Header with Level Bar
     el(
       'div',
-      { className: 'cyber-profile-menu__head' },
-      menuAvatarSlot,
-      el('div', { className: 'cyber-profile-menu__meta' }, menuNameNode, menuRankTitleNode)
+      { className: 'gmenu-header' },
+      el(
+        'div',
+        { className: 'gmenu-user-row' },
+        menuAvatarSlot,
+        el(
+          'div',
+          { className: 'gmenu-user-meta' },
+          el(
+            'div',
+            { className: 'gmenu-name-line' },
+            menuNameNode,
+            el('span', { className: curSession.isGuest ? 'gmenu-pill-tag' : 'gmenu-pill-tag gmenu-pill-tag--pro' }, curSession.isGuest ? (isAr ? 'ضيف' : 'Guest') : (isAr ? 'حساب' : 'Member'))
+          ),
+          menuRankTitleNode
+        )
+      ),
+      el(
+        'div',
+        { className: 'gmenu-lvl-box' },
+        el('div', { className: 'gmenu-lvl-track' }, menuLvlFillNode),
+        menuLvlPctNode
+      ),
+      el(
+        'div',
+        { className: 'gmenu-stats-grid' },
+        el(
+          'div',
+          { className: 'gmenu-stat-tile' },
+          el('span', { className: 'gmenu-stat-lbl' }, isAr ? 'النقاط' : 'Total XP'),
+          el('div', { className: 'gmenu-stat-num gmenu-stat-num--green' }, createIcon('zap'), menuXpNode)
+        ),
+        el(
+          'div',
+          { className: 'gmenu-stat-tile' },
+          el('span', { className: 'gmenu-stat-lbl' }, isAr ? 'السلسلة' : 'Streak'),
+          el('div', { className: 'gmenu-stat-num gmenu-stat-num--amber' }, createIcon('flame'), menuStreakNode)
+        )
+      )
     ),
+
+    // Primary Account Navigation
     el(
       'div',
-      { className: 'cyber-profile-menu__stats' },
-      el('span', { className: 'cyber-badge cyber-badge--success' }, createIcon('zap'), menuXpNode),
-      el('span', { className: 'cyber-badge cyber-badge--amber' }, createIcon('flame'), menuStreakNode)
+      { className: 'gmenu-section' },
+      el(
+        'button',
+        {
+          type: 'button',
+          role: 'menuitem',
+          className: effectiveRoute === 'profile' ? 'gmenu-row gmenu-row--active' : 'gmenu-row',
+          onClick: () => { profileMenu.hidden = true; onNavigate('profile'); }
+        },
+        el('span', { className: 'gmenu-row__ico' }, createIcon('user')),
+        el('span', { className: 'gmenu-row__lbl' }, copy.nav.profile),
+        createIcon(isAr ? 'chevron-left' : 'chevron-right', 'gmenu-row__chev')
+      ),
+      el(
+        'button',
+        {
+          type: 'button',
+          role: 'menuitem',
+          className: effectiveRoute === 'progress' ? 'gmenu-row gmenu-row--active' : 'gmenu-row',
+          onClick: () => { profileMenu.hidden = true; onNavigate('progress'); }
+        },
+        el('span', { className: 'gmenu-row__ico' }, createIcon('activity')),
+        el('span', { className: 'gmenu-row__lbl' }, copy.nav.progress),
+        createIcon(isAr ? 'chevron-left' : 'chevron-right', 'gmenu-row__chev')
+      ),
+      el(
+        'button',
+        {
+          type: 'button',
+          role: 'menuitem',
+          className: 'gmenu-row',
+          onClick: () => { profileMenu.hidden = true; onNavigate('landing'); }
+        },
+        el('span', { className: 'gmenu-row__ico' }, createIcon('globe')),
+        el('span', { className: 'gmenu-row__lbl' }, isAr ? 'خريطة التهديد 3D' : '3D Threat Globe'),
+        createIcon(isAr ? 'chevron-left' : 'chevron-right', 'gmenu-row__chev')
+      ),
+      isAdminUser
+        ? el(
+            'button',
+            {
+              type: 'button',
+              role: 'menuitem',
+              className: effectiveRoute === 'admin' ? 'gmenu-row gmenu-row--active' : 'gmenu-row',
+              onClick: () => { profileMenu.hidden = true; onNavigate('admin'); }
+            },
+            el('span', { className: 'gmenu-row__ico' }, createIcon('shield')),
+            el('span', { className: 'gmenu-row__lbl' }, copy.nav.admin),
+            createIcon(isAr ? 'chevron-left' : 'chevron-right', 'gmenu-row__chev')
+          )
+        : null
     ),
+
+    el('div', { className: 'gmenu-divider', 'aria-hidden': 'true' }),
+
+    // Inline Segmented Controls (Theme & Language)
     el(
-      'button',
-      {
-        type: 'button',
-        role: 'menuitem',
-        className: effectiveRoute === 'profile' ? 'cyber-desktop-dd__item cyber-desktop-dd__item--active' : 'cyber-desktop-dd__item',
-        onClick: () => { profileMenu.hidden = true; profileBtn?.setAttribute('aria-expanded', 'false'); onNavigate('profile'); }
-      },
-      createIcon('user'),
-      el('span', {}, copy.nav.profile)
-    ),
-    el(
-      'button',
-      {
-        type: 'button',
-        role: 'menuitem',
-        className: effectiveRoute === 'progress' ? 'cyber-desktop-dd__item cyber-desktop-dd__item--active' : 'cyber-desktop-dd__item',
-        onClick: () => { profileMenu.hidden = true; profileBtn?.setAttribute('aria-expanded', 'false'); onNavigate('progress'); }
-      },
-      createIcon('activity'),
-      el('span', {}, copy.nav.progress)
-    ),
-    isAdminUser
-      ? el(
-          'button',
-          {
-            type: 'button',
-            role: 'menuitem',
-            className: effectiveRoute === 'admin' ? 'cyber-desktop-dd__item cyber-desktop-dd__item--active' : 'cyber-desktop-dd__item',
-            onClick: () => { profileMenu.hidden = true; profileBtn?.setAttribute('aria-expanded', 'false'); onNavigate('admin'); }
-          },
-          createIcon('shield'),
-          el('span', {}, copy.nav.admin)
+      'div',
+      { className: 'gmenu-prefs' },
+      el(
+        'div',
+        { className: 'gmenu-pref-row' },
+        el('span', { className: 'gmenu-pref-lbl' }, isAr ? 'المظهر' : 'Theme'),
+        el('div', { className: 'gmenu-seg' }, themeDarkBtn, themeLightBtn)
+      ),
+      el(
+        'div',
+        { className: 'gmenu-pref-row' },
+        el('span', { className: 'gmenu-pref-lbl' }, isAr ? 'اللغة' : 'Language'),
+        el(
+          'div',
+          { className: 'gmenu-seg' },
+          el(
+            'button',
+            {
+              type: 'button',
+              className: isAr ? 'gmenu-seg__opt gmenu-seg__opt--on' : 'gmenu-seg__opt',
+              onClick: (e) => { e.stopPropagation(); if (!isAr) { profileMenu.hidden = true; onToggleLang(); } }
+            },
+            'العربية'
+          ),
+          el(
+            'button',
+            {
+              type: 'button',
+              className: !isAr ? 'gmenu-seg__opt gmenu-seg__opt--on' : 'gmenu-seg__opt',
+              onClick: (e) => { e.stopPropagation(); if (isAr) { profileMenu.hidden = true; onToggleLang(); } }
+            },
+            'EN'
+          )
         )
-      : null,
-    el('div', { className: 'cyber-profile-menu__sep', 'aria-hidden': 'true' }),
-    el(
-      'button',
-      { type: 'button', role: 'menuitem', className: 'cyber-desktop-dd__item', onClick: toggleAppTheme },
-      themeBtnIcon,
-      themeBtnLabel
+      )
     ),
+
+    // Footer Primary Action
     el(
-      'button',
-      {
-        type: 'button',
-        role: 'menuitem',
-        className: 'cyber-desktop-dd__item',
-        onClick: () => { profileMenu.hidden = true; onToggleLang(); }
-      },
-      createIcon('languages'),
-      el('span', {}, isAr ? 'التبديل للإنجليزية (EN)' : 'Switch to Arabic (AR)')
-    ),
-    el(
-      'button',
-      {
-        type: 'button',
-        role: 'menuitem',
-        className: 'cyber-desktop-dd__item',
-        onClick: () => { profileMenu.hidden = true; onNavigate('landing'); }
-      },
-      createIcon('globe'),
-      el('span', {}, isAr ? 'خريطة التهديد 3D' : '3D Threat Globe')
-    ),
-    el('div', { className: 'cyber-profile-menu__sep', 'aria-hidden': 'true' }),
-    curSession.isGuest
-      ? el(
-          'button',
-          {
-            type: 'button',
-            role: 'menuitem',
-            className: 'cyber-desktop-dd__item',
-            style: { color: 'var(--color-green-500)' },
-            onClick: () => {
-              profileMenu.hidden = true;
-              const modal = createAuthModal({ lang, initialMode: 'register', onClose: () => {}, onSuccess: () => onRetentionSync() });
-              document.body.append(modal);
-              refreshIcons();
-            }
-          },
-          createIcon('log-in'),
-          el('span', {}, isAr ? 'تسجيل / حفظ الحساب' : 'Sign In / Register')
-        )
-      : el(
-          'button',
-          {
-            type: 'button',
-            role: 'menuitem',
-            className: 'cyber-desktop-dd__item',
-            style: { color: 'var(--color-danger-400)' },
-            onClick: () => { profileMenu.hidden = true; logOut(); onRetentionSync(); }
-          },
-          createIcon('log-in'),
-          el('span', {}, isAr ? 'تسجيل الخروج' : 'Sign Out')
-        )
+      'div',
+      { className: 'gmenu-footer' },
+      curSession.isGuest
+        ? el(
+            'button',
+            {
+              type: 'button',
+              role: 'menuitem',
+              className: 'gmenu-cta-btn',
+              onClick: () => {
+                profileMenu.hidden = true;
+                const modal = createAuthModal({ lang, initialMode: 'register', onClose: () => {}, onSuccess: () => onRetentionSync() });
+                document.body.append(modal);
+                refreshIcons();
+              }
+            },
+            createIcon('log-in'),
+            el('span', {}, isAr ? 'تسجيل / حفظ الحساب' : 'Sign In / Save Account')
+          )
+        : el(
+            'button',
+            {
+              type: 'button',
+              role: 'menuitem',
+              className: 'gmenu-signout-btn',
+              onClick: () => { profileMenu.hidden = true; logOut(); onRetentionSync(); }
+            },
+            createIcon('log-in'),
+            el('span', {}, isAr ? 'تسجيل الخروج' : 'Sign Out')
+          )
+    )
   );
 
   profileBtn = el(
@@ -439,6 +702,7 @@ export function createCyberNav({
         toolsDdBtn?.setAttribute('aria-expanded', 'false');
         desktopDdMenu.hidden = true;
         desktopDdBtn?.setAttribute('aria-expanded', 'false');
+        closeSearchDropdown();
         const nextOpen = profileMenu.hidden;
         profileMenu.hidden = !nextOpen;
         profileBtn.setAttribute('aria-expanded', String(nextOpen));
@@ -510,18 +774,8 @@ export function createCyberNav({
       el(
         'div',
         { className: 'cyber-bar__actions' },
-        el(
-          'button',
-          {
-            type: 'button',
-            className: 'cyber-bar__icon-btn',
-            title: `${copy.searchPlaceholder} (${copy.searchShortcut})`,
-            'aria-label': copy.searchPlaceholder,
-            onClick: onOpenCmd
-          },
-          createIcon('search')
-        ),
-        topThemeBtn,
+        desktopSearchBox,
+        mobileSearchToggleBtn,
         el(
           'button',
           {
@@ -537,6 +791,8 @@ export function createCyberNav({
         profileBtn
       )
     ),
+    mobileSearchRow,
+    searchDropdown,
     toolsDdMenu,
     desktopDdMenu,
     profileMenu
@@ -651,6 +907,15 @@ export function createCyberNav({
       profileMenu.hidden = true;
       profileBtn.setAttribute('aria-expanded', 'false');
     }
+    if (
+      !searchDropdown.hidden &&
+      !searchDropdown.contains(e.target) &&
+      !desktopSearchBox.contains(e.target) &&
+      !mobileSearchRow.contains(e.target) &&
+      !mobileSearchToggleBtn.contains(e.target)
+    ) {
+      closeSearchDropdown();
+    }
   };
   const onEscMenu = (e) => {
     if (e.key === 'Escape') {
@@ -662,6 +927,7 @@ export function createCyberNav({
       toolsDdBtn.setAttribute('aria-expanded', 'false');
       profileMenu.hidden = true;
       profileBtn.setAttribute('aria-expanded', 'false');
+      closeSearchDropdown();
     }
   };
   document.addEventListener('click', onOutsideClick);
@@ -699,76 +965,5 @@ export function createCyberNav({
 
   const dock = el('div', { className: 'cyber-nav-wrap' }, topbar, moreMenu, mobileDock);
 
-  let modal = null;
-  if (cmdOpen) {
-    const resultsList = el('div', { className: 'cmd-modal__list' });
-    let firstMatchAction = null;
-    const allCmdRoutes = [
-      ...APP_ROUTES,
-      { id: 'missions', icon: 'target' },
-      { id: 'network', icon: 'network' },
-      { id: 'certificate', icon: 'award' },
-      { id: 'verify', icon: 'shield-check' },
-      { id: 'profile', icon: 'user' },
-      ...(isAdminUser ? [{ id: 'admin', icon: 'shield' }] : [])
-    ];
-
-    const updateList = (q = '') => {
-      const term = q.trim().toLowerCase();
-      clearElement(resultsList);
-      firstMatchAction = null;
-
-      const toolItems = SECURITY_TOOLS_META.filter((tool) => !term || tool.ar.toLowerCase().includes(term) || tool.en.toLowerCase().includes(term) || tool.id.includes(term));
-      const routeItems = allCmdRoutes.filter((r) => !term || (copy.nav[r.id] || r.id).toLowerCase().includes(term) || r.id.includes(term));
-      const unitItems = JOURNEY_UNITS.filter((u) => !term || u[lang].title.toLowerCase().includes(term) || u.code.includes(term) || String(u.num) === term);
-      const glossaryItems = term ? GLOSSARY_TERMS.filter((g) => g.termEn.toLowerCase().includes(term) || g.termAr.toLowerCase().includes(term)).slice(0, 5) : [];
-
-      if (toolItems.length === 0 && routeItems.length === 0 && unitItems.length === 0 && glossaryItems.length === 0) {
-        resultsList.append(el('p', { className: 'text-caption', style: { padding: '0.85rem', textAlign: 'center' } }, isAr ? 'لا توجد نتائج مطابقة.' : 'No matches found.'));
-        return;
-      }
-
-      toolItems.forEach((tool) => {
-        const action = () => { onCloseCmd(); onNavigate('tools', tool.id); };
-        if (!firstMatchAction) firstMatchAction = action;
-        resultsList.append(el('button', { type: 'button', className: 'cmd-result', onClick: action }, createIcon(tool.icon), el('span', { className: 'cmd-result__title' }, isAr ? tool.ar : tool.en), el('span', { className: 'cmd-result__tag cmd-result__tag--green' }, isAr ? 'أداة مستقلة' : 'Tool')));
-      });
-      routeItems.forEach((r) => {
-        const action = () => { onCloseCmd(); onNavigate(r.id); };
-        if (!firstMatchAction) firstMatchAction = action;
-        resultsList.append(el('button', { type: 'button', className: r.id === effectiveRoute ? 'cmd-result cmd-result--active' : 'cmd-result', onClick: action }, createIcon(r.icon), el('span', { className: 'cmd-result__title' }, copy.nav[r.id]), el('span', { className: 'cmd-result__tag' }, isAr ? 'صفحة' : 'Page')));
-      });
-      glossaryItems.forEach((g) => {
-        const action = () => { onCloseCmd(); onNavigate('glossary', g.id); };
-        if (!firstMatchAction) firstMatchAction = action;
-        resultsList.append(el('button', { type: 'button', className: 'cmd-result', onClick: action }, createIcon('book-open'), el('span', { className: 'cmd-result__title' }, `${g.termAr} (${g.termEn})`), el('span', { className: 'cmd-result__tag' }, isAr ? 'مصطلح' : 'Term')));
-      });
-      unitItems.forEach((u) => {
-        const isLocked = !jState.unlockedUnits.includes(u.num);
-        const action = () => { setPendingFocusUnit(u.num); onCloseCmd(); onNavigate('paths'); };
-        if (!firstMatchAction) firstMatchAction = action;
-        resultsList.append(el('button', { type: 'button', className: isLocked ? 'cmd-result cmd-result--locked' : 'cmd-result', onClick: action }, createIcon(isLocked ? 'lock' : 'layers'), el('span', { className: 'cmd-result__title' }, `${u.num}. ${u[lang].title}`), el('span', { className: isLocked ? 'cmd-result__tag' : 'cmd-result__tag cmd-result__tag--green' }, isLocked ? (isAr ? 'مقفلة' : 'Locked') : (isAr ? 'متاحة' : 'Open'))));
-      });
-      refreshIcons();
-    };
-
-    const searchInput = el('input', {
-      type: 'search',
-      className: 'cmd-modal__input',
-      placeholder: copy.searchPlaceholder,
-      'aria-label': copy.searchPlaceholder,
-      onInput: (e) => updateList(e.target.value),
-      onKeydown: (e) => { if (e.key === 'Enter' && firstMatchAction) { e.preventDefault(); firstMatchAction(); } }
-    });
-    updateList('');
-    window.requestAnimationFrame(() => searchInput.focus());
-
-    modal = el(
-      'div',
-      { className: 'cmd-backdrop', role: 'dialog', 'aria-modal': 'true', onClick: (e) => { if (e.target === e.currentTarget) onCloseCmd(); } },
-      el('div', { className: 'cmd-modal' }, el('div', { className: 'cmd-modal__head' }, createIcon('search'), searchInput, el('button', { type: 'button', className: 'cmd-icon-btn', onClick: onCloseCmd }, createIcon('x'))), resultsList)
-    );
-  }
-
-  return { dock, modal };
+  return { dock, modal: null };
 }
