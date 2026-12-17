@@ -1,0 +1,269 @@
+/* ==========================================================================
+   CYBER LAB — Complete Aesthetic & Responsive Overhaul
+   ========================================================================== */
+
+/* 1. Calmer Background & Crisp Workspace Rhythm */
+.defense-backdrop__grid {
+  opacity: 0.55;
+}
+
+.defense-backdrop__orb {
+  opacity: 0.22;
+}
+
+.defense-backdrop__scanline {
+  opacity: 0.45;
+}
+
+.app-workspace {
+  width: min(1220px, 100%);
+  padding: clamp(0.9rem, 2.2vw, 1.55rem) clamp(0.8rem, 2.4vw, 1.4rem) 2.5rem;
+  gap: 1.2rem;
+}
+
+/* 2. Modern Frosted Navbar & Smooth Hover Pills */
+.cyber-bar {
+  background: rgba(10, 16, 30, 0.78);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: 0 10px 30px rgba(2, 6, 18, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+.cyber-bar__nav {
+  background: rgba(4, 7, 15, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 13px;
+}
+
+.cyber-bar__link--active {
+  background: linear-gradient(135deg, rgba(34, 211, 238, 0.16), rgba(16, 232, 138, 0.1));
+  border-color: rgba(34, 211, 238, 0.35);
+  color: var(--color-cyan-400);
+}
+
+/* 3. Unified Elevated Cards (Clean Surfaces, Top Light Edge, No Harsh Clutter) */
+.cyber-card,
+.p2-workspace .cyber-card,
+.ret-workspace .cyber-card,
+.roadmap-hero-deck,
+.roadmap-unified-board,
+.unit-trail-board,
+.lesson-reading-card,
+.tool-hub-card,
+.soc-case-card,
+.exp-switch-card,
+.p2-career-select-card,
+.p2-glossary-card,
+.ret-badge-tile,
+.lb-podium-col,
+.lb-row,
+.prof-kpi-card,
+.ret-kpi-card {
+  background: var(--bg-surface) !important;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.025) 0%, transparent 45%) !important;
+  border: 1px solid var(--border-subtle) !important;
+  border-radius: var(--radius-lg) !important;
+  box-shadow: var(--shadow-card) !important;
+  clip-path: none !important;
+}
+
+.p2-header-bar,
+.calm-top-bar,
+.tool-solo-header,
+.roadmap-hero-deck,
+.prof-hero,
+.prog-hero-card {
+  border-top: 2.5px solid var(--color-cyan-400) !important;
+  background:
+    radial-gradient(circle at 90% 10%, rgba(34, 211, 238, 0.09), transparent 45%),
+    var(--bg-surface) !important;
+}
+
+.cyber-card--interactive:hover,
+.tool-hub-card:hover,
+.soc-case-card:hover,
+.exp-switch-card:hover,
+.p2-career-select-card:hover,
+.p2-glossary-card:hover,
+.ret-badge-tile:hover,
+.ret-kpi-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--glass-border-hover) !important;
+  box-shadow: 0 16px 34px -8px rgba(2, 6, 20, 0.78), 0 0 0 1px rgba(34, 211, 238, 0.14) !important;
+}
+
+/* 4. Crisp Buttons & Interactive Controls */
+.cyber-btn {
+  border-radius: var(--radius-sm);
+  font-weight: 700;
+  transition: transform var(--transition-fast), background-color var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.cyber-btn--primary {
+  background: linear-gradient(135deg, #10e88a 0%, #0dd39a 100%);
+  color: #03140c;
+  box-shadow: 0 6px 18px rgba(16, 232, 138, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.cyber-btn--primary:hover:not(:disabled) {
+  filter: brightness(1.06);
+  box-shadow: 0 10px 24px rgba(16, 232, 138, 0.34);
+}
+
+.cyber-btn--secondary {
+  background: rgba(34, 211, 238, 0.11);
+  border-color: rgba(34, 211, 238, 0.34);
+  color: var(--color-cyan-400);
+}
+
+.cyber-btn--ghost {
+  background: rgba(148, 163, 184, 0.07);
+  border-color: var(--border-subtle);
+  color: var(--text-primary);
+}
+
+.cyber-btn--ghost:hover:not(:disabled) {
+  background: rgba(148, 163, 184, 0.14);
+  border-color: var(--border-medium);
+}
+
+/* 5. Optimal Reading Line Width in Lesson Workspace */
+.lesson-reading-card {
+  width: min(920px, 100%);
+  margin-inline: auto;
+  padding: clamp(1.15rem, 2.8vw, 2rem);
+}
+
+.lesson-stage-tracker {
+  width: min(920px, 100%);
+  margin-inline: auto;
+}
+
+/* 6. Clearer Video Chapters & Improved Cyber Basics Player */
+.cb-chapters-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.42rem;
+}
+
+.cb-chapter-pill {
+  padding: 0.34rem 0.72rem;
+  border-radius: var(--radius-full);
+  background: rgba(148, 163, 184, 0.08);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  font-weight: 700;
+  transition: all var(--transition-fast);
+}
+
+.cb-chapter-pill:hover {
+  border-color: var(--cb-accent, var(--color-cyan-400));
+  color: var(--text-primary);
+}
+
+.cb-chapter-pill--active {
+  background: color-mix(in srgb, var(--cb-accent, #22d3ee) 16%, transparent);
+  border-color: var(--cb-accent, var(--color-cyan-400));
+  color: var(--cb-accent, var(--color-cyan-400));
+}
+
+.cb-subtitle-dock {
+  padding: 0.75rem 1.05rem;
+  border-radius: var(--radius-md);
+  background: rgba(4, 7, 15, 0.85);
+  border: 1px solid rgba(34, 211, 238, 0.24);
+  color: #f8fafc;
+  font-size: clamp(0.9rem, 1.6vw, 1.04rem);
+  font-weight: 700;
+  line-height: 1.7;
+  text-align: center;
+}
+
+/* 7. Clean Academic Light Mode Adjustments */
+[data-theme='light'] .cyber-card,
+[data-theme='light'] .p2-workspace .cyber-card,
+[data-theme='light'] .ret-workspace .cyber-card,
+[data-theme='light'] .roadmap-hero-deck,
+[data-theme='light'] .roadmap-unified-board,
+[data-theme='light'] .unit-trail-board,
+[data-theme='light'] .lesson-reading-card,
+[data-theme='light'] .tool-hub-card,
+[data-theme='light'] .soc-case-card,
+[data-theme='light'] .exp-switch-card,
+[data-theme='light'] .p2-career-select-card,
+[data-theme='light'] .p2-glossary-card,
+[data-theme='light'] .ret-badge-tile,
+[data-theme='light'] .lb-podium-col,
+[data-theme='light'] .lb-row,
+[data-theme='light'] .prof-kpi-card,
+[data-theme='light'] .ret-kpi-card {
+  background: #ffffff !important;
+  background-image: none !important;
+  border-color: rgba(15, 23, 42, 0.12) !important;
+}
+
+[data-theme='light'] .cyber-bar {
+  background: rgba(255, 255, 255, 0.88);
+  border-color: rgba(15, 23, 42, 0.12);
+}
+
+[data-theme='light'] .cyber-bar__nav {
+  background: #f1f5f9;
+  border-color: rgba(15, 23, 42, 0.1);
+}
+
+[data-theme='light'] .cyber-btn--primary {
+  color: #ffffff;
+}
+
+[data-theme='light'] .cb-subtitle-dock {
+  background: #f8fafc;
+  color: #0f172a;
+  border-color: rgba(2, 132, 199, 0.25);
+}
+
+/* 8. Comprehensive Mobile & Tablet Polish */
+@media (max-width: 960px) {
+  .app-main {
+    padding-bottom: calc(92px + env(safe-area-inset-bottom));
+  }
+
+  .app-workspace {
+    padding: 0.75rem 0.72rem 1.25rem;
+    gap: 0.95rem;
+  }
+
+  .lesson-reading-card {
+    padding: 1rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .ret-page-title {
+    font-size: 1.25rem;
+    line-height: 1.35;
+  }
+
+  .cyber-card,
+  .p2-workspace .cyber-card,
+  .ret-workspace .cyber-card {
+    padding: 0.95rem !important;
+    border-radius: 14px !important;
+  }
+
+  .cyber-card__header {
+    gap: 0.5rem;
+  }
+
+  .cb-player-stage {
+    aspect-ratio: 16 / 10;
+  }
+
+  .cb-player-center-play {
+    padding: 0.62rem 1.15rem;
+    font-size: 0.84rem;
+  }
+}

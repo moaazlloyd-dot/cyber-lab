@@ -1,5 +1,6 @@
 import { el, svgEl, clearElement } from '../core/dom.js';
 import { createIcon, refreshIcons } from '../core/icons.js';
+import { playSuccessFx } from '../core/soundFx.js';
 
 export const INTRO_STORY_SESSION_KEY = 'cyber_lab_intro_story_seen_v3';
 
@@ -24,21 +25,6 @@ function createPauseSvg() {
     svgEl('rect', { x: 6, y: 5, width: 4, height: 14, rx: 1, fill: 'currentColor' }),
     svgEl('rect', { x: 14, y: 5, width: 4, height: 14, rx: 1, fill: 'currentColor' })
   );
-}
-
-function drawRoundedRect(ctx, x, y, w, h, r) {
-  const rad = Math.min(r, w / 2, h / 2);
-  ctx.beginPath();
-  ctx.moveTo(x + rad, y);
-  ctx.lineTo(x + w - rad, y);
-  ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
-  ctx.lineTo(x + w, y + h - rad);
-  ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
-  ctx.lineTo(x + rad, y + h);
-  ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
-  ctx.lineTo(x, y + rad);
-  ctx.quadraticCurveTo(x, y, x + rad, y);
-  ctx.closePath();
 }
 
 const STORY_COPY = {
@@ -85,7 +71,7 @@ const STORY_COPY = {
       },
       {
         label: '04 / 04 · نظام محمي 100%',
-        accent: '#00f0ff',
+        accent: '#22d3ee',
         dialogue: []
       }
     ],
@@ -94,7 +80,7 @@ const STORY_COPY = {
     finalDesc: 'الأمن السيبراني هو خط الدفاع عن عالمنا الرقمي — وفي CYBER LAB هتتعلّم وتطبّق بإيدك خطوة بخطوة:',
     mergedSteps: [
       { num: '01', color: '#10e88a', title: 'تعلّم بالتدريج', desc: 'مستوى التأسيس + 15 وحدة' },
-      { num: '02', color: '#00f0ff', title: 'افهم الثغرات', desc: 'شروحات عملية وأدوات فحص' },
+      { num: '02', color: '#22d3ee', title: 'افهم الثغرات', desc: 'شروحات عملية وأدوات فحص' },
       { num: '03', color: '#ffb800', title: 'طبّق بنفسك', desc: 'طرفية آمنة وتحديات CTF' }
     ],
     finalCta: 'ابدأ رحلتك الآن',
@@ -143,7 +129,7 @@ const STORY_COPY = {
       },
       {
         label: '04 / 04 · System Secured',
-        accent: '#00f0ff',
+        accent: '#22d3ee',
         dialogue: []
       }
     ],
@@ -152,7 +138,7 @@ const STORY_COPY = {
     finalDesc: 'Cybersecurity protects our digital world—in CYBER LAB you will learn and practice step by step:',
     mergedSteps: [
       { num: '01', color: '#10e88a', title: 'Learn Step-by-Step', desc: 'Level 0 + 15 guided units' },
-      { num: '02', color: '#00f0ff', title: 'Spot Threats', desc: 'Practical guides & scanners' },
+      { num: '02', color: '#22d3ee', title: 'Spot Threats', desc: 'Practical guides & scanners' },
       { num: '03', color: '#ffb800', title: 'Practice Safely', desc: 'Terminal sandbox & mini CTFs' }
     ],
     finalCta: 'Start Your Journey',
@@ -173,9 +159,7 @@ function createRealisticAttackerSvg() {
     ),
     svgEl('ellipse', { cx: 90, cy: 158, rx: 66, ry: 11, fill: 'rgba(239, 68, 68, 0.22)' }),
     svgEl('circle', { cx: 90, cy: 96, r: 70, fill: 'url(#atkScreenGlow)' }),
-    // Desk
     svgEl('rect', { x: 16, y: 142, width: 148, height: 10, rx: 4, fill: '#0b1224', stroke: 'rgba(239,68,68,0.35)', 'stroke-width': 1.2 }),
-    // Background secondary monitors
     svgEl('rect', { x: 14, y: 40, width: 46, height: 34, rx: 4, fill: '#070c18', stroke: 'rgba(239,68,68,0.45)', 'stroke-width': 1.3 }),
     svgEl('line', { x1: 20, y1: 50, x2: 46, y2: 50, stroke: '#ef4444', 'stroke-width': 2 }),
     svgEl('line', { x1: 20, y1: 57, x2: 52, y2: 57, stroke: '#f59e0b', 'stroke-width': 1.8 }),
@@ -183,16 +167,12 @@ function createRealisticAttackerSvg() {
     svgEl('rect', { x: 120, y: 40, width: 46, height: 34, rx: 4, fill: '#070c18', stroke: 'rgba(239,68,68,0.45)', 'stroke-width': 1.3 }),
     svgEl('line', { x1: 126, y1: 50, x2: 158, y2: 50, stroke: '#ef4444', 'stroke-width': 2 }),
     svgEl('line', { x1: 126, y1: 57, x2: 148, y2: 57, stroke: '#fca5a5', 'stroke-width': 1.6 }),
-    // Realistic Shoulders & Hooded Coat
     svgEl('path', { d: 'M36 142 C38 102, 56 88, 90 88 C124 88, 142 102, 144 142 Z', fill: 'url(#atkJacket)', stroke: '#ef4444', 'stroke-width': 1.6 }),
     svgEl('path', { d: 'M64 90 L90 112 L116 90', fill: 'none', stroke: 'rgba(239, 68, 68, 0.5)', 'stroke-width': 1.8 }),
-    // Neck & Realistic Head Proportions
     svgEl('rect', { x: 81, y: 74, width: 18, height: 18, rx: 6, fill: '#8a604a' }),
     svgEl('path', { d: 'M63 62 C62 34, 118 34, 117 62 C117 78, 104 88, 90 88 C76 88, 63 78, 63 62 Z', fill: 'url(#atkJacket)', stroke: '#ef4444', 'stroke-width': 1.5 }),
-    // Realistic Face Shadowed Inside Hood
     svgEl('path', { d: 'M71 54 C71 42, 109 42, 109 54 C109 70, 101 80, 90 80 C79 80, 71 70, 71 54 Z', fill: 'url(#atkSkin)' }),
     svgEl('path', { d: 'M70 50 C70 39, 110 39, 110 50 C102 46, 78 46, 70 50 Z', fill: '#0b0a14' }),
-    // Focused Eyes & Brows lit by screen
     svgEl('path', { d: 'M76 54 L85 56', stroke: '#1e1b2e', 'stroke-width': 2.1, 'stroke-linecap': 'round' }),
     svgEl('path', { d: 'M104 54 L95 56', stroke: '#1e1b2e', 'stroke-width': 2.1, 'stroke-linecap': 'round' }),
     svgEl('ellipse', { cx: 81, cy: 59, rx: 2.6, ry: 1.7, fill: '#1e1b2e' }),
@@ -200,10 +180,8 @@ function createRealisticAttackerSvg() {
     svgEl('circle', { cx: 81.5, cy: 58.6, r: 0.7, fill: '#fca5a5' }),
     svgEl('circle', { cx: 99.5, cy: 58.6, r: 0.7, fill: '#fca5a5' }),
     svgEl('path', { d: 'M85 69 Q90 70.5 95 69', fill: 'none', stroke: '#6b4634', 'stroke-width': 1.6, 'stroke-linecap': 'round' }),
-    // Sleek Open Laptop Facing Attacker (Back Lid with Glowing Emblem)
     svgEl('path', { d: 'M50 104 L130 104 L126 140 L54 140 Z', fill: '#111827', stroke: '#ef4444', 'stroke-width': 1.7 }),
     svgEl('polygon', { points: '85,117 95,117 90,127', fill: '#ef4444', opacity: '0.85' }),
-    // Hands on Keyboard edges
     svgEl('ellipse', { cx: 47, cy: 136, rx: 7, ry: 4.5, fill: '#b88b70' }),
     svgEl('ellipse', { cx: 133, cy: 136, rx: 7, ry: 4.5, fill: '#b88b70' })
   );
@@ -258,7 +236,7 @@ function createRealisticDefenderSvg() {
     'g',
     { className: 'intro-def-prop intro-def-prop--repair', hidden: true },
     svgEl('line', { x1: 46, y1: 96, x2: 14, y2: 80, stroke: '#10e88a', 'stroke-width': 4, 'stroke-linecap': 'round' }),
-    svgEl('circle', { cx: 14, cy: 80, r: 6.5, fill: '#00f0ff', stroke: '#ffffff', 'stroke-width': 1.4 })
+    svgEl('circle', { cx: 14, cy: 80, r: 6.5, fill: '#22d3ee', stroke: '#ffffff', 'stroke-width': 1.4 })
   );
 
   const toolShield = svgEl(
@@ -283,30 +261,23 @@ function createRealisticDefenderSvg() {
       svgEl('linearGradient', { id: 'defSkin', x1: '0%', y1: '0%', x2: '0%', y2: '100%' }, svgEl('stop', { offset: '0%', 'stop-color': '#f0c6ab' }), svgEl('stop', { offset: '100%', 'stop-color': '#d29c7c' }))
     ),
     svgEl('ellipse', { cx: 96, cy: 164, rx: 56, ry: 10, fill: 'rgba(16, 232, 138, 0.2)' }),
-    // Shoulders & Tech Jacket
     svgEl('path', { d: 'M46 154 C48 100, 70 88, 98 88 C126 88, 146 100, 148 154 Z', fill: 'url(#defBlazer)', stroke: 'currentColor', 'stroke-width': 1.8 }),
-    // Inner Shirt & Collar
     svgEl('polygon', { points: '84,88 112,88 98,124', fill: '#e2e8f0' }),
-    svgEl('path', { d: 'M82 90 L98 124 L114 90', fill: 'none', stroke: '#00f0ff', 'stroke-width': 1.8 }),
-    // SOC ID Badge on Jacket
+    svgEl('path', { d: 'M82 90 L98 124 L114 90', fill: 'none', stroke: '#22d3ee', 'stroke-width': 1.8 }),
     svgEl('rect', { x: 112, y: 118, width: 20, height: 12, rx: 2, fill: '#050c1d', stroke: 'currentColor', 'stroke-width': 1.1 }),
     svgEl('line', { x1: 115, y1: 124, x2: 129, y2: 124, stroke: '#10e88a', 'stroke-width': 1.8 }),
-    // Neck & Realistic Face
     svgEl('rect', { x: 89, y: 74, width: 18, height: 18, rx: 6, fill: '#cf997a' }),
     svgEl('path', { d: 'M76 50 C76 31, 120 31, 120 50 C120 70, 111 81, 98 81 C85 81, 76 70, 76 50 Z', fill: 'url(#defSkin)', stroke: 'rgba(15,23,42,0.4)', 'stroke-width': 1 }),
-    // Realistic Styled Hair & Ears
     svgEl('path', { d: 'M74 49 C73 28, 123 26, 122 49 C116 37, 84 36, 74 49 Z', fill: '#0f172a' }),
     svgEl('path', { d: 'M82 32 C92 26, 110 27, 118 37', fill: 'none', stroke: '#334155', 'stroke-width': 2.2, 'stroke-linecap': 'round' }),
-    // Eyebrows & Cyber Analyst Glasses
     svgEl('path', { d: 'M82 48 L91 49', stroke: '#1e293b', 'stroke-width': 1.9, 'stroke-linecap': 'round' }),
     svgEl('path', { d: 'M105 49 L114 48', stroke: '#1e293b', 'stroke-width': 1.9, 'stroke-linecap': 'round' }),
-    svgEl('rect', { x: 80, y: 51, width: 15, height: 8.5, rx: 2.5, fill: 'rgba(0, 240, 255, 0.2)', stroke: '#00f0ff', 'stroke-width': 1.5 }),
-    svgEl('rect', { x: 101, y: 51, width: 15, height: 8.5, rx: 2.5, fill: 'rgba(0, 240, 255, 0.2)', stroke: '#00f0ff', 'stroke-width': 1.5 }),
-    svgEl('line', { x1: 95, y1: 55, x2: 101, y2: 55, stroke: '#00f0ff', 'stroke-width': 1.5 }),
+    svgEl('rect', { x: 80, y: 51, width: 15, height: 8.5, rx: 2.5, fill: 'rgba(34, 211, 238, 0.2)', stroke: '#22d3ee', 'stroke-width': 1.5 }),
+    svgEl('rect', { x: 101, y: 51, width: 15, height: 8.5, rx: 2.5, fill: 'rgba(34, 211, 238, 0.2)', stroke: '#22d3ee', 'stroke-width': 1.5 }),
+    svgEl('line', { x1: 95, y1: 55, x2: 101, y2: 55, stroke: '#22d3ee', 'stroke-width': 1.5 }),
     svgEl('circle', { cx: 87.5, cy: 55.2, r: 1.5, fill: '#0f172a' }),
     svgEl('circle', { cx: 108.5, cy: 55.2, r: 1.5, fill: '#0f172a' }),
     svgEl('path', { d: 'M92 68 Q98 72 104 68', fill: 'none', stroke: '#9f6b53', 'stroke-width': 1.8, 'stroke-linecap': 'round' }),
-    // Arm extending toward Firewall
     svgEl('path', { d: 'M60 104 L36 96', stroke: 'url(#defBlazer)', 'stroke-width': 14, 'stroke-linecap': 'round' }),
     svgEl('circle', { cx: 34, cy: 96, r: 6.5, fill: '#e5b293' }),
     toolScan,
@@ -328,7 +299,6 @@ function createRealisticDevServerSvg() {
       svgEl('linearGradient', { id: 'devSkin', x1: '0%', y1: '0%', x2: '0%', y2: '100%' }, svgEl('stop', { offset: '0%', 'stop-color': '#e9bfa4' }), svgEl('stop', { offset: '100%', 'stop-color': '#c79577' }))
     ),
     svgEl('ellipse', { cx: 105, cy: 158, rx: 86, ry: 11, fill: 'rgba(56, 189, 248, 0.16)' }),
-    // Realistic Enterprise Server Rack (Left Half)
     svgEl('rect', { x: 18, y: 24, width: 82, height: 124, rx: 10, fill: '#0b1428', stroke: 'currentColor', 'stroke-width': 2 }),
     svgEl('rect', { x: 26, y: 38, width: 66, height: 24, rx: 4, fill: '#040916', stroke: 'rgba(148,163,184,0.3)', 'stroke-width': 1.1 }),
     svgEl('circle', { cx: 36, cy: 50, r: 3.4, fill: 'currentColor' }),
@@ -342,25 +312,181 @@ function createRealisticDevServerSvg() {
     svgEl('circle', { cx: 36, cy: 114, r: 3.4, fill: 'currentColor' }),
     svgEl('rect', { x: 45, y: 111, width: 38, height: 3, rx: 1, fill: 'rgba(148,163,184,0.45)' }),
     svgEl('rect', { x: 45, y: 117, width: 20, height: 3, rx: 1, fill: 'currentColor', opacity: '0.8' }),
-    // Realistic Developer Character Standing Next to Server (Right Half)
     svgEl('path', { d: 'M112 150 C114 104, 130 94, 154 94 C178 94, 192 104, 194 150 Z', fill: 'url(#devShirt)', stroke: '#38bdf8', 'stroke-width': 1.4 }),
     svgEl('path', { d: 'M142 94 L154 114 L166 94', fill: '#f1f5f9' }),
     svgEl('rect', { x: 146, y: 80, width: 16, height: 16, rx: 5, fill: '#c79577' }),
     svgEl('path', { d: 'M135 58 C135 40, 173 40, 173 58 C173 75, 165 85, 154 85 C143 85, 135 75, 135 58 Z', fill: 'url(#devSkin)' }),
     svgEl('path', { d: 'M133 56 C132 36, 176 36, 175 56 C168 45, 140 45, 133 56 Z', fill: '#1e293b' }),
-    // Headset on Developer
     svgEl('path', { d: 'M133 58 A21 21 0 0 1 175 58', fill: 'none', stroke: '#64748b', 'stroke-width': 2.6 }),
     svgEl('rect', { x: 130, y: 55, width: 6, height: 12, rx: 3, fill: '#38bdf8' }),
     svgEl('rect', { x: 172, y: 55, width: 6, height: 12, rx: 3, fill: '#38bdf8' }),
-    // Eyes & Expression
     svgEl('circle', { cx: 146, cy: 61, r: 1.7, fill: '#0f172a' }),
     svgEl('circle', { cx: 162, cy: 61, r: 1.7, fill: '#0f172a' }),
     svgEl('path', { d: 'M148 73 Q154 75 160 73', fill: 'none', stroke: '#8d5b44', 'stroke-width': 1.7, 'stroke-linecap': 'round' }),
-    // Developer Tablet / Monitor
     svgEl('rect', { x: 102, y: 114, width: 42, height: 28, rx: 4, fill: '#060e20', stroke: '#38bdf8', 'stroke-width': 1.4 }),
     svgEl('line', { x1: 108, y1: 122, x2: 136, y2: 122, stroke: '#10e88a', 'stroke-width': 2 }),
     svgEl('line', { x1: 108, y1: 129, x2: 128, y2: 129, stroke: '#38bdf8', 'stroke-width': 2 })
   );
+}
+
+// 3D Isometric Helpers for Cinematic Stage Depth
+function draw3DFloorGrid(ctx, width, height, now, accentColor) {
+  const horizonY = height * 0.42;
+  const cx = width * 0.5;
+  ctx.save();
+
+  // Perspective Vertical Rays
+  for (let i = -8; i <= 8; i++) {
+    const grad = ctx.createLinearGradient(cx, horizonY, cx + i * width * 0.14, height);
+    grad.addColorStop(0, 'rgba(34, 211, 238, 0)');
+    grad.addColorStop(1, 'rgba(34, 211, 238, 0.16)');
+    ctx.strokeStyle = grad;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(cx + i * 18, horizonY);
+    ctx.lineTo(cx + i * width * 0.15, height);
+    ctx.stroke();
+  }
+
+  // Scrolling Perspective Horizontal Rows
+  const scrollOffset = ((now * 0.00025) % 1);
+  for (let row = 0; row < 9; row++) {
+    const t = ((row + scrollOffset) / 9);
+    const eased = t * t;
+    const y = horizonY + eased * (height - horizonY);
+    ctx.strokeStyle = accentColor;
+    ctx.globalAlpha = eased * 0.18;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(width, y);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function draw3DCube(ctx, cx, cy, size, rx, ry, fill, stroke) {
+  const hs = size * 0.5;
+  const raw = [
+    [-hs, -hs, -hs], [hs, -hs, -hs], [hs, hs, -hs], [-hs, hs, -hs],
+    [-hs, -hs, hs], [hs, -hs, hs], [hs, hs, hs], [-hs, hs, hs]
+  ];
+  const cosY = Math.cos(ry), sinY = Math.sin(ry);
+  const cosX = Math.cos(rx), sinX = Math.sin(rx);
+  const pts = raw.map(([x, y, z]) => {
+    const x1 = x * cosY + z * sinY;
+    const z1 = -x * sinY + z * cosY;
+    const y2 = y * cosX + z1 * sinX;
+    const z2 = -y * sinX + z1 * cosX;
+    const scale = 280 / (280 + z2);
+    return { sx: cx + x1 * scale, sy: cy - y2 * scale, z: z2 };
+  });
+  const quads = [
+    [0, 1, 2, 3], [4, 5, 6, 7], [0, 1, 5, 4], [2, 3, 7, 6], [0, 3, 7, 4], [1, 2, 6, 5]
+  ].map((q) => ({
+    q,
+    z: (pts[q[0]].z + pts[q[1]].z + pts[q[2]].z + pts[q[3]].z) * 0.25
+  }));
+  quads.sort((a, b) => b.z - a.z);
+
+  ctx.save();
+  quads.forEach(({ q }) => {
+    ctx.beginPath();
+    ctx.moveTo(pts[q[0]].sx, pts[q[0]].sy);
+    ctx.lineTo(pts[q[1]].sx, pts[q[1]].sy);
+    ctx.lineTo(pts[q[2]].sx, pts[q[2]].sy);
+    ctx.lineTo(pts[q[3]].sx, pts[q[3]].sy);
+    ctx.closePath();
+    ctx.fillStyle = fill;
+    ctx.fill();
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = 1.25;
+    ctx.stroke();
+  });
+  ctx.restore();
+}
+
+function draw3DHologramPedestal(ctx, x, y, color, now, radius = 56) {
+  ctx.save();
+  const rot = now * 0.0014;
+  ctx.strokeStyle = color;
+  ctx.globalAlpha = 0.35;
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.ellipse(x, y, radius, radius * 0.28, 0, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.globalAlpha = 0.65;
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  ctx.ellipse(x, y, radius * 0.78, radius * 0.21, 0, rot, rot + Math.PI * 0.85);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.ellipse(x, y, radius * 0.78, radius * 0.21, 0, rot + Math.PI, rot + Math.PI * 1.85);
+  ctx.stroke();
+
+  const beam = ctx.createLinearGradient(x, y, x, y - 120);
+  beam.addColorStop(0, color);
+  beam.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = beam;
+  ctx.globalAlpha = 0.1;
+  ctx.beginPath();
+  ctx.moveTo(x - radius * 0.75, y);
+  ctx.lineTo(x + radius * 0.75, y);
+  ctx.lineTo(x + radius * 1.05, y - 120);
+  ctx.lineTo(x - radius * 1.05, y - 120);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+function draw3DShieldSphere(ctx, cx, cy, r, now, color) {
+  ctx.save();
+  const rotY = now * 0.0012;
+  const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+  const cosX = Math.cos(0.32), sinX = Math.sin(0.32);
+
+  const proj = (lat, lon) => {
+    const phi = ((90 - lat) * Math.PI) / 180;
+    const th = (lon * Math.PI) / 180;
+    const x0 = Math.sin(phi) * Math.sin(th);
+    const y0 = Math.cos(phi);
+    const z0 = Math.sin(phi) * Math.cos(th);
+    const x1 = x0 * cosY + z0 * sinY;
+    const z1 = -x0 * sinY + z0 * cosY;
+    const y2 = y0 * cosX + z1 * sinX;
+    const z2 = -y0 * sinX + z1 * cosX;
+    return { sx: cx + x1 * r, sy: cy - y2 * r, z: z2 };
+  };
+
+  ctx.strokeStyle = color;
+  for (let lat = -45; lat <= 45; lat += 45) {
+    ctx.beginPath();
+    for (let lon = -180; lon <= 180; lon += 15) {
+      const p = proj(lat, lon);
+      ctx.globalAlpha = p.z > 0 ? 0.45 : 0.12;
+      if (lon === -180) ctx.moveTo(p.sx, p.sy);
+      else ctx.lineTo(p.sx, p.sy);
+    }
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+  }
+  for (let lon = 0; lon < 180; lon += 45) {
+    ctx.beginPath();
+    for (let lat = -90; lat <= 90; lat += 15) {
+      const p = proj(lat, lon);
+      ctx.globalAlpha = 0.25;
+      if (lat === -90) ctx.moveTo(p.sx, p.sy);
+      else ctx.lineTo(p.sx, p.sy);
+    }
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 0.55;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
 }
 
 export function createIntroStoryOverlay({ lang = 'ar', onFinish }) {
@@ -390,6 +516,7 @@ export function createIntroStoryOverlay({ lang = 'ar', onFinish }) {
   const leaks = [];
   const sparks = [];
   const floatingTexts = [];
+  const ripples3D = [];
 
   const canvas = el('canvas', { className: 'intro-story-canvas', 'aria-hidden': 'true' });
   const ctx = canvas.getContext('2d');
@@ -472,7 +599,6 @@ export function createIntroStoryOverlay({ lang = 'ar', onFinish }) {
 
   const dialogueHost = el('div', { className: 'intro-dialogue-box', role: 'status' });
   const dialogueWrap = el('div', { className: 'intro-story-caption-wrap' }, dialogueHost);
-
   const progressFill = el('div', { className: 'intro-story-progress__fill' });
 
   const teardownListeners = () => {
@@ -507,6 +633,7 @@ export function createIntroStoryOverlay({ lang = 'ar', onFinish }) {
     leaks.length = 0;
     sparks.length = 0;
     floatingTexts.length = 0;
+    ripples3D.length = 0;
     isPaused = false;
     clearElement(pauseBtn);
     pauseBtn.append(createPauseSvg());
@@ -620,7 +747,7 @@ export function createIntroStoryOverlay({ lang = 'ar', onFinish }) {
     const svgs = Array.from(node.querySelectorAll('svg'));
     const visible = svgs.find((s) => s.getBoundingClientRect().width > 0) || node;
     const r = visible.getBoundingClientRect();
-    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2, bottom: r.bottom };
   };
 
   const spawnBurst = (x, y, color, count = 10) => {
@@ -657,6 +784,7 @@ export function createIntroStoryOverlay({ lang = 'ar', onFinish }) {
       defenderLabelEl.textContent = copy.defenderShield;
       defenderNode.classList.add('is-shielding');
       serverNode.classList.add('is-secured');
+      playSuccessFx();
     }
   };
 
@@ -730,11 +858,30 @@ export function createIntroStoryOverlay({ lang = 'ar', onFinish }) {
 
     ctx.clearRect(0, 0, width, height);
 
+    const stAccent = copy.stages[sceneIdx]?.accent || '#22d3ee';
+    if (sceneIdx < 3) {
+      draw3DFloorGrid(ctx, width, height, now, stAccent);
+    }
+
     const isMobile = width <= 760;
     const atkC = getVisibleSvgCenter(attackerNode);
     const fwC = getVisibleSvgCenter(firewallNode);
     const defC = getVisibleSvgCenter(defenderNode);
     const srvC = getVisibleSvgCenter(serverNode);
+
+    if (sceneIdx < 3) {
+      const firewallPatched = sceneIdx >= 3 || (sceneIdx === 2 && lastDefSub >= 1);
+      draw3DHologramPedestal(ctx, atkC.x, atkC.bottom - 6, '#ef4444', now, isMobile ? 38 : 60);
+      draw3DHologramPedestal(ctx, fwC.x, fwC.bottom - 6, firewallPatched ? '#10e88a' : '#f59e0b', now, isMobile ? 36 : 52);
+      draw3DHologramPedestal(ctx, srvC.x, srvC.bottom - 6, sceneIdx === 1 ? '#ef4444' : firewallPatched ? '#10e88a' : '#38bdf8', now, isMobile ? 42 : 68);
+
+      if (sceneIdx === 0 && !reducedMotion) {
+        draw3DCube(ctx, fwC.x, fwC.y - 46, isMobile ? 16 : 22, 0.45, now * 0.0025, 'rgba(245, 158, 11, 0.2)', '#fbbf24');
+      }
+      if (sceneIdx === 2 && lastDefSub >= 2) {
+        draw3DShieldSphere(ctx, fwC.x, fwC.y, isMobile ? 52 : 84, now, '#10e88a');
+      }
+    }
 
     if (!isPaused && !reducedMotion && sceneIdx === 0) {
       const osc = Math.sin(now * 0.0045) * 12;
@@ -810,6 +957,7 @@ export function createIntroStoryOverlay({ lang = 'ar', onFinish }) {
         const hitY = fwC.y + (isMobile ? 0 : p.offset * 0.5);
         spawnBurst(hitX, hitY, '#10b981', 8);
         spawnBurst(hitX, hitY, '#ef4444', 5);
+        ripples3D.push({ x: hitX, y: hitY, r: 8, alpha: 0.9 });
         floatingTexts.push({ x: hitX, y: hitY - 14, text: copy.blocked, color: '#10b981', alpha: 1 });
         packets.splice(i, 1);
         continue;
@@ -840,6 +988,7 @@ export function createIntroStoryOverlay({ lang = 'ar', onFinish }) {
       ctx.fill();
     }
 
+    // 3D Rotating Leaking Data Cubes!
     for (let i = leaks.length - 1; i >= 0; i--) {
       const lk = leaks[i];
       if (!isPaused) lk.t += lk.speed * dt;
@@ -855,19 +1004,20 @@ export function createIntroStoryOverlay({ lang = 'ar', onFinish }) {
         leaks.splice(i, 1);
         continue;
       }
+      draw3DCube(ctx, lx, ly, 16, 0.45, now * 0.004 + i, 'rgba(245, 158, 11, 0.35)', '#fbbf24');
+    }
 
+    for (let i = ripples3D.length - 1; i >= 0; i--) {
+      const rp = ripples3D[i];
+      if (!isPaused) { rp.r += dt * 78; rp.alpha -= dt * 1.9; }
+      if (rp.alpha <= 0) { ripples3D.splice(i, 1); continue; }
       ctx.save();
-      ctx.translate(lx, ly);
-      ctx.fillStyle = '#0f172a';
-      ctx.strokeStyle = '#f59e0b';
-      ctx.lineWidth = 1.6;
-      drawRoundedRect(ctx, -10, -12, 20, 24, 4);
-      ctx.fill();
+      ctx.strokeStyle = '#10e88a';
+      ctx.globalAlpha = rp.alpha;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(rp.x, rp.y, rp.r * 0.45, rp.r, 0, 0, Math.PI * 2);
       ctx.stroke();
-      ctx.fillStyle = '#fbbf24';
-      ctx.fillRect(-5, -6, 10, 2.5);
-      ctx.fillRect(-5, -1, 8, 2.5);
-      ctx.fillRect(-5, 4, 10, 2.5);
       ctx.restore();
     }
 
@@ -878,10 +1028,7 @@ export function createIntroStoryOverlay({ lang = 'ar', onFinish }) {
         s.y += s.vy * dt;
         s.alpha -= dt * 1.9;
       }
-      if (s.alpha <= 0) {
-        sparks.splice(i, 1);
-        continue;
-      }
+      if (s.alpha <= 0) { sparks.splice(i, 1); continue; }
       ctx.globalAlpha = s.alpha;
       ctx.fillStyle = s.color;
       ctx.beginPath();
@@ -896,10 +1043,7 @@ export function createIntroStoryOverlay({ lang = 'ar', onFinish }) {
         ft.y -= dt * 26;
         ft.alpha -= dt * 1.4;
       }
-      if (ft.alpha <= 0) {
-        floatingTexts.splice(i, 1);
-        continue;
-      }
+      if (ft.alpha <= 0) { floatingTexts.splice(i, 1); continue; }
       ctx.save();
       ctx.globalAlpha = ft.alpha;
       ctx.font = '800 12px "Cairo", "IBM Plex Sans Arabic", sans-serif';

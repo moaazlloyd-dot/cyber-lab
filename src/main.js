@@ -23,6 +23,7 @@ import { createCyberCanvasBg } from './components/CyberCanvasBg.js';
 import { createAiMentorDrawer } from './components/AiMentorDrawer.js';
 import { createCyberNav } from './layout/CyberNav.js';
 import { createLandingView } from './views/LandingView.js';
+import './styles/themeOverhaul.css';
 
 const VIEW_LOADERS = {
   dashboard: () => import('./views/DashboardView.js').then((m) => m.createDashboardView),

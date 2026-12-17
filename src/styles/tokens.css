@@ -1,71 +1,70 @@
 :root {
-  /* Core Surfaces (Sampled from Screenshot 1) */
-  --bg-void: #030712;
-  --bg-base: #050811;
-  --bg-surface: #0a1020;
-  --bg-elevated: #0f182e;
-  --bg-card: #131f3b;
+  /* Legendary Obsidian Cyber Palette */
+  --bg-void: #04070f;
+  --bg-base: #070b14;
+  --bg-surface: #0c1322;
+  --bg-elevated: #121b30;
+  --bg-card: #16223b;
 
-  /* Strict Brand & Semantic Colors */
+  /* Harmonious High-Contrast Brand & Semantic Accents */
   --color-green-500: #10e88a;
   --color-green-400: #34d399;
-  --color-green-soft: rgba(16, 232, 138, 0.11);
-  --color-cyan-400: #00f0ff;
+  --color-green-soft: rgba(16, 232, 138, 0.12);
+  --color-cyan-400: #22d3ee;
   --color-cyan-500: #06b6d4;
-  --color-cyan-soft: rgba(0, 240, 255, 0.1);
-  --color-purple-400: #a855f7;
+  --color-cyan-soft: rgba(34, 211, 238, 0.11);
+  --color-purple-400: #a78bfa;
   --color-purple-500: #8b5cf6;
-  --color-purple-soft: rgba(168, 85, 247, 0.12);
-  --color-amber-400: #ffb800;
-  --color-amber-soft: rgba(255, 184, 0, 0.12);
-  --color-danger-400: #ff4d6d;
-  --color-danger-soft: rgba(255, 77, 109, 0.12);
+  --color-purple-soft: rgba(167, 139, 250, 0.12);
+  --color-amber-400: #fbbf24;
+  --color-amber-soft: rgba(251, 191, 36, 0.12);
+  --color-danger-400: #fb7185;
+  --color-danger-soft: rgba(251, 113, 133, 0.12);
 
   /* Compatibility Aliases */
   --color-success-500: #10e88a;
   --color-success-400: #34d399;
-  --color-warning-500: #ffb800;
-  --color-warning-400: #ffb800;
-  --color-danger-500: #ff4d6d;
-  --color-info-400: #00f0ff;
+  --color-warning-500: #fbbf24;
+  --color-warning-400: #fbbf24;
+  --color-danger-500: #fb7185;
+  --color-info-400: #22d3ee;
 
-  /* Borders & Subtle Depth */
-  --border-subtle: rgba(148, 163, 184, 0.12);
-  --border-medium: rgba(148, 163, 184, 0.22);
-  --border-green: rgba(16, 232, 138, 0.38);
-  --border-cyan: rgba(0, 240, 255, 0.34);
-  --glass-bg: rgba(10, 16, 32, 0.88);
-  --glass-border: rgba(148, 163, 184, 0.14);
-  --glass-border-hover: rgba(16, 232, 138, 0.45);
-  --glass-blur: blur(10px);
+  /* Crisp Hairline Borders & Depth */
+  --border-subtle: rgba(148, 163, 184, 0.14);
+  --border-medium: rgba(148, 163, 184, 0.25);
+  --border-green: rgba(16, 232, 138, 0.36);
+  --border-cyan: rgba(34, 211, 238, 0.34);
+  --glass-bg: rgba(12, 19, 34, 0.86);
+  --glass-border: rgba(148, 163, 184, 0.15);
+  --glass-border-hover: rgba(34, 211, 238, 0.42);
+  --glass-blur: blur(14px);
 
-  /* Text Hierarchy (WCAG Accessible Contrast) */
-  --text-primary: #f1f5f9;
-  --text-secondary: #94a3b8;
-  --text-muted: #64748b;
+  /* Crisp Readable Text Hierarchy */
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
 
-  /* Gradients & Shadows */
-  --gradient-brand: linear-gradient(135deg, #10e88a 0%, #00f0ff 100%);
-  --gradient-xp: linear-gradient(135deg, #a855f7 0%, #00f0ff 100%);
-  --shadow-card: 0 8px 24px rgba(2, 6, 18, 0.55);
-  --glow-green: 0 0 18px rgba(16, 232, 138, 0.22);
-  --glow-cyan: 0 0 18px rgba(0, 240, 255, 0.18);
+  /* Refined Gradients & Shadows */
+  --gradient-brand: linear-gradient(135deg, #10e88a 0%, #22d3ee 100%);
+  --gradient-xp: linear-gradient(135deg, #a78bfa 0%, #22d3ee 100%);
+  --shadow-card: 0 12px 32px -8px rgba(2, 6, 20, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --glow-green: 0 8px 22px rgba(16, 232, 138, 0.22);
+  --glow-cyan: 0 8px 22px rgba(34, 211, 238, 0.18);
 
   /* Typography */
   --font-sans: 'Cairo', 'IBM Plex Sans Arabic', 'Space Grotesk', system-ui, -apple-system, sans-serif;
   --font-display: 'Cairo', 'IBM Plex Sans Arabic', 'Space Grotesk', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 
-  /* Radii & Transitions */
-  --radius-sm: 8px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --radius-xl: 18px;
+  /* Radii & Motion */
+  --radius-sm: 10px;
+  --radius-md: 13px;
+  --radius-lg: 17px;
+  --radius-xl: 22px;
   --radius-full: 9999px;
-  --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
-  --transition-base: 240ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-fast: 160ms cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-base: 260ms cubic-bezier(0.22, 1, 0.36, 1);
 
-  /* Slim Rail + Top Command Bar Tokens */
   --rail-width: 68px;
   --topbar-height: 60px;
   --z-base: 1;
@@ -74,30 +73,28 @@
   --z-modal: 1000;
 }
 
-/* ==========================================================================
-   Phase 3: Optional Academic Light Mode (Workspace & Modals)
-   ========================================================================== */
+/* Clean Academic Light Mode (Great for Bright Rooms & Projectors) */
 [data-theme='light'] .app-shell,
 [data-theme='light'] .cyber-modal,
 [data-theme='light'] .cmd-modal,
 [data-theme='light'] .cyber-toast {
-  --bg-void: #e9eff7;
+  --bg-void: #e8eef6;
   --bg-base: #f4f7fb;
   --bg-surface: #ffffff;
   --bg-elevated: #f8fafc;
   --bg-card: #ffffff;
   --text-primary: #0f172a;
   --text-secondary: #334155;
-  --text-muted: #64748b;
+  --text-muted: #475569;
   --color-green-500: #059669;
   --color-green-400: #10b981;
   --color-cyan-400: #0284c7;
   --color-purple-400: #7c3aed;
   --color-amber-400: #d97706;
   --color-danger-400: #dc2626;
-  --border-subtle: rgba(15, 23, 42, 0.12);
-  --border-medium: rgba(15, 23, 42, 0.22);
-  --shadow-card: 0 8px 24px rgba(15, 23, 42, 0.08);
+  --border-subtle: rgba(15, 23, 42, 0.11);
+  --border-medium: rgba(15, 23, 42, 0.2);
+  --shadow-card: 0 8px 24px -6px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
   color: #0f172a;
 }
 
@@ -107,113 +104,10 @@
 
 [data-theme='light'] .defense-backdrop__grid {
   background-image:
-    linear-gradient(to right, rgba(15, 23, 42, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(15, 23, 42, 0.05) 1px, transparent 1px);
+    linear-gradient(to right, rgba(15, 23, 42, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.045) 1px, transparent 1px);
 }
 
 [data-theme='light'] .defense-backdrop__orb {
-  opacity: 0.12;
-}
-
-[data-theme='light'] .cyber-bar-wrap {
-  background: linear-gradient(180deg, rgba(241, 245, 249, 0.92) 0%, transparent 100%);
-}
-
-[data-theme='light'] .cyber-bar,
-[data-theme='light'] .cyber-desktop-dd,
-[data-theme='light'] .cyber-mobile-dock,
-[data-theme='light'] .cyber-mobile-sheet {
-  background: rgba(255, 255, 255, 0.96);
-  border-color: rgba(15, 23, 42, 0.14);
-  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
-}
-
-[data-theme='light'] .cyber-bar__nav,
-[data-theme='light'] .cyber-bar__icon-btn,
-[data-theme='light'] .cyber-mobile-sheet__item {
-  background: #f1f5f9;
-  border-color: rgba(15, 23, 42, 0.14);
-  color: #334155;
-}
-
-[data-theme='light'] .cyber-card,
-[data-theme='light'] .roadmap-hero-deck,
-[data-theme='light'] .roadmap-unified-board,
-[data-theme='light'] .unit-trail-board,
-[data-theme='light'] .lesson-reading-card,
-[data-theme='light'] .p2-lesson-stage-card,
-[data-theme='light'] .roadmap-v-card,
-[data-theme='light'] .roadmap-boss-card,
-[data-theme='light'] .lesson-map-node__card,
-[data-theme='light'] .tool-hub-card,
-[data-theme='light'] .soc-case-card,
-[data-theme='light'] .exp-switch-card,
-[data-theme='light'] .p2-career-select-card,
-[data-theme='light'] .lb-podium-col,
-[data-theme='light'] .ret-badge-tile,
-[data-theme='light'] .ret-transcript-paper,
-[data-theme='light'] .ret-cert-paper,
-[data-theme='light'] .cyber-modal,
-[data-theme='light'] .cmd-modal {
-  background: #ffffff !important;
-  border-color: rgba(15, 23, 42, 0.14);
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.07);
-}
-
-[data-theme='light'] .roadmap-stage-divider {
-  background: #ffffff !important;
-}
-
-[data-theme='light'] .roadmap-v-card--locked {
-  background: #f1f5f9 !important;
-}
-
-[data-theme='light'] .roadmap-next-card,
-[data-theme='light'] .roadmap-meter-strip,
-[data-theme='light'] .roadmap-side-telemetry,
-[data-theme='light'] .roadmap-phase-chip,
-[data-theme='light'] .unit-syllabus-item,
-[data-theme='light'] .p2-mode-switch,
-[data-theme='light'] .arsenal-tabs,
-[data-theme='light'] .calm-nav-item,
-[data-theme='light'] .calm-sim-box,
-[data-theme='light'] .calm-vs-box,
-[data-theme='light'] .p2-quiz-opt,
-[data-theme='light'] .ret-daily-input,
-[data-theme='light'] .ret-mini-board__row,
-[data-theme='light'] .ret-activity-row,
-[data-theme='light'] .lb-row,
-[data-theme='light'] .prof-kpi-card,
-[data-theme='light'] .prof-skill-item,
-[data-theme='light'] .prof-lab-stat,
-[data-theme='light'] .audit-item-card,
-[data-theme='light'] .lesson-story-box,
-[data-theme='light'] .lesson-concept-card,
-[data-theme='light'] .lesson-check-step,
-[data-theme='light'] .p2-career-box,
-[data-theme='light'] .p2-career-unit-card,
-[data-theme='light'] .p2-domain-stat-item,
-[data-theme='light'] .ret-transcript-student,
-[data-theme='light'] .ret-transcript-kpi,
-[data-theme='light'] .ret-transcript-lab-row,
-[data-theme='light'] .auth-input,
-[data-theme='light'] .auth-tabs {
-  background: #f8fafc !important;
-  border-color: rgba(15, 23, 42, 0.14);
-  color: #0f172a;
-}
-
-[data-theme='light'] .p2-term-shell,
-[data-theme='light'] .p2-term-screen,
-[data-theme='light'] .arsenal-code,
-[data-theme='light'] .chef-textarea,
-[data-theme='light'] .chef-output {
-  background: #0f172a !important;
-  color: #e2e8f0;
-}
-
-[data-theme='light'] .roadmap-heading-accent {
-  background: linear-gradient(90deg, #0284c7 0%, #059669 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
+  opacity: 0.1;
 }
