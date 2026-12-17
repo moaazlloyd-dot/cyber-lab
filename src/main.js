@@ -34,6 +34,7 @@ const VIEW_LOADERS = {
   certificate: () => import('./views/CertificateView.js').then((m) => m.createCertificateView),
   verify: () => import('./views/VerifyCertificateView.js').then((m) => m.createVerifyCertificateView),
   terminal: () => import('./views/TerminalLabView.js').then((m) => m.createTerminalLabView),
+  cyber3d: () => import('./views/CyberTwin3DView.js').then((m) => m.createCyberTwin3DView),
   glossary: () => import('./views/GlossaryView.js').then((m) => m.createGlossaryView),
   careers: () => import('./views/CareersView.js').then((m) => m.createCareersView),
   quiz: () => import('./views/PrepQuizView.js').then((m) => m.createPrepQuizView),

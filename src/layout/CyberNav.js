@@ -16,6 +16,7 @@ const SHORT_LABELS = {
     tools: 'الأدوات',
     arsenal: 'التطبيق',
     terminal: 'الطرفية',
+    cyber3d: 'المجسم 3D',
     glossary: 'المصطلحات',
     careers: 'الوظائف',
     quiz: 'الأسئلة',
@@ -27,6 +28,7 @@ const SHORT_LABELS = {
     tools: 'Tools',
     arsenal: 'Practice',
     terminal: 'Terminal',
+    cyber3d: '3D Twin',
     glossary: 'Glossary',
     careers: 'Careers',
     quiz: 'Prep Bank',
@@ -498,6 +500,7 @@ export function createCyberNav({
           'aria-label': isAr ? 'التنقل الرئيسي' : 'Main Navigation'
         },
         renderDesktopNavBtn('paths'),
+        renderDesktopNavBtn('cyber3d'),
         toolsDdBtn,
         renderDesktopNavBtn('arsenal'),
         renderDesktopNavBtn('terminal'),

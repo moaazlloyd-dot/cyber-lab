@@ -455,10 +455,10 @@ export function createLandingView({ lang, onToggleLang, onEnterRoute }) {
         {
           type: 'button',
           className: 'cyber-chamfer-btn cyber-chamfer-btn--outline',
-          onClick: () => scrollToId('how-it-works')
+          onClick: () => onEnterRoute('cyber3d')
         },
         createIcon('layers'),
-        el('span', {}, isAr ? 'استكشف المنهج ↓' : 'Explore Curriculum ↓')
+        el('span', {}, isAr ? 'المجسم 3D + نظارات VR' : '3D Building & VR Mode')
       )
     ),
     el(

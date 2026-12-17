@@ -7,8 +7,17 @@ import {
   GLOBE_LAB_NODES,
   ATTACK_ARCS
 } from '../core/globeData.js';
+import { playClickFx, playSuccessFx } from '../core/soundFx.js';
 import { createBaseButton } from './BaseButton.js';
 import { createStatusBadge } from './StatusBadge.js';
+
+const HUB_TITLES = [
+  'Cairo SOC', 'Dubai Edge', 'Riyadh Core', 'London Gate', 'Paris Node',
+  'Berlin Hub', 'New York Cloud', 'San Francisco Lab', 'São Paulo Edge',
+  'Tokyo Core', 'Seoul Relay', 'Singapore Hub', 'Sydney Gate', 'Mumbai Node'
+];
+
+const HUB_THREATS = ['DDoS Flood', 'SQLi Probe', 'C2 Beacon', 'Credential Stuffing', 'Port Scan'];
 
 function latLonToVec(lat, lon) {
   const phi = ((90 - lat) * Math.PI) / 180;
@@ -25,9 +34,9 @@ function rotateVec(vec, cosY, sinY, cosX, sinX) {
   return [x1, y2, z2];
 }
 
-function projectFast(vec, cosY, sinY, cosX, sinX, cx, cy, r) {
+function projectFast(vec, cosY, sinY, cosX, sinX, cx, cy, r, eyeShift = 0) {
   const [x1, y2, z2] = rotateVec(vec, cosY, sinY, cosX, sinX);
-  return { sx: cx + x1 * r, sy: cy - y2 * r, z: z2 };
+  return { sx: cx + x1 * r + eyeShift * z2, sy: cy - y2 * r, z: z2 };
 }
 
 function subdivideSphericalPolygon(vecs) {
@@ -94,7 +103,7 @@ function createHologramLandPattern(ctx) {
   patCanvas.height = 10;
   const pctx = patCanvas.getContext('2d');
   if (!pctx) return null;
-  pctx.fillStyle = 'rgba(0, 185, 225, 0.16)';
+  pctx.fillStyle = 'rgba(0, 185, 225, 0.18)';
   pctx.fillRect(0, 0, 10, 10);
   pctx.strokeStyle = 'rgba(0, 240, 255, 0.16)';
   pctx.lineWidth = 1;
@@ -102,22 +111,31 @@ function createHologramLandPattern(ctx) {
   pctx.moveTo(0, 10);
   pctx.lineTo(10, 0);
   pctx.stroke();
-  pctx.fillStyle = 'rgba(0, 240, 255, 0.28)';
+  pctx.fillStyle = 'rgba(0, 240, 255, 0.3)';
   pctx.fillRect(4, 4, 1.5, 1.5);
   return ctx.createPattern(patCanvas, 'repeat');
 }
 
 export function createCyberHexCore({ lang, onSelectModule, onHoverModule }) {
   const t = getCopy(lang);
+  const isAr = lang === 'ar';
+
   let hoveredNodeId = null;
+  let hoveredHub = null;
   let animId = null;
   let rotY = -0.52;
   let rotX = 0.24;
   let ringRot = 0;
   let satAngle = 0;
+  let zoomScale = 1.0;
+  let autoSpin = true;
+  let globeMode = 'holo'; // 'holo' | 'wireframe' | 'shield' | 'anaglyph'
+  let interceptedCount = 0;
+
   let targetRotY = null;
   let targetRotX = null;
   let isDragging = false;
+  let dragDist = 0;
   let lastPointerX = 0;
   let lastPointerY = 0;
   let touchStartX = 0;
@@ -126,11 +144,28 @@ export function createCyberHexCore({ lang, onSelectModule, onHoverModule }) {
   let cleanedUp = false;
   let activeModalEl = null;
 
+  const shieldedHubs = new Map();
+  const shockwaves = [];
+  const sparks = [];
+  const projectedHubCache = [];
+  const stars = Array.from({ length: 48 }, () => ({
+    x: Math.random(),
+    y: Math.random(),
+    r: Math.random() * 1.3 + 0.5,
+    phase: Math.random() * Math.PI * 2
+  }));
+
   const isReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const polygonVecs = WORLD_CONTINENT_POLYGONS.map((poly) =>
     subdivideSphericalPolygon(poly.map(([lat, lon]) => latLonToVec(lat, lon)))
   );
-  const cityHubVecs = GLOBAL_CITY_HUBS.map((hub) => ({ ...hub, vec: latLonToVec(hub.lat, hub.lon) }));
+  const cityHubVecs = GLOBAL_CITY_HUBS.map((hub, idx) => ({
+    ...hub,
+    id: `hub-${idx}`,
+    name: HUB_TITLES[idx] || `Node-${idx + 1}`,
+    threat: HUB_THREATS[idx % HUB_THREATS.length],
+    vec: latLonToVec(hub.lat, hub.lon)
+  }));
   const nodeVecs = GLOBE_LAB_NODES.map((n) => ({ ...n, vec: latLonToVec(n.lat, n.lon) }));
   const arcStates = ATTACK_ARCS.map((arc) => ({
     ...arc,
@@ -154,6 +189,8 @@ export function createCyberHexCore({ lang, onSelectModule, onHoverModule }) {
   const connectorSvg = svgEl('svg', { viewBox: '0 0 640 460', className: 'globe-connectors', 'aria-hidden': 'true' });
   const connectorLines = new Map();
   const cardButtons = new Map();
+
+  const interceptBadgeNode = el('bdi', { dir: 'ltr', className: 'text-mono' }, '0');
 
   nodeVecs.forEach((node) => {
     const line = svgEl('line', {
@@ -179,6 +216,20 @@ export function createCyberHexCore({ lang, onSelectModule, onHoverModule }) {
       targetRotX = null;
     }
     if (onHoverModule) onHoverModule(routeId);
+  };
+
+  const triggerHubDefense = (hubEntry) => {
+    const now = performance.now();
+    shieldedHubs.set(hubEntry.id, now + 9000);
+    interceptedCount += 1;
+    interceptBadgeNode.textContent = String(interceptedCount);
+    shockwaves.push({ sx: hubEntry.sx, sy: hubEntry.sy, vec: hubEntry.vec, r: 6, maxR: 52, alpha: 1, color: '#10e88a' });
+    for (let i = 0; i < 14; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const spd = 0.8 + Math.random() * 2.2;
+      sparks.push({ x: hubEntry.sx, y: hubEntry.sy, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, alpha: 1, color: i % 2 === 0 ? '#10e88a' : '#00f0ff' });
+    }
+    playSuccessFx();
   };
 
   const onModalEsc = (e) => {
@@ -212,7 +263,7 @@ export function createCyberHexCore({ lang, onSelectModule, onHoverModule }) {
         role: 'dialog',
         'aria-modal': 'true',
         'aria-label': info.title,
-        dir: lang === 'ar' ? 'rtl' : 'ltr',
+        dir: isAr ? 'rtl' : 'ltr',
         onClick: (e) => { if (e.target === e.currentTarget) closeModal(); }
       },
       el(
@@ -234,7 +285,7 @@ export function createCyberHexCore({ lang, onSelectModule, onHoverModule }) {
         el(
           'div',
           { className: 'cyber-card__footer' },
-          el('span', { className: 'text-caption' }, lang === 'ar' ? 'انطلق مباشرة إلى هذه التجربة أو استكشف الخريطة' : 'Launch directly into this lab or explore the map'),
+          el('span', { className: 'text-caption' }, isAr ? 'انطلق مباشرة إلى هذه التجربة أو استكشف الخريطة' : 'Launch directly into this lab or explore the map'),
           el(
             'div',
             { className: 'cluster' },
@@ -286,9 +337,24 @@ export function createCyberHexCore({ lang, onSelectModule, onHoverModule }) {
     })
   );
 
+  const findNearestHubAt = (mx, my) => {
+    let best = null;
+    let bestDist = 26;
+    for (const h of projectedHubCache) {
+      if (h.z <= 0.05) continue;
+      const d = Math.hypot(mx - h.sx, my - h.sy);
+      if (d < bestDist) {
+        bestDist = d;
+        best = h;
+      }
+    }
+    return best;
+  };
+
   globeCanvas.addEventListener('pointerdown', (e) => {
     targetRotY = null;
     targetRotX = null;
+    dragDist = 0;
     lastPointerX = e.clientX;
     lastPointerY = e.clientY;
     if (e.pointerType === 'touch') {
@@ -303,6 +369,10 @@ export function createCyberHexCore({ lang, onSelectModule, onHoverModule }) {
   });
 
   globeCanvas.addEventListener('pointermove', (e) => {
+    const rect = globeCanvas.getBoundingClientRect();
+    const mx = e.clientX - rect.left;
+    const my = e.clientY - rect.top;
+
     if (e.pointerType === 'touch') {
       if (touchIntent === 'scroll') return;
       if (touchIntent === null) {
@@ -313,23 +383,44 @@ export function createCyberHexCore({ lang, onSelectModule, onHoverModule }) {
         touchIntent = 'spin'; isDragging = true;
       }
       const dx = e.clientX - lastPointerX;
+      dragDist += Math.abs(dx);
       lastPointerX = e.clientX;
       lastPointerY = e.clientY;
       rotY += dx * 0.009;
       return;
     }
-    if (!isDragging) return;
+
+    if (!isDragging) {
+      hoveredHub = findNearestHubAt(mx, my);
+      globeCanvas.style.cursor = hoveredHub ? 'pointer' : 'grab';
+      return;
+    }
+
     const dx = e.clientX - lastPointerX;
     const dy = e.clientY - lastPointerY;
+    dragDist += Math.hypot(dx, dy);
     lastPointerX = e.clientX;
     lastPointerY = e.clientY;
     rotY += dx * 0.008;
     rotX = Math.max(-0.85, Math.min(0.85, rotX + dy * 0.006));
   });
 
-  const endDrag = () => { isDragging = false; touchIntent = null; };
+  const endDrag = (e) => {
+    if (dragDist < 7 && touchIntent !== 'scroll' && e) {
+      const rect = globeCanvas.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+      const hit = findNearestHubAt(mx, my);
+      if (hit) {
+        triggerHubDefense(hit);
+      }
+    }
+    isDragging = false;
+    touchIntent = null;
+  };
   globeCanvas.addEventListener('pointerup', endDrag);
-  globeCanvas.addEventListener('pointercancel', endDrag);
+  globeCanvas.addEventListener('pointercancel', () => { isDragging = false; touchIntent = null; });
+  globeCanvas.addEventListener('pointerleave', () => { hoveredHub = null; });
 
   let canvasW = 640;
   let canvasH = 460;
@@ -379,9 +470,94 @@ export function createCyberHexCore({ lang, onSelectModule, onHoverModule }) {
     if (resizeObserver) resizeObserver.disconnect();
   };
 
+  const drawLayerPass = ({ cosY, sinY, cosX, sinX, cx, cy, R, eyeShift, strokeOverride, fillOverride }) => {
+    const isWire = globeMode === 'wireframe' || globeMode === 'anaglyph';
+
+    // Grid Latitudes
+    for (let lat = -60; lat <= 60; lat += 30) {
+      const isEquator = lat === 0;
+      ctx.strokeStyle = strokeOverride || (isWire ? 'rgba(0, 240, 255, 0.24)' : isEquator ? 'rgba(0, 240, 255, 0.28)' : 'rgba(0, 220, 255, 0.12)');
+      ctx.lineWidth = isEquator ? 1.2 : 0.8;
+      ctx.beginPath();
+      let started = false;
+      for (let lon = -180; lon <= 180; lon += 10) {
+        const p = projectFast(latLonToVec(lat, lon), cosY, sinY, cosX, sinX, cx, cy, R, eyeShift);
+        if (isWire || p.z >= -0.05) {
+          if (!started) { ctx.moveTo(p.sx, p.sy); started = true; }
+          else ctx.lineTo(p.sx, p.sy);
+        } else started = false;
+      }
+      ctx.stroke();
+    }
+
+    // Grid Longitudes
+    ctx.strokeStyle = strokeOverride || (isWire ? 'rgba(0, 240, 255, 0.22)' : 'rgba(0, 220, 255, 0.12)');
+    ctx.lineWidth = 0.8;
+    for (let lon = -150; lon <= 180; lon += 30) {
+      ctx.beginPath();
+      let started = false;
+      for (let lat = -85; lat <= 85; lat += 8) {
+        const p = projectFast(latLonToVec(lat, lon), cosY, sinY, cosX, sinX, cx, cy, R, eyeShift);
+        if (isWire || p.z >= -0.05) {
+          if (!started) { ctx.moveTo(p.sx, p.sy); started = true; }
+          else ctx.lineTo(p.sx, p.sy);
+        } else started = false;
+      }
+      ctx.stroke();
+    }
+
+    // Continents
+    for (const poly of polygonVecs) {
+      const rotated = poly.map((v) => rotateVec(v, cosY, sinY, cosX, sinX));
+      if (!rotated.some((v) => v[2] > 0.01)) continue;
+      const clipped = clipPolygonToFrontHemisphere(rotated);
+      if (clipped.length < 3) continue;
+
+      ctx.beginPath();
+      ctx.moveTo(cx + clipped[0].x * R + eyeShift * clipped[0].z, cy - clipped[0].y * R);
+      for (let i = 0; i < clipped.length; i++) {
+        const prev = clipped[i];
+        const curr = clipped[(i + 1) % clipped.length];
+        if (prev.onLimb && curr.onLimb) {
+          const a1 = Math.atan2(-prev.y, prev.x);
+          const a2 = Math.atan2(-curr.y, curr.x);
+          const diff = normalizeAngleDiff(a2, a1);
+          const arcSteps = Math.max(2, Math.ceil(Math.abs(diff) / 0.12));
+          for (let s = 1; s <= arcSteps; s++) {
+            const a = a1 + (diff * s) / arcSteps;
+            ctx.lineTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R);
+          }
+        } else {
+          ctx.lineTo(cx + curr.x * R + eyeShift * curr.z, cy - curr.y * R);
+        }
+      }
+      ctx.closePath();
+      if (!isWire) {
+        ctx.fillStyle = fillOverride || landPattern || 'rgba(0, 185, 225, 0.16)';
+        ctx.fill();
+      }
+
+      ctx.beginPath();
+      let penDown = false;
+      for (let i = 0; i < clipped.length; i++) {
+        const prev = clipped[i];
+        const curr = clipped[(i + 1) % clipped.length];
+        if (prev.onLimb && curr.onLimb) { penDown = false; continue; }
+        if (!penDown) { ctx.moveTo(cx + prev.x * R + eyeShift * prev.z, cy - prev.y * R); penDown = true; }
+        ctx.lineTo(cx + curr.x * R + eyeShift * curr.z, cy - curr.y * R);
+      }
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = strokeOverride || 'rgba(56, 239, 255, 0.94)';
+      ctx.lineWidth = isWire ? 1.55 : 1.35;
+      ctx.stroke();
+    }
+  };
+
   const renderGlobeFrame = (scheduleNext = true) => {
     if (!stage.isConnected) { cleanup(); return; }
     if (!ctx) return;
+
+    const now = performance.now();
 
     if (scheduleNext && !isDragging && !isReducedMotion) {
       ringRot += 0.0028;
@@ -389,7 +565,7 @@ export function createCyberHexCore({ lang, onSelectModule, onHoverModule }) {
       if (targetRotY !== null && targetRotX !== null) {
         rotY += normalizeAngleDiff(targetRotY, rotY) * 0.08;
         rotX += (targetRotX - rotX) * 0.08;
-      } else {
+      } else if (autoSpin) {
         rotY += 0.0034;
         rotX += (0.24 - rotX) * 0.02;
       }
@@ -401,25 +577,36 @@ export function createCyberHexCore({ lang, onSelectModule, onHoverModule }) {
     const sinX = Math.sin(rotX);
 
     ctx.clearRect(0, 0, canvasW, canvasH);
-   const cx = canvasW * 0.5;
+    const cx = canvasW * 0.5;
     const cy = canvasH * 0.5;
     const isSquareMobile = canvasW / Math.max(1, canvasH) < 1.15;
-    const R = Math.min(canvasW, canvasH) * (isSquareMobile ? 0.34 : 0.42);
+    const R = Math.min(canvasW, canvasH) * (isSquareMobile ? 0.34 : 0.41) * zoomScale;
 
     if (R <= 0) {
       if (scheduleNext && !isReducedMotion) animId = window.requestAnimationFrame(() => renderGlobeFrame(true));
       return;
     }
 
+    // 0. 3D Starfield
+    for (const st of stars) {
+      const tw = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(now * 0.002 + st.phase));
+      ctx.fillStyle = `rgba(186, 230, 253, ${tw.toFixed(2)})`;
+      ctx.beginPath();
+      ctx.arc(st.x * canvasW, st.y * canvasH, st.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Aura
     const aura = ctx.createRadialGradient(cx, cy, R * 0.72, cx, cy, R * 1.38);
-    aura.addColorStop(0, 'rgba(0, 240, 255, 0.28)');
-    aura.addColorStop(0.55, 'rgba(0, 140, 255, 0.1)');
+    aura.addColorStop(0, globeMode === 'shield' ? 'rgba(16, 232, 138, 0.28)' : 'rgba(0, 240, 255, 0.26)');
+    aura.addColorStop(0.55, 'rgba(0, 140, 255, 0.09)');
     aura.addColorStop(1, 'rgba(5, 8, 17, 0)');
     ctx.fillStyle = aura;
     ctx.beginPath();
     ctx.arc(cx, cy, R * 1.38, 0, Math.PI * 2);
     ctx.fill();
 
+    // Outer Telemetry Ring
     ctx.save();
     ctx.translate(cx, cy);
     ctx.rotate(ringRot);
@@ -428,7 +615,6 @@ export function createCyberHexCore({ lang, onSelectModule, onHoverModule }) {
     ctx.beginPath();
     ctx.arc(0, 0, R * 1.13, 0, Math.PI * 2);
     ctx.stroke();
-
     ctx.strokeStyle = 'rgba(0, 240, 255, 0.6)';
     ctx.lineWidth = 2;
     for (let b = 0; b < 4; b++) {
@@ -437,7 +623,6 @@ export function createCyberHexCore({ lang, onSelectModule, onHoverModule }) {
       ctx.arc(0, 0, R * 1.17, start, start + 0.35);
       ctx.stroke();
     }
-
     for (let i = 0; i < 36; i++) {
       const a = (i * Math.PI * 2) / 36;
       const inner = i % 3 === 0 ? R * 1.09 : R * 1.11;
@@ -451,6 +636,7 @@ export function createCyberHexCore({ lang, onSelectModule, onHoverModule }) {
     }
     ctx.restore();
 
+    // Back Orbital Arcs + Satellites
     ctx.save();
     ctx.translate(cx, cy);
     ctx.rotate(-0.22);
@@ -469,139 +655,95 @@ export function createCyberHexCore({ lang, onSelectModule, onHoverModule }) {
 
     satellites.forEach((sat) => drawSatellite(sat, cx, cy, R, false));
 
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(cx, cy, R, 0, Math.PI * 2);
-    ctx.clip();
-
-    // Deep Dark Cyber Ocean Gradient
-    const oceanGrad = ctx.createRadialGradient(cx - R * 0.34, cy - R * 0.34, R * 0.06, cx, cy, R);
-    oceanGrad.addColorStop(0, '#0f2b52');
-    oceanGrad.addColorStop(0.38, '#081a38');
-    oceanGrad.addColorStop(0.76, '#051026');
-    oceanGrad.addColorStop(1, '#020714');
-    ctx.fillStyle = oceanGrad;
-    ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
-
-    for (let lat = -60; lat <= 60; lat += 30) {
-      const isEquator = lat === 0;
-      ctx.strokeStyle = isEquator ? 'rgba(0, 240, 255, 0.28)' : 'rgba(0, 220, 255, 0.12)';
-      ctx.lineWidth = isEquator ? 1.2 : 0.8;
+    // Globe Surface Render
+    if (globeMode === 'anaglyph') {
+      ctx.save();
       ctx.beginPath();
-      let started = false;
-      for (let lon = -180; lon <= 180; lon += 10) {
-        const p = projectFast(latLonToVec(lat, lon), cosY, sinY, cosX, sinX, cx, cy, R);
-        if (p.z >= -0.05) {
-          if (!started) { ctx.moveTo(p.sx, p.sy); started = true; }
-          else ctx.lineTo(p.sx, p.sy);
-        } else started = false;
+      ctx.arc(cx, cy, R, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.fillStyle = '#03060f';
+      ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+      ctx.globalCompositeOperation = 'lighter';
+      drawLayerPass({ cosY, sinY, cosX, sinX, cx, cy, R, eyeShift: -7, strokeOverride: 'rgba(255, 42, 95, 0.78)' });
+      drawLayerPass({ cosY, sinY, cosX, sinX, cx, cy, R, eyeShift: 7, strokeOverride: 'rgba(0, 240, 255, 0.78)' });
+      ctx.restore();
+    } else {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, R, 0, Math.PI * 2);
+      ctx.clip();
+
+      if (globeMode !== 'wireframe') {
+        const oceanGrad = ctx.createRadialGradient(cx - R * 0.34, cy - R * 0.34, R * 0.06, cx, cy, R);
+        oceanGrad.addColorStop(0, '#0f2b52');
+        oceanGrad.addColorStop(0.38, '#081a38');
+        oceanGrad.addColorStop(0.76, '#051026');
+        oceanGrad.addColorStop(1, '#020714');
+        ctx.fillStyle = oceanGrad;
+        ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+      } else {
+        ctx.fillStyle = 'rgba(2, 6, 16, 0.85)';
+        ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
       }
-      ctx.stroke();
+
+      drawLayerPass({ cosY, sinY, cosX, sinX, cx, cy, R, eyeShift: 0 });
+
+      // Specular & Fresnel
+      const fresnel = ctx.createRadialGradient(cx, cy, R * 0.72, cx, cy, R);
+      fresnel.addColorStop(0, 'rgba(0, 240, 255, 0)');
+      fresnel.addColorStop(0.84, globeMode === 'shield' ? 'rgba(16, 232, 138, 0.28)' : 'rgba(0, 240, 255, 0.2)');
+      fresnel.addColorStop(1, globeMode === 'shield' ? 'rgba(16, 232, 138, 0.7)' : 'rgba(0, 240, 255, 0.56)');
+      ctx.fillStyle = fresnel;
+      ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+      ctx.restore();
     }
 
-    ctx.strokeStyle = 'rgba(0, 220, 255, 0.12)';
-    ctx.lineWidth = 0.8;
-    for (let lon = -150; lon <= 180; lon += 30) {
+    // Shield Dome Mode Overlay
+    if (globeMode === 'shield') {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(16, 232, 138, 0.65)';
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([8, 6]);
       ctx.beginPath();
-      let started = false;
-      for (let lat = -85; lat <= 85; lat += 8) {
-        const p = projectFast(latLonToVec(lat, lon), cosY, sinY, cosX, sinX, cx, cy, R);
-        if (p.z >= -0.05) {
-          if (!started) { ctx.moveTo(p.sx, p.sy); started = true; }
-          else ctx.lineTo(p.sx, p.sy);
-        } else started = false;
-      }
+      ctx.arc(cx, cy, R * 1.05, 0, Math.PI * 2);
       ctx.stroke();
+      ctx.restore();
     }
 
-    // Translucent Cyan Hologram Continents + Glowing Cyan Coastlines
-    for (const poly of polygonVecs) {
-      const rotated = poly.map((v) => rotateVec(v, cosY, sinY, cosX, sinX));
-      if (!rotated.some((v) => v[2] > 0.01)) continue;
-      const clipped = clipPolygonToFrontHemisphere(rotated);
-      if (clipped.length < 3) continue;
-
-      ctx.beginPath();
-      ctx.moveTo(cx + clipped[0].x * R, cy - clipped[0].y * R);
-      for (let i = 0; i < clipped.length; i++) {
-        const prev = clipped[i];
-        const curr = clipped[(i + 1) % clipped.length];
-        if (prev.onLimb && curr.onLimb) {
-          const a1 = Math.atan2(-prev.y, prev.x);
-          const a2 = Math.atan2(-curr.y, curr.x);
-          const diff = normalizeAngleDiff(a2, a1);
-          const arcSteps = Math.max(2, Math.ceil(Math.abs(diff) / 0.12));
-          for (let s = 1; s <= arcSteps; s++) {
-            const a = a1 + (diff * s) / arcSteps;
-            ctx.lineTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R);
-          }
-        } else ctx.lineTo(cx + curr.x * R, cy - curr.y * R);
-      }
-      ctx.closePath();
-      ctx.fillStyle = landPattern || 'rgba(0, 185, 225, 0.16)';
-      ctx.fill();
-
-      ctx.beginPath();
-      let penDown = false;
-      for (let i = 0; i < clipped.length; i++) {
-        const prev = clipped[i];
-        const curr = clipped[(i + 1) % clipped.length];
-        if (prev.onLimb && curr.onLimb) { penDown = false; continue; }
-        if (!penDown) { ctx.moveTo(cx + prev.x * R, cy - prev.y * R); penDown = true; }
-        ctx.lineTo(cx + curr.x * R, cy - curr.y * R);
-      }
-      ctx.lineJoin = 'round';
-      ctx.strokeStyle = 'rgba(0, 240, 255, 0.34)';
-      ctx.lineWidth = 3.5;
-      ctx.stroke();
-      ctx.strokeStyle = 'rgba(56, 239, 255, 0.94)';
-      ctx.lineWidth = 1.35;
-      ctx.stroke();
-    }
-
-    for (const hub of cityHubVecs) {
-      const p = projectFast(hub.vec, cosY, sinY, cosX, sinX, cx, cy, R);
-      if (p.z > 0.08) {
-        ctx.fillStyle = hub.color;
-        ctx.globalAlpha = 0.5 + p.z * 0.5;
-        ctx.beginPath();
-        ctx.arc(p.sx, p.sy, 2.2, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.globalAlpha = 0.22;
-        ctx.beginPath();
-        ctx.arc(p.sx, p.sy, 5.2, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.globalAlpha = 1;
-      }
-    }
-
-    const specHighlight = ctx.createRadialGradient(cx - R * 0.38, cy - R * 0.36, 0, cx - R * 0.38, cy - R * 0.36, R * 0.72);
-    specHighlight.addColorStop(0, 'rgba(0, 240, 255, 0.16)');
-    specHighlight.addColorStop(1, 'rgba(0, 240, 255, 0)');
-    ctx.fillStyle = specHighlight;
-    ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
-
-    const shadowGrad = ctx.createRadialGradient(cx + R * 0.45, cy + R * 0.4, R * 0.2, cx, cy, R * 1.05);
-    shadowGrad.addColorStop(0, 'rgba(2, 6, 23, 0.48)');
-    shadowGrad.addColorStop(0.55, 'rgba(2, 6, 23, 0.16)');
-    shadowGrad.addColorStop(1, 'rgba(0, 240, 255, 0)');
-    ctx.fillStyle = shadowGrad;
-    ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
-
-    const fresnel = ctx.createRadialGradient(cx, cy, R * 0.72, cx, cy, R);
-    fresnel.addColorStop(0, 'rgba(0, 240, 255, 0)');
-    fresnel.addColorStop(0.84, 'rgba(0, 240, 255, 0.2)');
-    fresnel.addColorStop(1, 'rgba(0, 240, 255, 0.56)');
-    ctx.fillStyle = fresnel;
-    ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
-    ctx.restore();
-
-    ctx.strokeStyle = 'rgba(0, 240, 255, 0.88)';
+    ctx.strokeStyle = globeMode === 'shield' ? 'rgba(16, 232, 138, 0.9)' : 'rgba(0, 240, 255, 0.88)';
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.arc(cx, cy, R, 0, Math.PI * 2);
     ctx.stroke();
 
+    // City Hubs (Clickable to Shield & Intercept!)
+    projectedHubCache.length = 0;
+    for (const hub of cityHubVecs) {
+      const p = projectFast(hub.vec, cosY, sinY, cosX, sinX, cx, cy, R);
+      const isShielded = (shieldedHubs.get(hub.id) || 0) > now;
+      const isHov = hoveredHub?.id === hub.id;
+      const drawColor = isShielded ? '#10e88a' : hub.color;
+      projectedHubCache.push({ ...hub, sx: p.sx, sy: p.sy, z: p.z, isShielded });
+
+      if (p.z > 0.05) {
+        ctx.fillStyle = drawColor;
+        ctx.globalAlpha = 0.6 + p.z * 0.4;
+        ctx.beginPath();
+        ctx.arc(p.sx, p.sy, isHov ? 5.5 : isShielded ? 4.2 : 2.8, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (isShielded || isHov) {
+          ctx.strokeStyle = drawColor;
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(p.sx, p.sy, isHov ? 11 : 9, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+      }
+    }
+
+    // Attack Arcs
     const getArcPoint = (arc, u) => {
       const vx = arc.vA[0] * (1 - u) + arc.vB[0] * u;
       const vy = arc.vA[1] * (1 - u) + arc.vB[1] * u;
@@ -659,6 +801,46 @@ export function createCyberHexCore({ lang, onSelectModule, onHoverModule }) {
       }
     }
 
+    // Shockwaves & Sparks on Intercepted Attacks
+    for (let i = shockwaves.length - 1; i >= 0; i--) {
+      const sw = shockwaves[i];
+      const p = projectFast(sw.vec, cosY, sinY, cosX, sinX, cx, cy, R);
+      sw.r += 1.6;
+      sw.alpha -= 0.032;
+      if (sw.alpha <= 0 || sw.r > sw.maxR) {
+        shockwaves.splice(i, 1);
+        continue;
+      }
+      if (p.z > 0) {
+        ctx.save();
+        ctx.strokeStyle = sw.color;
+        ctx.globalAlpha = sw.alpha;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.arc(p.sx, p.sy, sw.r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    for (let i = sparks.length - 1; i >= 0; i--) {
+      const sp = sparks[i];
+      sp.x += sp.vx;
+      sp.y += sp.vy;
+      sp.alpha -= 0.04;
+      if (sp.alpha <= 0) {
+        sparks.splice(i, 1);
+        continue;
+      }
+      ctx.globalAlpha = sp.alpha;
+      ctx.fillStyle = sp.color;
+      ctx.beginPath();
+      ctx.arc(sp.x, sp.y, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+
+    // Front Orbital Arcs + Satellites
     ctx.save();
     ctx.translate(cx, cy);
     ctx.rotate(-0.22);
@@ -677,6 +859,7 @@ export function createCyberHexCore({ lang, onSelectModule, onHoverModule }) {
 
     satellites.forEach((sat) => drawSatellite(sat, cx, cy, R, true));
 
+    // Lab Nodes + Connector Lines
     const svgScaleX = 640 / Math.max(1, canvasW);
     const svgScaleY = 460 / Math.max(1, canvasH);
 
@@ -712,6 +895,31 @@ export function createCyberHexCore({ lang, onSelectModule, onHoverModule }) {
       }
     }
 
+    // Hover Telemetry Tooltip on City Hub
+    if (hoveredHub && !isDragging) {
+      const liveMatch = projectedHubCache.find((h) => h.id === hoveredHub.id);
+      if (liveMatch && liveMatch.z > 0.05) {
+        const boxW = 196;
+        const boxH = 54;
+        const bx = Math.max(8, Math.min(canvasW - boxW - 8, liveMatch.sx + 14));
+        const by = Math.max(8, Math.min(canvasH - boxH - 8, liveMatch.sy - 28));
+        ctx.save();
+        ctx.fillStyle = 'rgba(5, 11, 24, 0.94)';
+        ctx.strokeStyle = liveMatch.isShielded ? '#10e88a' : '#00f0ff';
+        ctx.lineWidth = 1.4;
+        ctx.fillRect(bx, by, boxW, boxH);
+        ctx.strokeRect(bx, by, boxW, boxH);
+        ctx.textAlign = 'left';
+        ctx.font = '800 11px "JetBrains Mono", monospace';
+        ctx.fillStyle = liveMatch.isShielded ? '#10e88a' : '#f1f5f9';
+        ctx.fillText(`${liveMatch.name} (${formatCoords(liveMatch.lat, liveMatch.lon)})`, bx + 8, by + 18);
+        ctx.font = '600 10px "JetBrains Mono", monospace';
+        ctx.fillStyle = liveMatch.isShielded ? '#6ee7b7' : '#fbbf24';
+        ctx.fillText(liveMatch.isShielded ? 'SHIELD ACTIVE ✓' : `${liveMatch.threat} · Click to Defend`, bx + 8, by + 38);
+        ctx.restore();
+      }
+    }
+
     if (scheduleNext && !isReducedMotion) animId = window.requestAnimationFrame(() => renderGlobeFrame(true));
   };
 
@@ -731,7 +939,48 @@ export function createCyberHexCore({ lang, onSelectModule, onHoverModule }) {
     renderGlobeFrame(false);
   };
 
-  const globeStage = el('div', { className: 'globe-center-stage' }, globeViewport);
+  // Interactive 3D Globe Control Toolbar
+  const modeOptions = [
+    { id: 'holo', ar: 'هولوجرام', en: 'Holo' },
+    { id: 'wireframe', ar: 'شبكة 3D', en: '3D Mesh' },
+    { id: 'shield', ar: 'درع الأرض', en: 'Shield' },
+    { id: 'anaglyph', ar: 'نظارات 3D', en: '3D Glasses' }
+  ];
+
+  const modeButtons = modeOptions.map((m) => {
+    const btn = el(
+      'button',
+      {
+        type: 'button',
+        className: globeMode === m.id ? 'globe-hud-btn globe-hud-btn--active' : 'globe-hud-btn',
+        onClick: () => {
+          globeMode = m.id;
+          playClickFx();
+          modeButtons.forEach(({ id, node }) => {
+            node.className = globeMode === id ? 'globe-hud-btn globe-hud-btn--active' : 'globe-hud-btn';
+          });
+        }
+      },
+      isAr ? m.ar : m.en
+    );
+    return { id: m.id, node: btn };
+  });
+
+  const globeToolbar = el(
+    'div',
+    { className: 'globe-hud-toolbar', dir: isAr ? 'rtl' : 'ltr' },
+    el('div', { className: 'globe-hud-modes' }, modeButtons.map((x) => x.node)),
+    el(
+      'div',
+      { className: 'globe-hud-actions' },
+      el('button', { type: 'button', className: 'globe-hud-btn text-mono', title: 'Zoom Out', onClick: () => { zoomScale = Math.max(0.78, zoomScale - 0.12); } }, '−'),
+      el('button', { type: 'button', className: 'globe-hud-btn text-mono', title: 'Zoom In', onClick: () => { zoomScale = Math.min(1.42, zoomScale + 0.12); } }, '+'),
+      el('button', { type: 'button', className: 'globe-hud-btn', onClick: () => { autoSpin = !autoSpin; } }, autoSpin ? (isAr ? 'إيقاف' : 'Pause') : (isAr ? 'تدوير' : 'Spin')),
+      el('span', { className: 'globe-intercept-pill' }, createIcon('shield-check'), el('span', {}, isAr ? 'مصدودة:' : 'Defended:'), interceptBadgeNode)
+    )
+  );
+
+  const globeStage = el('div', { className: 'globe-center-stage' }, globeViewport, globeToolbar);
   const stage = el('div', { className: 'command-room-single' }, globeStage);
 
   if (typeof ResizeObserver !== 'undefined') {

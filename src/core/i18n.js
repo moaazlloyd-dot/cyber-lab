@@ -62,6 +62,12 @@ export const TRANSLATIONS = {
         globeLabel: 'خريطة التعلّم',
         desc: 'مسار تدريبي متدرج من 15 وحدة و3 اختبارات مرحلية من الصفر حتى الاحتراف.'
       },
+      cyber3d: {
+        title: 'المجسم المعماري 3D + نظارات VR',
+        short: 'المجسم 3D',
+        globeLabel: 'المجسم 3D',
+        desc: 'مجسم مبنى سيبراني ثلاثي الأبعاد مع التلوين وتفكيك الطوابق ونظارات 3D/VR.'
+      },
       tools: {
         title: 'أدوات الفحص والأمان',
         short: 'الأدوات',
@@ -204,6 +210,12 @@ export const TRANSLATIONS = {
         short: 'Roadmap',
         globeLabel: 'Learning Path',
         desc: 'A progressive 15-unit path with 3 stage checkpoints from basics to mastery.'
+      },
+      cyber3d: {
+        title: '3D Cyber Building & VR',
+        short: '3D Twin',
+        globeLabel: '3D Twin',
+        desc: 'Interactive 3D facility blueprint, floor painting, exploded view & 3D/VR glasses mode.'
       },
       tools: {
         title: 'Security Tools',
