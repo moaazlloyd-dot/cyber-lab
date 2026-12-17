@@ -5821,3 +5821,73 @@ pre.arsenal-code,
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* ==========================================================================
+   Clean UX Improvements: Breadcrumbs, Locked Helper & Phase Filter Bar
+   ========================================================================== */
+.ux-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.86rem;
+  min-width: 0;
+}
+
+.ux-crumb-btn {
+  padding: 0.22rem 0.55rem;
+  border-radius: 7px;
+  color: var(--text-secondary);
+  font-weight: 700;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.ux-crumb-btn:hover {
+  background: rgba(0, 240, 255, 0.1);
+  color: var(--color-cyan-400);
+}
+
+.ux-crumb-sep {
+  color: var(--text-muted);
+}
+
+.ux-crumb-cur {
+  font-weight: 800;
+  color: var(--color-cyan-400);
+}
+
+.ux-locked-helper {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.55rem;
+}
+
+.ux-phase-filter-bar {
+  padding: 0.65rem 0.95rem;
+  margin-bottom: 0.85rem;
+  border-radius: 12px;
+  background: rgba(0, 240, 255, 0.08);
+  border: 1px solid rgba(0, 240, 255, 0.28);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.55rem;
+}
+
+@media (max-width: 480px) {
+  .cyber-bar__actions {
+    gap: 0.2rem;
+  }
+
+  .cyber-mentor-pill span {
+    display: none;
+  }
+
+  .cyber-mentor-pill {
+    padding: 0 0.42rem;
+  }
+}

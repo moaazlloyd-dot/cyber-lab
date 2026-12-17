@@ -162,7 +162,7 @@ export function createProgressView({ lang = 'ar', onNavigate }) {
       (progress.labs?.networkHardened ? 1 : 0) +
       [progress.labs?.exploitSandbox?.sqliRewarded, progress.labs?.exploitSandbox?.xssRewarded, progress.labs?.exploitSandbox?.idorRewarded].filter(Boolean).length;
     const totalPracticalDone = solvedCtfsCount + termSolvedCount + extraLabsDone;
-    const totalPracticalMax = 17;
+   const totalPracticalMax = 21;
     const labsPct = Math.min(100, Math.round((totalPracticalDone / totalPracticalMax) * 100));
 
     const unlockedBadgesCount = BADGE_DEFINITIONS.filter((b) =>
@@ -618,7 +618,7 @@ export function createProgressView({ lang = 'ar', onNavigate }) {
           el('span', { className: 'ret-kpi-label' }, isAr ? 'التطبيق العملي' : 'Hands-On Labs'),
          el('bdi', { dir: 'ltr', className: 'ret-kpi-value' }, `${totalPracticalDone} / ${totalPracticalMax}`),
           el('div', { className: 'ret-level-track' }, el('div', { className: 'ret-level-fill', style: { width: `${labsPct}%` } })),
-          el('span', { className: 'ret-note-text' }, isAr ? `CTF (${solvedCtfsCount}/5) · الطرفية (${termSolvedCount}/4) · SOC (${socSolvedCount}/2)` : `CTF (${solvedCtfsCount}/5) · Shell (${termSolvedCount}/4) · SOC (${socSolvedCount}/2)`)
+         el('span', { className: 'ret-note-text' }, isAr ? `CTF (${solvedCtfsCount}/8) · الطرفية (${termSolvedCount}/4) · SOC (${socSolvedCount}/2)` : `CTF (${solvedCtfsCount}/8) · Shell (${termSolvedCount}/4) · SOC (${socSolvedCount}/2)`)
         )
       ),
 

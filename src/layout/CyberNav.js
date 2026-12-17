@@ -6,11 +6,13 @@ import { el, svgEl, clearElement } from '../core/dom.js';
 import { createIcon, refreshIcons } from '../core/icons.js';
 import { createBrandLogoSvg } from '../components/BrandLogo.js';
 import { createAuthModal } from '../components/AuthModal.js';
+import { createSoundToggleBtn } from '../core/soundFx.js';
 
 const MOBILE_PRIMARY_IDS = ['paths', 'tools', 'arsenal', 'terminal'];
 
 const SHORT_LABELS = {
   ar: {
+    basics: 'البداية',
     paths: 'المسار',
     progress: 'تقدّمي',
     tools: 'الأدوات',
@@ -23,6 +25,7 @@ const SHORT_LABELS = {
     leaderboard: 'المتصدرون'
   },
   en: {
+   basics: 'Basics',
     paths: 'Roadmap',
     progress: 'Progress',
     tools: 'Tools',
@@ -233,9 +236,7 @@ export function createCyberNav({
 
   // Progress & Hub Dropdown
   const desktopDropdownRoutes = [
-    { id: 'basics', icon: 'play', label: copy.nav.basics },
     { id: 'missions', icon: 'target', label: copy.nav.missions },
-    { id: 'progress', icon: 'activity', label: copy.nav.progress },
     { id: 'leaderboard', icon: 'trophy', label: copy.nav.leaderboard },
     { id: 'glossary', icon: 'book-open', label: copy.nav.glossary },
     { id: 'careers', icon: 'award', label: copy.nav.careers },
@@ -493,21 +494,22 @@ export function createCyberNav({
         )
       ),
 
-      el(
+   el(
         'nav',
         {
           className: 'cyber-bar__nav',
           'aria-label': isAr ? 'التنقل الرئيسي' : 'Main Navigation'
         },
+        renderDesktopNavBtn('basics'),
         renderDesktopNavBtn('paths'),
-        renderDesktopNavBtn('cyber3d'),
         toolsDdBtn,
         renderDesktopNavBtn('arsenal'),
         renderDesktopNavBtn('terminal'),
+        renderDesktopNavBtn('progress'),
         desktopDdBtn
       ),
 
-      // Ultra-Clean 3-Item Actions Bar: Search, AI Mentor, Profile Avatar Menu
+      // Actions Bar: Search, Sound, Quick Theme, AI Mentor, Profile
       el(
         'div',
         { className: 'cyber-bar__actions' },
@@ -521,6 +523,28 @@ export function createCyberNav({
             onClick: onOpenCmd
           },
           createIcon('search')
+        ),
+        createSoundToggleBtn(lang),
+        el(
+          'button',
+          {
+            type: 'button',
+            className: 'cyber-bar__icon-btn',
+            title: isAr ? 'تبديل الوضع الليلي / النهاري' : 'Toggle Dark / Light Theme',
+            'aria-label': isAr ? 'تبديل المظهر' : 'Toggle Theme',
+            onClick: (e) => {
+              isLightTheme = !isLightTheme;
+              const next = isLightTheme ? 'light' : 'dark';
+              document.documentElement.dataset.theme = next;
+              try { window.localStorage.setItem('cyber_lab_theme_v1', next); } catch {}
+              clearElement(e.currentTarget);
+              e.currentTarget.append(createThemeSvg(isLightTheme));
+              clearElement(themeBtnIcon);
+              themeBtnIcon.append(createThemeSvg(isLightTheme));
+              themeBtnLabel.textContent = isLightTheme ? (isAr ? 'الوضع الليلي' : 'Dark Theme') : (isAr ? 'الوضع النهاري' : 'Light Theme');
+            }
+          },
+          createThemeSvg(isLightTheme)
         ),
         el(
           'button',

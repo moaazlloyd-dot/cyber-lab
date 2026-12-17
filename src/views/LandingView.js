@@ -5,7 +5,7 @@ import { el, clearElement } from '../core/dom.js';
 import { createIcon, refreshIcons } from '../core/icons.js';
 import { getSession } from '../core/dataStore.js';
 import { createCyberHexCore } from '../components/CyberHexCore.js';
-import { createIntroStoryOverlay, hasSeenIntroStory } from '../components/IntroStoryOverlay.js';
+import { createIntroStoryOverlay } from '../components/IntroStoryOverlay.js';
 import { createBrandLogoSvg } from '../components/BrandLogo.js';
 
 const HERO_COUNTERS = {
@@ -328,10 +328,10 @@ export function createLandingView({ lang, onToggleLang, onEnterRoute }) {
   };
 
   const handleStartTraining = () => {
-    if (hasSeenIntroStory()) {
-      onEnterRoute('paths');
-      return;
-    }
+    onEnterRoute('paths');
+  };
+
+  const openIntroStory = () => {
     try {
       const overlay = createIntroStoryOverlay({
         lang,
@@ -455,10 +455,10 @@ export function createLandingView({ lang, onToggleLang, onEnterRoute }) {
         {
           type: 'button',
           className: 'cyber-chamfer-btn cyber-chamfer-btn--outline',
-          onClick: () => onEnterRoute('cyber3d')
+          onClick: openIntroStory
         },
-        createIcon('layers'),
-        el('span', {}, isAr ? 'المجسم 3D + نظارات VR' : '3D Building & VR Mode')
+        createIcon('play'),
+        el('span', {}, isAr ? 'شاهد القصة التعريفية' : 'Watch Quick Story')
       )
     ),
     el(
