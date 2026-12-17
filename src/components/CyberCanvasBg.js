@@ -23,11 +23,21 @@ export function createCyberCanvasBg() {
   let height = 0;
   let animId = null;
   let cleanedUp = false;
+  const mouse = { x: -9999, y: -9999, active: false };
   const sparks = [];
   const circuitPulses = [];
   const floatingTags = [];
 
   const isReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const onPointerMove = (e) => {
+    mouse.x = e.clientX;
+    mouse.y = e.clientY;
+    mouse.active = e.pointerType !== 'touch';
+  };
+  const onPointerLeave = () => { mouse.active = false; };
+  window.addEventListener('pointermove', onPointerMove, { passive: true });
+  window.addEventListener('pointerleave', onPointerLeave, { passive: true });
 
   const initScene = () => {
     sparks.length = 0;
@@ -35,7 +45,7 @@ export function createCyberCanvasBg() {
     floatingTags.length = 0;
 
     const isMobile = width < 640;
-    const sparkCount = isMobile ? 20 : 42;
+    const sparkCount = isMobile ? 22 : 48;
     const pulseCount = isMobile ? 6 : 14;
 
     for (let i = 0; i < sparkCount; i++) {
@@ -75,7 +85,7 @@ export function createCyberCanvasBg() {
 
   const drawGeometricLines = () => {
     ctx.save();
-    ctx.strokeStyle = 'rgba(0, 229, 255, 0.055)';
+    ctx.strokeStyle = 'rgba(34, 211, 238, 0.05)';
     ctx.lineWidth = 1;
 
     const gap = width < 640 ? 110 : 150;
@@ -99,6 +109,16 @@ export function createCyberCanvasBg() {
     ctx.clearRect(0, 0, width, height);
     drawGeometricLines();
 
+    if (mouse.active && !isReducedMotion) {
+      const aura = ctx.createRadialGradient(mouse.x, mouse.y, 0, mouse.x, mouse.y, 220);
+      aura.addColorStop(0, 'rgba(34, 211, 238, 0.11)');
+      aura.addColorStop(1, 'rgba(34, 211, 238, 0)');
+      ctx.fillStyle = aura;
+      ctx.beginPath();
+      ctx.arc(mouse.x, mouse.y, 220, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
     ctx.save();
     ctx.font = '500 10px "JetBrains Mono", monospace';
     for (const tag of floatingTags) {
@@ -120,9 +140,9 @@ export function createCyberCanvasBg() {
         if (p.speed < 0 && p.x + p.len < -20) p.x = width + 20;
       }
       const grad = ctx.createLinearGradient(p.x, p.y, p.x + p.len, p.y);
-      grad.addColorStop(0, 'rgba(0, 229, 255, 0)');
-      grad.addColorStop(0.5, `rgba(0, 229, 255, ${p.alpha})`);
-      grad.addColorStop(1, 'rgba(0, 229, 255, 0)');
+      grad.addColorStop(0, 'rgba(34, 211, 238, 0)');
+      grad.addColorStop(0.5, `rgba(34, 211, 238, ${p.alpha})`);
+      grad.addColorStop(1, 'rgba(34, 211, 238, 0)');
       ctx.strokeStyle = grad;
       ctx.lineWidth = 1.2;
       ctx.beginPath();
@@ -141,9 +161,24 @@ export function createCyberCanvasBg() {
         if (s.y < 0) s.y = height;
         if (s.y > height) s.y = 0;
       }
-      ctx.fillStyle = `rgba(0, 229, 255, ${s.alpha})`;
+
+      let boost = 0;
+      if (mouse.active) {
+        const d = Math.hypot(s.x - mouse.x, s.y - mouse.y);
+        if (d < 170) {
+          boost = 1 - d / 170;
+          ctx.strokeStyle = `rgba(16, 232, 138, ${(boost * 0.35).toFixed(3)})`;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(s.x, s.y);
+          ctx.lineTo(mouse.x, mouse.y);
+          ctx.stroke();
+        }
+      }
+
+      ctx.fillStyle = `rgba(34, 211, 238, ${Math.min(1, s.alpha + boost * 0.5)})`;
       ctx.beginPath();
-      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.arc(s.x, s.y, s.r + boost * 1.3, 0, Math.PI * 2);
       ctx.fill();
     }
 
@@ -175,6 +210,8 @@ export function createCyberCanvasBg() {
     cleanedUp = true;
     if (animId) window.cancelAnimationFrame(animId);
     window.removeEventListener('resize', resize);
+    window.removeEventListener('pointermove', onPointerMove);
+    window.removeEventListener('pointerleave', onPointerLeave);
   };
 
   return { element: canvas, destroy };

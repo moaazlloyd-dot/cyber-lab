@@ -267,3 +267,217 @@
     font-size: 0.84rem;
   }
 }
+
+/* ==========================================================================
+   9. Global Mouse Spotlight Glow on Cards + Split-Pane World-Class Auth Modal
+   ========================================================================== */
+@media (hover: hover) and (pointer: fine) {
+  .cyber-card,
+  .tool-hub-card,
+  .landing-step-card,
+  .p2-glossary-card,
+  .ret-badge-tile,
+  .soc-case-card,
+  .exp-switch-card,
+  .p2-career-select-card,
+  .mission-lobby-card {
+    position: relative;
+  }
+
+  .cyber-card::before,
+  .tool-hub-card::before,
+  .landing-step-card::before,
+  .p2-glossary-card::before,
+  .ret-badge-tile::before,
+  .soc-case-card::before,
+  .exp-switch-card::before,
+  .p2-career-select-card::before,
+  .mission-lobby-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(
+      340px circle at var(--mx, 50%) var(--my, 50%),
+      rgba(34, 211, 238, 0.11),
+      transparent 65%
+    );
+    opacity: 0;
+    transition: opacity 220ms ease;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .cyber-card:hover::before,
+  .tool-hub-card:hover::before,
+  .landing-step-card:hover::before,
+  .p2-glossary-card:hover::before,
+  .ret-badge-tile:hover::before,
+  .soc-case-card:hover::before,
+  .exp-switch-card:hover::before,
+  .p2-career-select-card:hover::before,
+  .mission-lobby-card:hover::before {
+    opacity: 1;
+  }
+}
+
+/* Split-Pane World-Class Auth Modal */
+.auth-modal--split {
+  width: min(820px, 100%) !important;
+  padding: 0 !important;
+  display: grid !important;
+  grid-template-columns: 0.92fr 1.08fr;
+  gap: 0 !important;
+  overflow: hidden !important;
+}
+
+.auth-modal--compact {
+  width: min(460px, 100%) !important;
+}
+
+.auth-showcase {
+  padding: 2rem 1.75rem;
+  background:
+    radial-gradient(circle at 20% 18%, rgba(34, 211, 238, 0.16), transparent 52%),
+    radial-gradient(circle at 80% 85%, rgba(16, 232, 138, 0.12), transparent 52%),
+    #060b16;
+  border-inline-end: 1px solid rgba(148, 163, 184, 0.14);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.35rem;
+}
+
+.auth-showcase__brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.auth-showcase__logo {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+}
+
+.auth-showcase__tag {
+  display: block;
+  font-size: 0.94rem;
+  font-weight: 800;
+  color: #f8fafc;
+}
+
+.auth-showcase__sub {
+  font-size: 0.78rem;
+  color: #94a3b8;
+}
+
+.auth-showcase__title {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 800;
+  line-height: 1.4;
+  color: #f8fafc;
+}
+
+.auth-showcase__list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.auth-showcase__list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  font-size: 0.88rem;
+  line-height: 1.6;
+  color: #cbd5e1;
+}
+
+.auth-showcase__list .cyber-icon {
+  color: #10e88a;
+  margin-top: 0.2rem;
+  flex-shrink: 0;
+}
+
+.auth-showcase__foot {
+  padding-top: 0.9rem;
+  border-top: 1px solid rgba(148, 163, 184, 0.14);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #10e88a;
+}
+
+.auth-form-pane {
+  padding: 1.75rem 1.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  overflow-y: auto;
+  max-height: 90dvh;
+}
+
+.auth-strength-bars {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.35rem;
+  margin-top: 0.25rem;
+}
+
+.auth-strength-seg {
+  height: 5px;
+  border-radius: 99px;
+  background: rgba(148, 163, 184, 0.2);
+  transition: background-color 180ms ease;
+}
+
+[data-theme='light'] .auth-showcase {
+  background:
+    radial-gradient(circle at 20% 18%, rgba(2, 132, 199, 0.1), transparent 52%),
+    #f1f5f9;
+  border-inline-end-color: rgba(15, 23, 42, 0.1);
+}
+
+[data-theme='light'] .auth-showcase__tag,
+[data-theme='light'] .auth-showcase__title {
+  color: #0f172a;
+}
+
+[data-theme='light'] .auth-showcase__list li,
+[data-theme='light'] .auth-showcase__sub {
+  color: #334155;
+}
+
+@media (max-width: 760px) {
+  .auth-modal--split {
+    grid-template-columns: 1fr;
+    max-height: 92dvh !important;
+    overflow-y: auto !important;
+  }
+
+  .auth-showcase {
+    padding: 1rem 1.15rem;
+    border-inline-end: none;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+    gap: 0.5rem;
+  }
+
+  .auth-showcase__list,
+  .auth-showcase__foot {
+    display: none;
+  }
+
+  .auth-showcase__title {
+    font-size: 1.05rem;
+  }
+
+  .auth-form-pane {
+    padding: 1.15rem;
+    max-height: none;
+    overflow: visible;
+  }
+}

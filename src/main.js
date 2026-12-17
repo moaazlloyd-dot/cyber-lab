@@ -403,4 +403,22 @@ window.addEventListener('cyberlab:auth-complete', () => {
   }
 });
 
+if (!window.__cyberMouseFxAdded) {
+  window.__cyberMouseFxAdded = true;
+  window.addEventListener(
+    'pointermove',
+    (e) => {
+      if (e.pointerType === 'touch') return;
+      const card = e.target?.closest?.(
+        '.cyber-card, .tool-hub-card, .landing-step-card, .p2-glossary-card, .ret-badge-tile, .soc-case-card, .exp-switch-card, .p2-career-select-card, .mission-lobby-card'
+      );
+      if (!card) return;
+      const r = card.getBoundingClientRect();
+      card.style.setProperty('--mx', `${Math.round(e.clientX - r.left)}px`);
+      card.style.setProperty('--my', `${Math.round(e.clientY - r.top)}px`);
+    },
+    { passive: true }
+  );
+}
+
 renderApp();

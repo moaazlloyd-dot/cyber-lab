@@ -1,6 +1,7 @@
 import { el, svgEl, clearElement } from '../core/dom.js';
 import { createIcon, refreshIcons } from '../core/icons.js';
 import { RETENTION_COPY } from '../core/retentionConfig.js';
+import { createBrandLogoSvg } from './BrandLogo.js';
 import {
   signUp,
   logIn,
@@ -18,6 +19,16 @@ function createMailIconSvg() {
     svgEl('rect', { x: 3, y: 5, width: 18, height: 14, rx: 2.5, fill: 'none', stroke: 'currentColor', 'stroke-width': '1.85' }),
     svgEl('path', { d: 'M4 7 L12 13 L20 7', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.85', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' })
   );
+}
+
+function measurePasswordLevel(pwd = '') {
+  if (!pwd) return 0;
+  let score = 0;
+  if (pwd.length >= 6) score += 1;
+  if (pwd.length >= 10) score += 1;
+  if (/[A-Z]/.test(pwd) && /[a-z]/.test(pwd)) score += 1;
+  if (/\d/.test(pwd) && /[^A-Za-z0-9]/.test(pwd)) score += 1;
+  return score;
 }
 
 export function createAuthModal({ lang = 'ar', initialMode = 'login', onClose, onSuccess }) {
@@ -71,12 +82,8 @@ export function createAuthModal({ lang = 'ar', initialMode = 'login', onClose, o
   const syncIconsSafely = () => {
     refreshIcons();
     if (!host.isConnected) {
-      queueMicrotask(() => {
-        if (host.isConnected) refreshIcons();
-      });
-      window.requestAnimationFrame(() => {
-        if (host.isConnected) refreshIcons();
-      });
+      queueMicrotask(() => { if (host.isConnected) refreshIcons(); });
+      window.requestAnimationFrame(() => { if (host.isConnected) refreshIcons(); });
     }
   };
 
@@ -92,6 +99,43 @@ export function createAuthModal({ lang = 'ar', initialMode = 'login', onClose, o
     if (onSuccess) onSuccess();
   };
 
+  const renderShowcasePane = () => {
+    const perks = isRtl
+      ? [
+          'حفظ تلقائي لكل وحداتك ونقاطك ومستواك',
+          'إصدار الشهادة الرسمية باسمك مع رمز تحقق QR',
+          'خصوصية كاملة — كل بياناتك محمية محليًا على جهازك'
+        ]
+      : [
+          'Save your units, XP, streaks, and rank seamlessly',
+          'Issue official verifiable certificates under your name',
+          '100% local privacy with salted cryptographic verification'
+        ];
+
+    return el(
+      'aside',
+      { className: 'auth-showcase' },
+      el(
+        'div',
+        { className: 'auth-showcase__brand' },
+        createBrandLogoSvg('auth-showcase__logo'),
+        el('div', {}, el('bdi', { dir: 'ltr', className: 'text-mono auth-showcase__tag' }, 'CYBER LAB'), el('span', { className: 'auth-showcase__sub' }, isRtl ? 'منصة التدريب السيبراني' : 'Cyber Range Platform'))
+      ),
+      el('h3', { className: 'auth-showcase__title' }, isRtl ? 'بوابتك لحفظ تقدّمك وإنجازاتك' : 'Your Personal Cyber Workspace'),
+      el(
+        'ul',
+        { className: 'auth-showcase__list' },
+        perks.map((p) => el('li', {}, createIcon('shield-check'), el('span', {}, p)))
+      ),
+      el(
+        'div',
+        { className: 'auth-showcase__foot' },
+        el('span', { className: 'landing-status-dot', 'aria-hidden': 'true' }),
+        el('span', {}, isRtl ? 'بيئة آمنة ومشفّرة 100%' : '100% Safe Isolated Environment')
+      )
+    );
+  };
+
   const render = () => {
     clearElement(host);
 
@@ -100,7 +144,7 @@ export function createAuthModal({ lang = 'ar', initialMode = 'login', onClose, o
       host.append(
         el(
           'div',
-          { className: 'cyber-modal auth-modal' },
+          { className: 'cyber-modal auth-modal auth-modal--compact' },
           el('div', { className: 'auth-modal__rail', 'aria-hidden': 'true' }),
           el(
             'div',
@@ -117,13 +161,7 @@ export function createAuthModal({ lang = 'ar', initialMode = 'login', onClose, o
             'div',
             { className: 'auth-privacy-box' },
             createIcon('zap'),
-            el(
-              'span',
-              {},
-              isRtl
-                ? `نقاطك المتاحة للنقل: ${guestXp.toLocaleString()} XP`
-                : `Guest XP ready to transfer: ${guestXp.toLocaleString()} XP`
-            )
+            el('span', {}, isRtl ? `نقاطك المتاحة للنقل: ${guestXp.toLocaleString()} XP` : `Guest XP ready to transfer: ${guestXp.toLocaleString()} XP`)
           ),
           el(
             'div',
@@ -167,13 +205,29 @@ export function createAuthModal({ lang = 'ar', initialMode = 'login', onClose, o
     }
 
     const isLogin = mode === 'login';
+    const strengthBars = el('div', { className: 'auth-strength-bars', hidden: isLogin });
+    const updateStrengthBars = (val) => {
+      if (isLogin) return;
+      clearElement(strengthBars);
+      const lvl = measurePasswordLevel(val);
+      const colors = ['#334155', '#fb7185', '#fbbf24', '#22d3ee', '#10e88a'];
+      for (let i = 1; i <= 4; i++) {
+        strengthBars.append(
+          el('span', {
+            className: 'auth-strength-seg',
+            style: i <= lvl ? { background: colors[lvl] } : null
+          })
+        );
+      }
+    };
+    updateStrengthBars(passwordVal);
 
     const nameInput = el('input', {
       type: 'text',
       className: 'auth-input auth-input--with-icon',
       required: !isLogin,
       value: nameVal,
-      placeholder: isRtl ? 'مثال: أحمد منصور' : 'Alex Mercer',
+      placeholder: isRtl ? 'الاسم كما سيظهر في الشهادة' : 'Alex Mercer',
       onInput: (e) => { nameVal = e.target.value; }
     });
 
@@ -183,7 +237,7 @@ export function createAuthModal({ lang = 'ar', initialMode = 'login', onClose, o
       dir: 'ltr',
       required: true,
       value: emailVal,
-      placeholder: 'student@cyberlab.local',
+      placeholder: 'name@example.com',
       onInput: (e) => { emailVal = e.target.value; }
     });
 
@@ -194,8 +248,11 @@ export function createAuthModal({ lang = 'ar', initialMode = 'login', onClose, o
       required: true,
       minlength: 6,
       value: passwordVal,
-      placeholder: '••••••••',
-      onInput: (e) => { passwordVal = e.target.value; }
+      placeholder: isRtl ? '6 أحرف على الأقل' : 'At least 6 characters',
+      onInput: (e) => {
+        passwordVal = e.target.value;
+        updateStrengthBars(passwordVal);
+      }
     });
 
     const eyeBtn = el(
@@ -207,10 +264,6 @@ export function createAuthModal({ lang = 'ar', initialMode = 'login', onClose, o
         onClick: () => {
           showPassword = !showPassword;
           passwordInput.type = showPassword ? 'text' : 'password';
-          eyeBtn.setAttribute(
-            'aria-label',
-            isRtl ? (showPassword ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور') : (showPassword ? 'Hide password' : 'Show password')
-          );
           clearElement(eyeBtn);
           eyeBtn.append(createIcon(showPassword ? 'eye-off' : 'eye'));
           refreshIcons();
@@ -244,36 +297,21 @@ export function createAuthModal({ lang = 'ar', initialMode = 'login', onClose, o
             'label',
             { className: 'auth-field' },
             el('span', { className: 'auth-label' }, copy.displayName),
-            el(
-              'div',
-              { className: 'auth-input-wrap' },
-              el('span', { className: 'auth-input-icon' }, createIcon('user')),
-              nameInput
-            )
+            el('div', { className: 'auth-input-wrap' }, el('span', { className: 'auth-input-icon' }, createIcon('user')), nameInput)
           )
         : null,
       el(
         'label',
         { className: 'auth-field' },
         el('span', { className: 'auth-label' }, copy.email),
-        el(
-          'div',
-          { className: 'auth-input-wrap' },
-          el('span', { className: 'auth-input-icon' }, createMailIconSvg()),
-          emailInput
-        )
+        el('div', { className: 'auth-input-wrap' }, el('span', { className: 'auth-input-icon' }, createMailIconSvg()), emailInput)
       ),
       el(
         'label',
         { className: 'auth-field' },
         el('span', { className: 'auth-label' }, copy.password),
-        el(
-          'div',
-          { className: 'auth-input-wrap' },
-          el('span', { className: 'auth-input-icon' }, createIcon('lock')),
-          passwordInput,
-          eyeBtn
-        )
+        el('div', { className: 'auth-input-wrap' }, el('span', { className: 'auth-input-icon' }, createIcon('lock')), passwordInput, eyeBtn),
+        strengthBars
       ),
       errorMsg ? el('p', { className: 'auth-error-banner', role: 'alert' }, errorMsg) : null,
       el(
@@ -306,63 +344,55 @@ export function createAuthModal({ lang = 'ar', initialMode = 'login', onClose, o
     host.append(
       el(
         'div',
-        { className: 'cyber-modal auth-modal' },
+        { className: 'cyber-modal auth-modal auth-modal--split' },
         el('div', { className: 'auth-modal__rail', 'aria-hidden': 'true' }),
+        renderShowcasePane(),
         el(
           'div',
-          { className: 'auth-modal__top' },
+          { className: 'auth-form-pane' },
           el(
             'div',
-            { className: 'auth-head-wrap' },
-            el('div', { className: 'auth-crest' }, createIcon('shield-check')),
+            { className: 'auth-modal__top' },
             el(
               'div',
               { className: 'auth-head-text' },
-              isRtl
-                ? el('span', { className: 'auth-kicker' }, 'بوابة الدخول · ', el('bdi', { dir: 'ltr' }, 'CYBER LAB'))
-                : el('span', { className: 'auth-kicker text-mono', dir: 'ltr' }, 'CYBER LAB ACCESS'),
               el('h2', { id: 'auth-modal-heading', className: 'auth-title' }, isLogin ? copy.signInTitle : copy.signUpTitle),
               el('p', { className: 'auth-subtitle' }, copy.subTitle)
+            ),
+            el(
+              'button',
+              { type: 'button', className: 'auth-close-btn', 'aria-label': isRtl ? 'إغلاق' : 'Close', onClick: handleClose },
+              createIcon('x')
             )
           ),
           el(
-            'button',
-            {
-              type: 'button',
-              className: 'auth-close-btn',
-              'aria-label': isRtl ? 'إغلاق' : 'Close',
-              onClick: handleClose
-            },
-            createIcon('x')
-          )
-        ),
-        el(
-          'div',
-          { className: 'auth-tabs', role: 'tablist' },
-          el(
-            'button',
-            {
-              type: 'button',
-              role: 'tab',
-              'aria-selected': isLogin ? 'true' : 'false',
-              className: isLogin ? 'auth-tab auth-tab--active' : 'auth-tab',
-              onClick: () => { mode = 'login'; errorMsg = ''; render(); }
-            },
-            copy.switchSignIn
+            'div',
+            { className: 'auth-tabs', role: 'tablist' },
+            el(
+              'button',
+              {
+                type: 'button',
+                role: 'tab',
+                'aria-selected': isLogin ? 'true' : 'false',
+                className: isLogin ? 'auth-tab auth-tab--active' : 'auth-tab',
+                onClick: () => { mode = 'login'; errorMsg = ''; render(); }
+              },
+              copy.switchSignIn
+            ),
+            el(
+              'button',
+              {
+                type: 'button',
+                role: 'tab',
+                'aria-selected': !isLogin ? 'true' : 'false',
+                className: !isLogin ? 'auth-tab auth-tab--active' : 'auth-tab',
+                onClick: () => { mode = 'register'; errorMsg = ''; render(); }
+              },
+              copy.switchSignUp
+            )
           ),
-          el(
-            'button',
-            {
-              type: 'button',
-              role: 'tab',
-              'aria-selected': !isLogin ? 'true' : 'false',
-              className: !isLogin ? 'auth-tab auth-tab--active' : 'auth-tab',
-              onClick: () => { mode = 'register'; errorMsg = ''; render(); }
-            },
-            copy.switchSignUp
-          )
-        ),
-        form
+          form
+        )
       )
     );
 
