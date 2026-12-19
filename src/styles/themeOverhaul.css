@@ -2344,27 +2344,6 @@
 /* ==========================================================================
    16. Globe Live HUD, Terminal Suggest/AI, Code Actions & 1366x768 Laptop Fit
    ========================================================================== */
-.landing-globe-hud {
-  width: min(590px, 100%);
-  padding: 0.5rem 0.72rem;
-  border-radius: 14px;
-  background: rgba(8, 14, 28, 0.86);
-  backdrop-filter: blur(14px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.55rem;
-}
-
-.landing-globe-hud .landing-live-ticker {
-  flex: 1 1 240px;
-  border-radius: 10px;
-  padding: 0.28rem 0.55rem;
-  background: rgba(4, 7, 15, 0.65);
-}
-
 .term-suggest-pill {
   align-self: flex-start;
   padding: 0.22rem 0.68rem;
@@ -2413,22 +2392,75 @@
   padding-right: 0.9rem;
 }
 
-/* تظبيط ارتفاع الهيرو على شاشات اللابتوب (مثل 1366x768) عشان مفيش زرار يتقص */
+.landing-globe-hud {
+  width: min(630px, 100%);
+  padding: 0.42rem 0.65rem;
+  border-radius: 14px;
+  background: rgba(8, 14, 28, 0.88);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.landing-globe-hud .landing-live-ticker {
+  flex: 1 1 260px;
+  min-width: 0;
+  border-radius: 10px;
+  padding: 0.28rem 0.6rem;
+  background: rgba(4, 7, 15, 0.65);
+}
+
+.landing-globe-hud .globe-intercept-pill {
+  gap: 0.38rem;
+  padding: 0.26rem 0.68rem;
+}
+
+/* تثبيت الواجهة الأولى 100% من الشاشة بدون أي ظهور للقسم الثاني تحتها */
+.landing-hero-fold {
+  min-height: 100dvh !important;
+  justify-content: space-between;
+}
+
+.landing-sections-wrap {
+  margin-top: 2.5rem;
+  padding-top: 1rem;
+}
+
 @media (max-height: 820px) and (min-width: 1025px) {
-  .landing-hero-fold {
-    min-height: auto;
-    gap: 0.5rem;
+  .cyber-bridge-header {
+    margin-top: 0.5rem;
+  }
+
+  .command-room-main {
+    padding-block: 0.2rem;
+  }
+
+  .hero-intro-col {
+    gap: 0.72rem;
   }
 
   .hero-main-title {
-    font-size: clamp(1.65rem, 2.7vw, 2.35rem);
+    font-size: clamp(1.6rem, 2.6vw, 2.28rem);
+  }
+
+  .hero-main-desc {
+    font-size: 0.91rem;
+    line-height: 1.65;
   }
 
   .globe-viewport {
-    width: min(510px, 100%);
+    width: clamp(300px, min(515px, calc((100dvh - 255px) * 1.38)), 100%);
   }
 
   .landing-hud-footer {
-    margin-bottom: 0.5rem;
+    margin-bottom: 0.65rem;
+  }
+
+  .landing-hud-panel {
+    padding: 0.56rem 1.05rem;
   }
 }
