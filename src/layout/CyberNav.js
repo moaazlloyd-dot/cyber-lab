@@ -940,6 +940,7 @@ export function createCyberNav({
       label: copy.nav[r.id]
     })),
     { id: 'missions', icon: 'target', label: copy.nav.missions },
+    { id: 'editor', icon: 'code', label: copy.nav.editor },
     { id: 'network', icon: 'network', label: copy.nav.network },
     { id: 'certificate', icon: 'award', label: copy.nav.certificate },
     { id: 'verify', icon: 'shield-check', label: copy.nav.verify },
