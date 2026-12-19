@@ -3,7 +3,7 @@ import express from 'express';
 import cors from 'cors';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import { readDb, writeDb } from './store.js';
+import { readDb, writeDb } from '../store.js';
 
 const app = express();
 const PORT = Number(process.env.PORT || 4000);
