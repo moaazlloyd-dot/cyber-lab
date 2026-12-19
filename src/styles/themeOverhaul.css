@@ -2665,9 +2665,9 @@
 .cyber-card,
 .landing-step-card,
 .offer-card {
-  background: rgba(12, 19, 34, 0.82) !important;
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: rgba(12, 19, 34, 0.94) !important;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 
 [data-theme='light'] .cyber-card,

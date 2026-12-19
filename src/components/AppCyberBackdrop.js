@@ -33,8 +33,23 @@ export function createAppCyberBackdrop() {
   let animId = null;
   let cleanedUp = false;
 
+  const UI_BLOCKER_SELECTOR = [
+    'button', 'a', 'input', 'select', 'textarea', 'label', 'pre', 'code',
+    '.cyber-card', '.cyber-bar-wrap', '.cyber-mobile-dock',
+    '.roadmap-hero-deck', '.roadmap-unified-board', '.roadmap-phase-bar',
+    '.unit-trail-board', '.lesson-reading-card', '.lesson-stage-tracker',
+    '.tool-hub-card', '.soc-case-card', '.exp-switch-card',
+    '.p2-career-select-card', '.p2-glossary-card', '.mission-lobby-card',
+    '.hub-welcome-panel', '.cyber-modal', '.gmenu-popover',
+    '.cyber-desktop-dd', '.gsearch-dropdown', '.mentor-drawer'
+  ].join(', ');
+
+  const isOverUi = (target) =>
+    Boolean(target && typeof target.closest === 'function' && target.closest(UI_BLOCKER_SELECTOR));
+
   const mouse = { x: -9999, y: -9999, active: false };
   const smoothMouse = { x: -9999, y: -9999 };
+  let hoverFade = 0;
   const nodes = [];
   const packets = [];
   const ripples = [];
@@ -45,19 +60,20 @@ export function createAppCyberBackdrop() {
 
   const onPointerMove = (e) => {
     if (e.pointerType === 'touch') return;
-    if (!mouse.active) {
+    const blocked = isOverUi(e.target);
+    if (!mouse.active && !blocked) {
       smoothMouse.x = e.clientX;
       smoothMouse.y = e.clientY;
     }
     mouse.x = e.clientX;
     mouse.y = e.clientY;
-    mouse.active = true;
+    mouse.active = !blocked;
   };
   const onPointerLeave = () => {
     mouse.active = false;
   };
   const onPointerDown = (e) => {
-    if (isReducedMotion) return;
+    if (isReducedMotion || isOverUi(e.target)) return;
     clickPings.push({ x: e.clientX, y: e.clientY, r: 6, maxR: 135, alpha: 0.45 });
   };
   window.addEventListener('pointermove', onPointerMove, { passive: true });
@@ -115,11 +131,17 @@ export function createAppCyberBackdrop() {
     if (cleanedUp) return;
     ctx.clearRect(0, 0, width, height);
 
-    if (mouse.active && !isReducedMotion) {
+    const targetFade = mouse.active && !isReducedMotion ? 1 : 0;
+    hoverFade += (targetFade - hoverFade) * 0.14;
+
+    if (hoverFade > 0.015 && !isReducedMotion) {
       smoothMouse.x += (mouse.x - smoothMouse.x) * 0.2;
       smoothMouse.y += (mouse.y - smoothMouse.y) * 0.2;
       const mx = smoothMouse.x;
       const my = smoothMouse.y;
+
+      ctx.save();
+      ctx.globalAlpha = hoverFade;
 
       const aura = ctx.createRadialGradient(mx, my, 0, mx, my, 190);
       aura.addColorStop(0, 'rgba(34, 211, 238, 0.09)');
@@ -129,7 +151,6 @@ export function createAppCyberBackdrop() {
       ctx.arc(mx, my, 190, 0, Math.PI * 2);
       ctx.fill();
 
-      // إضاءة خلايا الشبكة القريبة من الماوس بهدوء
       const rad = 140;
       const c0 = Math.floor((mx - rad) / GRID_STEP);
       const c1 = Math.floor((mx + rad) / GRID_STEP);
@@ -151,6 +172,7 @@ export function createAppCyberBackdrop() {
           }
         }
       }
+      ctx.restore();
     }
 
     for (let i = clickPings.length - 1; i >= 0; i--) {
@@ -243,17 +265,17 @@ export function createAppCyberBackdrop() {
         }
       }
 
-      // Mouse-Reactive Node Connections
+      // Mouse-Reactive Node Connections (Only in empty space)
       let nearCursorBoost = 0;
-      if (mouse.active) {
-        const md = Math.hypot(a.x - mouse.x, a.y - mouse.y);
+      if (hoverFade > 0.02) {
+        const md = Math.hypot(a.x - smoothMouse.x, a.y - smoothMouse.y);
         if (md < 185) {
-          nearCursorBoost = 1 - md / 185;
+          nearCursorBoost = (1 - md / 185) * hoverFade;
           ctx.strokeStyle = `rgba(34, 211, 238, ${(nearCursorBoost * 0.34).toFixed(3)})`;
           ctx.lineWidth = 1.25;
           ctx.beginPath();
           ctx.moveTo(a.x, a.y);
-          ctx.lineTo(mouse.x, mouse.y);
+          ctx.lineTo(smoothMouse.x, smoothMouse.y);
           ctx.stroke();
         }
       }

@@ -26,8 +26,21 @@ export function createCyberCanvasBg() {
   let animId = null;
   let cleanedUp = false;
 
+  const UI_BLOCKER_SELECTOR = [
+    'button', 'a', 'input', 'select', 'textarea', 'label', 'pre', 'code',
+    '.cyber-card', '.cyber-bridge-header', '.hero-intro-col', '.globe-viewport',
+    '.landing-globe-hud', '.landing-hud-footer', '.landing-hud-capsule',
+    '.landing-step-card', '.offer-card', '.offer-stats-console',
+    '.landing-console', '.landing-rail-item', '.landing-faq-item',
+    '.landing-bottom-cta', '.landing-page-footer', '.cyber-modal'
+  ].join(', ');
+
+  const isOverUi = (target) =>
+    Boolean(target && typeof target.closest === 'function' && target.closest(UI_BLOCKER_SELECTOR));
+
   const mouse = { x: -9999, y: -9999, active: false };
   const smoothMouse = { x: -9999, y: -9999 };
+  let hoverFade = 0;
   const sparks = [];
   const circuitPulses = [];
   const floatingTags = [];
@@ -38,19 +51,20 @@ export function createCyberCanvasBg() {
 
   const onPointerMove = (e) => {
     if (e.pointerType === 'touch') return;
-    if (!mouse.active) {
+    const blocked = isOverUi(e.target);
+    if (!mouse.active && !blocked) {
       smoothMouse.x = e.clientX;
       smoothMouse.y = e.clientY;
     }
     mouse.x = e.clientX;
     mouse.y = e.clientY;
-    mouse.active = true;
+    mouse.active = !blocked;
   };
   const onPointerLeave = () => {
     mouse.active = false;
   };
   const onPointerDown = (e) => {
-    if (isReducedMotion) return;
+    if (isReducedMotion || isOverUi(e.target)) return;
     clickPings.push({ x: e.clientX, y: e.clientY, r: 8, maxR: 155, alpha: 0.55 });
   };
 
@@ -138,14 +152,16 @@ export function createCyberCanvasBg() {
   };
 
   const drawScannerOverlay = (now) => {
-    if (!mouse.active || isReducedMotion) return;
+    if (hoverFade < 0.015 || isReducedMotion) return;
 
     smoothMouse.x += (mouse.x - smoothMouse.x) * 0.2;
     smoothMouse.y += (mouse.y - smoothMouse.y) * 0.2;
     const mx = smoothMouse.x;
     const my = smoothMouse.y;
 
-    // 1. إضاءة رادار ناعمة حول الماوس
+    ctx.save();
+    ctx.globalAlpha = hoverFade;
+
     const aura = ctx.createRadialGradient(mx, my, 0, mx, my, 210);
     aura.addColorStop(0, 'rgba(34, 211, 238, 0.12)');
     aura.addColorStop(0.55, 'rgba(16, 232, 138, 0.045)');
@@ -155,8 +171,6 @@ export function createCyberCanvasBg() {
     ctx.arc(mx, my, 210, 0, Math.PI * 2);
     ctx.fill();
 
-    // 2. كشف الأكواد السيبرانية المخفية داخل نطاق الماوس فقط
-    ctx.save();
     ctx.font = '700 10px "JetBrains Mono", monospace';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -169,10 +183,7 @@ export function createCyberCanvasBg() {
         ctx.fillText(h.label, h.x, h.y);
       }
     }
-    ctx.restore();
 
-    // 3. حلقة رادار دوّارة دقيقة + إحداثيات المسح حول المؤشر
-    ctx.save();
     ctx.translate(mx, my);
     const spin = now * 0.0014;
     ctx.strokeStyle = 'rgba(34, 211, 238, 0.34)';
@@ -202,11 +213,13 @@ export function createCyberCanvasBg() {
   const drawFrame = (now = 0) => {
     if (cleanedUp) return;
 
+    const targetFade = mouse.active && !isReducedMotion ? 1 : 0;
+    hoverFade += (targetFade - hoverFade) * 0.14;
+
     ctx.clearRect(0, 0, width, height);
     drawGeometricLines();
     drawScannerOverlay(now);
 
-    // موجات مسح عند الضغط (Click Radar Ping)
     for (let i = clickPings.length - 1; i >= 0; i--) {
       const cp = clickPings[i];
       cp.r += 3.2;
@@ -257,8 +270,8 @@ export function createCyberCanvasBg() {
     }
     ctx.restore();
 
-    const refX = mouse.active ? smoothMouse.x : -9999;
-    const refY = mouse.active ? smoothMouse.y : -9999;
+    const refX = smoothMouse.x;
+    const refY = smoothMouse.y;
 
     for (const s of sparks) {
       if (!isReducedMotion) {
@@ -271,10 +284,10 @@ export function createCyberCanvasBg() {
       }
 
       let boost = 0;
-      if (mouse.active) {
+      if (hoverFade > 0.02) {
         const d = Math.hypot(s.x - refX, s.y - refY);
         if (d < 180) {
-          boost = 1 - d / 180;
+          boost = (1 - d / 180) * hoverFade;
           ctx.strokeStyle = `rgba(16, 232, 138, ${(boost * 0.42).toFixed(3)})`;
           ctx.lineWidth = 1.1;
           ctx.beginPath();
