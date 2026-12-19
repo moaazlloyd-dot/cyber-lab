@@ -1680,3 +1680,125 @@
     display: none;
   }
 }
+
+/* ==========================================================================
+   13. Global Cyber-Themed Scrollbar + Compact No-Scroll Auth Modal Fit
+   ========================================================================== */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(34, 211, 238, 0.42) #060b16;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #060b16;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(34, 211, 238, 0.55) 0%, rgba(16, 232, 138, 0.5) 100%);
+  border-radius: 9999px;
+  border: 2px solid #060b16;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #22d3ee 0%, #10e88a 100%);
+}
+
+/* Light Mode Scrollbar */
+[data-theme='light'],
+[data-theme='light'] * {
+  scrollbar-color: rgba(2, 132, 199, 0.4) #e2e8f0;
+}
+
+[data-theme='light'] ::-webkit-scrollbar-track {
+  background: #e2e8f0;
+}
+
+[data-theme='light'] ::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #0284c7, #10b981);
+  border: 2px solid #e2e8f0;
+}
+
+/* Compact Auth Modal Fit (All Elements Visible Without Scrolling Down) */
+.auth-modal--pro {
+  max-height: 92dvh !important;
+}
+
+.auth-modal--pro .auth-form-pane {
+  padding: 1.15rem 1.45rem;
+  gap: 0.62rem;
+  max-height: 92dvh;
+  scrollbar-width: thin;
+}
+
+.auth-modal--pro .auth-form-pane::-webkit-scrollbar {
+  width: 5px;
+}
+
+.auth-modal--pro .auth-title {
+  font-size: 1.14rem;
+}
+
+.auth-modal--pro .auth-subtitle {
+  font-size: 0.78rem;
+}
+
+.auth-modal--pro .auth-tabs {
+  padding: 0.22rem;
+}
+
+.auth-modal--pro .auth-tab {
+  padding: 0.38rem 0.65rem;
+  font-size: 0.82rem;
+}
+
+.auth-modal--pro .auth-oauth-group {
+  gap: 0.42rem;
+}
+
+.auth-modal--pro .auth-oauth-row {
+  gap: 0.45rem;
+}
+
+.auth-modal--pro .auth-oauth-btn {
+  height: 38px;
+  font-size: 0.82rem;
+}
+
+.auth-modal--pro .auth-divider {
+  margin-block: 0.08rem;
+}
+
+.auth-modal--pro .auth-form {
+  gap: 0.56rem;
+}
+
+.auth-modal--pro .auth-field {
+  gap: 0.26rem;
+}
+
+.auth-modal--pro .auth-input {
+  height: 39px;
+  font-size: 0.88rem;
+}
+
+.auth-modal--pro .auth-submit-btn {
+  height: 40px;
+  font-size: 0.9rem;
+}
+
+.auth-modal--pro .auth-guest-link {
+  height: 30px;
+  font-size: 0.8rem;
+}
+
+/* Fix Arabic Placeholder Direction Inside LTR Inputs (e.g. "6 أحرف على الأقل") */
+[dir='rtl'] .auth-input::placeholder {
+  direction: rtl;
+  unicode-bidi: plaintext;
+}
