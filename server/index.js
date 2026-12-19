@@ -3,7 +3,7 @@ import express from 'express';
 import cors from 'cors';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import { readDb, writeDb } from '../store.js';
+import { readDb, writeDb } from './store.js';
 
 const app = express();
 const PORT = Number(process.env.PORT || 4000);
@@ -42,7 +42,14 @@ function signToken(user) {
 }
 
 function publicUser(u) {
-  return { id: u.id, displayName: u.displayName, email: u.email, role: u.role, createdAt: u.createdAt };
+  return {
+    id: u.id,
+    displayName: u.displayName,
+    email: u.email,
+    role: u.role,
+    provider: u.provider || 'email',
+    createdAt: u.createdAt
+  };
 }
 
 function requireAuth(req, res, next) {
@@ -76,7 +83,7 @@ app.get('/api/health', (_req, res) => {
   res.json({ ok: true, service: 'cyber-lab-api' });
 });
 
-// 2. Auth: Register & Login
+// 2. Auth: Register, Login & Social OAuth
 app.post('/api/auth/register', rateLimit(15, 15 * 60 * 1000), async (req, res) => {
   const displayName = String(req.body?.displayName || '').trim().slice(0, 48);
   const email = String(req.body?.email || '').trim().toLowerCase();
@@ -100,6 +107,7 @@ app.post('/api/auth/register', rateLimit(15, 15 * 60 * 1000), async (req, res) =
     displayName,
     email,
     role,
+    provider: 'email',
     passwordHash,
     createdAt: new Date().toISOString().slice(0, 10)
   };
@@ -120,10 +128,66 @@ app.post('/api/auth/login', rateLimit(20, 15 * 60 * 1000), async (req, res) => {
 
   const db = readDb();
   const user = db.users.find((u) => u.email === email);
-  if (!user) return res.status(401).json({ ok: false, error: 'Invalid credentials' });
+  if (!user || !user.passwordHash) {
+    return res.status(401).json({ ok: false, error: 'Invalid credentials' });
+  }
 
   const valid = await bcrypt.compare(password, user.passwordHash);
   if (!valid) return res.status(401).json({ ok: false, error: 'Invalid credentials' });
+
+  const token = signToken(user);
+  return res.json({
+    ok: true,
+    token,
+    user: publicUser(user),
+    progress: db.progressByUser[user.id] || null
+  });
+});
+
+app.post('/api/auth/social', rateLimit(20, 15 * 60 * 1000), async (req, res) => {
+  let { provider = 'google', displayName, email, accessToken } = req.body || {};
+
+  // Verify Google accessToken directly with Google when provided
+  if (provider === 'google' && accessToken) {
+    try {
+      const gRes = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+        headers: { Authorization: `Bearer ${accessToken}` }
+      });
+      if (!gRes.ok) return res.status(401).json({ ok: false, error: 'Invalid Google token' });
+      const gInfo = await gRes.json();
+      email = gInfo.email;
+      displayName = gInfo.name || displayName;
+    } catch {
+      return res.status(401).json({ ok: false, error: 'Google verification failed' });
+    }
+  }
+
+  const cleanEmail = String(email || '').trim().toLowerCase();
+  const cleanName = String(displayName || '').trim().slice(0, 48);
+  if (!cleanName || !cleanEmail.includes('@')) {
+    return res.status(400).json({ ok: false, error: 'Invalid social profile' });
+  }
+
+  const db = readDb();
+  let user = db.users.find((u) => u.email === cleanEmail);
+  if (!user) {
+    const adminEmail = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
+    user = {
+      id: `usr_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`,
+      displayName: cleanName,
+      email: cleanEmail,
+      role: db.users.length === 0 || (adminEmail && cleanEmail === adminEmail) ? 'admin' : 'learner',
+      provider,
+      createdAt: new Date().toISOString().slice(0, 10)
+    };
+    db.users.push(user);
+    db.progressByUser[user.id] = { xp: 0, weeklyXp: 0, completedUnits: [], rewardLedger: [], leaderboardVisible: true };
+    writeDb(db);
+  } else {
+    user.displayName = cleanName;
+    user.provider = provider;
+    writeDb(db);
+  }
 
   const token = signToken(user);
   return res.json({

@@ -849,6 +849,74 @@ export function logIn({ email, password = '', lang = 'ar' }) {
   return { ok: true, user: publicUser };
 }
 
+export function signInWithSocialProvider({
+  provider = 'google',
+  displayName,
+  email,
+  avatarUrl = '',
+  accessToken = '',
+  lang = 'ar'
+}) {
+  const authCopy = (RETENTION_COPY[lang] || RETENTION_COPY.ar).auth;
+  const cleanName = String(displayName || '').trim().slice(0, 48);
+  const cleanEmail = String(email || '').trim().toLowerCase();
+  if (!cleanName || !cleanEmail || !cleanEmail.includes('@')) {
+    return { ok: false, error: authCopy.invalidFields };
+  }
+
+  const accounts = readJson(ACCOUNTS_KEY, []);
+  let account = accounts.find((a) => a.email === cleanEmail);
+
+  if (!account) {
+    const salt = makeLocalSalt();
+    account = {
+      id: `usr_${Date.now().toString(36)}`,
+      displayName: cleanName,
+      email: cleanEmail,
+      role: accounts.length === 0 ? 'admin' : 'learner',
+      provider,
+      isGuest: false,
+      createdAt: getTodayKey(),
+      salt,
+      passVerifier: syncSha256Hex(`${salt}:${makeLocalSalt()}`)
+    };
+    accounts.push(account);
+  } else {
+    account.displayName = cleanName;
+    account.provider = provider;
+  }
+  writeJson(ACCOUNTS_KEY, accounts);
+
+  const publicUser = sanitizeSessionAccount(account);
+  publicUser.provider = provider;
+  writeJson(SESSION_KEY, publicUser);
+
+  if (avatarUrl) {
+    updateProfileMeta({ avatarDataUrl: avatarUrl });
+  }
+
+  if (API_BASE) {
+    apiRequest('/api/auth/social', {
+      method: 'POST',
+      body: JSON.stringify({ provider, displayName: cleanName, email: cleanEmail, accessToken })
+    }).then((res) => {
+      if (res?.ok && res.token) {
+        setApiToken(res.token);
+        if (res.user?.role) {
+          writeJson(SESSION_KEY, { ...publicUser, role: res.user.role });
+        }
+        if (res.progress && Number(res.progress.xp || 0) > getProgress().xp) {
+          writeJson(getProgressStorageKey(publicUser), normalizeProgress(res.progress));
+        }
+        emitDataChange();
+      }
+    });
+  }
+
+  emitDataChange();
+  return { ok: true, user: publicUser };
+}
+
 export function continueAsGuest() {
   setApiToken('');
   const guest = {
