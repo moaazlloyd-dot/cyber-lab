@@ -782,12 +782,20 @@ function renderPathsPage(lang, onNavigate) {
                 'div',
                 { className: 'p2-quiz-options' },
                 qObj.options.map((optText, oIdx) => {
-                  let cls = 'p2-quiz-opt';
+                  let cls = 'sq-option-card';
+                  let ico = null;
                   if (bossSubmitted) {
-                    if (oIdx === qObj.correct) cls += ' p2-quiz-opt--correct';
-                    else if (oIdx === chosen) cls += ' p2-quiz-opt--wrong';
-                  } else if (oIdx === chosen) cls += ' p2-quiz-opt--selected';
-                  return el('button', { type: 'button', className: cls, disabled: bossSubmitted, onClick: () => { bossAnswers[qIdx] = oIdx; draw(); } }, optText);
+                    if (oIdx === qObj.correct) { cls += ' sq-option-card--correct'; ico = createIcon('check'); }
+                    else if (oIdx === chosen) { cls += ' sq-option-card--wrong'; ico = createIcon('x'); }
+                    else cls += ' sq-option-card--dim';
+                  } else if (oIdx === chosen) { cls += ' sq-option-card--selected'; ico = createIcon('check'); }
+                  return el(
+                    'button',
+                    { type: 'button', className: cls, disabled: bossSubmitted, onClick: () => { bossAnswers[qIdx] = oIdx; draw(); } },
+                    el('span', { className: 'sq-opt-letter text-mono', dir: 'ltr' }, String.fromCharCode(65 + oIdx)),
+                    el('span', { className: 'sq-opt-text' }, optText),
+                    el('span', { className: 'sq-opt-indicator', 'aria-hidden': 'true' }, ico)
+                  );
                 })
               ),
               bossSubmitted ? el('p', { className: chosen === qObj.correct ? 'p2-quiz-explain p2-quiz-explain--ok' : 'p2-quiz-explain p2-quiz-explain--err' }, qObj.explain) : null
@@ -1420,12 +1428,20 @@ function renderCoursePage(lang, onNavigate) {
                 'div',
                 { className: 'p2-quiz-options' },
                 qObj.options.map((optText, oIdx) => {
-                  let cls = 'p2-quiz-opt';
+                  let cls = 'sq-option-card';
+                  let ico = null;
                   if (quizSubmitted) {
-                    if (oIdx === qObj.correct) cls += ' p2-quiz-opt--correct';
-                    else if (oIdx === chosen) cls += ' p2-quiz-opt--wrong';
-                  } else if (oIdx === chosen) cls += ' p2-quiz-opt--selected';
-                  return el('button', { type: 'button', className: cls, disabled: quizSubmitted, onClick: () => { quizAnswers[qIdx] = oIdx; draw(); } }, optText);
+                    if (oIdx === qObj.correct) { cls += ' sq-option-card--correct'; ico = createIcon('check'); }
+                    else if (oIdx === chosen) { cls += ' sq-option-card--wrong'; ico = createIcon('x'); }
+                    else cls += ' sq-option-card--dim';
+                  } else if (oIdx === chosen) { cls += ' sq-option-card--selected'; ico = createIcon('check'); }
+                  return el(
+                    'button',
+                    { type: 'button', className: cls, disabled: quizSubmitted, onClick: () => { quizAnswers[qIdx] = oIdx; draw(); } },
+                    el('span', { className: 'sq-opt-letter text-mono', dir: 'ltr' }, String.fromCharCode(65 + oIdx)),
+                    el('span', { className: 'sq-opt-text' }, optText),
+                    el('span', { className: 'sq-opt-indicator', 'aria-hidden': 'true' }, ico)
+                  );
                 })
               ),
               quizSubmitted ? el('p', { className: chosen === qObj.correct ? 'p2-quiz-explain p2-quiz-explain--ok' : 'p2-quiz-explain p2-quiz-explain--err' }, qObj.explain) : null

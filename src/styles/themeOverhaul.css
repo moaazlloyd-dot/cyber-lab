@@ -2675,3 +2675,491 @@
 [data-theme='light'] .offer-card {
   background: rgba(255, 255, 255, 0.92) !important;
 }
+
+/* ==========================================================================
+   19. Senior Quiz, Readiness Gate, Question Palette & MCQ Option Cards
+   ========================================================================== */
+.sq-top-header {
+  display: flex;
+  flex-direction: row !important;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  border-top: 2.5px solid var(--color-cyan-400) !important;
+}
+
+.sq-top-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+  flex: 1 1 280px;
+}
+
+.sq-top-header .p2-mode-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.sq-top-header .p2-mode-btn .cyber-icon {
+  width: 14px;
+  height: 14px;
+}
+
+/* شريط المجالات الأنيق */
+.sq-domain-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.48rem;
+}
+
+.sq-domain-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.48rem;
+  padding: 0.46rem 0.82rem;
+  border-radius: 12px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  font-size: 0.84rem;
+  font-weight: 700;
+  transition: transform 150ms ease, border-color 150ms ease, background-color 150ms ease;
+}
+
+.sq-domain-chip .cyber-icon {
+  width: 14px;
+  height: 14px;
+  color: var(--sq-dom-c, #22d3ee);
+}
+
+.sq-domain-chip:hover {
+  transform: translateY(-1px);
+  border-color: var(--sq-dom-c, #22d3ee);
+  color: var(--text-primary);
+}
+
+.sq-domain-chip--active {
+  background: color-mix(in srgb, var(--sq-dom-c, #22d3ee) 13%, var(--bg-surface));
+  border-color: var(--sq-dom-c, #22d3ee);
+  color: var(--text-primary);
+}
+
+.sq-dom-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--sq-dom-c, #22d3ee);
+  flex-shrink: 0;
+}
+
+.sq-dom-count {
+  padding: 0.08rem 0.42rem;
+  border-radius: 9999px;
+  background: rgba(148, 163, 184, 0.12);
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--sq-dom-c, #22d3ee);
+}
+
+/* خريطة أرقام الأسئلة */
+.sq-exam-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.sq-exam-topbar {
+  flex-direction: row !important;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.82rem 1.05rem !important;
+}
+
+.sq-palette {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.38rem;
+  padding: 0.68rem 0.85rem;
+  border-radius: 14px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+}
+
+.sq-pal-dot {
+  min-width: 36px;
+  height: 34px;
+  padding-inline: 0.45rem;
+  border-radius: 9px;
+  background: rgba(148, 163, 184, 0.08);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 140ms ease;
+}
+
+.sq-pal-dot:hover {
+  border-color: var(--color-cyan-400);
+  color: var(--text-primary);
+}
+
+.sq-pal-dot--ans {
+  background: rgba(34, 211, 238, 0.12);
+  border-color: rgba(34, 211, 238, 0.4);
+  color: var(--color-cyan-400);
+}
+
+.sq-pal-dot--ok {
+  background: rgba(16, 232, 138, 0.14);
+  border-color: rgba(16, 232, 138, 0.5);
+  color: var(--color-green-500);
+}
+
+.sq-pal-dot--err {
+  background: rgba(251, 113, 133, 0.14);
+  border-color: rgba(251, 113, 133, 0.5);
+  color: var(--color-danger-400);
+}
+
+.sq-pal-dot--flag {
+  border-color: var(--color-amber-400);
+  color: var(--color-amber-400);
+}
+
+.sq-pal-dot--cur {
+  outline: 2px solid var(--color-cyan-400);
+  outline-offset: 2px;
+  color: var(--text-primary);
+}
+
+/* كارت السؤال */
+.sq-question-card {
+  gap: 1.05rem;
+  padding: clamp(1.1rem, 2.4vw, 1.6rem) !important;
+}
+
+.sq-q-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.55rem;
+}
+
+.sq-domain-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  padding: 0.24rem 0.68rem;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--sq-dom-c, #22d3ee) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--sq-dom-c, #22d3ee) 32%, transparent);
+  color: var(--sq-dom-c, #22d3ee);
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.sq-q-counter {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--text-muted);
+}
+
+.sq-q-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.06rem, 1.8vw, 1.22rem);
+  font-weight: 800;
+  line-height: 1.68;
+  color: var(--text-primary);
+}
+
+/* كروت الاختيارات الشيك (A / B / C / D) */
+.sq-options-grid,
+.p2-quiz-options {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.62rem;
+}
+
+.sq-option-card {
+  width: 100%;
+  padding: 0.82rem 1rem;
+  border-radius: 13px;
+  background: rgba(6, 11, 24, 0.72);
+  border: 1.5px solid rgba(148, 163, 184, 0.2);
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  text-align: start;
+  color: var(--text-primary);
+  transition: transform 150ms ease, border-color 150ms ease, background-color 150ms ease, opacity 150ms ease;
+}
+
+.sq-option-card:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: var(--color-cyan-400);
+  background: rgba(34, 211, 238, 0.07);
+}
+
+.sq-opt-letter {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  background: rgba(148, 163, 184, 0.12);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  font-weight: 800;
+  flex-shrink: 0;
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+.sq-opt-text {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.96rem;
+  font-weight: 600;
+  line-height: 1.62;
+}
+
+.sq-opt-indicator {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(148, 163, 184, 0.28);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.sq-opt-indicator .cyber-icon {
+  width: 13px;
+  height: 13px;
+}
+
+.sq-option-card--selected {
+  border-color: var(--color-cyan-400);
+  background: rgba(34, 211, 238, 0.11);
+}
+
+.sq-option-card--selected .sq-opt-letter,
+.sq-option-card--selected .sq-opt-indicator {
+  background: var(--color-cyan-400);
+  border-color: var(--color-cyan-400);
+  color: #030712;
+}
+
+.sq-option-card--correct {
+  border-color: var(--color-green-500);
+  background: rgba(16, 232, 138, 0.11);
+}
+
+.sq-option-card--correct .sq-opt-letter,
+.sq-option-card--correct .sq-opt-indicator {
+  background: var(--color-green-500);
+  border-color: var(--color-green-500);
+  color: #03140c;
+}
+
+.sq-option-card--wrong {
+  border-color: var(--color-danger-400);
+  background: rgba(251, 113, 133, 0.1);
+}
+
+.sq-option-card--wrong .sq-opt-letter,
+.sq-option-card--wrong .sq-opt-indicator {
+  background: var(--color-danger-400);
+  border-color: var(--color-danger-400);
+  color: #ffffff;
+}
+
+.sq-option-card--dim {
+  opacity: 0.55;
+}
+
+/* كارت التفسير المنظم */
+.sq-explain-card {
+  padding: 0.95rem 1.1rem;
+  border-radius: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.sq-explain-card--ok {
+  background: rgba(16, 232, 138, 0.08);
+  border: 1px solid rgba(16, 232, 138, 0.35);
+  color: var(--color-green-400);
+}
+
+.sq-explain-card--err {
+  background: rgba(251, 191, 36, 0.08);
+  border: 1px solid rgba(251, 191, 36, 0.36);
+  color: var(--color-amber-400);
+}
+
+.sq-explain-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.sq-explain-body {
+  font-size: 0.94rem;
+  line-height: 1.72;
+  color: var(--text-primary);
+}
+
+/* بوابة قواعد وشروط الامتحان */
+.sq-gate-card {
+  gap: 1.15rem;
+  max-width: 780px;
+  width: 100%;
+  margin-inline: auto;
+}
+
+.sq-gate-head {
+  display: flex;
+  align-items: center;
+  gap: 0.95rem;
+}
+
+.sq-rules-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.sq-rule-item {
+  padding: 0.92rem;
+  border-radius: 13px;
+  background: rgba(4, 8, 18, 0.65);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.sq-rule-item--ok {
+  border-color: rgba(16, 232, 138, 0.34);
+}
+
+.sq-rule-item--lock {
+  border-color: rgba(251, 191, 36, 0.45);
+  background: rgba(251, 191, 36, 0.06);
+}
+
+.sq-rule-ico {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  background: rgba(34, 211, 238, 0.12);
+  color: var(--color-cyan-400);
+}
+
+.sq-rule-item--lock .sq-rule-ico {
+  background: rgba(251, 191, 36, 0.14);
+  color: var(--color-amber-400);
+}
+
+.sq-rule-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.sq-rule-text strong {
+  font-size: 0.9rem;
+  color: var(--text-primary);
+}
+
+.sq-agree-box {
+  padding: 0.85rem 1rem;
+  border-radius: 12px;
+  background: rgba(34, 211, 238, 0.06);
+  border: 1px solid rgba(34, 211, 238, 0.28);
+  display: flex;
+  align-items: center;
+  gap: 0.68rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.sq-agree-box--disabled {
+  opacity: 0.52;
+  cursor: not-allowed;
+}
+
+.sq-checkbox {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--color-green-500);
+  flex-shrink: 0;
+}
+
+.sq-gate-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.65rem;
+}
+
+.sq-result-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.15rem;
+}
+
+.sq-result-meta {
+  flex: 1 1 240px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+}
+
+.sq-donut-svg {
+  width: 84px;
+  height: 84px;
+  display: block;
+}
+
+/* Light Mode Parity */
+[data-theme='light'] .sq-option-card,
+[data-theme='light'] .sq-rule-item {
+  background: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.14);
+}
+
+[data-theme='light'] .sq-option-card:hover:not(:disabled) {
+  background: rgba(2, 132, 199, 0.06);
+}
+
+[data-theme='light'] .sq-agree-box {
+  background: rgba(2, 132, 199, 0.06);
+}
+
+@media (max-width: 760px) {
+  .sq-rules-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .sq-gate-actions .cyber-btn {
+    width: 100%;
+  }
+}
