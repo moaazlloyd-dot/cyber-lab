@@ -46,6 +46,7 @@ import {
 import { createNetworkBuilderSim } from '../components/NetworkBuilderSim.js';
 import { BADGE_DEFINITIONS } from '../core/retentionConfig.js';
 import { createAuthModal } from '../components/AuthModal.js';
+import { openConfirmDialog } from '../components/ConfirmDialog.js';
 import { el, svgEl, clearElement } from '../core/dom.js';
 import { createIcon, refreshIcons } from '../core/icons.js';
 import { createStatusBadge, createComingSoonBadge } from '../components/StatusBadge.js';
@@ -3045,10 +3046,54 @@ function renderProfilePage(lang, onNavigate) {
                 'div',
                 { className: 'prof-backup-row' },
                 el('button', { type: 'button', className: 'cyber-btn cyber-btn--primary cyber-btn--sm', onClick: () => { const blob = new Blob([exportLocalBackup()], { type: 'application/json' }); const url = URL.createObjectURL(blob); const a = el('a', { href: url, download: `cyber-lab-backup-${new Date().toISOString().slice(0, 10)}.json` }); document.body.append(a); a.click(); a.remove(); URL.revokeObjectURL(url); } }, createIcon('copy'), el('span', {}, isRtl ? 'تصدير نسخة (.json)' : 'Export Backup')),
-                el('label', { className: 'cyber-btn cyber-btn--ghost cyber-btn--sm', style: { cursor: 'pointer' } }, createIcon('inbox'), el('span', {}, isRtl ? 'استيراد نسخة' : 'Import Backup'), el('input', { type: 'file', accept: '.json,application/json', className: 'backup-file-input', onChange: async (e) => { const file = e.target.files?.[0]; if (!file) return; const text = await file.text(); const res = importLocalBackup(text); if (res.ok) drawProfile(); else window.alert(isRtl ? 'ملف النسخة الاحتياطية غير صالح.' : 'Invalid backup file.'); } }))
+                el('label', { className: 'cyber-btn cyber-btn--ghost cyber-btn--sm', style: { cursor: 'pointer' } }, createIcon('inbox'), el('span', {}, isRtl ? 'استيراد نسخة' : 'Import Backup'), el('input', {
+                  type: 'file',
+                  accept: '.json,application/json',
+                  className: 'backup-file-input',
+                  onChange: async (e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    const text = await file.text();
+                    const res = importLocalBackup(text);
+                    if (res.ok) {
+                      drawProfile();
+                    } else {
+                      openConfirmDialog({
+                        lang,
+                        mode: 'alert',
+                        tone: 'danger',
+                        title: isRtl ? 'ملف غير صالح' : 'Invalid Backup File',
+                        message: isRtl
+                          ? 'تعذّر قراءة ملف النسخة الاحتياطية. تأكد أنه بصيغة JSON صادرة من CYBER LAB.'
+                          : 'Could not parse the backup file. Ensure it is a valid CYBER LAB JSON export.',
+                        confirmLabel: isRtl ? 'حسنًا' : 'OK'
+                      });
+                    }
+                  }
+                }))
               ),
               el('div', { className: 'prof-demo-box' }, el('span', { className: 'ret-note-text' }, isRtl ? 'تريد تجربة المنصة والشهادة كاملة فورًا دون انتظار إنهاء 15 وحدة؟' : 'Unlock all 15 units & certificates immediately for preview?'), el('button', { type: 'button', className: 'cyber-btn cyber-btn--secondary cyber-btn--sm', onClick: () => { enableReviewerDemoMode(); drawProfile(); } }, createIcon('sparkles'), el('span', {}, isRtl ? 'تفعيل وضع المعاينة الكامل' : 'Unlock Full Demo Mode'))),
-              el('div', { className: 'prof-danger-zone' }, el('span', { className: 'ret-note-text' }, isRtl ? 'حذف كل النقاط والبدء من الصفر' : 'Wipe local XP and restart'), el('button', { type: 'button', className: 'cyber-btn cyber-btn--danger cyber-btn--sm', onClick: () => { if (window.confirm(isRtl ? 'هل تريد تصفير كل نقاطك وتقدّمك نهائيًا؟' : 'Reset all local progress?')) { resetProgressStore(); drawProfile(); } } }, createIcon('shield-alert'), el('span', {}, isRtl ? 'تصفير التقدّم' : 'Reset All')))
+              el('div', { className: 'prof-danger-zone' }, el('span', { className: 'ret-note-text' }, isRtl ? 'حذف كل النقاط والبدء من الصفر' : 'Wipe local XP and restart'), el('button', {
+                type: 'button',
+                className: 'cyber-btn cyber-btn--danger cyber-btn--sm',
+                onClick: () => {
+                  openConfirmDialog({
+                    lang,
+                    mode: 'confirm',
+                    tone: 'danger',
+                    title: isRtl ? 'تصفير التقدّم بالكامل؟' : 'Reset All Progress?',
+                    message: isRtl
+                      ? 'سيتم حذف جميع النقاط والوحدات والأوسمة المحفوظة محليًا على هذا الجهاز ولا يمكن التراجع.'
+                      : 'All local XP, completed units, and badges on this device will be permanently cleared.',
+                    confirmLabel: isRtl ? 'نعم، صفّر التقدّم' : 'Yes, Reset All',
+                    cancelLabel: isRtl ? 'تراجع' : 'Cancel',
+                    onConfirm: () => {
+                      resetProgressStore();
+                      drawProfile();
+                    }
+                  });
+                }
+              }, createIcon('shield-alert'), el('span', {}, isRtl ? 'تصفير التقدّم' : 'Reset All')))
             )
           )
         )

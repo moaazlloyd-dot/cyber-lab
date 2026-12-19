@@ -381,7 +381,8 @@ const CTF_CATEGORIES = [
   { id: 'networking', ar: 'الشبكات', en: 'Networking' },
   { id: 'forensics', ar: 'التحقيق الجنائي', en: 'Digital Forensics' },
   { id: 'fundamentals', ar: 'أساسيات الأمان', en: 'Fundamentals' },
-  { id: 'ir', ar: 'الاستجابة للحوادث', en: 'Incident Response' }
+  { id: 'ir', ar: 'الاستجابة للحوادث', en: 'Incident Response' },
+  { id: 'custom', ar: 'تحديات الإدارة المخصصة', en: 'Custom Admin CTFs' }
 ];
 
 const CTF_DIFFICULTIES = [
@@ -448,6 +449,47 @@ const MINI_CTFS = [
   }
 ];
 
+function getAllCtfs() {
+  let custom = [];
+  try {
+    const raw = window.localStorage.getItem('cyber_lab_custom_content_v1');
+    if (raw) custom = JSON.parse(raw);
+  } catch {}
+  const customCtfs = (Array.isArray(custom) ? custom : [])
+    .filter((it) => it && it.kind === 'ctf' && it.published !== false)
+    .map((it) => {
+      const diffTone = it.difficulty === 'easy' ? 'success' : it.difficulty === 'medium' ? 'amber' : 'danger';
+      return {
+        id: it.id,
+        cat: 'custom',
+        diffKey: it.difficulty || 'medium',
+        xp: Number(it.xp) || 60,
+        diffTone,
+        flag: String(it.answerAr || 'CYBER{CUSTOM_FLAG}').trim(),
+        code: it.artifact || '',
+        ar: {
+          difficulty: it.difficulty || 'متوسط',
+          category: 'تحدي مخصص',
+          title: it.titleAr || 'تحدي مخصص',
+          objectives: ['تحدي مضاف من لوحة الإدارة'],
+          prompt: it.descAr || 'افحص الدليل التالي واستخرج العلم:',
+          hints: ['راجع الدليل المعروض بعناية.', 'تأكد من صيغة العلم CYBER{...}.'],
+          writeup: `الإجابة الصحيحة المعتمدة هي: ${it.answerAr || 'CYBER{CUSTOM_FLAG}'}`
+        },
+        en: {
+          difficulty: it.difficulty || 'Medium',
+          category: 'Custom',
+          title: it.titleEn || it.titleAr || 'Custom Challenge',
+          objectives: ['Custom challenge published from Admin CMS'],
+          prompt: it.descEn || it.descAr || 'Inspect the artifact and submit the flag:',
+          hints: ['Inspect the provided artifact carefully.', 'Match the CYBER{...} format.'],
+          writeup: `Verified flag: ${it.answerAr || 'CYBER{CUSTOM_FLAG}'}`
+        }
+      };
+    });
+  return [...MINI_CTFS, ...customCtfs];
+}
+
 function getSessionScopedList() {
   return { key: 'attacksTested', list: getLabsState().attacksTested || [] };
 }
@@ -511,6 +553,7 @@ export function createArsenalView({ lang = 'ar', onNavigate } = {}) {
     const frDone = (progress.forensicsSolved || []).length;
     const malDone = (progress.malwareSolved || []).length;
     const ctfDone = (progress.solvedCtfs || []).length;
+    const totalCtfsCount = getAllCtfs().length;
     const misDone = (progress.completedMissions || []).length;
 
     return {
@@ -519,7 +562,7 @@ export function createArsenalView({ lang = 'ar', onNavigate } = {}) {
       soc: { done: socDone, total: 3, badge: `${socDone}/3` },
       forensics: { done: frDone, total: 2, badge: `${frDone}/2` },
       malware: { done: malDone, total: 2, badge: `${malDone}/2` },
-      ctf: { done: ctfDone, total: MINI_CTFS.length, badge: `${ctfDone}/${MINI_CTFS.length}` },
+      ctf: { done: ctfDone, total: totalCtfsCount, badge: `${ctfDone}/${totalCtfsCount}` },
       missions: { done: misDone, total: 2, badge: `${misDone}/2` },
       cheatsheets: { done: 0, total: 0, badge: isAr ? '4 مراجع' : '4 Guides' }
     };
@@ -822,8 +865,9 @@ export function createArsenalView({ lang = 'ar', onNavigate } = {}) {
   };
 
   const renderCtfTab = (progress) => {
+    const allCtfs = getAllCtfs();
     const solvedSet = new Set(progress.solvedCtfs || []);
-    const filteredCtfs = MINI_CTFS.filter((c) =>
+    const filteredCtfs = allCtfs.filter((c) =>
       (ctfCatFilter === 'all' || c.cat === ctfCatFilter) &&
       (ctfDiffFilter === 'all' || c.diffKey === ctfDiffFilter)
     );
@@ -864,7 +908,7 @@ export function createArsenalView({ lang = 'ar', onNavigate } = {}) {
           ? el('button', { type: 'button', className: 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => { ctfCatFilter = 'all'; ctfDiffFilter = 'all'; draw(); } }, createIcon('x'), el('span', {}, isAr ? 'الكل' : 'Reset'))
           : null
       ),
-      el('span', { className: 'cyber-badge cyber-badge--success' }, isAr ? `تم الحل: ${solvedSet.size}/${MINI_CTFS.length}` : `Solved: ${solvedSet.size}/${MINI_CTFS.length}`)
+      el('span', { className: 'cyber-badge cyber-badge--success' }, isAr ? `تم الحل: ${solvedSet.size}/${allCtfs.length}` : `Solved: ${solvedSet.size}/${allCtfs.length}`)
     );
 
     if (filteredCtfs.length === 0) {

@@ -1,0 +1,16 @@
+{
+  "name": "CYBER LAB — مختبر الأمن السيبراني",
+  "short_name": "CYBER LAB",
+  "description": "منصة تفاعلية لتعلّم وممارسة الأمن السيبراني خطوة بخطوة داخل المتصفح.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#04070f",
+  "theme_color": "#070b14",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

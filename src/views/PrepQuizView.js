@@ -309,9 +309,15 @@ export function createPrepQuizView({ lang = 'ar', onNavigate } = {}) {
     clearElement(root);
     const progress = getProgress();
     const savedMap = progress.prepQuizAnswered || {};
-    const filtered = securityPlusQuestions.filter(
-      (q) => selectedDomainKey === 'all' || q.domainKey === selectedDomainKey
+    const missedIds = new Set(
+      Object.entries(savedMap)
+        .filter(([, ok]) => ok === false)
+        .map(([id]) => id)
     );
+    const filtered = securityPlusQuestions.filter((q) => {
+      if (selectedDomainKey === 'missed') return missedIds.has(q.id);
+      return selectedDomainKey === 'all' || q.domainKey === selectedDomainKey;
+    });
     const safeIdx = Math.min(qStepIdx, Math.max(0, filtered.length - 1));
 
     let correctCount = 0;
@@ -368,6 +374,16 @@ export function createPrepQuizView({ lang = 'ar', onNavigate } = {}) {
                   isAr ? dom.ar : dom.en
                 )
               ),
+              el(
+                'button',
+                {
+                  type: 'button',
+                  className: selectedDomainKey === 'missed' ? 'cyber-btn cyber-btn--danger cyber-btn--sm' : 'cyber-btn cyber-btn--ghost cyber-btn--sm',
+                  onClick: () => { selectedDomainKey = 'missed'; qStepIdx = 0; draw(); }
+                },
+                createIcon('target'),
+                el('span', {}, isAr ? `مراجعة أخطائي (${missedIds.size})` : `Review Missed (${missedIds.size})`)
+              ),
               answers.size > 0
                 ? el('button', { type: 'button', className: 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => { answers.clear(); qStepIdx = 0; draw(); } }, isAr ? 'تصفير الجلسة' : 'Reset')
                 : null
@@ -376,24 +392,32 @@ export function createPrepQuizView({ lang = 'ar', onNavigate } = {}) {
         : []),
       viewMode === 'mock'
         ? renderMockSection()
-        : viewMode === 'step' && filtered.length > 0
+        : filtered.length === 0
           ? el(
               'section',
-              { className: 'p2-prep-stepper' },
-              el(
-                'div',
-                { className: 'p2-prep-progress-bar' },
-                el('div', { className: 'layer-progress-bar' }, el('div', { className: 'layer-progress-bar__fill', style: { width: `${stepPct}%`, background: 'var(--color-cyan-400)' } }))
-              ),
-              renderQuestionCard(filtered[safeIdx], safeIdx, filtered.length),
-              el(
-                'div',
-                { className: 'p2-flashcard-foot' },
-                el('button', { type: 'button', className: 'cyber-btn cyber-btn--ghost cyber-btn--sm', disabled: safeIdx === 0, onClick: () => { qStepIdx = Math.max(0, safeIdx - 1); draw(); } }, createIcon(prevChevron), el('span', {}, isAr ? 'السابق' : 'Previous')),
-                el('button', { type: 'button', className: 'cyber-btn cyber-btn--primary cyber-btn--sm', disabled: safeIdx >= filtered.length - 1, onClick: () => { qStepIdx = Math.min(filtered.length - 1, safeIdx + 1); draw(); } }, el('span', {}, isAr ? 'السؤال التالي' : 'Next'), createIcon(nextChevron))
-              )
+              { className: 'cyber-card', style: { alignItems: 'center', textAlign: 'center', paddingBlock: '2rem' } },
+              createIcon('shield-check'),
+              el('strong', { className: 'ret-section-heading' }, isAr ? 'لا توجد أخطاء مسجلة للمراجعة!' : 'No missed questions to review!'),
+              el('p', { className: 'ret-note-text' }, isAr ? 'أحسنت — كل الأسئلة التي جربتها حتى الآن صحيحة أو لم تبدأ بعد.' : 'Great job — zero missed questions pending.')
             )
-          : el('section', { className: 'p2-prep-list' }, filtered.map((q, idx) => renderQuestionCard(q, idx, filtered.length))),
+          : viewMode === 'step'
+            ? el(
+                'section',
+                { className: 'p2-prep-stepper' },
+                el(
+                  'div',
+                  { className: 'p2-prep-progress-bar' },
+                  el('div', { className: 'layer-progress-bar' }, el('div', { className: 'layer-progress-bar__fill', style: { width: `${stepPct}%`, background: 'var(--color-cyan-400)' } }))
+                ),
+                renderQuestionCard(filtered[safeIdx], safeIdx, filtered.length),
+                el(
+                  'div',
+                  { className: 'p2-flashcard-foot' },
+                  el('button', { type: 'button', className: 'cyber-btn cyber-btn--ghost cyber-btn--sm', disabled: safeIdx === 0, onClick: () => { qStepIdx = Math.max(0, safeIdx - 1); draw(); } }, createIcon(prevChevron), el('span', {}, isAr ? 'السابق' : 'Previous')),
+                  el('button', { type: 'button', className: 'cyber-btn cyber-btn--primary cyber-btn--sm', disabled: safeIdx >= filtered.length - 1, onClick: () => { qStepIdx = Math.min(filtered.length - 1, safeIdx + 1); draw(); } }, el('span', {}, isAr ? 'السؤال التالي' : 'Next'), createIcon(nextChevron))
+                )
+              )
+            : el('section', { className: 'p2-prep-list' }, filtered.map((q, idx) => renderQuestionCard(q, idx, filtered.length))),
       el(
         'section',
         { className: 'cyber-card' },
