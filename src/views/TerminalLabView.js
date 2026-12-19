@@ -265,6 +265,32 @@ export function createTerminalLabView({ lang = 'ar', onNavigate }) {
   const quickCmdsHost = el('div', { className: 'p2-quick-cmds', dir: 'ltr' });
   const copyOutBtnText = el('span', {}, isAr ? 'نسخ الناتج' : 'Copy Out');
 
+  const suggestHintBtn = el('button', {
+    type: 'button',
+    className: 'term-suggest-pill text-mono',
+    hidden: true,
+    onClick: () => {
+      const full = suggestHintBtn.dataset.cmd || '';
+      if (full) {
+        cmdInput.value = full;
+        suggestHintBtn.hidden = true;
+        cmdInput.focus();
+      }
+    }
+  });
+
+  const updateLiveSuggest = (rawVal) => {
+    const clean = String(rawVal || '').trim().toLowerCase();
+    if (!clean) { suggestHintBtn.hidden = true; return; }
+    const hit =
+      BEGINNER_GUIDE_CARDS.find((g) => g.cmd.toLowerCase().startsWith(clean) && g.cmd.toLowerCase() !== clean)?.cmd ||
+      SUPPORTED_CMDS.find((c) => c.startsWith(clean) && c !== clean);
+    if (!hit) { suggestHintBtn.hidden = true; return; }
+    suggestHintBtn.dataset.cmd = hit;
+    suggestHintBtn.textContent = `Tab ↹ ${hit}`;
+    suggestHintBtn.hidden = false;
+  };
+
   const cmdInput = el('input', {
     type: 'text',
     className: 'p2-term-input term-pro-input',
@@ -272,6 +298,7 @@ export function createTerminalLabView({ lang = 'ar', onNavigate }) {
     value: initialPrefill,
     'aria-label': isAr ? 'إدخال أمر الطرفية الوهمية' : 'Virtual terminal command input',
     placeholder: isAr ? 'اكتب أمرًا هنا (مثل ls -la) ثم اضغط Enter...' : 'Type a command (e.g., ls -la) and press Enter...',
+    onInput: (e) => updateLiveSuggest(e.target.value),
     onKeydown: (e) => {
       if (e.key === 'Tab') {
         e.preventDefault();
@@ -548,24 +575,44 @@ export function createTerminalLabView({ lang = 'ar', onNavigate }) {
           line.text
         ),
         flagMatches
-          ? el(
-              'div',
-              { className: 'term-pro-flag-bar', dir: isAr ? 'rtl' : 'ltr' },
-              Array.from(new Set(flagMatches)).map((fl) =>
-                el(
+            ? el(
+                'div',
+                { className: 'term-pro-flag-bar', dir: isAr ? 'rtl' : 'ltr' },
+                Array.from(new Set(flagMatches)).map((fl) =>
+                  el(
+                    'button',
+                    {
+                      type: 'button',
+                      className: 'term-pro-flag-pill',
+                      onClick: () => captureFlagFromTerminal(fl)
+                    },
+                    createIcon('flag'),
+                    el('bdi', { dir: 'ltr', className: 'text-mono' }, fl),
+                    el('span', {}, isAr ? '— اضغط لتعبئة العلم' : '— Click to fill Flag')
+                  )
+                )
+              )
+            : line.type === 'err'
+              ? el(
                   'button',
                   {
                     type: 'button',
-                    className: 'term-pro-flag-pill',
-                    onClick: () => captureFlagFromTerminal(fl)
+                    className: 'term-ai-help-btn',
+                    dir: isAr ? 'rtl' : 'ltr',
+                    onClick: () => {
+                      window.dispatchEvent(
+                        new CustomEvent('cyberlab:open-mentor', {
+                          detail: {
+                            prompt: `${isAr ? 'أخذت هذا الخطأ في الطرفية، اشرح لي الصح:' : 'I got this terminal error, help me:'} ${line.text}`
+                          }
+                        })
+                      );
+                    }
                   },
-                  createIcon('flag'),
-                  el('bdi', { dir: 'ltr', className: 'text-mono' }, fl),
-                  el('span', {}, isAr ? '— اضغط لتعبئة العلم' : '— Click to fill Flag')
+                  createIcon('sparkles'),
+                  el('span', {}, isAr ? 'اسأل AI Mentor عن الحل' : 'Ask AI Mentor')
                 )
-              )
-            )
-          : null
+              : null
       );
       outputBox.append(lineWrap);
     });
@@ -1121,6 +1168,7 @@ const runWhitelistCommand = (rawInput) => {
         ),
         explorerHost,
         outputBox,
+        suggestHintBtn,
         el(
           'div',
           { className: 'p2-term-prompt-row term-pro-prompt-row', dir: 'ltr' },

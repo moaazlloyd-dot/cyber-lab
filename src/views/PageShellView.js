@@ -44,6 +44,7 @@ import {
   recordLearningAction
 } from '../core/dataStore.js';
 import { createNetworkBuilderSim } from '../components/NetworkBuilderSim.js';
+import { setPendingTerminalCmd } from './TerminalLabView.js';
 import { BADGE_DEFINITIONS } from '../core/retentionConfig.js';
 import { createAuthModal } from '../components/AuthModal.js';
 import { openConfirmDialog } from '../components/ConfirmDialog.js';
@@ -1701,25 +1702,49 @@ function renderLessonPage(lang, onNavigate) {
   const unitQuestions = MODULE_QUIZZES[String(activeUnit.num)] || MODULE_QUIZZES['1'] || [];
   const quickQ = unitQuestions[lessonIdx % Math.max(1, unitQuestions.length)];
 
+  const isRunnableCliCmd = (txt) =>
+    !/\n/.test(txt.trim()) &&
+    /^(ls|cat|chmod|grep|ps|ss|ping|nslookup|curl|sha256sum|strings|traceroute|openssl|nmap|whoami)\b/i.test(txt.trim());
+
   const renderCopyableCode = (codeText) =>
     el(
       'div',
       { className: 'calm-code-wrap' },
       el('pre', { className: 'arsenal-code text-mono', dir: 'ltr' }, codeText),
       el(
-        'button',
-        {
-          type: 'button',
-          className: snippetCopied ? 'cheat-copy-btn cheat-copy-btn--done calm-code-copy' : 'cheat-copy-btn calm-code-copy',
-          onClick: async () => {
-            try { await navigator.clipboard?.writeText(codeText); } catch {}
-            snippetCopied = true;
-            draw();
-            window.setTimeout(() => { snippetCopied = false; draw(); }, 1300);
-          }
-        },
-        createIcon(snippetCopied ? 'check' : 'copy'),
-        el('span', {}, snippetCopied ? (isRtl ? 'تم' : 'Copied') : (isRtl ? 'نسخ' : 'Copy'))
+        'div',
+        { className: 'calm-code-actions' },
+        isRunnableCliCmd(codeText)
+          ? el(
+              'button',
+              {
+                type: 'button',
+                className: 'cheat-copy-btn cheat-try-btn',
+                onClick: () => {
+                  clearFocusMode();
+                  setPendingTerminalCmd(codeText.trim());
+                  onNavigate('terminal');
+                }
+              },
+              createIcon('terminal'),
+              el('span', {}, isRtl ? 'جرّب بالطرفية' : 'Try in Shell')
+            )
+          : null,
+        el(
+          'button',
+          {
+            type: 'button',
+            className: snippetCopied ? 'cheat-copy-btn cheat-copy-btn--done' : 'cheat-copy-btn',
+            onClick: async () => {
+              try { await navigator.clipboard?.writeText(codeText); } catch {}
+              snippetCopied = true;
+              draw();
+              window.setTimeout(() => { snippetCopied = false; draw(); }, 1300);
+            }
+          },
+          createIcon(snippetCopied ? 'check' : 'copy'),
+          el('span', {}, snippetCopied ? (isRtl ? 'تم' : 'Copied') : (isRtl ? 'نسخ' : 'Copy'))
+        )
       )
     );
 

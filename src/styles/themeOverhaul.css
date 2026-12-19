@@ -2340,3 +2340,95 @@
   border-color: #0284c7;
   color: #0284c7;
 }
+
+/* ==========================================================================
+   16. Globe Live HUD, Terminal Suggest/AI, Code Actions & 1366x768 Laptop Fit
+   ========================================================================== */
+.landing-globe-hud {
+  width: min(590px, 100%);
+  padding: 0.5rem 0.72rem;
+  border-radius: 14px;
+  background: rgba(8, 14, 28, 0.86);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.55rem;
+}
+
+.landing-globe-hud .landing-live-ticker {
+  flex: 1 1 240px;
+  border-radius: 10px;
+  padding: 0.28rem 0.55rem;
+  background: rgba(4, 7, 15, 0.65);
+}
+
+.term-suggest-pill {
+  align-self: flex-start;
+  padding: 0.22rem 0.68rem;
+  border-radius: 8px;
+  background: rgba(34, 211, 238, 0.12);
+  border: 1px dashed rgba(34, 211, 238, 0.45);
+  color: var(--color-cyan-400);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.term-suggest-pill:hover {
+  background: rgba(34, 211, 238, 0.22);
+}
+
+.term-ai-help-btn {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.24rem 0.65rem;
+  border-radius: 9999px;
+  background: rgba(167, 139, 250, 0.14);
+  border: 1px solid rgba(167, 139, 250, 0.42);
+  color: var(--color-purple-400);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.term-ai-help-btn .cyber-icon {
+  width: 13px;
+  height: 13px;
+}
+
+.calm-code-actions {
+  position: absolute;
+  top: 0.45rem;
+  right: 0.45rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.calm-code-wrap .arsenal-code {
+  padding-top: 2.35rem;
+  padding-right: 0.9rem;
+}
+
+/* تظبيط ارتفاع الهيرو على شاشات اللابتوب (مثل 1366x768) عشان مفيش زرار يتقص */
+@media (max-height: 820px) and (min-width: 1025px) {
+  .landing-hero-fold {
+    min-height: auto;
+    gap: 0.5rem;
+  }
+
+  .hero-main-title {
+    font-size: clamp(1.65rem, 2.7vw, 2.35rem);
+  }
+
+  .globe-viewport {
+    width: min(510px, 100%);
+  }
+
+  .landing-hud-footer {
+    margin-bottom: 0.5rem;
+  }
+}

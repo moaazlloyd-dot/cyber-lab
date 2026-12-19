@@ -1058,6 +1058,23 @@ export function createArsenalView({ lang = 'ar', onNavigate } = {}) {
             el('h2', { className: 'ret-page-title' }, mInfo.title),
             el('p', { className: 'ret-body-text' }, mInfo.desc)
           )
+        ),
+        el(
+          'div',
+          { className: 'tool-quick-pills', role: 'navigation', 'aria-label': isAr ? 'التنقل السريع بين المختبرات' : 'Quick lab switcher' },
+          ALL_MODULES_FLAT.map((mItem) => {
+            const mi = mItem[lang] || mItem.ar;
+            return el(
+              'button',
+              {
+                type: 'button',
+                className: mItem.id === mod.id ? 'tool-quick-pill tool-quick-pill--active' : 'tool-quick-pill',
+                onClick: () => openModule(mItem)
+              },
+              createIcon(mItem.icon),
+              el('span', {}, mi.title)
+            );
+          })
         )
       ),
       bodyNode

@@ -5,7 +5,8 @@ import {
   WORLD_CONTINENT_POLYGONS,
   GLOBAL_CITY_HUBS,
   GLOBE_LAB_NODES,
-  ATTACK_ARCS
+  ATTACK_ARCS,
+  SAFE_LIVE_THREATS
 } from '../core/globeData.js';
 import { playSuccessFx } from '../core/soundFx.js';
 import { createBaseButton } from './BaseButton.js';
@@ -369,6 +370,7 @@ export function createCyberHexCore({ lang, onSelectModule, onHoverModule }) {
       if (hit) {
         shieldedHubs.set(hit.id, performance.now() + 7000);
         pulseWaves.push({ vec: hit.vec, r: 5, maxR: 46, alpha: 1 });
+        updateShieldCounter();
         playSuccessFx();
         if (isReducedMotion) renderGlobeFrame(false);
       }
@@ -845,7 +847,60 @@ export function createCyberHexCore({ lang, onSelectModule, onHoverModule }) {
     renderGlobeFrame(false);
   };
 
-  const globeStage = el('div', { className: 'globe-center-stage' }, globeViewport);
+  let threatIdx = 0;
+  const threatTagEl = el('span', { className: 'cyber-badge cyber-badge--cyan text-mono' }, SAFE_LIVE_THREATS[0].tag);
+  const threatTxtEl = el('span', { className: 'landing-live-ticker__text text-mono', dir: 'ltr' }, SAFE_LIVE_THREATS[0].text);
+  const shieldCountEl = el('bdi', { dir: 'ltr', className: 'text-mono' }, '0');
+
+  const updateShieldCounter = () => {
+    const nowMs = performance.now();
+    let activeCount = 0;
+    shieldedHubs.forEach((exp) => { if (exp > nowMs) activeCount += 1; });
+    shieldCountEl.textContent = String(activeCount);
+  };
+
+  const threatTimer = window.setInterval(() => {
+    if (!stage.isConnected) {
+      window.clearInterval(threatTimer);
+      return;
+    }
+    threatIdx = (threatIdx + 1) % SAFE_LIVE_THREATS.length;
+    const item = SAFE_LIVE_THREATS[threatIdx];
+    threatTagEl.className = `cyber-badge cyber-badge--${item.tone === 'warning' ? 'amber' : item.tone} text-mono`;
+    threatTagEl.textContent = item.tag;
+    threatTxtEl.textContent = item.text;
+    updateShieldCounter();
+  }, 2800);
+
+  const globeLiveHud = el(
+    'div',
+    { className: 'landing-globe-hud' },
+    el('div', { className: 'landing-live-ticker' }, el('span', { className: 'landing-status-dot', 'aria-hidden': 'true' }), threatTagEl, threatTxtEl),
+    el(
+      'div',
+      { className: 'cluster' },
+      el('span', { className: 'globe-intercept-pill' }, createIcon('shield-check'), el('span', {}, lang === 'ar' ? 'العقد المحمية:' : 'Shielded:'), shieldCountEl),
+      el(
+        'button',
+        {
+          type: 'button',
+          className: 'globe-hud-btn globe-hud-btn--active',
+          onClick: () => {
+            const exp = performance.now() + 7000;
+            cityHubVecs.forEach((h, idx) => {
+              shieldedHubs.set(`hub-${idx}`, exp);
+              if (idx % 3 === 0) pulseWaves.push({ vec: h.vec, r: 4, maxR: 42, alpha: 0.9 });
+            });
+            updateShieldCounter();
+            if (isReducedMotion) renderGlobeFrame(false);
+          }
+        },
+        lang === 'ar' ? 'تفعيل الدرع الشامل' : 'Shield All Hubs'
+      )
+    )
+  );
+
+  const globeStage = el('div', { className: 'globe-center-stage' }, globeViewport, globeLiveHud);
   const stage = el('div', { className: 'command-room-single' }, globeStage);
 
   if (typeof ResizeObserver !== 'undefined') {
