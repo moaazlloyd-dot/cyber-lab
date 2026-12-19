@@ -1014,3 +1014,356 @@
     display: inline-flex;
   }
 }
+
+/* ==========================================================================
+   11. Senior Navbar, Fixed-Width Search (Zero Shift) & Polished Account Pill
+   ========================================================================== */
+.cyber-bar-wrap {
+  width: 100%;
+  padding: 0 !important;
+  background: rgba(6, 10, 20, 0.84) !important;
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 8px 28px rgba(2, 6, 18, 0.35);
+  pointer-events: auto !important;
+}
+
+.cyber-bar {
+  width: min(1320px, 100%);
+  height: 60px;
+  margin-inline: auto;
+  padding: 0 1.15rem !important;
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.cyber-bar__brand {
+  gap: 0.58rem;
+  flex-shrink: 0;
+}
+
+.cyber-bar__nav {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.24rem;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.cyber-bar__link {
+  height: 34px;
+  padding: 0 0.72rem;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  white-space: nowrap;
+  border: 1px solid transparent;
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+.cyber-bar__link:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-primary);
+}
+
+.cyber-bar__link--active {
+  background: rgba(34, 211, 238, 0.14);
+  border-color: rgba(34, 211, 238, 0.34);
+  color: var(--color-cyan-400);
+  box-shadow: none;
+}
+
+.cyber-bar__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+/* Fixed-Width Search Box: Zero Layout Shift on Focus */
+.gsearch-box {
+  width: 210px;
+  flex: 0 0 210px;
+  height: 36px;
+  padding-inline: 0.68rem;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  cursor: text;
+  transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+}
+
+.gsearch-box:hover {
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.gsearch-box:focus-within {
+  width: 210px;
+  flex: 0 0 210px;
+  border-color: rgba(34, 211, 238, 0.6);
+  background: rgba(4, 8, 18, 0.92);
+  color: var(--color-cyan-400);
+  box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.14);
+}
+
+.gsearch-clear-btn {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--text-muted);
+  flex-shrink: 0;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.gsearch-clear-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text-primary);
+}
+
+.gsearch-clear-btn .cyber-icon {
+  width: 12px;
+  height: 12px;
+}
+
+/* Symmetric Downward Chevrons Across All Navbar Dropdowns */
+.cyber-nav-dd-chev {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  opacity: 0.72;
+  transform: rotate(0deg) !important;
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms ease;
+}
+
+[aria-expanded='true'] > .cyber-nav-dd-chev {
+  transform: rotate(180deg) !important;
+  opacity: 1;
+}
+
+/* Senior Account Trigger Pill */
+.cyber-nav-avatar-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.48rem;
+  height: 36px;
+  padding-inline: 4px 10px;
+  padding-block: 0;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--text-primary);
+  flex-shrink: 0;
+  line-height: 1;
+  transition: background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.cyber-nav-avatar-btn:hover,
+.cyber-nav-avatar-btn--active,
+.cyber-nav-avatar-btn[aria-expanded='true'] {
+  background: rgba(255, 255, 255, 0.085);
+  border-color: rgba(34, 211, 238, 0.5);
+  box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.12);
+}
+
+.cyber-nav-avatar-box {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, rgba(34, 211, 238, 0.22), rgba(16, 232, 138, 0.18));
+  border: 1.5px solid rgba(34, 211, 238, 0.55);
+  color: var(--color-cyan-400);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.cyber-nav-avatar-ico {
+  width: 15px;
+  height: 15px;
+}
+
+.cyber-nav-avatar-fallback {
+  font-size: 0.76rem;
+  font-weight: 800;
+  line-height: 1;
+  color: #ffffff;
+}
+
+.cyber-nav-user-name {
+  font-size: 0.8rem;
+  font-weight: 700;
+  max-width: 78px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-primary);
+}
+
+.cyber-nav-lvl {
+  padding: 0.16rem 0.44rem;
+  border-radius: 6px;
+  background: rgba(34, 211, 238, 0.13);
+  border: 1px solid rgba(34, 211, 238, 0.28);
+  font-size: 0.7rem;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--color-cyan-400);
+}
+
+/* AI Mentor Pill Aligned Height */
+.cyber-mentor-pill {
+  height: 36px;
+  padding: 0 0.72rem;
+  border-radius: 9999px;
+  flex-shrink: 0;
+}
+
+/* Smooth Popover Reveal */
+@keyframes gmenuReveal {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.gmenu-popover,
+.cyber-desktop-dd,
+.gsearch-dropdown {
+  animation: gmenuReveal 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  transform-origin: top center;
+}
+
+/* Light Theme Parity */
+[data-theme='light'] .cyber-bar-wrap {
+  background: rgba(255, 255, 255, 0.88) !important;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.1);
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+}
+
+[data-theme='light'] .cyber-bar__nav {
+  background: #f1f5f9;
+  border-color: rgba(15, 23, 42, 0.08);
+}
+
+[data-theme='light'] .cyber-bar__link:hover {
+  background: rgba(15, 23, 42, 0.05);
+}
+
+[data-theme='light'] .gsearch-box {
+  background: #f1f5f9;
+  border-color: rgba(15, 23, 42, 0.12);
+}
+
+[data-theme='light'] .gsearch-box:focus-within {
+  background: #ffffff;
+  border-color: #0284c7;
+  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.14);
+}
+
+[data-theme='light'] .cyber-nav-avatar-btn {
+  background: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.14);
+  color: #0f172a;
+}
+
+[data-theme='light'] .cyber-nav-avatar-btn:hover,
+[data-theme='light'] .cyber-nav-avatar-btn--active,
+[data-theme='light'] .cyber-nav-avatar-btn[aria-expanded='true'] {
+  background: #ffffff;
+  border-color: #0284c7;
+  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.12);
+}
+
+[data-theme='light'] .cyber-nav-avatar-box {
+  background: rgba(2, 132, 199, 0.1);
+  border-color: rgba(2, 132, 199, 0.4);
+  color: #0284c7;
+}
+
+[data-theme='light'] .cyber-nav-lvl {
+  background: rgba(2, 132, 199, 0.1);
+  border-color: rgba(2, 132, 199, 0.24);
+  color: #0284c7;
+}
+
+/* Responsive Widths (Still Zero Shift on Focus!) */
+@media (max-width: 1240px) {
+  .cyber-nav-user-name {
+    display: none;
+  }
+
+  .gsearch-box,
+  .gsearch-box:focus-within {
+    width: 168px;
+    flex: 0 0 168px;
+  }
+
+  .gsearch-kbd {
+    display: none;
+  }
+}
+
+@media (max-width: 960px) {
+  .cyber-bar {
+    height: 54px;
+    padding: 0 0.75rem !important;
+  }
+
+  .gsearch-box {
+    display: none !important;
+  }
+
+  .gsearch-mobile-bar {
+    width: calc(100% - 1rem);
+    margin: 0.35rem auto 0.45rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .cyber-nav-avatar-btn {
+    height: 32px;
+    gap: 0.34rem;
+    padding-inline: 3px 8px;
+  }
+
+  .cyber-nav-avatar-box {
+    width: 24px;
+    height: 24px;
+  }
+
+  .cyber-nav-lvl {
+    display: none;
+  }
+
+  .cyber-mentor-pill,
+  .gsearch-mob-trigger {
+    height: 32px;
+  }
+}

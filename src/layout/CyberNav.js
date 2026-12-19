@@ -63,9 +63,27 @@ function createThemeSvg(isLight) {
   );
 }
 
-function renderAvatarThumb(avatarDataUrl, displayName, sizeClass = 'cyber-nav-avatar-img') {
+function createChevronDownSvg(className = 'cyber-nav-dd-chev') {
+  return svgEl(
+    'svg',
+    { viewBox: '0 0 16 16', className, 'aria-hidden': 'true' },
+    svgEl('path', {
+      d: 'M4 6 L8 10 L12 6',
+      fill: 'none',
+      stroke: 'currentColor',
+      'stroke-width': '1.85',
+      'stroke-linecap': 'round',
+      'stroke-linejoin': 'round'
+    })
+  );
+}
+
+function renderAvatarThumb(avatarDataUrl, displayName, isGuest = false, sizeClass = 'cyber-nav-avatar-img') {
   if (avatarDataUrl) {
     return el('img', { src: avatarDataUrl, alt: displayName || 'Avatar', className: sizeClass });
+  }
+  if (isGuest) {
+    return createIcon('user', 'cyber-nav-avatar-ico');
   }
   const initial = String(displayName || 'C').replace(/[^\p{L}\p{N}]/gu, '').charAt(0).toUpperCase() || 'C';
   return el('span', { className: 'cyber-nav-avatar-fallback' }, initial);
@@ -111,8 +129,17 @@ export function createCyberNav({
   const effectiveRoute = currentRoute === 'course' || currentRoute === 'lesson' ? 'paths' : currentRoute;
   const activeToolId = effectiveRoute === 'tools' ? (routeParam || '') : '';
 
-  const avatarThumbSlot = el('span', { className: 'cyber-nav-avatar-box' }, renderAvatarThumb(profileMeta.avatarDataUrl, displayName));
-  const menuAvatarSlot = el('span', { className: 'gmenu-avatar' }, renderAvatarThumb(profileMeta.avatarDataUrl, displayName, 'cyber-profile-menu__img'));
+  const avatarThumbSlot = el(
+    'span',
+    { className: 'cyber-nav-avatar-box' },
+    renderAvatarThumb(profileMeta.avatarDataUrl, displayName, curSession.isGuest)
+  );
+  const menuAvatarSlot = el(
+    'span',
+    { className: 'gmenu-avatar' },
+    renderAvatarThumb(profileMeta.avatarDataUrl, displayName, curSession.isGuest, 'cyber-profile-menu__img')
+  );
+  const navUserLabelNode = el('span', { className: 'cyber-nav-user-name' }, displayName);
   const navRankNode = el('bdi', { dir: 'ltr', className: 'cyber-nav-lvl text-mono' }, `L${lvlInfo.level}`);
   const menuXpNode = el('bdi', { dir: 'ltr', className: 'gmenu-stat-val text-mono' }, `${jState.xp.toLocaleString()}`);
   const menuStreakNode = el('bdi', { dir: 'ltr', className: 'gmenu-stat-val text-mono' }, `${streakInfo.current}d`);
@@ -130,9 +157,10 @@ export function createCyberNav({
     const lv = getLevelInfo(p.xp);
     const nameStr = s.isGuest ? (isAr ? 'ضيف' : 'Guest') : s.displayName;
     clearElement(avatarThumbSlot);
-    avatarThumbSlot.append(renderAvatarThumb(pm.avatarDataUrl, nameStr));
+    avatarThumbSlot.append(renderAvatarThumb(pm.avatarDataUrl, nameStr, s.isGuest));
     clearElement(menuAvatarSlot);
-    menuAvatarSlot.append(renderAvatarThumb(pm.avatarDataUrl, nameStr, 'cyber-profile-menu__img'));
+    menuAvatarSlot.append(renderAvatarThumb(pm.avatarDataUrl, nameStr, s.isGuest, 'cyber-profile-menu__img'));
+    navUserLabelNode.textContent = nameStr;
     navRankNode.textContent = `L${lv.level}`;
     menuXpNode.textContent = `${p.xp.toLocaleString()}`;
     menuStreakNode.textContent = `${st.current}d`;
@@ -140,29 +168,59 @@ export function createCyberNav({
     menuRankTitleNode.textContent = `L${lv.level} · ${isAr ? lv.titleAr : lv.titleEn}`;
     menuLvlFillNode.style.width = `${lv.pct}%`;
     menuLvlPctNode.textContent = `${lv.pct}%`;
+    refreshIcons();
   };
   window.addEventListener('cyberlab:retention-update', onRetentionSync);
   window.__cyberNavStreakCleanup = () => window.removeEventListener('cyberlab:retention-update', onRetentionSync);
 
-  const placeMenuUnderButton = (btn, menu, alignEnd = false) => {
-    const rect = btn.getBoundingClientRect();
-    menu.style.top = `${Math.round(rect.bottom + 10)}px`;
-    const pinRight = isAr ? !alignEnd : alignEnd;
-    if (pinRight) {
-      menu.style.right = `${Math.max(8, Math.round(window.innerWidth - rect.right))}px`;
-      menu.style.left = 'auto';
-    } else {
-      menu.style.left = `${Math.max(8, Math.round(rect.left))}px`;
-      menu.style.right = 'auto';
+  let toolsDdBtn = null;
+  let desktopDdBtn = null;
+  let profileBtn = null;
+  let toolsDdMenu = null;
+  let desktopDdMenu = null;
+  let profileMenu = null;
+
+  const searchDropdown = el('div', { className: 'gsearch-dropdown', role: 'listbox', hidden: true });
+
+  const closeSearchDropdown = () => {
+    searchDropdown.hidden = true;
+  };
+
+  const closeAllPopovers = (exceptMenu = null) => {
+    if (toolsDdMenu && exceptMenu !== toolsDdMenu) {
+      toolsDdMenu.hidden = true;
+      toolsDdBtn?.setAttribute('aria-expanded', 'false');
+    }
+    if (desktopDdMenu && exceptMenu !== desktopDdMenu) {
+      desktopDdMenu.hidden = true;
+      desktopDdBtn?.setAttribute('aria-expanded', 'false');
+    }
+    if (profileMenu && exceptMenu !== profileMenu) {
+      profileMenu.hidden = true;
+      profileBtn?.setAttribute('aria-expanded', 'false');
+    }
+    if (exceptMenu !== searchDropdown) {
+      closeSearchDropdown();
     }
   };
 
+  const placeMenuUnderButton = (btn, menu, alignEnd = false) => {
+    menu.hidden = false;
+    const rect = btn.getBoundingClientRect();
+    const menuW = menu.offsetWidth || (alignEnd ? 300 : 240);
+    menu.style.top = `${Math.round(rect.bottom + 8)}px`;
+    const pinRight = isAr ? !alignEnd : alignEnd;
+    let leftPos = pinRight ? rect.right - menuW : rect.left;
+    leftPos = Math.max(8, Math.min(window.innerWidth - menuW - 8, leftPos));
+    menu.style.left = `${Math.round(leftPos)}px`;
+    menu.style.right = 'auto';
+  };
+
   // =========================================================================
-  // 1. Always-Open Inline Search Bar + Live Results Dropdown
+  // 1. Fixed-Width Search Bar + Live Results Dropdown (No Layout Shift)
   // =========================================================================
   let firstMatchAction = null;
-  let mobileSearchOpen = Boolean(cmdOpen);
-  const searchDropdown = el('div', { className: 'gsearch-dropdown', role: 'listbox', hidden: true });
+  const mobileSearchOpen = Boolean(cmdOpen);
   const allCmdRoutes = [
     ...APP_ROUTES,
     { id: 'missions', icon: 'target' },
@@ -173,8 +231,17 @@ export function createCyberNav({
     ...(isAdminUser ? [{ id: 'admin', icon: 'shield' }] : [])
   ];
 
-  const closeSearchDropdown = () => {
-    searchDropdown.hidden = true;
+  let desktopSearchInput = null;
+  let desktopSearchBox = null;
+  let searchKbdEl = null;
+  let searchClearBtn = null;
+  let mobileSearchInput = null;
+  let mobileSearchRow = null;
+
+  const syncSearchControls = () => {
+    const hasVal = Boolean(desktopSearchInput?.value);
+    if (searchClearBtn) searchClearBtn.hidden = !hasVal;
+    if (searchKbdEl) searchKbdEl.hidden = hasVal;
   };
 
   const renderSearchResults = (q = '', anchorEl = null) => {
@@ -192,8 +259,8 @@ export function createCyberNav({
     } else {
       const addItem = (iconName, title, tagText, tagGreen, onPick) => {
         const act = () => {
-          closeSearchDropdown();
-          mobileSearchRow.hidden = true;
+          closeAllPopovers();
+          if (mobileSearchRow) mobileSearchRow.hidden = true;
           onPick();
         };
         if (!firstMatchAction) firstMatchAction = act;
@@ -220,37 +287,35 @@ export function createCyberNav({
       });
     }
 
+    searchDropdown.hidden = false;
     if (anchorEl) {
       const r = anchorEl.getBoundingClientRect();
+      const dropW = Math.min(Math.max(310, Math.round(r.width + 96)), window.innerWidth - 16);
+      searchDropdown.style.width = `${dropW}px`;
       searchDropdown.style.top = `${Math.round(r.bottom + 8)}px`;
-      searchDropdown.style.width = `${Math.min(Math.max(300, Math.round(r.width + 60)), window.innerWidth - 16)}px`;
-      if (isAr) {
-        searchDropdown.style.left = `${Math.max(8, Math.round(r.left))}px`;
-        searchDropdown.style.right = 'auto';
-      } else {
-        searchDropdown.style.right = `${Math.max(8, Math.round(window.innerWidth - r.right))}px`;
-        searchDropdown.style.left = 'auto';
-      }
+      let leftPos = isAr ? r.left : r.right - dropW;
+      leftPos = Math.max(8, Math.min(window.innerWidth - dropW - 8, leftPos));
+      searchDropdown.style.left = `${Math.round(leftPos)}px`;
+      searchDropdown.style.right = 'auto';
     }
-    searchDropdown.hidden = false;
     refreshIcons();
   };
 
-  let desktopSearchInput = null;
-  let desktopSearchBox = null;
-
   desktopSearchInput = el('input', {
-    type: 'search',
+    type: 'text',
     className: 'gsearch-input',
+    autocomplete: 'off',
+    spellcheck: 'false',
     placeholder: isAr ? 'ابحث عن درس أو أداة...' : 'Search units or tools...',
     'aria-label': copy.searchPlaceholder,
     onFocus: () => {
-      toolsDdMenu.hidden = true;
-      desktopDdMenu.hidden = true;
-      profileMenu.hidden = true;
+      closeAllPopovers(searchDropdown);
       renderSearchResults(desktopSearchInput.value, desktopSearchBox);
     },
-    onInput: (e) => renderSearchResults(e.target.value, desktopSearchBox),
+    onInput: (e) => {
+      syncSearchControls();
+      renderSearchResults(e.target.value, desktopSearchBox);
+    },
     onKeydown: (e) => {
       if (e.key === 'Enter' && firstMatchAction) {
         e.preventDefault();
@@ -259,18 +324,41 @@ export function createCyberNav({
     }
   });
 
-  desktopSearchBox = el(
-    'div',
-    { className: 'gsearch-box' },
-    createIcon('search'),
-    desktopSearchInput,
-    el('kbd', { className: 'gsearch-kbd text-mono', dir: 'ltr' }, 'Ctrl K')
+  searchKbdEl = el('kbd', { className: 'gsearch-kbd text-mono', dir: 'ltr' }, 'Ctrl K');
+  searchClearBtn = el(
+    'button',
+    {
+      type: 'button',
+      className: 'gsearch-clear-btn',
+      hidden: true,
+      'aria-label': isAr ? 'مسح البحث' : 'Clear search',
+      onClick: (e) => {
+        e.stopPropagation();
+        desktopSearchInput.value = '';
+        syncSearchControls();
+        renderSearchResults('', desktopSearchBox);
+        desktopSearchInput.focus();
+      }
+    },
+    createIcon('x')
   );
 
-  // Mobile Expandable Open Search Bar
-  const mobileSearchInput = el('input', {
-    type: 'search',
+  desktopSearchBox = el(
+    'div',
+    {
+      className: 'gsearch-box',
+      onClick: () => desktopSearchInput.focus()
+    },
+    createIcon('search'),
+    desktopSearchInput,
+    searchClearBtn,
+    searchKbdEl
+  );
+
+  mobileSearchInput = el('input', {
+    type: 'text',
     className: 'gsearch-input',
+    autocomplete: 'off',
     placeholder: copy.searchPlaceholder,
     'aria-label': copy.searchPlaceholder,
     onFocus: () => renderSearchResults(mobileSearchInput.value, mobileSearchRow),
@@ -283,7 +371,7 @@ export function createCyberNav({
     }
   });
 
-  const mobileSearchRow = el(
+  mobileSearchRow = el(
     'div',
     { className: 'gsearch-mobile-bar', hidden: !mobileSearchOpen },
     createIcon('search'),
@@ -313,6 +401,7 @@ export function createCyberNav({
       'aria-label': copy.searchPlaceholder,
       onClick: (e) => {
         e.stopPropagation();
+        closeAllPopovers();
         mobileSearchRow.hidden = !mobileSearchRow.hidden;
         if (!mobileSearchRow.hidden) {
           window.requestAnimationFrame(() => {
@@ -352,11 +441,10 @@ export function createCyberNav({
   window.__cyberCmdShortcutCleanup = () => window.removeEventListener('keydown', onShortcut);
 
   // =========================================================================
-  // 2. Tools & Explore Dropdowns (with Basics back inside Explore)
+  // 2. Tools & Explore Dropdowns (Symmetric Downward Chevrons)
   // =========================================================================
   const isToolsActive = effectiveRoute === 'tools';
-  let toolsDdBtn = null;
-  const toolsDdMenu = el(
+  toolsDdMenu = el(
     'div',
     { className: 'cyber-desktop-dd cyber-desktop-dd--tools', role: 'menu', hidden: true },
     el(
@@ -365,7 +453,7 @@ export function createCyberNav({
         type: 'button',
         role: 'menuitem',
         className: isToolsActive && !activeToolId ? 'cyber-desktop-dd__item cyber-desktop-dd__item--all cyber-desktop-dd__item--active' : 'cyber-desktop-dd__item cyber-desktop-dd__item--all',
-        onClick: () => { toolsDdMenu.hidden = true; toolsDdBtn?.setAttribute('aria-expanded', 'false'); onNavigate('tools'); }
+        onClick: () => { closeAllPopovers(); onNavigate('tools'); }
       },
       createIcon('layers'),
       el('span', {}, isAr ? 'بوابة الأدوات (عرض الكل)' : 'Tools Hub (All Tools)')
@@ -378,7 +466,7 @@ export function createCyberNav({
           type: 'button',
           role: 'menuitem',
           className: active ? 'cyber-desktop-dd__item cyber-desktop-dd__item--active' : 'cyber-desktop-dd__item',
-          onClick: () => { toolsDdMenu.hidden = true; toolsDdBtn?.setAttribute('aria-expanded', 'false'); onNavigate('tools', tool.id); }
+          onClick: () => { closeAllPopovers(); onNavigate('tools', tool.id); }
         },
         createIcon(tool.icon),
         el('span', { className: 'cyber-desktop-dd__text' }, el('strong', {}, isAr ? tool.ar : tool.en), el('small', {}, isAr ? tool.descAr : tool.descEn))
@@ -395,20 +483,15 @@ export function createCyberNav({
       'aria-expanded': 'false',
       onClick: (e) => {
         e.stopPropagation();
-        desktopDdMenu.hidden = true;
-        desktopDdBtn?.setAttribute('aria-expanded', 'false');
-        profileMenu.hidden = true;
-        profileBtn?.setAttribute('aria-expanded', 'false');
-        closeSearchDropdown();
-        const nextOpen = toolsDdMenu.hidden;
-        toolsDdMenu.hidden = !nextOpen;
-        toolsDdBtn.setAttribute('aria-expanded', String(nextOpen));
-        if (nextOpen) placeMenuUnderButton(toolsDdBtn, toolsDdMenu);
+        const willOpen = toolsDdMenu.hidden;
+        closeAllPopovers(willOpen ? toolsDdMenu : null);
+        toolsDdBtn.setAttribute('aria-expanded', String(willOpen));
+        if (willOpen) placeMenuUnderButton(toolsDdBtn, toolsDdMenu);
       }
     },
     createIcon('shield-check'),
     el('span', {}, shortMap.tools),
-    createIcon('chevron-left', 'cyber-nav-dd-chev')
+    createChevronDownSvg()
   );
 
   const desktopDropdownRoutes = [
@@ -425,9 +508,8 @@ export function createCyberNav({
     ...(isAdminUser ? [{ id: 'admin', icon: 'shield', label: copy.nav.admin }] : [])
   ];
   const isDdActive = desktopDropdownRoutes.some((r) => r.id === effectiveRoute);
-  let desktopDdBtn = null;
 
-  const desktopDdMenu = el(
+  desktopDdMenu = el(
     'div',
     { className: 'cyber-desktop-dd', role: 'menu', hidden: true },
     desktopDropdownRoutes.map((item) =>
@@ -437,7 +519,7 @@ export function createCyberNav({
           type: 'button',
           role: 'menuitem',
           className: effectiveRoute === item.id ? 'cyber-desktop-dd__item cyber-desktop-dd__item--active' : 'cyber-desktop-dd__item',
-          onClick: () => { desktopDdMenu.hidden = true; desktopDdBtn?.setAttribute('aria-expanded', 'false'); onNavigate(item.id); }
+          onClick: () => { closeAllPopovers(); onNavigate(item.id); }
         },
         createIcon(item.icon),
         el('span', {}, item.label)
@@ -454,24 +536,19 @@ export function createCyberNav({
       'aria-expanded': 'false',
       onClick: (e) => {
         e.stopPropagation();
-        toolsDdMenu.hidden = true;
-        toolsDdBtn?.setAttribute('aria-expanded', 'false');
-        profileMenu.hidden = true;
-        profileBtn?.setAttribute('aria-expanded', 'false');
-        closeSearchDropdown();
-        const nextOpen = desktopDdMenu.hidden;
-        desktopDdMenu.hidden = !nextOpen;
-        desktopDdBtn.setAttribute('aria-expanded', String(nextOpen));
-        if (nextOpen) placeMenuUnderButton(desktopDdBtn, desktopDdMenu);
+        const willOpen = desktopDdMenu.hidden;
+        closeAllPopovers(willOpen ? desktopDdMenu : null);
+        desktopDdBtn.setAttribute('aria-expanded', String(willOpen));
+        if (willOpen) placeMenuUnderButton(desktopDdBtn, desktopDdMenu);
       }
     },
     createIcon('book-open'),
     el('span', {}, isAr ? 'المزيد والاستكشاف' : 'Explore & Hub'),
-    createIcon('chevron-left', 'cyber-nav-dd-chev')
+    createChevronDownSvg()
   );
 
   // =========================================================================
-  // 3. World-Class Global Profile Menu (Vercel / Linear / Clerk Aesthetic)
+  // 3. Senior-Level Account Button & Popover Menu
   // =========================================================================
   let isLightTheme = document.documentElement.dataset.theme === 'light';
   let themeDarkBtn = null;
@@ -507,12 +584,9 @@ export function createCyberNav({
     el('span', {}, isAr ? 'نهاري' : 'Light')
   );
 
-  let profileBtn = null;
-  const profileMenu = el(
+  profileMenu = el(
     'div',
     { className: 'gmenu-popover', role: 'menu', hidden: true },
-
-    // Identity Header with Level Bar
     el(
       'div',
       { className: 'gmenu-header' },
@@ -555,8 +629,6 @@ export function createCyberNav({
         )
       )
     ),
-
-    // Primary Account Navigation
     el(
       'div',
       { className: 'gmenu-section' },
@@ -566,7 +638,7 @@ export function createCyberNav({
           type: 'button',
           role: 'menuitem',
           className: effectiveRoute === 'profile' ? 'gmenu-row gmenu-row--active' : 'gmenu-row',
-          onClick: () => { profileMenu.hidden = true; onNavigate('profile'); }
+          onClick: () => { closeAllPopovers(); onNavigate('profile'); }
         },
         el('span', { className: 'gmenu-row__ico' }, createIcon('user')),
         el('span', { className: 'gmenu-row__lbl' }, copy.nav.profile),
@@ -578,7 +650,7 @@ export function createCyberNav({
           type: 'button',
           role: 'menuitem',
           className: effectiveRoute === 'progress' ? 'gmenu-row gmenu-row--active' : 'gmenu-row',
-          onClick: () => { profileMenu.hidden = true; onNavigate('progress'); }
+          onClick: () => { closeAllPopovers(); onNavigate('progress'); }
         },
         el('span', { className: 'gmenu-row__ico' }, createIcon('activity')),
         el('span', { className: 'gmenu-row__lbl' }, copy.nav.progress),
@@ -590,7 +662,7 @@ export function createCyberNav({
           type: 'button',
           role: 'menuitem',
           className: 'gmenu-row',
-          onClick: () => { profileMenu.hidden = true; onNavigate('landing'); }
+          onClick: () => { closeAllPopovers(); onNavigate('landing'); }
         },
         el('span', { className: 'gmenu-row__ico' }, createIcon('globe')),
         el('span', { className: 'gmenu-row__lbl' }, isAr ? 'خريطة التهديد 3D' : '3D Threat Globe'),
@@ -603,7 +675,7 @@ export function createCyberNav({
               type: 'button',
               role: 'menuitem',
               className: effectiveRoute === 'admin' ? 'gmenu-row gmenu-row--active' : 'gmenu-row',
-              onClick: () => { profileMenu.hidden = true; onNavigate('admin'); }
+              onClick: () => { closeAllPopovers(); onNavigate('admin'); }
             },
             el('span', { className: 'gmenu-row__ico' }, createIcon('shield')),
             el('span', { className: 'gmenu-row__lbl' }, copy.nav.admin),
@@ -611,10 +683,7 @@ export function createCyberNav({
           )
         : null
     ),
-
     el('div', { className: 'gmenu-divider', 'aria-hidden': 'true' }),
-
-    // Inline Segmented Controls (Theme & Language)
     el(
       'div',
       { className: 'gmenu-prefs' },
@@ -636,7 +705,7 @@ export function createCyberNav({
             {
               type: 'button',
               className: isAr ? 'gmenu-seg__opt gmenu-seg__opt--on' : 'gmenu-seg__opt',
-              onClick: (e) => { e.stopPropagation(); if (!isAr) { profileMenu.hidden = true; onToggleLang(); } }
+              onClick: (e) => { e.stopPropagation(); if (!isAr) { closeAllPopovers(); onToggleLang(); } }
             },
             'العربية'
           ),
@@ -645,15 +714,13 @@ export function createCyberNav({
             {
               type: 'button',
               className: !isAr ? 'gmenu-seg__opt gmenu-seg__opt--on' : 'gmenu-seg__opt',
-              onClick: (e) => { e.stopPropagation(); if (isAr) { profileMenu.hidden = true; onToggleLang(); } }
+              onClick: (e) => { e.stopPropagation(); if (isAr) { closeAllPopovers(); onToggleLang(); } }
             },
             'EN'
           )
         )
       )
     ),
-
-    // Footer Primary Action
     el(
       'div',
       { className: 'gmenu-footer' },
@@ -665,7 +732,7 @@ export function createCyberNav({
               role: 'menuitem',
               className: 'gmenu-cta-btn',
               onClick: () => {
-                profileMenu.hidden = true;
+                closeAllPopovers();
                 const modal = createAuthModal({ lang, initialMode: 'register', onClose: () => {}, onSuccess: () => onRetentionSync() });
                 document.body.append(modal);
                 refreshIcons();
@@ -680,7 +747,7 @@ export function createCyberNav({
               type: 'button',
               role: 'menuitem',
               className: 'gmenu-signout-btn',
-              onClick: () => { profileMenu.hidden = true; logOut(); onRetentionSync(); }
+              onClick: () => { closeAllPopovers(); logOut(); onRetentionSync(); }
             },
             createIcon('log-in'),
             el('span', {}, isAr ? 'تسجيل الخروج' : 'Sign Out')
@@ -698,20 +765,16 @@ export function createCyberNav({
       title: copy.nav.profile,
       onClick: (e) => {
         e.stopPropagation();
-        toolsDdMenu.hidden = true;
-        toolsDdBtn?.setAttribute('aria-expanded', 'false');
-        desktopDdMenu.hidden = true;
-        desktopDdBtn?.setAttribute('aria-expanded', 'false');
-        closeSearchDropdown();
-        const nextOpen = profileMenu.hidden;
-        profileMenu.hidden = !nextOpen;
-        profileBtn.setAttribute('aria-expanded', String(nextOpen));
-        if (nextOpen) placeMenuUnderButton(profileBtn, profileMenu, true);
+        const willOpen = profileMenu.hidden;
+        closeAllPopovers(willOpen ? profileMenu : null);
+        profileBtn.setAttribute('aria-expanded', String(willOpen));
+        if (willOpen) placeMenuUnderButton(profileBtn, profileMenu, true);
       }
     },
     avatarThumbSlot,
+    navUserLabelNode,
     navRankNode,
-    createIcon('chevron-left', 'cyber-nav-dd-chev')
+    createChevronDownSvg()
   );
 
   const renderDesktopNavBtn = (id) => {
@@ -724,7 +787,7 @@ export function createCyberNav({
         type: 'button',
         className: active ? 'cyber-bar__link cyber-bar__link--active' : 'cyber-bar__link',
         'aria-current': active ? 'page' : null,
-        onClick: () => onNavigate(route.id)
+        onClick: () => { closeAllPopovers(); onNavigate(route.id); }
       },
       createIcon(route.icon),
       el('span', {}, shortMap[route.id] || copy.nav[route.id])
@@ -737,14 +800,13 @@ export function createCyberNav({
     el(
       'div',
       { className: 'cyber-bar' },
-      el('span', { className: 'cyber-bar__scanline', 'aria-hidden': 'true' }),
       el(
         'button',
         {
           type: 'button',
           className: 'cyber-bar__brand',
           title: copy.nav.landing,
-          onClick: () => onNavigate('landing')
+          onClick: () => { closeAllPopovers(); onNavigate('landing'); }
         },
         el('span', { className: 'cyber-bar__logo-wrap' }, createBrandLogoSvg('cyber-bar__logo-svg')),
         el(
@@ -783,7 +845,10 @@ export function createCyberNav({
             className: 'cyber-mentor-pill',
             title: 'AI Cyber Mentor',
             'aria-label': 'AI Cyber Mentor',
-            onClick: () => window.dispatchEvent(new CustomEvent('cyberlab:open-mentor'))
+            onClick: () => {
+              closeAllPopovers();
+              window.dispatchEvent(new CustomEvent('cyberlab:open-mentor'));
+            }
           },
           createAiNavSvg(),
           el('span', { className: 'text-mono' }, 'AI')
@@ -921,13 +986,7 @@ export function createCyberNav({
     if (e.key === 'Escape') {
       moreMenu.hidden = true;
       moreBtn.setAttribute('aria-expanded', 'false');
-      desktopDdMenu.hidden = true;
-      desktopDdBtn.setAttribute('aria-expanded', 'false');
-      toolsDdMenu.hidden = true;
-      toolsDdBtn.setAttribute('aria-expanded', 'false');
-      profileMenu.hidden = true;
-      profileBtn.setAttribute('aria-expanded', 'false');
-      closeSearchDropdown();
+      closeAllPopovers();
     }
   };
   document.addEventListener('click', onOutsideClick);
@@ -953,7 +1012,7 @@ export function createCyberNav({
             type: 'button',
             className: active ? 'cyber-mob-tab cyber-mob-tab--active' : 'cyber-mob-tab',
             'aria-current': active ? 'page' : null,
-            onClick: () => { moreMenu.hidden = true; onNavigate(route.id); }
+            onClick: () => { moreMenu.hidden = true; closeAllPopovers(); onNavigate(route.id); }
           },
           createIcon(route.icon),
           el('span', {}, shortMap[route.id] || copy.nav[route.id])
