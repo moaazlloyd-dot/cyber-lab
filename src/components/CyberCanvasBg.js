@@ -8,6 +8,8 @@ const AMBIENT_TAGS = [
   'HASH: SHA256'
 ];
 
+const MATRIX_TOKENS = ['0x4F', 'TLS', '443', 'SYN', 'ACK', 'SHA', '2FA', 'SSH', '0xA9', 'WAF', 'DNS', 'SOC'];
+
 export function createCyberCanvasBg() {
   const canvas = el('canvas', {
     className: 'landing-particle-canvas',
@@ -23,29 +25,47 @@ export function createCyberCanvasBg() {
   let height = 0;
   let animId = null;
   let cleanedUp = false;
+
   const mouse = { x: -9999, y: -9999, active: false };
+  const smoothMouse = { x: -9999, y: -9999 };
   const sparks = [];
   const circuitPulses = [];
   const floatingTags = [];
+  const hexNodes = [];
+  const clickPings = [];
 
   const isReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const onPointerMove = (e) => {
+    if (e.pointerType === 'touch') return;
+    if (!mouse.active) {
+      smoothMouse.x = e.clientX;
+      smoothMouse.y = e.clientY;
+    }
     mouse.x = e.clientX;
     mouse.y = e.clientY;
-    mouse.active = e.pointerType !== 'touch';
+    mouse.active = true;
   };
-  const onPointerLeave = () => { mouse.active = false; };
+  const onPointerLeave = () => {
+    mouse.active = false;
+  };
+  const onPointerDown = (e) => {
+    if (isReducedMotion) return;
+    clickPings.push({ x: e.clientX, y: e.clientY, r: 8, maxR: 155, alpha: 0.55 });
+  };
+
   window.addEventListener('pointermove', onPointerMove, { passive: true });
   window.addEventListener('pointerleave', onPointerLeave, { passive: true });
+  window.addEventListener('pointerdown', onPointerDown, { passive: true });
 
   const initScene = () => {
     sparks.length = 0;
     circuitPulses.length = 0;
     floatingTags.length = 0;
+    hexNodes.length = 0;
 
     const isMobile = width < 640;
-    const sparkCount = isMobile ? 22 : 48;
+    const sparkCount = isMobile ? 22 : 52;
     const pulseCount = isMobile ? 6 : 14;
 
     for (let i = 0; i < sparkCount; i++) {
@@ -55,7 +75,7 @@ export function createCyberCanvasBg() {
         vx: (Math.random() - 0.5) * 0.25,
         vy: (Math.random() - 0.5) * 0.25,
         r: Math.random() * 1.4 + 0.6,
-        alpha: Math.random() * 0.45 + 0.15
+        alpha: Math.random() * 0.42 + 0.14
       });
     }
 
@@ -77,17 +97,31 @@ export function createCyberCanvasBg() {
           y: Math.random() * (height - 140) + 70,
           vy: (Math.random() - 0.5) * 0.14,
           text: AMBIENT_TAGS[i % AMBIENT_TAGS.length],
-          alpha: 0.08 + (i % 3) * 0.03
+          alpha: 0.08 + (i % 3) * 0.025
         });
+      }
+
+      // شبكة رموز سيبرانية مخفية لا تنكشف إلا داخل مجال الماوس
+      const cell = 68;
+      let seq = 0;
+      for (let x = 34; x < width; x += cell) {
+        for (let y = 34; y < height; y += cell) {
+          seq += 1;
+          hexNodes.push({
+            x,
+            y,
+            label: MATRIX_TOKENS[(seq * 7) % MATRIX_TOKENS.length],
+            tone: seq % 3 === 0 ? '16, 232, 138' : '34, 211, 238'
+          });
+        }
       }
     }
   };
 
   const drawGeometricLines = () => {
     ctx.save();
-    ctx.strokeStyle = 'rgba(34, 211, 238, 0.05)';
+    ctx.strokeStyle = 'rgba(34, 211, 238, 0.045)';
     ctx.lineWidth = 1;
-
     const gap = width < 640 ? 110 : 150;
     for (let x = -height; x < width + height; x += gap) {
       ctx.beginPath();
@@ -103,20 +137,91 @@ export function createCyberCanvasBg() {
     ctx.restore();
   };
 
-  const drawFrame = () => {
+  const drawScannerOverlay = (now) => {
+    if (!mouse.active || isReducedMotion) return;
+
+    smoothMouse.x += (mouse.x - smoothMouse.x) * 0.2;
+    smoothMouse.y += (mouse.y - smoothMouse.y) * 0.2;
+    const mx = smoothMouse.x;
+    const my = smoothMouse.y;
+
+    // 1. إضاءة رادار ناعمة حول الماوس
+    const aura = ctx.createRadialGradient(mx, my, 0, mx, my, 210);
+    aura.addColorStop(0, 'rgba(34, 211, 238, 0.12)');
+    aura.addColorStop(0.55, 'rgba(16, 232, 138, 0.045)');
+    aura.addColorStop(1, 'rgba(34, 211, 238, 0)');
+    ctx.fillStyle = aura;
+    ctx.beginPath();
+    ctx.arc(mx, my, 210, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 2. كشف الأكواد السيبرانية المخفية داخل نطاق الماوس فقط
+    ctx.save();
+    ctx.font = '700 10px "JetBrains Mono", monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const revealRadius = 175;
+    for (const h of hexNodes) {
+      const dist = Math.hypot(h.x - mx, h.y - my);
+      if (dist < revealRadius) {
+        const strength = Math.pow(1 - dist / revealRadius, 1.5);
+        ctx.fillStyle = `rgba(${h.tone}, ${(strength * 0.45).toFixed(3)})`;
+        ctx.fillText(h.label, h.x, h.y);
+      }
+    }
+    ctx.restore();
+
+    // 3. حلقة رادار دوّارة دقيقة + إحداثيات المسح حول المؤشر
+    ctx.save();
+    ctx.translate(mx, my);
+    const spin = now * 0.0014;
+    ctx.strokeStyle = 'rgba(34, 211, 238, 0.34)';
+    ctx.lineWidth = 1.2;
+    for (let i = 0; i < 4; i++) {
+      const a = spin + (i * Math.PI) / 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, 44, a, a + 0.55);
+      ctx.stroke();
+    }
+    ctx.strokeStyle = 'rgba(16, 232, 138, 0.25)';
+    ctx.setLineDash([3, 4]);
+    ctx.beginPath();
+    ctx.arc(0, 0, 22, -spin, -spin + Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    const hx = Math.max(0, Math.round(mx) % 256).toString(16).toUpperCase().padStart(2, '0');
+    const hy = Math.max(0, Math.round(my) % 256).toString(16).toUpperCase().padStart(2, '0');
+    ctx.font = '700 9px "JetBrains Mono", monospace';
+    ctx.fillStyle = 'rgba(34, 211, 238, 0.42)';
+    ctx.textAlign = 'left';
+    ctx.fillText(`0x${hx}:0x${hy}`, 52, -16);
+    ctx.restore();
+  };
+
+  const drawFrame = (now = 0) => {
     if (cleanedUp) return;
 
     ctx.clearRect(0, 0, width, height);
     drawGeometricLines();
+    drawScannerOverlay(now);
 
-    if (mouse.active && !isReducedMotion) {
-      const aura = ctx.createRadialGradient(mouse.x, mouse.y, 0, mouse.x, mouse.y, 220);
-      aura.addColorStop(0, 'rgba(34, 211, 238, 0.11)');
-      aura.addColorStop(1, 'rgba(34, 211, 238, 0)');
-      ctx.fillStyle = aura;
+    // موجات مسح عند الضغط (Click Radar Ping)
+    for (let i = clickPings.length - 1; i >= 0; i--) {
+      const cp = clickPings[i];
+      cp.r += 3.2;
+      cp.alpha -= 0.016;
+      if (cp.alpha <= 0 || cp.r > cp.maxR) {
+        clickPings.splice(i, 1);
+        continue;
+      }
+      ctx.save();
+      ctx.strokeStyle = `rgba(16, 232, 138, ${cp.alpha.toFixed(3)})`;
+      ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.arc(mouse.x, mouse.y, 220, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.arc(cp.x, cp.y, cp.r, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
     }
 
     ctx.save();
@@ -152,6 +257,9 @@ export function createCyberCanvasBg() {
     }
     ctx.restore();
 
+    const refX = mouse.active ? smoothMouse.x : -9999;
+    const refY = mouse.active ? smoothMouse.y : -9999;
+
     for (const s of sparks) {
       if (!isReducedMotion) {
         s.x += s.vx;
@@ -164,21 +272,21 @@ export function createCyberCanvasBg() {
 
       let boost = 0;
       if (mouse.active) {
-        const d = Math.hypot(s.x - mouse.x, s.y - mouse.y);
-        if (d < 170) {
-          boost = 1 - d / 170;
-          ctx.strokeStyle = `rgba(16, 232, 138, ${(boost * 0.35).toFixed(3)})`;
-          ctx.lineWidth = 1;
+        const d = Math.hypot(s.x - refX, s.y - refY);
+        if (d < 180) {
+          boost = 1 - d / 180;
+          ctx.strokeStyle = `rgba(16, 232, 138, ${(boost * 0.42).toFixed(3)})`;
+          ctx.lineWidth = 1.1;
           ctx.beginPath();
           ctx.moveTo(s.x, s.y);
-          ctx.lineTo(mouse.x, mouse.y);
+          ctx.lineTo(refX, refY);
           ctx.stroke();
         }
       }
 
-      ctx.fillStyle = `rgba(34, 211, 238, ${Math.min(1, s.alpha + boost * 0.5)})`;
+      ctx.fillStyle = `rgba(34, 211, 238, ${Math.min(1, s.alpha + boost * 0.55)})`;
       ctx.beginPath();
-      ctx.arc(s.x, s.y, s.r + boost * 1.3, 0, Math.PI * 2);
+      ctx.arc(s.x, s.y, s.r + boost * 1.4, 0, Math.PI * 2);
       ctx.fill();
     }
 
@@ -198,12 +306,11 @@ export function createCyberCanvasBg() {
     canvas.style.height = `${height}px`;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     initScene();
-    if (isReducedMotion) drawFrame();
+    if (isReducedMotion) drawFrame(0);
   };
 
   resize();
-  if (!isReducedMotion) drawFrame();
-
+  if (!isReducedMotion) animId = window.requestAnimationFrame(drawFrame);
   window.addEventListener('resize', resize);
 
   const destroy = () => {
@@ -212,6 +319,7 @@ export function createCyberCanvasBg() {
     window.removeEventListener('resize', resize);
     window.removeEventListener('pointermove', onPointerMove);
     window.removeEventListener('pointerleave', onPointerLeave);
+    window.removeEventListener('pointerdown', onPointerDown);
   };
 
   return { element: canvas, destroy };

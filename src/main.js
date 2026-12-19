@@ -15,7 +15,7 @@ import { APP_CONFIG } from './core/config.js';
 import { el, clearElement } from './core/dom.js';
 import { createIcon, refreshIcons } from './core/icons.js';
 import { parseRouteDetails, navigateTo } from './core/router.js';
-import { markWelcomeSeen } from './core/mockBlueprint.js';
+import { markWelcomeSeen, UI_COPY } from './core/mockBlueprint.js';
 import { getSession, getProgress } from './core/dataStore.js';
 import { BADGE_DEFINITIONS } from './core/retentionConfig.js';
 import { createAppCyberBackdrop } from './components/AppCyberBackdrop.js';
@@ -216,6 +216,10 @@ async function renderApp() {
   const lang = appState.lang;
   document.documentElement.lang = lang;
   document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  const navTitle = UI_COPY[lang]?.nav?.[routeId];
+  document.title = routeId === 'landing' || !navTitle
+    ? `${APP_CONFIG.name} — ${APP_CONFIG.tagline}`
+    : `${navTitle} | ${APP_CONFIG.name}`;
 
   clearElement(viewRoot);
 

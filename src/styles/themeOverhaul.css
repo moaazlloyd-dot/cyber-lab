@@ -2649,3 +2649,29 @@
     display: none;
   }
 }
+
+/* ==========================================================================
+   18. Tabular Numbers & Translucent Glass Depth Over Interactive Backdrop
+   ========================================================================== */
+.text-mono,
+.ret-mono,
+.ret-kpi-value,
+.prof-kpi-val,
+.hero-metric-pill__num,
+.offer-stat__num {
+  font-variant-numeric: tabular-nums;
+}
+
+.cyber-card,
+.landing-step-card,
+.offer-card {
+  background: rgba(12, 19, 34, 0.82) !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+[data-theme='light'] .cyber-card,
+[data-theme='light'] .landing-step-card,
+[data-theme='light'] .offer-card {
+  background: rgba(255, 255, 255, 0.92) !important;
+}

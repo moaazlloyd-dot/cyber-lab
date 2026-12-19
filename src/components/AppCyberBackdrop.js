@@ -34,23 +34,35 @@ export function createAppCyberBackdrop() {
   let cleanedUp = false;
 
   const mouse = { x: -9999, y: -9999, active: false };
+  const smoothMouse = { x: -9999, y: -9999 };
   const nodes = [];
   const packets = [];
   const ripples = [];
+  const clickPings = [];
   const GRID_STEP = 40;
 
   const isReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const onPointerMove = (e) => {
+    if (e.pointerType === 'touch') return;
+    if (!mouse.active) {
+      smoothMouse.x = e.clientX;
+      smoothMouse.y = e.clientY;
+    }
     mouse.x = e.clientX;
     mouse.y = e.clientY;
-    mouse.active = e.pointerType !== 'touch';
+    mouse.active = true;
   };
   const onPointerLeave = () => {
     mouse.active = false;
   };
+  const onPointerDown = (e) => {
+    if (isReducedMotion) return;
+    clickPings.push({ x: e.clientX, y: e.clientY, r: 6, maxR: 135, alpha: 0.45 });
+  };
   window.addEventListener('pointermove', onPointerMove, { passive: true });
   window.addEventListener('pointerleave', onPointerLeave, { passive: true });
+  window.addEventListener('pointerdown', onPointerDown, { passive: true });
 
   const spawnPacket = (randomPos = false) => {
     const horizontal = Math.random() > 0.45;
@@ -104,13 +116,56 @@ export function createAppCyberBackdrop() {
     ctx.clearRect(0, 0, width, height);
 
     if (mouse.active && !isReducedMotion) {
-      const aura = ctx.createRadialGradient(mouse.x, mouse.y, 0, mouse.x, mouse.y, 200);
-      aura.addColorStop(0, 'rgba(34, 211, 238, 0.08)');
+      smoothMouse.x += (mouse.x - smoothMouse.x) * 0.2;
+      smoothMouse.y += (mouse.y - smoothMouse.y) * 0.2;
+      const mx = smoothMouse.x;
+      const my = smoothMouse.y;
+
+      const aura = ctx.createRadialGradient(mx, my, 0, mx, my, 190);
+      aura.addColorStop(0, 'rgba(34, 211, 238, 0.09)');
       aura.addColorStop(1, 'rgba(34, 211, 238, 0)');
       ctx.fillStyle = aura;
       ctx.beginPath();
-      ctx.arc(mouse.x, mouse.y, 200, 0, Math.PI * 2);
+      ctx.arc(mx, my, 190, 0, Math.PI * 2);
       ctx.fill();
+
+      // إضاءة خلايا الشبكة القريبة من الماوس بهدوء
+      const rad = 140;
+      const c0 = Math.floor((mx - rad) / GRID_STEP);
+      const c1 = Math.floor((mx + rad) / GRID_STEP);
+      const r0 = Math.floor((my - rad) / GRID_STEP);
+      const r1 = Math.floor((my + rad) / GRID_STEP);
+
+      for (let c = c0; c <= c1; c++) {
+        for (let r = r0; r <= r1; r++) {
+          const cx = c * GRID_STEP + GRID_STEP * 0.5;
+          const cy = r * GRID_STEP + GRID_STEP * 0.5;
+          const d = Math.hypot(cx - mx, cy - my);
+          if (d < rad) {
+            const k = Math.pow(1 - d / rad, 1.8);
+            ctx.fillStyle = `rgba(16, 232, 138, ${(k * 0.08).toFixed(3)})`;
+            ctx.strokeStyle = `rgba(34, 211, 238, ${(k * 0.22).toFixed(3)})`;
+            ctx.lineWidth = 1;
+            ctx.fillRect(c * GRID_STEP + 1, r * GRID_STEP + 1, GRID_STEP - 2, GRID_STEP - 2);
+            ctx.strokeRect(c * GRID_STEP + 1, r * GRID_STEP + 1, GRID_STEP - 2, GRID_STEP - 2);
+          }
+        }
+      }
+    }
+
+    for (let i = clickPings.length - 1; i >= 0; i--) {
+      const cp = clickPings[i];
+      cp.r += 2.8;
+      cp.alpha -= 0.016;
+      if (cp.alpha <= 0 || cp.r > cp.maxR) {
+        clickPings.splice(i, 1);
+        continue;
+      }
+      ctx.strokeStyle = `rgba(34, 211, 238, ${cp.alpha.toFixed(3)})`;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.arc(cp.x, cp.y, cp.r, 0, Math.PI * 2);
+      ctx.stroke();
     }
 
     for (const rp of ripples) {
@@ -239,6 +294,7 @@ export function createAppCyberBackdrop() {
     window.removeEventListener('resize', resize);
     window.removeEventListener('pointermove', onPointerMove);
     window.removeEventListener('pointerleave', onPointerLeave);
+    window.removeEventListener('pointerdown', onPointerDown);
   };
 
   return { element: wrapper, destroy };
