@@ -538,6 +538,13 @@ export function createAuthModal({ lang = 'ar', initialMode = 'login', onClose, o
       'div',
       { className: 'auth-oauth-group' },
       el(
+        'div',
+        { className: 'auth-divider' },
+        el('span', { className: 'auth-divider__line', 'aria-hidden': 'true' }),
+        el('span', { className: 'auth-divider__text' }, isRtl ? 'أو المتابعة عبر' : 'or continue with'),
+        el('span', { className: 'auth-divider__line', 'aria-hidden': 'true' })
+      ),
+      el(
         'button',
         {
           type: 'button',
@@ -571,13 +578,6 @@ export function createAuthModal({ lang = 'ar', initialMode = 'login', onClose, o
           createMicrosoftLogoSvg(),
           el('span', {}, 'Microsoft')
         )
-      ),
-      el(
-        'div',
-        { className: 'auth-divider' },
-        el('span', { className: 'auth-divider__line', 'aria-hidden': 'true' }),
-        el('span', { className: 'auth-divider__text' }, isRtl ? 'أو بالبريد الإلكتروني' : 'or continue with email'),
-        el('span', { className: 'auth-divider__line', 'aria-hidden': 'true' })
       )
     );
 
@@ -631,24 +631,25 @@ export function createAuthModal({ lang = 'ar', initialMode = 'login', onClose, o
           { type: 'submit', className: 'auth-submit-btn' },
           createIcon(isLogin ? 'log-in' : 'sparkles'),
           el('span', {}, isLogin ? copy.signInBtn : copy.signUpBtn)
-        ),
-        el(
-          'button',
-          {
-            type: 'button',
-            className: 'auth-guest-link',
-            onClick: () => {
-              continueAsGuest();
-              cleanupListeners();
-              host.remove();
-              notifyAuthComplete();
-              if (onSuccess) onSuccess();
-            }
-          },
-          el('span', {}, copy.guestBtn),
-          createIcon(isRtl ? 'arrow-left' : 'arrow-right')
         )
       )
+    );
+
+    const guestLinkBtn = el(
+      'button',
+      {
+        type: 'button',
+        className: 'auth-guest-link',
+        onClick: () => {
+          continueAsGuest();
+          cleanupListeners();
+          host.remove();
+          notifyAuthComplete();
+          if (onSuccess) onSuccess();
+        }
+      },
+      el('span', {}, copy.guestBtn),
+      createIcon(isRtl ? 'arrow-left' : 'arrow-right')
     );
 
     host.append(
@@ -701,8 +702,9 @@ export function createAuthModal({ lang = 'ar', initialMode = 'login', onClose, o
               copy.switchSignUp
             )
           ),
+          form,
           socialSection,
-          form
+          guestLinkBtn
         )
       )
     );
