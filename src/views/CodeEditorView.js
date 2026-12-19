@@ -2,49 +2,6 @@ import { el, clearElement } from '../core/dom.js';
 import { createIcon, refreshIcons } from '../core/icons.js';
 import { grantUniqueReward } from '../core/dataStore.js';
 
-const CODE_TEMPLATES = [
-  {
-    id: 'blank',
-    langMode: 'js',
-    filename: 'scratchpad.js',
-    ar: 'مساحة حرة للكتابة',
-    en: 'Blank Scratchpad',
-    code: `// اكتب أي كود JavaScript هنا واضغط "تشغيل" أو اكتب بحرية\nconst message = "Welcome to CYBER LAB Code Playground";\nconsole.log(message);\n\nconst ports = [22, 80, 443, 443, 3306];\nconst uniquePorts = [...new Set(ports)];\nconsole.log("Unique Ports:", uniquePorts);`
-  },
-  {
-    id: 'sqli_fix',
-    langMode: 'js',
-    filename: 'auth_query.js',
-    ar: 'تمرين: إصلاح SQLi',
-    en: 'Fix SQL Injection',
-    code: `// هذا الكود به ثغرة SQL Injection — جرّب تعديله ليصبح آمنًا (استبدل + بـ ?)\nfunction buildLoginQuery(email) {\n  const sql = "SELECT id, role FROM users WHERE email = '" + email + "'";\n  return sql;\n}\n\nconsole.log(buildLoginQuery("admin' OR '1'='1"));`
-  },
-  {
-    id: 'xss_fix',
-    langMode: 'js',
-    filename: 'comments.js',
-    ar: 'تمرين: حماية XSS',
-    en: 'Fix DOM XSS',
-    code: `// هذا الكود يستخدم innerHTML وقد ينفذ سكربتات خبيثة\n// جرّب استبدال innerHTML بـ textContent وشاهد فحص الأمان\nfunction renderComment(node, userInput) {\n  node.innerHTML = userInput;\n}\n\nconsole.log("Audit the code in the Security Scan tab!");`
-  },
-  {
-    id: 'html_lab',
-    langMode: 'html',
-    filename: 'index.html',
-    ar: 'تجربة HTML آمن',
-    en: 'HTML Preview',
-    code: `<section style="font-family: sans-serif; color: #e2e8f0; background: #0f172a; padding: 16px; border-radius: 10px;">\n  <h3 style="color: #22d3ee; margin-top: 0;">CYBER LAB Sandbox HTML</h3>\n  <p>اكتب أي وسم HTML هنا وشاهد معاينته الفورية بأمان تام.</p>\n  <span style="padding: 4px 10px; background: rgba(16,232,138,0.18); color: #10e88a; border-radius: 99px; font-size: 13px;">HTTPS Active ✓</span>\n</section>`
-  },
-  {
-    id: 'python_log',
-    langMode: 'py',
-    filename: 'log_parser.py',
-    ar: 'قالب Python للسجلات',
-    en: 'Python Log Parser',
-    code: `# مثال تحليل سجلات الدخول في Python\nlogs = [\n    "198.51.100.44 FAILED",\n    "203.0.113.10 OK",\n    "198.51.100.44 FAILED"\n]\n\nunique_attackers = set(line.split()[0] for line in logs if "FAILED" in line)\nprint("Suspicious IPs:", unique_attackers)`
-  }
-];
-
 function analyzeCodeSecurity(codeText, isAr) {
   const code = String(codeText || '');
   const lines = code.split(/\r?\n/);
@@ -119,22 +76,14 @@ function analyzeCodeSecurity(codeText, isAr) {
 
 export function createCodeEditorView({ lang = 'ar' } = {}) {
   const isAr = lang === 'ar';
-  let activeTplId = CODE_TEMPLATES[0].id;
-  let langMode = CODE_TEMPLATES[0].langMode;
-  let filename = CODE_TEMPLATES[0].filename;
-  let codeValue = CODE_TEMPLATES[0].code;
+  let langMode = 'js';
+  let filename = 'code.js';
+  let codeValue = '';
   let rightTab = 'console'; // 'console' | 'audit'
   let fontPx = 14;
   let copied = false;
   let activeSandboxFrame = null;
-  let consoleLogs = [
-    {
-      kind: 'sys',
-      text: isAr
-        ? 'محرر الأكواد جاهز — اكتب الكود واضغط "تشغيل" (Ctrl+Enter) لمعاينة الناتج، أو افتح "فحص الأمان".'
-        : 'Editor ready — write code and click Run (Ctrl+Enter) or inspect the Security Audit tab.'
-    }
-  ];
+  let consoleLogs = [];
 
   const root = el('div', { className: 'app-workspace p2-workspace ce-workspace portal-enter-view', dir: isAr ? 'rtl' : 'ltr' });
 
@@ -181,14 +130,12 @@ export function createCodeEditorView({ lang = 'ar' } = {}) {
         consoleHost.append(
           el(
             'div',
-            { className: 'ce-console-out', dir: 'ltr', role: 'log', 'aria-live': 'polite' },
-            consoleLogs.map((entry) =>
-              el(
-                'pre',
-                { className: `ce-log-line ce-log-line--${entry.kind} text-mono` },
-                entry.text
-              )
-            )
+            { className: 'ce-console-out', dir: consoleLogs.length ? 'ltr' : (isAr ? 'rtl' : 'ltr'), role: 'log', 'aria-live': 'polite' },
+            consoleLogs.length === 0
+              ? el('span', { className: 'ret-note-text' }, isAr ? 'المخرجات ستظهر هنا بعد الضغط على "تشغيل الكود".' : 'Output will appear here after you click Run.')
+              : consoleLogs.map((entry) =>
+                  el('pre', { className: `ce-log-line ce-log-line--${entry.kind} text-mono` }, entry.text)
+                )
           )
         );
       }
@@ -368,6 +315,7 @@ export function createCodeEditorView({ lang = 'ar' } = {}) {
       autocomplete: 'off',
       style: { fontSize: `${fontPx}px` },
       'aria-label': isAr ? 'محرر كتابة الأكواد' : 'Code Editor Input',
+      placeholder: isAr ? '// اكتب الكود هنا...' : '// Write your code here...',
       value: codeValue,
       onScroll: () => {
         gutterEl.scrollTop = textareaEl.scrollTop;
@@ -415,30 +363,6 @@ export function createCodeEditorView({ lang = 'ar' } = {}) {
           { className: 'cluster' },
           el('span', { className: 'ret-note-text' }, isAr ? 'أمان الكود:' : 'Security:'),
           scoreBadgeEl
-        )
-      ),
-
-      el(
-        'div',
-        { className: 'ce-templates-bar' },
-        el('span', { className: 'ret-note-text' }, isAr ? 'قوالب جاهزة:' : 'Templates:'),
-        CODE_TEMPLATES.map((tpl) =>
-          el(
-            'button',
-            {
-              type: 'button',
-              className: activeTplId === tpl.id ? 'cyber-btn cyber-btn--secondary cyber-btn--sm' : 'cyber-btn cyber-btn--ghost cyber-btn--sm',
-              onClick: () => {
-                activeTplId = tpl.id;
-                langMode = tpl.langMode;
-                filename = tpl.filename;
-                codeValue = tpl.code;
-                consoleLogs = [{ kind: 'sys', text: isAr ? `تم تحميل قالب: ${tpl.ar}` : `Loaded: ${tpl.en}` }];
-                draw();
-              }
-            },
-            isAr ? tpl.ar : tpl.en
-          )
         )
       ),
 
