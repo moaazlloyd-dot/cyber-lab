@@ -1,7 +1,17 @@
 import { APP_ROUTES, SECURITY_TOOLS_META } from '../core/config.js';
 import { JOURNEY_UNITS, UI_COPY, loadJourneyState, setPendingFocusUnit } from '../core/mockBlueprint.js';
 import { GLOSSARY_TERMS } from '../data/glossaryData.js';
-import { getEffectiveStreak, getLevelInfo, getProgress, getSession, getProfileMeta, logOut } from '../core/dataStore.js';
+import {
+  getEffectiveStreak,
+  getLevelInfo,
+  getProgress,
+  getSession,
+  getProfileMeta,
+  logOut,
+  enableReviewerDemoMode,
+  exportLocalBackup,
+  importLocalBackup
+} from '../core/dataStore.js';
 import { el, svgEl, clearElement } from '../core/dom.js';
 import { createIcon, refreshIcons } from '../core/icons.js';
 import { createBrandLogoSvg } from '../components/BrandLogo.js';
@@ -494,35 +504,57 @@ export function createCyberNav({
     createChevronDownSvg()
   );
 
-  const desktopDropdownRoutes = [
-    { id: 'basics', icon: 'play', label: copy.nav.basics },
-    { id: 'missions', icon: 'target', label: copy.nav.missions },
-    { id: 'progress', icon: 'activity', label: copy.nav.progress },
-    { id: 'leaderboard', icon: 'trophy', label: copy.nav.leaderboard },
-    { id: 'glossary', icon: 'book-open', label: copy.nav.glossary },
-    { id: 'careers', icon: 'award', label: copy.nav.careers },
-    { id: 'quiz', icon: 'target', label: copy.nav.quiz },
-    { id: 'network', icon: 'network', label: copy.nav.network },
-    { id: 'certificate', icon: 'award', label: copy.nav.certificate },
-    { id: 'achievements', icon: 'star', label: copy.nav.achievements },
-    ...(isAdminUser ? [{ id: 'admin', icon: 'shield', label: copy.nav.admin }] : [])
+  const desktopDropdownGroups = [
+    {
+      title: isAr ? 'التعلّم والمحاكاة' : 'Learn & Simulate',
+      items: [
+        { id: 'basics', icon: 'play', label: copy.nav.basics },
+        { id: 'network', icon: 'network', label: copy.nav.network },
+        { id: 'glossary', icon: 'book-open', label: copy.nav.glossary }
+      ]
+    },
+    {
+      title: isAr ? 'التحديات والمسارات' : 'Missions & Paths',
+      items: [
+        { id: 'missions', icon: 'target', label: copy.nav.missions },
+        { id: 'quiz', icon: 'target', label: copy.nav.quiz },
+        { id: 'careers', icon: 'award', label: copy.nav.careers }
+      ]
+    },
+    {
+      title: isAr ? 'تقدّمك والشهادة' : 'Progress & Recognition',
+      items: [
+        { id: 'progress', icon: 'activity', label: copy.nav.progress },
+        { id: 'leaderboard', icon: 'trophy', label: copy.nav.leaderboard },
+        { id: 'certificate', icon: 'award', label: copy.nav.certificate },
+        { id: 'achievements', icon: 'star', label: copy.nav.achievements },
+        ...(isAdminUser ? [{ id: 'admin', icon: 'shield', label: copy.nav.admin }] : [])
+      ]
+    }
   ];
-  const isDdActive = desktopDropdownRoutes.some((r) => r.id === effectiveRoute);
+  const isDdActive = desktopDropdownGroups.some((g) => g.items.some((r) => r.id === effectiveRoute));
 
   desktopDdMenu = el(
     'div',
-    { className: 'cyber-desktop-dd', role: 'menu', hidden: true },
-    desktopDropdownRoutes.map((item) =>
+    { className: 'cyber-desktop-dd cyber-desktop-dd--grouped', role: 'menu', hidden: true },
+    desktopDropdownGroups.map((grp) =>
       el(
-        'button',
-        {
-          type: 'button',
-          role: 'menuitem',
-          className: effectiveRoute === item.id ? 'cyber-desktop-dd__item cyber-desktop-dd__item--active' : 'cyber-desktop-dd__item',
-          onClick: () => { closeAllPopovers(); onNavigate(item.id); }
-        },
-        createIcon(item.icon),
-        el('span', {}, item.label)
+        'div',
+        { className: 'cyber-dd-group' },
+        el('span', { className: 'cyber-dd-group-title' }, grp.title),
+        grp.items.map((item) =>
+          el(
+            'button',
+            {
+              type: 'button',
+              role: 'menuitem',
+              className: effectiveRoute === item.id ? 'cyber-desktop-dd__item cyber-desktop-dd__item--active' : 'cyber-desktop-dd__item',
+              onClick: () => { closeAllPopovers(); onNavigate(item.id); }
+            },
+            createIcon(item.icon),
+            el('span', {}, item.label)
+          )
+        )
       )
     )
   );
@@ -751,7 +783,43 @@ export function createCyberNav({
             },
             createIcon('log-in'),
             el('span', {}, isAr ? 'تسجيل الخروج' : 'Sign Out')
-          )
+          ),
+      (() => {
+        const DEMO_SNAP_KEY = 'cyber_lab_pre_demo_snap_v1';
+        const demoLabel = el('span', {});
+        const syncDemoBtn = () => {
+          const active = Boolean(window.sessionStorage.getItem(DEMO_SNAP_KEY));
+          demoLabel.textContent = active
+            ? (isAr ? 'إنهاء وضع التحكيم (استعادة)' : 'Exit Judge Demo')
+            : (isAr ? 'وضع معاينة التحكيم (فتح الكل)' : 'Judge Demo (Unlock All)');
+        };
+        const demoBtn = el(
+          'button',
+          {
+            type: 'button',
+            role: 'menuitem',
+            className: 'gmenu-demo-btn',
+            onClick: () => {
+              closeAllPopovers();
+              const snap = window.sessionStorage.getItem(DEMO_SNAP_KEY);
+              if (snap) {
+                window.sessionStorage.removeItem(DEMO_SNAP_KEY);
+                importLocalBackup(snap);
+              } else {
+                window.sessionStorage.setItem(DEMO_SNAP_KEY, exportLocalBackup());
+                enableReviewerDemoMode();
+              }
+              syncDemoBtn();
+              onRetentionSync();
+              window.dispatchEvent(new HashChangeEvent('hashchange'));
+            }
+          },
+          createIcon('sparkles'),
+          demoLabel
+        );
+        syncDemoBtn();
+        return demoBtn;
+      })()
     )
   );
 

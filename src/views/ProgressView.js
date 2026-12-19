@@ -93,6 +93,68 @@ function createLevelRing(pct, color = '#00f0ff') {
   );
 }
 
+function createSkillRadarSvg(metrics) {
+  const cx = 140;
+  const cy = 122;
+  const maxR = 72;
+  const n = metrics.length;
+  const ptAt = (idx, ratio) => {
+    const angle = -Math.PI / 2 + (idx * Math.PI * 2) / n;
+    return [cx + Math.cos(angle) * maxR * ratio, cy + Math.sin(angle) * maxR * ratio];
+  };
+
+  const rings = [0.33, 0.66, 1].map((r) => {
+    const pts = metrics.map((_, i) => ptAt(i, r).map((v) => v.toFixed(1)).join(',')).join(' ');
+    return svgEl('polygon', {
+      points: pts,
+      fill: 'none',
+      stroke: 'rgba(148, 163, 184, 0.2)',
+      'stroke-width': '1'
+    });
+  });
+
+  const axes = metrics.map((_, i) => {
+    const [x, y] = ptAt(i, 1);
+    return svgEl('line', {
+      x1: cx, y1: cy, x2: x.toFixed(1), y2: y.toFixed(1),
+      stroke: 'rgba(148, 163, 184, 0.18)',
+      'stroke-width': '1'
+    });
+  });
+
+  const dataCoords = metrics.map((m, i) => ptAt(i, Math.max(0.12, m.pct / 100)));
+  const dataPoly = svgEl('polygon', {
+    points: dataCoords.map((p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' '),
+    fill: 'rgba(34, 211, 238, 0.22)',
+    stroke: '#22d3ee',
+    'stroke-width': '2.2',
+    'stroke-linejoin': 'round'
+  });
+
+  const dots = dataCoords.map(([x, y]) =>
+    svgEl('circle', { cx: x.toFixed(1), cy: y.toFixed(1), r: '3.6', fill: '#10e88a', stroke: '#04070f', 'stroke-width': '1.2' })
+  );
+
+  const labels = metrics.map((m, i) => {
+    const [x, y] = ptAt(i, 1.28);
+    return svgEl(
+      'text',
+      {
+        x: x.toFixed(1),
+        y: (y + 4).toFixed(1),
+        fill: '#94a3b8',
+        'font-size': '10.5',
+        'font-weight': '700',
+        'text-anchor': 'middle',
+        'font-family': 'Cairo, sans-serif'
+      },
+      `${m.label} (${m.pct}%)`
+    );
+  });
+
+  return svgEl('svg', { viewBox: '0 0 280 245', className: 'radar-svg', role: 'img', 'aria-label': 'Cyber Skill Radar' }, ...rings, ...axes, dataPoly, ...dots, ...labels);
+}
+
 export function createProgressView({ lang = 'ar', onNavigate }) {
   const isAr = lang === 'ar';
   const copy = (RETENTION_COPY[lang] || RETENTION_COPY.ar).progress;
@@ -908,19 +970,36 @@ export function createProgressView({ lang = 'ar', onNavigate }) {
                 })
               )
             ),
-            // Track Domain Progress Bars + Recommendations
             el(
               'div',
               { className: 'prog-chart-panel' },
-              el('strong', { className: 'ret-note-text', style: { fontWeight: 800 } }, isAr ? 'التقدّم حسب مجالات المنهج' : 'Curriculum Domain Progress'),
-              domainBars.map((db) =>
-                el(
-                  'div',
-                  { className: 'prof-skill-item' },
-                  el('div', { className: 'prof-skill-head' }, el('strong', {}, db.label), el('bdi', { dir: 'ltr', className: 'text-mono', style: { color: db.color, fontWeight: 800 } }, `${db.pct}%`)),
-                  el('div', { className: 'layer-progress-bar' }, el('div', { className: 'layer-progress-bar__fill', style: { width: `${db.pct}%`, background: db.color } }))
-                )
-              )
+              el('strong', { className: 'ret-note-text', style: { fontWeight: 800 } }, isAr ? 'خريطة مهاراتك السيبرانية (Radar)' : 'Cyber Skill Radar'),
+              createSkillRadarSvg([
+                {
+                  label: isAr ? 'الويب' : 'Web',
+                  pct: Math.min(100, (progress.completedUnits.includes(6) ? 40 : 0) + (progress.labs?.exploitSandbox?.sqliRewarded ? 20 : 0) + (progress.labs?.exploitSandbox?.xssRewarded ? 20 : 0) + (progress.labs?.headersRewarded ? 20 : 0))
+                },
+                {
+                  label: isAr ? 'الشبكات' : 'Net',
+                  pct: Math.min(100, ([2, 5, 11].filter((u) => progress.completedUnits.includes(u)).length * 25) + (progress.labs?.networkHardened ? 25 : 0))
+                },
+                {
+                  label: 'Linux',
+                  pct: Math.min(100, ([3, 4].filter((u) => progress.completedUnits.includes(u)).length * 25) + Math.round(((progress.terminalLabsSolved?.length || 0) / 4) * 50))
+                },
+                {
+                  label: isAr ? 'التشفير' : 'Crypto',
+                  pct: Math.min(100, (progress.completedUnits.includes(7) ? 55 : 0) + (progress.labs?.chefRewarded ? 45 : 0))
+                },
+                {
+                  label: 'SOC',
+                  pct: Math.min(100, ([10, 12, 13].filter((u) => progress.completedUnits.includes(u)).length * 20) + ((progress.labs?.socCases?.solvedIds?.length || 0) * 15) + (progress.labs?.ransomwareSolved ? 10 : 0))
+                },
+                {
+                  label: isAr ? 'التحقيق' : 'DFIR',
+                  pct: Math.min(100, ([8, 9].filter((u) => progress.completedUnits.includes(u)).length * 25) + ((progress.forensicsSolved?.length || 0) * 15) + ((progress.malwareSolved?.length || 0) * 10))
+                }
+              ])
             )
           )
         );

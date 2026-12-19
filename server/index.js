@@ -146,6 +146,7 @@ app.post('/api/auth/login', rateLimit(20, 15 * 60 * 1000), async (req, res) => {
 
 app.post('/api/auth/social', rateLimit(20, 15 * 60 * 1000), async (req, res) => {
   let { provider = 'google', displayName, email, accessToken } = req.body || {};
+  let verifiedByProvider = false;
 
   // Verify Google accessToken directly with Google when provided
   if (provider === 'google' && accessToken) {
@@ -157,9 +158,12 @@ app.post('/api/auth/social', rateLimit(20, 15 * 60 * 1000), async (req, res) => 
       const gInfo = await gRes.json();
       email = gInfo.email;
       displayName = gInfo.name || displayName;
+      verifiedByProvider = true;
     } catch {
       return res.status(401).json({ ok: false, error: 'Google verification failed' });
     }
+  } else if (process.env.ALLOW_DEMO_SOCIAL_AUTH !== 'true') {
+    return res.status(403).json({ ok: false, error: 'Verified OAuth token required' });
   }
 
   const cleanEmail = String(email || '').trim().toLowerCase();
@@ -170,6 +174,9 @@ app.post('/api/auth/social', rateLimit(20, 15 * 60 * 1000), async (req, res) => 
 
   const db = readDb();
   let user = db.users.find((u) => u.email === cleanEmail);
+  if (user && !verifiedByProvider) {
+    return res.status(403).json({ ok: false, error: 'Account requires password or verified OAuth login' });
+  }
   if (!user) {
     const adminEmail = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
     user = {

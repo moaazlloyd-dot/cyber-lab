@@ -119,7 +119,28 @@ export function createPrepQuizView({ lang = 'ar', onNavigate } = {}) {
             'div',
             { className: isOk ? 'p2-quiz-explain p2-quiz-explain--ok' : 'p2-quiz-explain p2-quiz-explain--err', role: 'status' },
             el('strong', {}, isOk ? (isAr ? 'إجابة صحيحة (+15 XP لأول حل): ' : 'Correct (+15 XP first solve): ') : (isAr ? 'إجابة غير صحيحة: ' : 'Incorrect: ')),
-            el('span', {}, explainText)
+            el('span', {}, explainText),
+            !isOk
+              ? el(
+                  'button',
+                  {
+                    type: 'button',
+                    className: 'cyber-btn cyber-btn--secondary cyber-btn--sm',
+                    style: { marginTop: '0.55rem' },
+                    onClick: () => {
+                      window.dispatchEvent(
+                        new CustomEvent('cyberlab:open-mentor', {
+                          detail: {
+                            prompt: `${isAr ? 'اشرح لي خطئي في هذا السؤال:' : 'Explain why I missed this:'} ${qText}`
+                          }
+                        })
+                      );
+                    }
+                  },
+                  createIcon('sparkles'),
+                  el('span', {}, isAr ? 'اسأل AI Mentor عن خطئي' : 'Ask AI Mentor Why')
+                )
+              : null
           )
         : null
     );

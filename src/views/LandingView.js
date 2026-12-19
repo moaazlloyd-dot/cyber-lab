@@ -322,6 +322,8 @@ export function createLandingView({ lang, onToggleLang, onEnterRoute }) {
   let activeRailIdx = 0;
   let openFaqIdx = 0;
   let activeAuthModal = null;
+  let miniUrlUnsafe = true;
+  let miniSqliPatched = false;
 
   const scrollToId = (id) => {
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -551,12 +553,89 @@ export function createLandingView({ lang, onToggleLang, onEnterRoute }) {
       el(
         'div',
         { className: 'landing-console__body' },
-        el('pre', { className: 'landing-console__pre text-mono', dir: 'ltr' }, active.code),
+        active.id === 'tools'
+          ? el(
+              'div',
+              { className: 'landing-console-live' },
+              el(
+                'div',
+                { className: 'cluster' },
+                el(
+                  'button',
+                  {
+                    type: 'button',
+                    className: miniUrlUnsafe ? 'cyber-btn cyber-btn--danger cyber-btn--sm' : 'cyber-btn cyber-btn--ghost cyber-btn--sm',
+                    onClick: () => { miniUrlUnsafe = true; renderShowcase(); }
+                  },
+                  isAr ? 'جرب رابط منتحل' : 'Test Spoofed URL'
+                ),
+                el(
+                  'button',
+                  {
+                    type: 'button',
+                    className: !miniUrlUnsafe ? 'cyber-btn cyber-btn--primary cyber-btn--sm' : 'cyber-btn cyber-btn--ghost cyber-btn--sm',
+                    onClick: () => { miniUrlUnsafe = false; renderShowcase(); }
+                  },
+                  isAr ? 'جرب رابط سليم' : 'Test Safe URL'
+                )
+              ),
+              el(
+                'pre',
+                { className: 'landing-console__pre text-mono', dir: 'ltr' },
+                miniUrlUnsafe
+                  ? `$ url-scan https://n00rpay-secure.example/auth\n[RISK 90/100] Spoofed "00" replacing "oo"!\n[VERDICT] Phishing Lookalike Detected ✗`
+                  : `$ url-scan https://noorpay.example/login\n[RISK 0/100] Valid HTTPS + Root: noorpay.example\n[VERDICT] Domain Clean ✓`
+              )
+            )
+          : active.id === 'terminal'
+            ? el(
+                'div',
+                { className: 'landing-console-live' },
+                el(
+                  'div',
+                  { className: 'cluster' },
+                  el(
+                    'button',
+                    {
+                      type: 'button',
+                      className: !miniSqliPatched ? 'cyber-btn cyber-btn--danger cyber-btn--sm' : 'cyber-btn cyber-btn--ghost cyber-btn--sm',
+                      onClick: () => { miniSqliPatched = false; renderShowcase(); }
+                    },
+                    isAr ? 'تشغيل هجوم SQLi' : 'Run SQLi Attack'
+                  ),
+                  el(
+                    'button',
+                    {
+                      type: 'button',
+                      className: miniSqliPatched ? 'cyber-btn cyber-btn--primary cyber-btn--sm' : 'cyber-btn cyber-btn--secondary cyber-btn--sm',
+                      onClick: () => { miniSqliPatched = true; renderShowcase(); }
+                    },
+                    isAr ? 'تفعيل الحماية (?)' : 'Enable Prepared (?)'
+                  )
+                ),
+                el(
+                  'pre',
+                  { className: 'landing-console__pre text-mono', dir: 'ltr' },
+                  miniSqliPatched
+                    ? `db.prepare("SELECT * FROM users WHERE email = ?")\nInput: "' OR '1'='1" -> Treated as plain text\n[STATUS 403] SQL Injection Neutralized ✓`
+                    : `SQL: "SELECT * FROM users WHERE email='" + input + "'"\nInput: "' OR '1'='1" -> Evaluates to TRUE!\n[ALERT 200] Auth Bypassed as ADMIN ✗`
+                )
+              )
+            : el('pre', { className: 'landing-console__pre text-mono', dir: 'ltr' }, active.code),
         el(
           'div',
           { className: 'landing-console__foot' },
           el('p', { className: 'text-caption' }, active.note),
-          el('span', { className: 'cyber-badge cyber-badge--cyan' }, isAr ? 'معاينة حية' : 'Live Preview')
+          el(
+            'button',
+            {
+              type: 'button',
+              className: 'cyber-btn cyber-btn--secondary cyber-btn--sm',
+              onClick: () => onEnterRoute(active.id === 'verify' ? 'certificate' : active.id)
+            },
+            el('span', {}, isAr ? 'افتح الأداة كاملة' : 'Open Full Tool'),
+            createIcon(arrowIcon)
+          )
         )
       )
     );

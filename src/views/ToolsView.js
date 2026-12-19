@@ -1030,6 +1030,22 @@ export function createToolsView({ lang = 'ar', initialTool = '', onNavigate } = 
             el('h2', { className: 'ret-page-title' }, isAr ? meta.ar : meta.en),
             el('p', { className: 'ret-body-text' }, isAr ? meta.descAr : meta.descEn)
           )
+        ),
+        el(
+          'div',
+          { className: 'tool-quick-pills', role: 'navigation', 'aria-label': isAr ? 'تبديل سريع بين الأدوات' : 'Quick tool switcher' },
+          SECURITY_TOOLS_META.map((tItem) =>
+            el(
+              'button',
+              {
+                type: 'button',
+                className: tItem.id === meta.id ? 'tool-quick-pill tool-quick-pill--active' : 'tool-quick-pill',
+                onClick: () => openTool(tItem.id)
+              },
+              createIcon(tItem.icon),
+              el('span', {}, isAr ? tItem.ar : tItem.en)
+            )
+          )
         )
       ),
       bodyNode

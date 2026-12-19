@@ -35,7 +35,6 @@ const VIEW_LOADERS = {
   certificate: () => import('./views/CertificateView.js').then((m) => m.createCertificateView),
   verify: () => import('./views/VerifyCertificateView.js').then((m) => m.createVerifyCertificateView),
   terminal: () => import('./views/TerminalLabView.js').then((m) => m.createTerminalLabView),
-  cyber3d: () => import('./views/CyberTwin3DView.js').then((m) => m.createCyberTwin3DView),
   glossary: () => import('./views/GlossaryView.js').then((m) => m.createGlossaryView),
   careers: () => import('./views/CareersView.js').then((m) => m.createCareersView),
   quiz: () => import('./views/PrepQuizView.js').then((m) => m.createPrepQuizView),
@@ -381,14 +380,17 @@ window.addEventListener('keydown', (e) => {
   }
 });
 
-window.addEventListener('cyberlab:open-mentor', () => {
-  if (activeMentorDrawer) {
+window.addEventListener('cyberlab:open-mentor', (ev) => {
+  const initialPrompt = String(ev?.detail?.prompt || '').trim();
+  if (activeMentorDrawer && !initialPrompt) {
     closeMentorDrawer();
     return;
   }
+  closeMentorDrawer();
   activeMentorDrawer = createAiMentorDrawer({
     lang: appState.lang,
     currentRoute: appState.currentRoute,
+    initialPrompt,
     onNavigate: handleNavigate,
     onClose: closeMentorDrawer
   });

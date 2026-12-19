@@ -239,7 +239,7 @@ function buildAdvancedLocalReply({ userText, lang, currentRoute, hintStep, state
   };
 }
 
-export function createAiMentorDrawer({ lang = 'ar', currentRoute = 'paths', onNavigate, onClose }) {
+export function createAiMentorDrawer({ lang = 'ar', currentRoute = 'paths', initialPrompt = '', onNavigate, onClose }) {
   const isAr = lang === 'ar';
   let hintStep = 0;
   let isBusy = false;
@@ -457,6 +457,9 @@ export function createAiMentorDrawer({ lang = 'ar', currentRoute = 'paths', onNa
 
   backdrop.append(panel);
   renderMessages();
-  window.requestAnimationFrame(() => inp.focus());
+  window.requestAnimationFrame(() => {
+     if (initialPrompt) askMentor(initialPrompt);
+     else inp.focus();
+   });
   return backdrop;
 }
