@@ -848,8 +848,9 @@ export function createCyberHexCore({ lang, onSelectModule, onHoverModule }) {
   };
 
   let threatIdx = 0;
+  const cleanThreatMsg = (txt) => String(txt || '').replace(/^\[[^\]]+\]\s*/, '');
   const threatTagEl = el('span', { className: 'cyber-badge cyber-badge--cyan text-mono' }, SAFE_LIVE_THREATS[0].tag);
-  const threatTxtEl = el('span', { className: 'landing-live-ticker__text text-mono', dir: 'ltr' }, SAFE_LIVE_THREATS[0].text);
+  const threatTxtEl = el('span', { className: 'landing-live-ticker__text text-mono', dir: 'ltr' }, cleanThreatMsg(SAFE_LIVE_THREATS[0].text));
   const shieldCountEl = el('bdi', { dir: 'ltr', className: 'text-mono' }, '0');
 
   const updateShieldCounter = () => {
@@ -868,7 +869,7 @@ export function createCyberHexCore({ lang, onSelectModule, onHoverModule }) {
     const item = SAFE_LIVE_THREATS[threatIdx];
     threatTagEl.className = `cyber-badge cyber-badge--${item.tone === 'warning' ? 'amber' : item.tone} text-mono`;
     threatTagEl.textContent = item.tag;
-    threatTxtEl.textContent = item.text;
+    threatTxtEl.textContent = cleanThreatMsg(item.text);
     updateShieldCounter();
   }, 2800);
 

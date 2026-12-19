@@ -489,20 +489,20 @@ export function createLandingView({ lang, onToggleLang, onEnterRoute }) {
     { className: 'landing-hud-footer' },
     el(
       'div',
-      { className: 'landing-hud-panel' },
+      { className: 'landing-hud-capsule' },
+      el('span', { className: 'landing-status-dot', 'aria-hidden': 'true' }),
+      hudTitleEl,
+      el('span', { className: 'landing-hud-sep', 'aria-hidden': 'true' }, '·'),
+      hudDescEl,
       el(
-        'div',
-        { className: 'landing-hud-panel__top' },
-        el('div', { className: 'landing-hud-status' }, el('span', { className: 'landing-status-dot', 'aria-hidden': 'true' }), el('span', { style: { color: 'var(--color-success-500)', fontWeight: 700, fontSize: '0.84rem' } }, `${t.landing.hudStatusLabel} ${t.landing.hudStatusValue}`)),
-        hudTitleEl,
-        hudDescEl
-      ),
-      el(
-        'div',
-        { className: 'landing-hud-counters' },
-        el('button', { type: 'button', className: 'hud-counter-chip hud-counter-chip--btn', onClick: () => scrollToId('landing-offer') }, createIcon('sparkles'), el('span', { className: 'text-caption', style: { color: 'inherit' } }, t.landing.hudChipAudience)),
-        el('span', { className: 'hud-counter-chip' }, createIcon('layers'), el('span', { className: 'text-caption', style: { color: 'inherit' } }, t.landing.hudChipUnits)),
-        el('span', { className: 'hud-counter-chip' }, createIcon('shield-check'), el('span', { className: 'text-caption', style: { color: 'inherit' } }, t.landing.hudSafeLabel))
+        'button',
+        {
+          type: 'button',
+          className: 'hud-counter-chip hud-counter-chip--btn',
+          onClick: () => scrollToId('how-it-works')
+        },
+        createIcon('sparkles'),
+        el('span', {}, t.landing.hudChipAudience)
       )
     )
   );
