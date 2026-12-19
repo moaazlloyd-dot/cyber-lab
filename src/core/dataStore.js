@@ -537,12 +537,24 @@ export function getProgress() {
   return loadProgressForSession(getSession());
 }
 
+let progressSyncTimer = null;
+
 export function saveProgress(progress) {
   const normalized = normalizeProgress(progress);
   normalized._labsMigrated = true;
   evaluateBadges(normalized);
   writeJson(getProgressStorageKey(), normalized);
   emitDataChange();
+
+  if (API_BASE && !getSession().isGuest && getApiToken()) {
+    window.clearTimeout(progressSyncTimer);
+    progressSyncTimer = window.setTimeout(() => {
+      apiRequest('/api/progress', {
+        method: 'PUT',
+        body: JSON.stringify({ progress: normalized })
+      });
+    }, 650);
+  }
   return normalized;
 }
 
@@ -763,6 +775,14 @@ export function signUp({ displayName, email, password = '', lang = 'ar' }) {
     }).then((res) => {
       if (res?.ok && res.token) {
         setApiToken(res.token);
+        if (res.user?.role) {
+          const updated = { ...publicUser, role: res.user.role };
+          writeJson(SESSION_KEY, updated);
+        }
+        apiRequest('/api/progress', {
+          method: 'PUT',
+          body: JSON.stringify({ progress: getProgress() })
+        });
       }
     });
   }
@@ -813,6 +833,14 @@ export function logIn({ email, password = '', lang = 'ar' }) {
     }).then((res) => {
       if (res?.ok && res.token) {
         setApiToken(res.token);
+        if (res.user?.role) {
+          const updated = { ...publicUser, role: res.user.role };
+          writeJson(SESSION_KEY, updated);
+        }
+        if (res.progress && Number(res.progress.xp || 0) > getProgress().xp) {
+          writeJson(getProgressStorageKey(publicUser), normalizeProgress(res.progress));
+        }
+        emitDataChange();
       }
     });
   }
@@ -1215,6 +1243,13 @@ export function issueCertificate({ isPreview = false } = {}) {
   registry.unshift(cert);
   writeJson(CERTIFICATES_KEY, registry.slice(0, 50));
 
+  if (API_BASE && getApiToken()) {
+    apiRequest('/api/certificates', {
+      method: 'POST',
+      body: JSON.stringify(cert)
+    });
+  }
+
   recordLearningAction({
     type: 'certificate',
     titleAr: isPreview ? 'إصدار شهادة معاينة تجريبية' : 'إصدار شهادة إتمام المسار',
@@ -1235,6 +1270,13 @@ export function verifyCertificateCode(code) {
 
   const localCerts = getUserCertificates();
   return localCerts.find((c) => c.code.toUpperCase() === clean) || null;
+}
+
+export async function verifyCertificateRemote(code) {
+  const clean = String(code || '').trim().toUpperCase();
+  if (!clean || !API_BASE) return null;
+  const res = await apiRequest(`/api/verify/${encodeURIComponent(clean)}`);
+  return res?.ok && res.certificate ? res.certificate : null;
 }
 
 export function enableReviewerDemoMode() {

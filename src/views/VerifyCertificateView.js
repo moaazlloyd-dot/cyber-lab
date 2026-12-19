@@ -1,6 +1,6 @@
 import { el, clearElement } from '../core/dom.js';
 import { RETENTION_COPY } from '../core/retentionConfig.js';
-import { verifyCertificateCode, getUserCertificates } from '../core/dataStore.js';
+import { verifyCertificateCode, verifyCertificateRemote, getUserCertificates } from '../core/dataStore.js';
 import { createBrandLogoSvg } from '../components/BrandLogo.js';
 import { createIcon, refreshIcons } from '../core/icons.js';
 
@@ -25,7 +25,7 @@ export function createVerifyCertificateView({ lang = 'ar', initialCode = '', onN
     dir: isAr ? 'rtl' : 'ltr'
   });
 
-  const runVerify = (rawCode) => {
+  const runVerify = async (rawCode) => {
     const clean = String(rawCode || '').trim();
     codeValue = clean;
     if (!clean) {
@@ -37,6 +37,14 @@ export function createVerifyCertificateView({ lang = 'ar', initialCode = '', onN
     hasSearched = true;
     matchedCert = verifyCertificateCode(clean);
     draw();
+
+    if (!matchedCert) {
+      const remoteCert = await verifyCertificateRemote(clean);
+      if (remoteCert && codeValue.toUpperCase() === clean.toUpperCase()) {
+        matchedCert = remoteCert;
+        draw();
+      }
+    }
   };
 
   const draw = () => {
