@@ -1,5 +1,5 @@
 /* ==========================================================================
-   CYBER LAB — Complete Mobile & Tablet Responsive System + Floating Dome Dock
+   CYBER LAB — Complete Mobile & Tablet Responsive System + Clean Bottom Nav
    ========================================================================== */
 
 .cyber-pwa-sheet-btn {
@@ -23,9 +23,16 @@
 }
 
 /* ==========================================================================
-   1. Mobile & Tablet Global Shell + Floating Pill Bottom Navbar (<= 960px)
+   1. Tablet & Mobile Shell + Straight Bottom App Navbar (<= 960px)
    ========================================================================== */
 @media (max-width: 960px) {
+  html,
+  body {
+    max-width: 100% !important;
+    overflow-x: hidden !important;
+    overflow-x: clip !important;
+  }
+
   .cyber-nav-wrap {
     display: contents !important;
   }
@@ -48,136 +55,115 @@
     font-size: 0.84rem !important;
   }
 
-  /* كبسولة الناف بار السفلية العائمة (مطابقة للموكب مع الإبقاء على الأيقونات القديمة) */
+  /* شريط تنقل سفلي مستقيم ومرتب بأسلوب تطبيقات الموبايل */
   .cyber-mobile-dock {
     display: block !important;
     position: fixed !important;
-    bottom: max(0.6rem, env(safe-area-inset-bottom)) !important;
-    inset-inline: 0.65rem !important;
-    width: auto !important;
-    max-width: 500px;
-    margin-inline: auto !important;
-    overflow: visible !important;
-    border-radius: 9999px !important;
-    padding: 0.24rem 0.42rem !important;
-    background: linear-gradient(180deg, rgba(13, 24, 48, 0.94) 0%, rgba(5, 10, 22, 0.98) 100%) !important;
-    backdrop-filter: blur(24px) saturate(165%) !important;
-    -webkit-backdrop-filter: blur(24px) saturate(165%) !important;
-    border: 1px solid rgba(56, 189, 248, 0.34) !important;
-    box-shadow:
-      0 14px 36px rgba(2, 6, 18, 0.86),
-      0 0 24px rgba(34, 211, 238, 0.14),
-      inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+    bottom: 0 !important;
+    inset-inline: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+    border-radius: 16px 16px 0 0 !important;
+    padding: 0.36rem 0.5rem max(0.45rem, env(safe-area-inset-bottom)) !important;
+    background: rgba(8, 14, 28, 0.94) !important;
+    backdrop-filter: blur(20px) saturate(150%) !important;
+    -webkit-backdrop-filter: blur(20px) saturate(150%) !important;
+    border: none !important;
+    border-top: 1px solid rgba(56, 189, 248, 0.22) !important;
+    box-shadow: 0 -8px 28px rgba(2, 6, 18, 0.65) !important;
     z-index: calc(var(--z-overlay) + 5) !important;
   }
 
   .cyber-mobile-dock__bar {
     display: grid !important;
     grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
-    align-items: end !important;
-    gap: 0.15rem !important;
-    overflow: visible !important;
+    align-items: center !important;
+    gap: 0.28rem !important;
+    max-width: 540px;
+    margin-inline: auto;
   }
 
   .cyber-mob-tab {
     position: relative;
     min-width: 0;
-    min-height: 54px !important;
-    padding: 0.42rem 0.2rem 0.45rem !important;
-    border-radius: 16px !important;
-    color: #94a3b8 !important;
+    margin-top: 0 !important;
+    min-height: 48px !important;
+    padding: 0.32rem 0.2rem !important;
+    border-radius: 11px !important;
+    border: 1px solid transparent !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: var(--text-secondary) !important;
     font-size: 0.7rem !important;
     font-weight: 700 !important;
-    gap: 0.22rem !important;
+    gap: 0.2rem !important;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), color 160ms ease, background 180ms ease;
+    transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease, transform 120ms ease;
   }
 
   .cyber-mob-tab .cyber-icon {
-    width: 20px !important;
-    height: 20px !important;
-    transition: transform 180ms ease, filter 180ms ease;
-  }
-
-  /* الفواصل الرأسية الخفيفة بين التابات غير النشطة */
-  .cyber-mob-tab:not(:last-child):not(.cyber-mob-tab--active)::before {
-    content: '';
-    position: absolute;
-    inset-inline-end: -1px;
-    top: 24%;
-    bottom: 24%;
-    width: 1px;
-    background: linear-gradient(180deg, transparent, rgba(148, 163, 184, 0.24), transparent);
-    pointer-events: none;
-  }
-
-  .cyber-mob-tab:has(+ .cyber-mob-tab--active)::before {
-    display: none;
+    width: 19px !important;
+    height: 19px !important;
+    transform: none !important;
+    filter: none !important;
   }
 
   .cyber-mob-tab:active {
-    transform: scale(0.95);
+    transform: scale(0.96);
   }
 
-  /* القبة المضيئة المرتفعة للتاب النشط + خط النيون السفلي */
   .cyber-mob-tab--active {
-    margin-top: -13px !important;
-    min-height: 67px !important;
-    padding: 0.56rem 0.2rem 0.54rem !important;
-    border-radius: 999px 999px 14px 14px !important;
-    color: #ffffff !important;
-    background:
-      radial-gradient(circle at 50% 24%, rgba(56, 189, 248, 0.58), rgba(29, 78, 216, 0.48) 46%, rgba(8, 20, 48, 0.96) 88%) !important;
-    border: 1.5px solid rgba(96, 165, 250, 0.85) !important;
-    border-bottom-color: rgba(56, 189, 248, 0.35) !important;
-    box-shadow:
-      0 -5px 22px rgba(37, 99, 235, 0.45),
-      0 6px 18px rgba(0, 0, 0, 0.55),
-      inset 0 1px 1px rgba(255, 255, 255, 0.48) !important;
-    z-index: 2;
+    margin-top: 0 !important;
+    min-height: 48px !important;
+    padding: 0.32rem 0.2rem !important;
+    border-radius: 11px !important;
+    background: rgba(34, 211, 238, 0.14) !important;
+    border-color: rgba(34, 211, 238, 0.32) !important;
+    color: var(--color-cyan-400) !important;
+    box-shadow: none !important;
   }
 
   .cyber-mob-tab--active .cyber-icon {
-    color: #ffffff !important;
-    transform: translateY(-1px) scale(1.06);
-    filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.85));
+    color: var(--color-cyan-400) !important;
+    transform: none !important;
+    filter: none !important;
   }
 
   .cyber-mob-tab--active span {
-    color: #ffffff !important;
+    color: var(--color-cyan-400) !important;
     font-weight: 800 !important;
-    text-shadow: 0 0 10px rgba(56, 189, 248, 0.65);
+    text-shadow: none !important;
   }
 
   .cyber-mob-tab--active::after {
     content: '';
     position: absolute;
-    bottom: 4px;
-    left: 16%;
-    right: 16%;
-    height: 3px;
-    border-radius: 9999px;
-    background: linear-gradient(90deg, transparent 0%, #38bdf8 25%, #e0f2fe 50%, #38bdf8 75%, transparent 100%);
-    box-shadow: 0 0 12px #38bdf8, 0 0 4px #60a5fa;
+    top: 0;
+    left: 26%;
+    right: 26%;
+    height: 2.5px;
+    border-radius: 99px;
+    background: linear-gradient(90deg, #10e88a, #22d3ee);
+    box-shadow: none;
   }
 
-  /* القائمة المنبثقة فوق الكبسولة عند الضغط على "المزيد" */
   .cyber-mobile-sheet {
     position: fixed !important;
-    bottom: calc(84px + env(safe-area-inset-bottom)) !important;
+    bottom: calc(68px + env(safe-area-inset-bottom)) !important;
     inset-inline: 0.65rem !important;
-    max-height: calc(100dvh - 154px) !important;
+    max-height: calc(100dvh - 140px) !important;
     z-index: calc(var(--z-overlay) + 8) !important;
   }
 
-  /* توافق الوضع النهاري للكبسولة السفلية */
   [data-theme='light'] .cyber-mobile-dock {
     background: rgba(255, 255, 255, 0.96) !important;
-    border-color: rgba(2, 132, 199, 0.28) !important;
-    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.16) !important;
+    border-top-color: rgba(15, 23, 42, 0.12) !important;
+    box-shadow: 0 -6px 24px rgba(15, 23, 42, 0.1) !important;
   }
 
   [data-theme='light'] .cyber-mob-tab {
@@ -185,18 +171,22 @@
   }
 
   [data-theme='light'] .cyber-mob-tab--active {
-    background: linear-gradient(180deg, #0284c7 0%, #1d4ed8 100%) !important;
-    border-color: #38bdf8 !important;
-    color: #ffffff !important;
+    background: rgba(2, 132, 199, 0.11) !important;
+    border-color: rgba(2, 132, 199, 0.28) !important;
+    color: #0284c7 !important;
+  }
+
+  [data-theme='light'] .cyber-mob-tab--active .cyber-icon,
+  [data-theme='light'] .cyber-mob-tab--active span {
+    color: #0284c7 !important;
   }
 
   [data-theme='light'] .cyber-mobile-sheet {
     background: rgba(255, 255, 255, 0.98) !important;
   }
 
-  /* مساحة كافية أسفل التطبيق عشان الناف بار السفلية ما تغطيش المحتوى */
   .app-main {
-    padding-bottom: calc(96px + env(safe-area-inset-bottom)) !important;
+    padding-bottom: calc(88px + env(safe-area-inset-bottom)) !important;
   }
 
   .app-workspace {
@@ -206,12 +196,22 @@
   }
 
   /* ========================================================================
-     2. إصلاح الـ Landing Page بالكامل على الموبايل والتابلت (<= 960px)
+     2. إصلاح الـ Landing Page بالكامل (منع التمدد والقص + تناسق الفوتر و CTA)
      ======================================================================== */
   .landing-page,
   .landing-hero-fold,
-  .landing-sections-wrap {
+  .landing-sections-wrap,
+  .landing-section-block,
+  .landing-showcase > *,
+  .offer-bento > *,
+  .landing-steps-grid > * {
+    min-width: 0 !important;
     max-width: 100% !important;
+  }
+
+  .landing-page,
+  .landing-hero-fold,
+  .landing-sections-wrap {
     overflow-x: clip !important;
   }
 
@@ -276,7 +276,7 @@
   }
 
   .command-room-split {
-    grid-template-columns: 1fr !important;
+    grid-template-columns: minmax(0, 1fr) !important;
     gap: 1.25rem !important;
   }
 
@@ -284,6 +284,7 @@
     align-items: center !important;
     text-align: center !important;
     gap: 0.85rem !important;
+    min-width: 0 !important;
   }
 
   .hero-intro-badge {
@@ -356,7 +357,6 @@
     line-height: 1.35 !important;
   }
 
-  /* إصلاح الكرة الأرضية وبطاقاتها تحت 960px بالكامل (بدون أي خروج بره الشاشة) */
   .globe-viewport {
     width: 100% !important;
     max-width: 100% !important;
@@ -411,7 +411,7 @@
     margin: 0.15rem auto 0.5rem !important;
   }
 
-  /* إصلاح باقي أقسام الصفحة الرئيسية */
+  /* استخدام minmax(0, 1fr) بدل 1fr لمنع التمدد الأفقي للكونسول والأكواد */
   .landing-sections-wrap {
     margin: 1.4rem auto 2rem !important;
     gap: 2.25rem !important;
@@ -420,7 +420,7 @@
   .landing-steps-grid,
   .landing-showcase,
   .offer-bento {
-    grid-template-columns: 1fr !important;
+    grid-template-columns: minmax(0, 1fr) !important;
   }
 
   .offer-card--roadmap,
@@ -433,11 +433,15 @@
 
   .offer-stats-console {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    width: 100% !important;
+    max-width: 100% !important;
   }
 
   .landing-console,
   .landing-console__body,
-  .landing-console__pre {
+  .landing-console__pre,
+  .offer-terminal,
+  .offer-terminal__code {
     max-width: 100% !important;
     min-width: 0 !important;
   }
@@ -447,28 +451,72 @@
     padding: 0.78rem !important;
   }
 
+  /* تظبيط بطاقة الـ CTA السفلية والفوتر */
   .landing-bottom-cta {
-    padding: 1.25rem 1rem !important;
-    text-align: center;
-    justify-content: center;
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 1.35rem 1.05rem !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    text-align: center !important;
+    gap: 1rem !important;
+  }
+
+  .landing-bottom-cta__text {
+    align-items: center;
+  }
+
+  .landing-bottom-cta__text h3 {
+    font-size: 1.12rem !important;
+    line-height: 1.45 !important;
   }
 
   .landing-bottom-cta .cluster {
-    width: 100%;
-    justify-content: center;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    width: 100% !important;
+    gap: 0.6rem !important;
   }
 
   .landing-bottom-cta .cyber-chamfer-btn {
-    flex: 1 1 140px;
+    width: 100% !important;
+    min-height: 46px !important;
+    white-space: nowrap !important;
   }
 
   .landing-page-footer {
-    justify-content: center;
-    text-align: center;
-    padding-bottom: 1rem;
+    width: 100% !important;
+    max-width: 100% !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+    gap: 0.75rem !important;
+    padding: 1.15rem 0.25rem 1.25rem !important;
   }
 
-  /* إصلاح شبكات باقي صفحات المنصة */
+  .landing-page-footer__brand {
+    width: 100%;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 0.3rem !important;
+    text-align: center !important;
+  }
+
+  .landing-page-footer__brand .text-caption {
+    white-space: normal !important;
+    line-height: 1.6 !important;
+    max-width: 100%;
+  }
+
+  .landing-page-footer__links {
+    width: 100%;
+    justify-content: center !important;
+    gap: 0.6rem 1.15rem !important;
+  }
+
+  /* شبكات باقي صفحات المنصة */
   .p2-header-bar,
   .calm-top-bar,
   .term-pro-header {
@@ -490,7 +538,7 @@
   .ret-progress-columns,
   .c3d-main-grid,
   .set-grid {
-    grid-template-columns: 1fr !important;
+    grid-template-columns: minmax(0, 1fr) !important;
   }
 
   .mentor-drawer {
@@ -513,7 +561,6 @@
     border-radius: 14px !important;
   }
 
-  /* منع تكبير الشاشة التلقائي في iOS عند الكتابة */
   input,
   textarea,
   select,
@@ -638,7 +685,7 @@
   }
 
   .hero-cta-group {
-    grid-template-columns: 1fr !important;
+    grid-template-columns: minmax(0, 1fr) !important;
   }
 
   .globe-canvas {
