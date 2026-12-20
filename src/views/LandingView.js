@@ -463,9 +463,6 @@ export function createLandingView({ lang, onToggleLang, onEnterRoute }) {
         createIcon('play'),
         el('span', {}, isAr ? 'شاهد القصة التعريفية' : 'Watch Quick Story')
       ),
-      !isStandaloneApp()
-          ? el('button', { type: 'button', className: 'landing-footer-link', onClick: () => promptPwaInstall(lang) }, isAr ? 'تثبيت التطبيق' : 'Install App')
-          : null,
     ),
     el(
       'div',
