@@ -16,6 +16,7 @@ import { el, svgEl, clearElement } from '../core/dom.js';
 import { createIcon, refreshIcons } from '../core/icons.js';
 import { createBrandLogoSvg } from '../components/BrandLogo.js';
 import { createAuthModal } from '../components/AuthModal.js';
+import { isStandaloneApp, promptPwaInstall } from '../core/pwaInstall.js';
 
 const MOBILE_PRIMARY_IDS = ['paths', 'tools', 'arsenal', 'terminal'];
 
@@ -144,6 +145,14 @@ function createGearSvg() {
       'stroke-linecap': 'round',
       'stroke-linejoin': 'round'
     })
+  );
+}
+
+function createDownloadSvg(className = 'cyber-icon') {
+  return svgEl(
+    'svg',
+    { viewBox: '0 0 24 24', className, 'aria-hidden': 'true' },
+    svgEl('path', { d: 'M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.9', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' })
   );
 }
 
@@ -757,9 +766,23 @@ export function createCyberNav({
         el('span', { className: 'gmenu-row__lbl' }, isAr ? 'خريطة التهديد 3D' : '3D Threat Globe'),
         createIcon(isAr ? 'chevron-left' : 'chevron-right', 'gmenu-row__chev')
       ),
-      isAdminUser
-        ? el(
-            'button',
+      !isStandaloneApp()
+     ? el(
+         'button',
+         {
+           type: 'button',
+           role: 'menuitem',
+           className: 'gmenu-row',
+           onClick: () => { closeAllPopovers(); promptPwaInstall(lang); }
+         },
+         el('span', { className: 'gmenu-row__ico' }, createDownloadSvg()),
+         el('span', { className: 'gmenu-row__lbl' }, isAr ? 'تثبيت كتطبيق (App)' : 'Install as App'),
+         createIcon(isAr ? 'chevron-left' : 'chevron-right', 'gmenu-row__chev')
+       )
+     : null,
+   isAdminUser
+     ? el(
+         'button',
             {
               type: 'button',
               role: 'menuitem',
@@ -972,7 +995,20 @@ export function createCyberNav({
         'div',
         { className: 'cyber-bar__actions' },
         desktopSearchBox,
-        mobileSearchToggleBtn,
+     mobileSearchToggleBtn,
+     !isStandaloneApp()
+       ? el(
+           'button',
+           {
+             type: 'button',
+             className: 'cyber-bar__icon-btn cyber-pwa-nav-btn',
+             title: isAr ? 'تثبيت التطبيق على جهازك' : 'Install as App',
+             'aria-label': isAr ? 'تثبيت التطبيق' : 'Install App',
+             onClick: () => { closeAllPopovers(); promptPwaInstall(lang); }
+           },
+           createDownloadSvg()
+         )
+       : null,
         el(
           'button',
           {
@@ -1054,7 +1090,24 @@ export function createCyberNav({
         )
       )
     ),
-    el('span', { className: 'cyber-mobile-sheet__sub' }, isAr ? 'التقدّم والمراجع' : 'Progress & References'),
+    !isStandaloneApp()
+   ? el(
+       'button',
+       {
+         type: 'button',
+         role: 'menuitem',
+         className: 'cyber-pwa-sheet-btn',
+         onClick: () => {
+           moreMenu.hidden = true;
+           moreBtn?.setAttribute('aria-expanded', 'false');
+           promptPwaInstall(lang);
+         }
+       },
+       createDownloadSvg(),
+       el('span', {}, isAr ? 'تثبيت CYBER LAB كتطبيق على هاتفك' : 'Install CYBER LAB as App')
+     )
+   : null,
+ el('span', { className: 'cyber-mobile-sheet__sub' }, isAr ? 'التقدّم والمراجع' : 'Progress & References'),
     el(
       'div',
       { className: 'cyber-mobile-sheet__grid' },

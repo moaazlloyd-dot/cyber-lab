@@ -93,21 +93,30 @@ export const BOSS_CHECKPOINTS = [
     questions: [
       {
         q: 'خادم ويب يعمل على المنفذ 443 بصلاحيات ملف rwxr-x---. ما رقم الصلاحية وما البروتوكول؟',
+        qEn: 'A web server runs on port 443 with file permissions rwxr-x---. What are the numeric permission and protocol?',
         options: ['750 و HTTPS', '640 و HTTP', '777 و SSH', '755 و FTP'],
+        optionsEn: ['750 and HTTPS', '640 and HTTP', '777 and SSH', '755 and FTP'],
         correct: 0,
-        explain: 'rwxr-x--- تعادل 750، والمنفذ 443 هو المنفذ القياسي لبروتوكول HTTPS.'
+        explain: 'rwxr-x--- تعادل 750، والمنفذ 443 هو المنفذ القياسي لبروتوكول HTTPS.',
+        explainEn: 'rwxr-x--- equals 750, and port 443 is the standard port for HTTPS.'
       },
       {
         q: 'قبل فحص نطاق شركة بـ Nmap، ما الخطوة الإلزامية الأولى وفق منهجية الاختبار الأخلاقي؟',
+        qEn: 'Before scanning a company domain with Nmap, what is the mandatory first step in ethical testing?',
         options: ['تشغيل هجوم DDoS للتأكد', 'الحصول على تفويض مكتوب يحدد النطاق (Scope)', 'حذف سجلات النظام', 'تغيير كلمة مرور المدير'],
+        optionsEn: ['Run a DDoS test first', 'Obtain written authorization defining the Scope', 'Delete system logs', 'Change the admin password'],
         correct: 1,
-        explain: 'أي فحص بدون تفويض مكتوب ونطاق محدد غير قانوني.'
+        explain: 'أي فحص بدون تفويض مكتوب ونطاق محدد غير قانوني.',
+        explainEn: 'Any active scanning without written permission and defined scope is illegal.'
       },
       {
         q: 'سكربت Python يقرأ سجل دخول كبير لاستخراج عناوين IP الفريدة دون تكرار؛ أي بنية بيانات هي الأنسب؟',
+        qEn: 'A Python script parses a large auth log to collect unique IP addresses without duplicates; which data structure fits best?',
         options: ['set', 'boolean', 'float', 'integer'],
+        optionsEn: ['set', 'boolean', 'float', 'integer'],
         correct: 0,
-        explain: 'المجموعة set تحذف التكرار تلقائيًا وتسرّع التحقق من العناوين.'
+        explain: 'المجموعة set تحذف التكرار تلقائيًا وتسرّع التحقق من العناوين.',
+        explainEn: 'A set automatically deduplicates items and enables fast membership lookups.'
       }
     ]
   },
@@ -120,21 +129,30 @@ export const BOSS_CHECKPOINTS = [
     questions: [
       {
         q: 'رُصد إدخال <script> في حقل التعليقات مع تمرير شروط SQL؛ ما الدفاع المزدوج الصحيح؟',
+        qEn: 'Both <script> tags and SQL payloads appeared in comment inputs; what is the proper dual defense?',
         options: ['إخفاء زر الإرسال فقط', 'استخدام Prepared Statements مع HTML Escaping وCSP', 'تخزين كلمات المرور في Base64', 'فتح كل المنافذ'],
+        optionsEn: ['Hide the submit button only', 'Use Prepared Statements along with HTML Escaping & CSP', 'Store passwords in Base64', 'Open all ports'],
         correct: 1,
-        explain: 'Prepared Statements تمنع SQLi، والـ Escaping مع CSP يوقفان XSS.'
+        explain: 'Prepared Statements تمنع SQLi، والـ Escaping مع CSP يوقفان XSS.',
+        explainEn: 'Prepared Statements prevent SQLi, while output escaping and CSP mitigate XSS.'
       },
       {
         q: 'وصل ملف مشبوه لحاسوب موظف؛ كيف تتحقق من سلامة الدليل عند نسخه للفحص الآمن؟',
+        qEn: 'A suspicious file arrived on an employee host; how do you verify evidence integrity when copying it for safe analysis?',
         options: ['فتحه مباشرة على سطح المكتب', 'مقارنة بصمة SHA-256 للنسخة الأصلية والمصوّرة داخل Sandbox', 'إعادة تسميته بـ .txt', 'إرساله بالبريد للزملاء'],
+        optionsEn: ['Open it directly on the desktop', 'Compare SHA-256 hashes of original and imaged copy inside a Sandbox', 'Rename it to .txt', 'Email it to colleagues'],
         correct: 1,
-        explain: 'حساب SHA-256 والفحص داخل Sandbox يضمنان سلامة الدليل وعدم انتشار الضرر.'
+        explain: 'حساب SHA-256 والفحص داخل Sandbox يضمنان سلامة الدليل وعدم انتشار الضرر.',
+        explainEn: 'SHA-256 verification and Sandbox isolation prove integrity and prevent infection.'
       },
       {
         q: 'أي إطار يُستخدم لتصنيف تكتيكات وتقنيات المهاجمين عند تحليل الحادث؟',
+        qEn: 'Which framework is used to classify adversary tactics and techniques during incident analysis?',
         options: ['MITRE ATT&CK', 'Base64', 'HTTP 1.1', 'CSS Grid'],
+        optionsEn: ['MITRE ATT&CK', 'Base64', 'HTTP 1.1', 'CSS Grid'],
         correct: 0,
-        explain: 'إطار MITRE ATT&CK يصنّف سلوكيات وتقنيات المهاجمين بدقة.'
+        explain: 'إطار MITRE ATT&CK يصنّف سلوكيات وتقنيات المهاجمين بدقة.',
+        explainEn: 'MITRE ATT&CK provides a structured taxonomy of real-world adversary TTPs.'
       }
     ]
   },
@@ -147,21 +165,30 @@ export const BOSS_CHECKPOINTS = [
     questions: [
       {
         q: 'رصد SIEM 600 محاولة دخول فاشلة ثم حركة جانبية بين أجهزة الموظفين؛ ما أول إجراء احتواء؟',
+        qEn: 'SIEM detects 600 failed logins followed by lateral movement across workstations; what is your first containment step?',
         options: ['تجاهل التنبيه حتى نهاية اليوم', 'عزل الجهاز المصاب عن الشبكة مع حفظ الأدلة للفحص', 'تعطيل جدار الحماية', 'تغيير ألوان لوحة التحكم'],
+        optionsEn: ['Ignore alert until end of day', 'Network-isolate the compromised host while preserving evidence', 'Disable the firewall', 'Change dashboard colors'],
         correct: 1,
-        explain: 'العزل السريع يوقف الانتشار ويحفظ الأدلة الجنائية.'
+        explain: 'العزل السريع يوقف الانتشار ويحفظ الأدلة الجنائية.',
+        explainEn: 'Immediate isolation halts lateral spread while keeping forensic artifacts intact.'
       },
       {
         q: 'لماذا نطبّق نموذج Zero Trust مع تقسيم الشبكة (Segmentation)؟',
+        qEn: 'Why do we combine Zero Trust with Network Segmentation?',
         options: ['للسماح للجميع بالدخول بدون كلمة سر', 'للتحقق المستمر وتقليل انتشار الاختراق داخل الشبكة', 'لإلغاء التشفير الداخلي', 'لفتح المنفذ 22 للعامة'],
+        optionsEn: ['To allow passwordless access for everyone', 'For continuous verification and limiting breach blast radius', 'To disable internal encryption', 'To expose port 22 publicly'],
         correct: 1,
-        explain: 'التحقق المستمر وعزل القطاعات يحدّان من أثر أي اختراق.'
+        explain: 'التحقق المستمر وعزل القطاعات يحدّان من أثر أي اختراق.',
+        explainEn: 'Continuous verification and isolated zones strictly contain any intrusion.'
       },
       {
         q: 'بعد سد ثغرة في تطبيق حساس، ما الخطوة الاحترافية اللازمة لإغلاق الحادث؟',
+        qEn: 'After patching a flaw in a critical app, what professional step closes the incident properly?',
         options: ['نشر مفاتيح API في الكود', 'مراجعة السجلات للتأكد من عدم الاستغلال المسبق وتوثيق الدروس المستفادة', 'حذف النسخ الاحتياطية', 'إلغاء 2FA'],
+        optionsEn: ['Commit API keys into code', 'Audit logs for prior exploitation and document Lessons Learned', 'Delete backups', 'Disable 2FA'],
         correct: 1,
-        explain: 'مراجعة السجلات وتوثيق الدروس المستفادة يمنعان تكرار الحادث.'
+        explain: 'مراجعة السجلات وتوثيق الدروس المستفادة يمنعان تكرار الحادث.',
+        explainEn: 'Auditing historical logs and documenting lessons prevent repeat incidents.'
       }
     ]
   }
@@ -502,7 +529,7 @@ export const UI_COPY = {
       lesson: 'الدرس',
       network: 'المحاكي البصري',
       quiz: 'بنك الأسئلة',
-     achievements: 'الإنجازات',
+      achievements: 'الإنجازات',
       profile: 'حسابي',
       settings: 'الإعدادات',
       missions: 'المهمات السيبرانية',
@@ -537,7 +564,7 @@ export const UI_COPY = {
       lesson: 'Lesson',
       network: 'Network Sim',
       quiz: 'Prep Bank',
-     achievements: 'Achievements',
+      achievements: 'Achievements',
       profile: 'Profile',
       settings: 'Settings',
       missions: 'Cyber Missions',

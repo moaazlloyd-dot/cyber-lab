@@ -45,7 +45,7 @@ import {
 } from '../core/dataStore.js';
 import { createNetworkBuilderSim } from '../components/NetworkBuilderSim.js';
 import { setPendingTerminalCmd } from './TerminalLabView.js';
-import { BADGE_DEFINITIONS } from '../core/retentionConfig.js';
+import { BADGE_DEFINITIONS, LEVEL_CURVE } from '../core/retentionConfig.js';
 import { createAuthModal } from '../components/AuthModal.js';
 import { openConfirmDialog } from '../components/ConfirmDialog.js';
 import { el, svgEl, clearElement } from '../core/dom.js';
@@ -771,17 +771,20 @@ function renderPathsPage(lang, onNavigate) {
         ),
         el(
           'div',
-          { className: 'p2-quiz-scroll', dir: 'rtl' },
+          { className: 'p2-quiz-scroll', dir: isRtl ? 'rtl' : 'ltr' },
           boss.questions.map((qObj, qIdx) => {
             const chosen = bossAnswers[qIdx];
+            const qText = isRtl ? qObj.q : (qObj.qEn || qObj.q);
+            const opts = isRtl ? qObj.options : (qObj.optionsEn || qObj.options);
+            const explainText = isRtl ? qObj.explain : (qObj.explainEn || qObj.explain);
             return el(
               'div',
               { className: 'p2-quiz-q-block' },
-              el('strong', { className: 'p2-quiz-q-title' }, `${qIdx + 1}. ${qObj.q}`),
+              el('strong', { className: 'p2-quiz-q-title' }, `${qIdx + 1}. ${qText}`),
               el(
                 'div',
                 { className: 'p2-quiz-options' },
-                qObj.options.map((optText, oIdx) => {
+                opts.map((optText, oIdx) => {
                   let cls = 'sq-option-card';
                   let ico = null;
                   if (bossSubmitted) {
@@ -798,7 +801,7 @@ function renderPathsPage(lang, onNavigate) {
                   );
                 })
               ),
-              bossSubmitted ? el('p', { className: chosen === qObj.correct ? 'p2-quiz-explain p2-quiz-explain--ok' : 'p2-quiz-explain p2-quiz-explain--err' }, qObj.explain) : null
+              bossSubmitted ? el('p', { className: chosen === qObj.correct ? 'p2-quiz-explain p2-quiz-explain--ok' : 'p2-quiz-explain p2-quiz-explain--err' }, explainText) : null
             );
           })
         ),
@@ -1417,17 +1420,20 @@ function renderCoursePage(lang, onNavigate) {
         ),
         el(
           'div',
-          { className: 'p2-quiz-scroll', dir: 'rtl' },
+          { className: 'p2-quiz-scroll', dir: isRtl ? 'rtl' : 'ltr' },
           questions.map((qObj, qIdx) => {
             const chosen = quizAnswers[qIdx];
+            const qText = isRtl ? qObj.q : (qObj.qEn || qObj.q);
+            const opts = isRtl ? qObj.options : (qObj.optionsEn || qObj.options);
+            const explainText = isRtl ? qObj.explain : (qObj.explainEn || qObj.explain);
             return el(
               'div',
               { className: 'p2-quiz-q-block' },
-              el('strong', { className: 'p2-quiz-q-title' }, `${qIdx + 1}. ${qObj.q}`),
+              el('strong', { className: 'p2-quiz-q-title' }, `${qIdx + 1}. ${qText}`),
               el(
                 'div',
                 { className: 'p2-quiz-options' },
-                qObj.options.map((optText, oIdx) => {
+                opts.map((optText, oIdx) => {
                   let cls = 'sq-option-card';
                   let ico = null;
                   if (quizSubmitted) {
@@ -1444,7 +1450,7 @@ function renderCoursePage(lang, onNavigate) {
                   );
                 })
               ),
-              quizSubmitted ? el('p', { className: chosen === qObj.correct ? 'p2-quiz-explain p2-quiz-explain--ok' : 'p2-quiz-explain p2-quiz-explain--err' }, qObj.explain) : null
+              quizSubmitted ? el('p', { className: chosen === qObj.correct ? 'p2-quiz-explain p2-quiz-explain--ok' : 'p2-quiz-explain p2-quiz-explain--err' }, explainText) : null
             );
           })
         ),
@@ -2321,15 +2327,18 @@ function renderLessonPage(lang, onNavigate) {
         );
       } else if (quickQ) {
         const answered = quickQuizPick !== null;
+        const qText = isRtl ? quickQ.q : (quickQ.qEn || quickQ.q);
+        const opts = isRtl ? quickQ.options : (quickQ.optionsEn || quickQ.options);
+        const explainText = isRtl ? quickQ.explain : (quickQ.explainEn || quickQ.explain);
         stageSpecificBody = el(
           'div',
-          { className: 'p2-lesson-stage-card', dir: 'rtl' },
+          { className: 'p2-lesson-stage-card', dir: isRtl ? 'rtl' : 'ltr' },
           el('strong', {}, isRtl ? 'سؤال مراجعة سريع:' : 'Quick Check:'),
-          el('p', { className: 'p2-quiz-q-title' }, quickQ.q),
+          el('p', { className: 'p2-quiz-q-title' }, qText),
           el(
             'div',
             { className: 'p2-quiz-options' },
-            quickQ.options.map((opt, idx) => {
+            opts.map((opt, idx) => {
               let cls = 'p2-quiz-opt';
               if (answered) {
                 if (idx === quickQ.correct) cls += ' p2-quiz-opt--correct';
@@ -2338,7 +2347,7 @@ function renderLessonPage(lang, onNavigate) {
               return el('button', { type: 'button', className: cls, disabled: answered, onClick: () => { quickQuizPick = idx; draw(); } }, opt);
             })
           ),
-          answered ? el('p', { className: quickQuizPick === quickQ.correct ? 'p2-quiz-explain p2-quiz-explain--ok' : 'p2-quiz-explain p2-quiz-explain--err' }, quickQ.explain) : null
+          answered ? el('p', { className: quickQuizPick === quickQ.correct ? 'p2-quiz-explain p2-quiz-explain--ok' : 'p2-quiz-explain p2-quiz-explain--err' }, explainText) : null
         );
       }
     } else {
@@ -2689,7 +2698,7 @@ function downloadOperativeCardPng({ isRtl, displayName, rankTitle, level, xp, st
 
   ctx.fillStyle = '#10e88a';
   ctx.textAlign = 'right';
-  ctx.fillText(`LEVEL ${level}/8`, 946, 68);
+  ctx.fillText(`LEVEL ${level}/${LEVEL_CURVE.length}`, 946, 68);
 
   ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
   ctx.lineWidth = 1.5;

@@ -1,6 +1,6 @@
 import { el, svgEl, clearElement } from '../core/dom.js';
 import securityPlusQuestions from '../data/securityPlusBank.json';
-import { getProgress, recordPrepAnswer } from '../core/dataStore.js';
+import { getProgress, recordPrepAnswer, resetPrepQuizProgress } from '../core/dataStore.js';
 import { setPendingFocusUnit } from '../core/mockBlueprint.js';
 import { createIcon, refreshIcons } from '../core/icons.js';
 
@@ -40,7 +40,22 @@ export function createPrepQuizView({ lang = 'ar', onNavigate } = {}) {
   let selectedDomainKey = 'all';
   let viewMode = 'step'; // 'step' | 'all' | 'mock'
   let qStepIdx = 0;
-  const answers = new Map();
+  const syncAnswersFromProgress = () => {
+    const p = getProgress();
+    const choices = p.prepQuizChoices || {};
+    const answered = p.prepQuizAnswered || {};
+    const map = new Map();
+    for (const q of securityPlusQuestions) {
+      if (Number.isInteger(choices[q.id])) {
+        map.set(q.id, choices[q.id]);
+      } else if (q.id in answered) {
+        const cIdx = q.correct ?? q.correctIndex;
+        map.set(q.id, answered[q.id] ? cIdx : -1);
+      }
+    }
+    return map;
+  };
+  let answers = syncAnswersFromProgress();
 
   let mockStatus = 'idle'; // 'idle' | 'running' | 'finished'
   let mockIdx = 0;
@@ -76,10 +91,12 @@ export function createPrepQuizView({ lang = 'ar', onNavigate } = {}) {
     mockStatus = 'finished';
     securityPlusQuestions.forEach((q) => {
       if (mockAnswers.has(q.id)) {
+        const pickedIdx = mockAnswers.get(q.id);
         const cIdx = q.correct ?? q.correctIndex;
-        recordPrepAnswer(q.id, mockAnswers.get(q.id) === cIdx);
+        recordPrepAnswer(q.id, pickedIdx === cIdx, pickedIdx);
       }
     });
+    answers = syncAnswersFromProgress();
     draw();
   };
 
@@ -190,7 +207,7 @@ export function createPrepQuizView({ lang = 'ar', onNavigate } = {}) {
         disabled: hasAnswered,
         onPick: (optIdx) => {
           answers.set(q.id, optIdx);
-          recordPrepAnswer(q.id, optIdx === correctIdx);
+          recordPrepAnswer(q.id, optIdx === correctIdx, optIdx);
           draw();
         }
       }),
@@ -529,7 +546,24 @@ export function createPrepQuizView({ lang = 'ar', onNavigate } = {}) {
             'div',
             { className: 'cluster' },
             el('span', { className: 'cyber-badge cyber-badge--cyan text-mono', dir: 'ltr' }, 'SECURITY+ BANK'),
-            el('span', { className: 'cyber-badge cyber-badge--success text-mono', dir: 'ltr' }, `${totalSavedCorrect}/${securityPlusQuestions.length} (${globalAccPct}%)`)
+            el('span', { className: 'cyber-badge cyber-badge--success text-mono', dir: 'ltr' }, `${totalSavedCorrect}/${securityPlusQuestions.length} (${globalAccPct}%)`),
+            totalSavedDone > 0 && viewMode !== 'mock'
+              ? el(
+                  'button',
+                  {
+                    type: 'button',
+                    className: 'cyber-btn cyber-btn--ghost cyber-btn--sm',
+                    onClick: () => {
+                      resetPrepQuizProgress();
+                      answers = new Map();
+                      qStepIdx = 0;
+                      draw();
+                    }
+                  },
+                  createIcon('x'),
+                  el('span', {}, isAr ? 'إعادة التدريب' : 'Reset Practice')
+                )
+              : null
           ),
           el('h2', { className: 'ret-page-title' }, isAr ? 'بنك الأسئلة والاختبار التفاعلي' : 'Certification Prep Bank & Mock Exam'),
           el('p', { className: 'ret-note-text' }, isAr ? 'تدرّب على الأسئلة حسب المجال، وافتح بوابة الامتحان التجريبي الموقوت بعد إتمام شرط التأهيل.' : 'Practice by domain with instant feedback, then clear the readiness gate to enter the timed exam.')

@@ -11,6 +11,7 @@ import {
 } from '../core/dataStore.js';
 import { isSoundEnabled, setSoundEnabled, playClickFx } from '../core/soundFx.js';
 import { openConfirmDialog } from '../components/ConfirmDialog.js';
+import { isStandaloneApp, promptPwaInstall } from '../core/pwaInstall.js';
 
 const REDUCED_FX_KEY = 'cyber_lab_reduced_fx_v1';
 const FONT_SCALE_KEY = 'cyber_lab_font_scale_v1';
@@ -260,7 +261,24 @@ export function createSettingsView({ lang = 'ar', onNavigate, onToggleLang } = {
               createSoundSvg(soundOn),
               el('span', {}, soundOn ? (isAr ? 'الصوت يعمل ✓' : 'Sound On ✓') : (isAr ? 'صامت' : 'Muted'))
             )
-          )
+          ),
+          !isStandaloneApp()
+            ? el(
+                'div',
+                { className: 'set-row' },
+                el('div', { className: 'set-row__info' }, el('strong', {}, isAr ? 'تثبيت CYBER LAB كتطبيق' : 'Install CYBER LAB App'), el('span', { className: 'ret-note-text' }, isAr ? 'افتح المنصة من شاشة جهازك بدون شريط المتصفح' : 'Launch standalone from your home screen or desktop')),
+                el(
+                  'button',
+                  {
+                    type: 'button',
+                    className: 'cyber-btn cyber-btn--primary cyber-btn--sm',
+                    onClick: () => promptPwaInstall(lang)
+                  },
+                  createIcon('sparkles'),
+                  el('span', {}, isAr ? 'تثبيت الآن' : 'Install App')
+                )
+              )
+            : null
         ),
 
         // Card 2: Learning & Privacy

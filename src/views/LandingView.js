@@ -7,6 +7,7 @@ import { getSession } from '../core/dataStore.js';
 import { createCyberHexCore } from '../components/CyberHexCore.js';
 import { createIntroStoryOverlay } from '../components/IntroStoryOverlay.js';
 import { createBrandLogoSvg } from '../components/BrandLogo.js';
+import { isStandaloneApp, promptPwaInstall } from '../core/pwaInstall.js';
 
 const HERO_COUNTERS = {
   ar: [
@@ -461,7 +462,19 @@ export function createLandingView({ lang, onToggleLang, onEnterRoute }) {
         },
         createIcon('play'),
         el('span', {}, isAr ? 'شاهد القصة التعريفية' : 'Watch Quick Story')
-      )
+      ),
+      !isStandaloneApp()
+        ? el(
+            'button',
+            {
+              type: 'button',
+              className: 'cyber-chamfer-btn cyber-chamfer-btn--outline',
+              onClick: () => promptPwaInstall(lang)
+            },
+            createIcon('sparkles'),
+            el('span', {}, isAr ? 'تثبيت كتطبيق' : 'Install App')
+          )
+        : null
     ),
     el(
       'div',

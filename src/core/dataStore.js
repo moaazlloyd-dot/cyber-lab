@@ -263,6 +263,7 @@ function createDefaultProgress() {
     terminalLabsSolved: [],
     moduleQuizScores: {},
     prepQuizAnswered: {},
+    prepQuizChoices: {},
     dailySolvedDates: [],
     dailyAttempts: {},
     dailyHintsUsed: [],
@@ -402,6 +403,7 @@ function normalizeProgress(raw) {
     terminalLabsSolved: Array.isArray(raw.terminalLabsSolved) ? raw.terminalLabsSolved : [],
     moduleQuizScores: raw.moduleQuizScores && typeof raw.moduleQuizScores === 'object' ? raw.moduleQuizScores : {},
     prepQuizAnswered: raw.prepQuizAnswered && typeof raw.prepQuizAnswered === 'object' ? raw.prepQuizAnswered : {},
+    prepQuizChoices: raw.prepQuizChoices && typeof raw.prepQuizChoices === 'object' ? raw.prepQuizChoices : {},
     dailySolvedDates: Array.isArray(raw.dailySolvedDates) ? raw.dailySolvedDates : [],
     dailyAttempts: raw.dailyAttempts && typeof raw.dailyAttempts === 'object' ? raw.dailyAttempts : {},
     dailyHintsUsed: Array.isArray(raw.dailyHintsUsed) ? raw.dailyHintsUsed : [],
@@ -1218,10 +1220,16 @@ export function completeBossCheckpoint(bossId, titleAr, badgeAr, xpGain = 250) {
   return progress;
 }
 
-export function recordPrepAnswer(questionId, isCorrect) {
+export function recordPrepAnswer(questionId, isCorrect, pickedIdx = null) {
   const progress = getProgress();
   const alreadyAnswered = questionId in (progress.prepQuizAnswered || {});
   progress.prepQuizAnswered[questionId] = Boolean(isCorrect);
+  if (!progress.prepQuizChoices || typeof progress.prepQuizChoices !== 'object') {
+    progress.prepQuizChoices = {};
+  }
+  if (Number.isInteger(pickedIdx) && pickedIdx >= 0) {
+    progress.prepQuizChoices[questionId] = pickedIdx;
+  }
   saveProgress(progress);
   if (!alreadyAnswered && isCorrect) {
     grantUniqueReward({
@@ -1234,6 +1242,13 @@ export function recordPrepAnswer(questionId, isCorrect) {
     });
   }
   return getProgress();
+}
+
+export function resetPrepQuizProgress() {
+  const progress = getProgress();
+  progress.prepQuizAnswered = {};
+  progress.prepQuizChoices = {};
+  return saveProgress(progress);
 }
 
 export function getLeaderboard(period = 'alltime') {

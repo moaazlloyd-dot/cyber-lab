@@ -216,15 +216,17 @@ export function createProgressView({ lang = 'ar', onNavigate }) {
     const solvedCtfsCount = (progress.solvedCtfs || []).length;
     const termSolvedCount = (progress.terminalLabsSolved || []).length;
     const socSolvedCount = (progress.labs?.socCases?.solvedIds || []).length;
+    const codeReviewDone = (progress.labs?.exploitSandbox?.codeSolved || []).length >= 4 ? 1 : 0;
     const extraLabsDone =
       socSolvedCount +
       (progress.labs?.ransomwareSolved ? 1 : 0) +
       (progress.labs?.headersRewarded ? 1 : 0) +
       (progress.labs?.personalAudit?.rewarded ? 1 : 0) +
       (progress.labs?.networkHardened ? 1 : 0) +
+      codeReviewDone +
       [progress.labs?.exploitSandbox?.sqliRewarded, progress.labs?.exploitSandbox?.xssRewarded, progress.labs?.exploitSandbox?.idorRewarded].filter(Boolean).length;
     const totalPracticalDone = solvedCtfsCount + termSolvedCount + extraLabsDone;
-   const totalPracticalMax = 21;
+    const totalPracticalMax = 22;
     const labsPct = Math.min(100, Math.round((totalPracticalDone / totalPracticalMax) * 100));
 
     const unlockedBadgesCount = BADGE_DEFINITIONS.filter((b) =>

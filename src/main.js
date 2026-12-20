@@ -23,7 +23,9 @@ import { createCyberCanvasBg } from './components/CyberCanvasBg.js';
 import { createAiMentorDrawer } from './components/AiMentorDrawer.js';
 import { createCyberNav } from './layout/CyberNav.js';
 import { createLandingView } from './views/LandingView.js';
+import { initPwaInstall } from './core/pwaInstall.js';
 import './styles/themeOverhaul.css';
+import './styles/mobile.css';
 
 const VIEW_LOADERS = {
   dashboard: () => import('./views/DashboardView.js').then((m) => m.createDashboardView),
@@ -174,6 +176,7 @@ function handleToggleLang() {
   cachedKey = null;
   cachedView = null;
   closeMentorDrawer();
+  initPwaInstall();
   renderApp();
 }
 
