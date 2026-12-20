@@ -105,15 +105,7 @@ export function createCyberCanvasBg() {
     }
 
     if (!isMobile) {
-      for (let i = 0; i < 6; i++) {
-        floatingTags.push({
-          x: Math.random() * (width - 180) + 40,
-          y: Math.random() * (height - 140) + 70,
-          vy: (Math.random() - 0.5) * 0.14,
-          text: AMBIENT_TAGS[i % AMBIENT_TAGS.length],
-          alpha: 0.08 + (i % 3) * 0.025
-        });
-      }
+      
 
       // شبكة رموز سيبرانية مخفية لا تنكشف إلا داخل مجال الماوس
       const cell = 68;
@@ -236,19 +228,6 @@ export function createCyberCanvasBg() {
       ctx.stroke();
       ctx.restore();
     }
-
-    ctx.save();
-    ctx.font = '500 10px "JetBrains Mono", monospace';
-    for (const tag of floatingTags) {
-      if (!isReducedMotion) {
-        tag.y += tag.vy;
-        if (tag.y < 50) tag.y = height - 60;
-        if (tag.y > height - 50) tag.y = 60;
-      }
-      ctx.fillStyle = `rgba(148, 163, 184, ${tag.alpha})`;
-      ctx.fillText(tag.text, tag.x, tag.y);
-    }
-    ctx.restore();
 
     ctx.save();
     for (const p of circuitPulses) {
