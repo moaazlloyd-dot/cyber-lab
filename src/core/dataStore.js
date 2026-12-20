@@ -1421,15 +1421,22 @@ export function exportLocalBackup() {
 export function importLocalBackup(rawJsonText) {
   try {
     const parsed = JSON.parse(String(rawJsonText || ''));
+    const isDemoSnap = Boolean(parsed?.demoOnly);
     const rawProgress = parsed?.app === 'CYBER_LAB' && parsed.progress ? parsed.progress : parsed;
     if (!rawProgress || typeof rawProgress !== 'object' || !Array.isArray(rawProgress.unlockedUnits)) {
       return { ok: false };
     }
-    if (parsed?.session && parsed.session.id && !parsed.session.isGuest && parsed.session.displayName) {
-      writeJson(SESSION_KEY, sanitizeSessionAccount(parsed.session));
-    }
-    if (parsed?.profileMeta && typeof parsed.profileMeta === 'object') {
-      updateProfileMeta(parsed.profileMeta);
+    if (!isDemoSnap) {
+      if (parsed?.session && parsed.session.id && !parsed.session.isGuest && parsed.session.displayName) {
+        writeJson(SESSION_KEY, sanitizeSessionAccount(parsed.session));
+      }
+      if (parsed?.profileMeta && typeof parsed.profileMeta === 'object') {
+        const curMeta = getProfileMeta();
+        updateProfileMeta({
+          ...parsed.profileMeta,
+          avatarDataUrl: parsed.profileMeta.avatarDataUrl || curMeta.avatarDataUrl
+        });
+      }
     }
     const saved = saveProgress({ ...rawProgress, _labsMigrated: true });
     return { ok: true, progress: saved };

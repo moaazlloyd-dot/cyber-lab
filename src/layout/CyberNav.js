@@ -839,12 +839,22 @@ export function createCyberNav({
             className: 'gmenu-demo-btn',
             onClick: () => {
               closeAllPopovers();
-              const snap = window.sessionStorage.getItem(DEMO_SNAP_KEY);
+              let snap = null;
+              try {
+                snap = window.sessionStorage.getItem(DEMO_SNAP_KEY);
+              } catch {}
               if (snap) {
-                window.sessionStorage.removeItem(DEMO_SNAP_KEY);
+                try {
+                  window.sessionStorage.removeItem(DEMO_SNAP_KEY);
+                } catch {}
                 importLocalBackup(snap);
               } else {
-                window.sessionStorage.setItem(DEMO_SNAP_KEY, exportLocalBackup());
+                try {
+                  window.sessionStorage.setItem(
+                    DEMO_SNAP_KEY,
+                    JSON.stringify({ app: 'CYBER_LAB', demoOnly: true, progress: getProgress() })
+                  );
+                } catch {}
                 enableReviewerDemoMode();
               }
               syncDemoBtn();

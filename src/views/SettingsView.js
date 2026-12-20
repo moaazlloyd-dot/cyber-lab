@@ -401,13 +401,23 @@ export function createSettingsView({ lang = 'ar', onNavigate, onToggleLang } = {
                 type: 'button',
                 className: demoActive ? 'cyber-btn cyber-btn--secondary cyber-btn--sm' : 'cyber-btn cyber-btn--ghost cyber-btn--sm',
                 onClick: () => {
-                  const snap = window.sessionStorage.getItem(DEMO_SNAP_KEY);
+                  let snap = null;
+                  try {
+                    snap = window.sessionStorage.getItem(DEMO_SNAP_KEY);
+                  } catch {}
                   if (snap) {
-                    window.sessionStorage.removeItem(DEMO_SNAP_KEY);
+                    try {
+                      window.sessionStorage.removeItem(DEMO_SNAP_KEY);
+                    } catch {}
                     importLocalBackup(snap);
                     statusNotice = isAr ? 'تمت استعادة تقدّمك الأصلي ✓' : 'Original progress restored ✓';
                   } else {
-                    window.sessionStorage.setItem(DEMO_SNAP_KEY, exportLocalBackup());
+                    try {
+                      window.sessionStorage.setItem(
+                        DEMO_SNAP_KEY,
+                        JSON.stringify({ app: 'CYBER_LAB', demoOnly: true, progress: getProgress() })
+                      );
+                    } catch {}
                     enableReviewerDemoMode();
                     statusNotice = isAr ? 'تم فتح الـ 15 وحدة والشهادة للمعاينة ✓' : 'All 15 units unlocked for demo ✓';
                   }
