@@ -228,9 +228,9 @@ const PHISHING_EMAILS = [
 ];
 
 const URL_PRESETS = [
-  { ar: 'NoorPay منتحل', en: 'Spoofed NoorPay', url: 'https://n00rpay-secure-login.example/auth' },
-  { ar: 'خدعة النطاق الفرعي', en: 'Subdomain Trick', url: 'https://cloudvault.support-verify.example/login' },
-  { ar: 'IP مباشر + HTTP', en: 'Raw IP + HTTP', url: 'http://192.0.2.45/bank/update.php' },
+  { ar: 'NoorPay منتحل (00 بدل oo)', en: 'Spoofed NoorPay (00)', url: 'https://n00rpay-secure-login.example/auth' },
+  { ar: 'خدعة النطاق الفرعي (Subdomain)', en: 'Subdomain Trick', url: 'https://cloudvault.support-verify.example/login' },
+  { ar: 'عنوان IP مباشر + HTTP', en: 'Raw IP + HTTP', url: 'http://192.0.2.45/bank/update.php' },
   { ar: 'رابط سليم (NoorPay)', en: 'Safe Link (NoorPay)', url: 'https://noorpay.example/login' }
 ];
 
@@ -593,6 +593,7 @@ export function createToolsView({ lang = 'ar', initialTool = '', onNavigate } = 
         onClick: () => {
           urlInputValue = '';
           urlInp.value = '';
+          sampleSelect.value = '';
           clearBtn.hidden = true;
           reportCopied = false;
           urlAnalysis = { empty: true };
@@ -691,16 +692,40 @@ export function createToolsView({ lang = 'ar', initialTool = '', onNavigate } = 
       className: 'ret-daily-input ret-mono tool-url-input',
       dir: 'ltr',
       'aria-label': isAr ? 'أدخل رابطًا لفحصه' : 'Enter a URL to inspect',
-      placeholder: isAr ? 'الصق الرابط هنا... مثال: https://example.com' : 'Paste URL here... e.g. https://example.com',
+      placeholder: isAr ? 'الصق أي رابط هنا للفحص... مثال: https://example.com' : 'Paste any URL to scan... e.g. https://example.com',
       value: urlInputValue,
       onInput: (e) => {
         urlInputValue = e.target.value;
+        sampleSelect.value = '';
         clearBtn.hidden = !urlInputValue;
         reportCopied = false;
         urlAnalysis = analyzeUrlSafety(urlInputValue, lang);
         renderUrlResult(urlAnalysis);
       }
     });
+
+    const sampleSelect = el(
+      'select',
+      {
+        className: 'ctf-compact-select tool-sample-select',
+        'aria-label': isAr ? 'أمثلة روابط للتجربة' : 'Sample test URLs',
+        onChange: (e) => {
+          const val = e.target.value;
+          if (!val) return;
+          urlInputValue = val;
+          urlInp.value = val;
+          clearBtn.hidden = false;
+          reportCopied = false;
+          urlAnalysis = analyzeUrlSafety(val, lang);
+          renderUrlResult(urlAnalysis);
+        }
+      },
+      el('option', { value: '' }, isAr ? 'أمثلة روابط للتجربة ▾' : 'Try a sample URL ▾'),
+      URL_PRESETS.map((preset) =>
+        el('option', { value: preset.url, selected: urlInputValue === preset.url }, isAr ? preset.ar : preset.en)
+      )
+    );
+
     renderUrlResult(urlAnalysis);
 
     return el(
@@ -721,30 +746,9 @@ export function createToolsView({ lang = 'ar', initialTool = '', onNavigate } = 
       ),
       el(
         'div',
-        { className: 'lab-presets-row' },
-        el('span', { className: 'ret-note-text' }, isAr ? 'جرّب مثالًا فوريًا:' : 'Try an instant example:'),
-        el(
-          'div',
-          { className: 'cluster' },
-          URL_PRESETS.map((preset) =>
-            el(
-              'button',
-              {
-                type: 'button',
-                className: urlInputValue === preset.url ? 'cyber-btn cyber-btn--secondary cyber-btn--sm' : 'cyber-btn cyber-btn--ghost cyber-btn--sm',
-                onClick: () => {
-                  urlInputValue = preset.url;
-                  urlInp.value = preset.url;
-                  clearBtn.hidden = false;
-                  reportCopied = false;
-                  urlAnalysis = analyzeUrlSafety(preset.url, lang);
-                  renderUrlResult(urlAnalysis);
-                }
-              },
-              isAr ? preset.ar : preset.en
-            )
-          )
-        )
+        { className: 'tool-sample-bar' },
+        el('span', { className: 'ret-note-text' }, isAr ? 'أو اختر رابطًا تجريبيًا:' : 'Or pick a sample URL:'),
+        sampleSelect
       ),
       resultSlot
     );
@@ -801,13 +805,13 @@ export function createToolsView({ lang = 'ar', initialTool = '', onNavigate } = 
     };
 
     const clueButtons = [
-      { key: 'sender', label: isAr ? 'فحص المُرسل' : 'Inspect Sender', icon: 'mail-warning' },
-      { key: 'link', label: isAr ? 'فحص الرابط' : 'Inspect Link', icon: 'globe' },
-      { key: 'tone', label: isAr ? 'فحص الأسلوب' : 'Inspect Tone', icon: 'info' }
+      { key: 'sender', label: isAr ? 'فحص المُرسل' : 'Sender', icon: 'mail-warning' },
+      { key: 'link', label: isAr ? 'فحص الرابط' : 'Link', icon: 'globe' },
+      { key: 'tone', label: isAr ? 'فحص الأسلوب' : 'Tone', icon: 'info' }
     ];
 
     const diffFilters = [
-      { id: 'all', ar: 'الكل', en: 'All' },
+      { id: 'all', ar: 'كل المستويات', en: 'All Levels' },
       { id: 'easy', ar: 'سهل', en: 'Easy' },
       { id: 'medium', ar: 'متوسط', en: 'Medium' },
       { id: 'hard', ar: 'صعب', en: 'Hard' }
@@ -829,10 +833,23 @@ export function createToolsView({ lang = 'ar', initialTool = '', onNavigate } = 
       { className: 'lab-inspector-wrap' },
       el(
         'div',
-        { className: 'cyber-card', style: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', padding: '0.85rem 1.1rem' } },
-        el('div', { className: 'cluster' }, el('span', { className: 'ret-note-text' }, isAr ? 'المستوى:' : 'Difficulty:'), diffFilters.map((df) =>
-          el('button', { type: 'button', className: phishDiffFilter === df.id ? 'cyber-btn cyber-btn--secondary cyber-btn--sm' : 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => { phishDiffFilter = df.id; draw(); } }, isAr ? df.ar : df.en)
-        )),
+        { className: 'ctf-compact-bar' },
+        el(
+          'label',
+          { className: 'ctf-select-wrap' },
+          el('span', { className: 'ret-note-text' }, isAr ? 'المستوى:' : 'Level:'),
+          el(
+            'select',
+            {
+              className: 'ctf-compact-select',
+              'aria-label': isAr ? 'تصفية حسب الصعوبة' : 'Filter by difficulty',
+              onChange: (e) => { phishDiffFilter = e.target.value; draw(); }
+            },
+            diffFilters.map((df) =>
+              el('option', { value: df.id, selected: phishDiffFilter === df.id }, isAr ? df.ar : df.en)
+            )
+          )
+        ),
         el('span', { className: 'cyber-badge cyber-badge--success' }, isAr ? `تم الفحص: ${solvedIds.length}/${PHISHING_EMAILS.length}` : `Completed: ${solvedIds.length}/${PHISHING_EMAILS.length}`)
       ),
       el(
@@ -860,7 +877,7 @@ export function createToolsView({ lang = 'ar', initialTool = '', onNavigate } = 
             'div',
             { className: 'lab-verdict-bar lab-verdict-bar--3' },
             el('button', { type: 'button', className: legitCls, onClick: () => handleJudge('legitimate') }, createIcon('inbox'), el('span', {}, isAr ? 'رسالة سليمة' : 'Legitimate')),
-            el('button', { type: 'button', className: suspCls, onClick: () => handleJudge('suspicious') }, createIcon('shield-alert'), el('span', {}, isAr ? 'مشبوهة (تحتاج تحقق)' : 'Suspicious')),
+            el('button', { type: 'button', className: suspCls, onClick: () => handleJudge('suspicious') }, createIcon('shield-alert'), el('span', {}, isAr ? 'مشبوهة' : 'Suspicious')),
             el('button', { type: 'button', className: phishCls, onClick: () => handleJudge('phishing') }, createIcon('mail-warning'), el('span', {}, isAr ? 'تصيد خبيث' : 'Phishing'))
           ),
           localVerdict ? el('p', { className: localVerdict.ok ? 'ctf-feedback ctf-feedback--ok' : 'ctf-feedback ctf-feedback--err', role: 'status' }, localVerdict.msg) : null,
@@ -906,7 +923,7 @@ export function createToolsView({ lang = 'ar', initialTool = '', onNavigate } = 
         el(
           'div',
           { className: 'lab-hash-card' },
-          el('div', { className: 'cyber-card__header' }, el('strong', { className: 'ret-section-heading' }, isAr ? 'بصمة ' : 'Digest ', el('bdi', { dir: 'ltr', className: 'ret-mono' }, 'SHA-256')), el('div', { className: 'cluster' }, el('button', { type: 'button', className: useSalt ? 'cyber-btn cyber-btn--primary cyber-btn--sm' : 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => { useSalt = !useSalt; updatePwdInPlace(); } }, el('span', {}, useSalt ? (isAr ? 'Salt مُفعّل ✓' : 'Salt On ✓') : (isAr ? 'إضافة Salt' : 'Add Salt'))), useSalt ? el('button', { type: 'button', className: 'cyber-btn cyber-btn--secondary cyber-btn--sm', onClick: () => { saltValue = generateSaltString(); updatePwdInPlace(); } }, el('span', {}, isAr ? 'تغيير Salt' : 'New Salt')) : null, el('button', { type: 'button', className: showAvalanche ? 'cyber-btn cyber-btn--secondary cyber-btn--sm' : 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => { showAvalanche = !showAvalanche; updatePwdInPlace(); } }, el('span', {}, isAr ? 'تجربة تغيير حرف واحد' : 'Avalanche Effect')))),
+          el('div', { className: 'cyber-card__header' }, el('strong', { className: 'ret-section-heading' }, isAr ? 'بصمة ' : 'Digest ', el('bdi', { dir: 'ltr', className: 'ret-mono' }, 'SHA-256')), el('div', { className: 'cluster' }, el('button', { type: 'button', className: useSalt ? 'cyber-btn cyber-btn--primary cyber-btn--sm' : 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => { useSalt = !useSalt; updatePwdInPlace(); } }, el('span', {}, useSalt ? (isAr ? 'Salt مُفعّل ✓' : 'Salt On ✓') : (isAr ? 'إضافة Salt' : 'Add Salt'))), useSalt ? el('button', { type: 'button', className: 'cyber-btn cyber-btn--secondary cyber-btn--sm', onClick: () => { saltValue = generateSaltString(); updatePwdInPlace(); } }, el('span', {}, isAr ? 'تغيير Salt' : 'New Salt')) : null, el('button', { type: 'button', className: showAvalanche ? 'cyber-btn cyber-btn--secondary cyber-btn--sm' : 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => { showAvalanche = !showAvalanche; updatePwdInPlace(); } }, el('span', {}, isAr ? 'تأثير تغيير حرف' : 'Avalanche')))),
           useSalt ? el('p', { className: 'ret-note-text' }, el('bdi', { dir: 'ltr', className: 'ret-mono' }, `salt=${saltValue}`)) : null,
           el('div', { className: 'offer-terminal' }, el('code', { dir: 'ltr', className: 'offer-terminal__code' }, digest || (isAr ? 'اكتب كلمة مرور تجريبية بالأعلى...' : 'Type a sample password above...')), digest ? el('button', { type: 'button', className: hashCopied ? 'offer-copy-btn offer-copy-btn--copied' : 'offer-copy-btn', onClick: async () => { try { await navigator.clipboard?.writeText(digest); } catch {} hashCopied = true; updatePwdInPlace(); window.setTimeout(() => { hashCopied = false; updatePwdInPlace(); }, 1300); } }, createIcon(hashCopied ? 'check' : 'copy'), el('span', {}, hashCopied ? (isAr ? 'تم' : 'Copied') : (isAr ? 'نسخ' : 'Copy'))) : null),
           showAvalanche ? el('div', { className: 'calm-cmd-preview', dir: 'ltr' }, el('div', {}, `Cyber123 -> ${av1.slice(0, 32)}...`), el('div', {}, `cyber123 -> ${av2.slice(0, 32)}...`)) : null
@@ -935,7 +952,7 @@ export function createToolsView({ lang = 'ar', initialTool = '', onNavigate } = 
       el('div', { className: 'ctf-flag-form' }, pwdInput, eyeBtn),
       el(
         'div',
-        { className: 'lab-presets-row' },
+        { className: 'set-pair-btns' },
         el(
           'button',
           {
@@ -952,7 +969,7 @@ export function createToolsView({ lang = 'ar', initialTool = '', onNavigate } = 
             }
           },
           createIcon('shield-check'),
-          el('span', {}, isAr ? 'توليد عبارة سرية (سهلة الحفظ)' : 'Generate Passphrase')
+          el('span', {}, isAr ? 'توليد عبارة سرية' : 'Passphrase')
         ),
         el(
           'button',
@@ -970,7 +987,7 @@ export function createToolsView({ lang = 'ar', initialTool = '', onNavigate } = 
             }
           },
           createIcon('sparkles'),
-          el('span', {}, isAr ? 'توليد كلمة عشوائية (16 خانة)' : 'Generate Random (16)')
+          el('span', {}, isAr ? 'كلمة عشوائية (16)' : 'Random (16)')
         )
       ),
       resultSlot
@@ -1029,22 +1046,6 @@ export function createToolsView({ lang = 'ar', initialTool = '', onNavigate } = 
             { className: 'tool-solo-header__text' },
             el('h2', { className: 'ret-page-title' }, isAr ? meta.ar : meta.en),
             el('p', { className: 'ret-body-text' }, isAr ? meta.descAr : meta.descEn)
-          )
-        ),
-        el(
-          'div',
-          { className: 'tool-quick-pills', role: 'navigation', 'aria-label': isAr ? 'تبديل سريع بين الأدوات' : 'Quick tool switcher' },
-          SECURITY_TOOLS_META.map((tItem) =>
-            el(
-              'button',
-              {
-                type: 'button',
-                className: tItem.id === meta.id ? 'tool-quick-pill tool-quick-pill--active' : 'tool-quick-pill',
-                onClick: () => openTool(tItem.id)
-              },
-              createIcon(tItem.icon),
-              el('span', {}, isAr ? tItem.ar : tItem.en)
-            )
           )
         )
       ),

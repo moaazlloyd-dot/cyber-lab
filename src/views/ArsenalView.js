@@ -781,21 +781,12 @@ export function createArsenalView({ lang = 'ar', onNavigate } = {}) {
   const renderCheatSheetsTab = () => {
     const categories = [
       { id: 'linux', label: 'Linux' },
-      { id: 'network', label: isAr ? 'الشبكات' : 'Networking' },
-      { id: 'ports', label: isAr ? 'المنافذ' : 'Ports' },
-      { id: 'crypto', label: isAr ? 'التشفير' : 'Crypto' },
-      { id: 'all', label: isAr ? 'الكل' : 'All' }
+      { id: 'network', label: isAr ? 'الشبكات و Nmap' : 'Networking' },
+      { id: 'ports', label: isAr ? 'المنافذ (Ports)' : 'Ports' },
+      { id: 'crypto', label: isAr ? 'التشفير والملفات' : 'Crypto' },
+      { id: 'all', label: isAr ? 'كل التصنيفات' : 'All Categories' }
     ];
     const gridHost = el('div', {});
-    const catButtonsHost = el('div', { className: 'cluster cheat-cat-strip' });
-
-    const renderCategories = () => {
-      clearElement(catButtonsHost);
-      const hasQuery = Boolean(cheatSearch.trim());
-      categories.forEach((cat) => {
-        catButtonsHost.append(el('button', { type: 'button', className: !hasQuery && cheatFilter === cat.id ? 'cyber-btn cyber-btn--primary ret-btn' : 'cyber-btn cyber-btn--ghost ret-btn', onClick: () => { cheatFilter = cat.id; cheatSearch = ''; searchInput.value = ''; renderCategories(); renderGrid(); } }, cat.label));
-      });
-    };
 
     const renderGrid = () => {
       clearElement(gridHost);
@@ -857,11 +848,40 @@ export function createArsenalView({ lang = 'ar', onNavigate } = {}) {
       refreshIcons();
     };
 
-    const searchInput = el('input', { type: 'search', className: 'cheat-search-input', value: cheatSearch, 'aria-label': isAr ? 'ابحث في ملخصات الأوامر' : 'Search cheat sheets', placeholder: isAr ? 'ابحث عن أمر أو منفذ (nmap, 443)...' : 'Search command or port (nmap, 443)...', onInput: (e) => { cheatSearch = e.target.value; renderCategories(); renderGrid(); } });
-    renderCategories();
+    const searchInput = el('input', {
+      type: 'search',
+      className: 'cheat-search-input',
+      value: cheatSearch,
+      'aria-label': isAr ? 'ابحث في ملخصات الأوامر' : 'Search cheat sheets',
+      placeholder: isAr ? 'ابحث عن أمر أو منفذ (nmap, 443)...' : 'Search command or port (nmap, 443)...',
+      onInput: (e) => { cheatSearch = e.target.value; renderGrid(); }
+    });
+
+    const catSelect = el(
+      'select',
+      {
+        className: 'ctf-compact-select',
+        'aria-label': isAr ? 'تصنيف الأوامر' : 'Command Category',
+        onChange: (e) => {
+          cheatFilter = e.target.value;
+          cheatSearch = '';
+          searchInput.value = '';
+          renderGrid();
+        }
+      },
+      categories.map((cat) =>
+        el('option', { value: cat.id, selected: cheatFilter === cat.id }, cat.label)
+      )
+    );
+
     renderGrid();
 
-    return el('section', { className: 'cheat-section' }, el('div', { className: 'cheat-toolbar' }, el('div', { className: 'cheat-search-wrap' }, createIcon('search'), searchInput), catButtonsHost), gridHost);
+    return el(
+      'section',
+      { className: 'cheat-section' },
+      el('div', { className: 'cheat-toolbar' }, el('div', { className: 'cheat-search-wrap' }, createIcon('search'), searchInput), catSelect),
+      gridHost
+    );
   };
 
   const renderCtfTab = (progress) => {
@@ -1058,23 +1078,6 @@ export function createArsenalView({ lang = 'ar', onNavigate } = {}) {
             el('h2', { className: 'ret-page-title' }, mInfo.title),
             el('p', { className: 'ret-body-text' }, mInfo.desc)
           )
-        ),
-        el(
-          'div',
-          { className: 'tool-quick-pills', role: 'navigation', 'aria-label': isAr ? 'التنقل السريع بين المختبرات' : 'Quick lab switcher' },
-          ALL_MODULES_FLAT.map((mItem) => {
-            const mi = mItem[lang] || mItem.ar;
-            return el(
-              'button',
-              {
-                type: 'button',
-                className: mItem.id === mod.id ? 'tool-quick-pill tool-quick-pill--active' : 'tool-quick-pill',
-                onClick: () => openModule(mItem)
-              },
-              createIcon(mItem.icon),
-              el('span', {}, mi.title)
-            );
-          })
         )
       ),
       bodyNode

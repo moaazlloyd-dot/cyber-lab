@@ -82,7 +82,7 @@ export function createGlossaryView({ lang = 'ar', initialTermId = '' } = {}) {
   let highlightedNode = null;
 
   const categories = [
-    { key: 'all', ar: 'الكل', en: 'All' },
+    { key: 'all', ar: 'كل التصنيفات', en: 'All Categories' },
     { key: 'أساسيات', ar: 'أساسيات', en: 'Basics' },
     { key: 'هجمات', ar: 'هجمات', en: 'Attacks' },
     { key: 'ويب', ar: 'ويب', en: 'Web' },
@@ -92,7 +92,6 @@ export function createGlossaryView({ lang = 'ar', initialTermId = '' } = {}) {
     { key: 'عمليات', ar: 'عمليات', en: 'Operations' }
   ];
 
-  const catsContainer = el('div', { className: 'cluster p2-glossary-cats' });
   const headerProgressSlot = el('span', { className: 'cyber-badge cyber-badge--success' });
   const modeTabsSlot = el('div', { className: 'p2-mode-switch' });
   const bodyHost = el('div', {});
@@ -112,23 +111,6 @@ export function createGlossaryView({ lang = 'ar', initialTermId = '' } = {}) {
       el('button', { type: 'button', className: mode === 'browse' ? 'p2-mode-btn p2-mode-btn--active' : 'p2-mode-btn', onClick: () => { mode = 'browse'; renderModeTabs(); renderBody(); } }, isAr ? 'تصفح المصطلحات' : 'Browse Terms'),
       el('button', { type: 'button', className: mode === 'flashcard' ? 'p2-mode-btn p2-mode-btn--active' : 'p2-mode-btn', onClick: () => { mode = 'flashcard'; cardIdx = 0; cardFlipped = false; renderModeTabs(); renderBody(); } }, isAr ? 'بطاقات المراجعة' : 'Flashcards')
     );
-  };
-
-  const renderCats = () => {
-    clearElement(catsContainer);
-    categories.forEach((cat) => {
-      catsContainer.append(
-        el(
-          'button',
-          {
-            type: 'button',
-            className: activeCatKey === cat.key ? 'cyber-btn cyber-btn--primary cyber-btn--sm' : 'cyber-btn cyber-btn--ghost cyber-btn--sm',
-            onClick: () => { activeCatKey = cat.key; highlightedId = ''; cardIdx = 0; cardFlipped = false; renderCats(); renderBody(); }
-          },
-          isAr ? cat.ar : cat.en
-        )
-      );
-    });
   };
 
   const getFiltered = () => {
@@ -286,9 +268,20 @@ export function createGlossaryView({ lang = 'ar', initialTermId = '' } = {}) {
     onInput: (e) => { query = e.target.value; highlightedId = ''; cardIdx = 0; renderBody(); }
   });
 
+  const catSelect = el(
+    'select',
+    {
+      className: 'ctf-compact-select',
+      'aria-label': isAr ? 'تصنيف المصطلح' : 'Term Category',
+      onChange: (e) => { activeCatKey = e.target.value; highlightedId = ''; cardIdx = 0; cardFlipped = false; renderBody(); }
+    },
+    categories.map((cat) =>
+      el('option', { value: cat.key, selected: activeCatKey === cat.key }, `${isAr ? 'التصنيف:' : 'Category:'} ${isAr ? cat.ar : cat.en}`)
+    )
+  );
+
   updateProgressBadge();
   renderModeTabs();
-  renderCats();
   renderBody();
 
   root.append(
@@ -298,7 +291,7 @@ export function createGlossaryView({ lang = 'ar', initialTermId = '' } = {}) {
       el('div', {}, el('h2', { className: 'ret-page-title' }, isAr ? 'قاموس المصطلحات الأمنية' : 'Cybersecurity Glossary'), el('p', { className: 'ret-body-text' }, isAr ? 'كل مصطلح مشروح ببساطة مع مثال عملي، وبطاقات مراجعة، ومكافآت XP (+50 XP إجمالًا).' : 'Core security terms explained clearly with examples, flashcards & +50 XP milestones.')),
       el('div', { className: 'cluster' }, headerProgressSlot, modeTabsSlot)
     ),
-    el('section', { className: 'cyber-card' }, searchInput, catsContainer),
+    el('section', { className: 'cyber-card glossary-filter-bar' }, searchInput, catSelect),
     bodyHost
   );
 

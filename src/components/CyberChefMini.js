@@ -1,7 +1,6 @@
 import { el, clearElement } from '../core/dom.js';
 import { createIcon, refreshIcons } from '../core/icons.js';
 import { getLabsState, updateLabsState, recordLearningAction } from '../core/dataStore.js';
-const TOOLKIT_KEY_PREFIX = 'cyber_lab_chef_used_v1';
 
 function utf8ToB64(str) {
   const bytes = new TextEncoder().encode(str || '');
@@ -150,8 +149,12 @@ export function createCyberChefMini({ lang = 'ar' } = {}) {
 
   const renderEncoder = () => {
     const recipes = [
-      { id: 'base64', label: 'Base64' }, { id: 'hex', label: 'Hex' }, { id: 'url', label: 'URL' },
-      { id: 'rot13', label: 'ROT13' }, { id: 'caesar', label: isAr ? 'قيصر (Caesar)' : 'Caesar' }, { id: 'reverse', label: isAr ? 'عكس النص' : 'Reverse' }
+      { id: 'base64', label: 'Base64' },
+      { id: 'hex', label: 'Hex' },
+      { id: 'url', label: 'URL Encode' },
+      { id: 'rot13', label: 'ROT13' },
+      { id: 'caesar', label: isAr ? 'قيصر (Caesar)' : 'Caesar' },
+      { id: 'reverse', label: isAr ? 'عكس النص' : 'Reverse' }
     ];
     const res = runCryptoTransform({ recipe, direction, shift, input: encoderInput, isAr });
     const outBox = el('pre', { className: res.ok ? 'chef-output text-mono' : 'chef-output chef-output--err text-mono', dir: 'ltr' }, res.out || '—');
@@ -177,7 +180,37 @@ export function createCyberChefMini({ lang = 'ar' } = {}) {
       el(
         'div',
         { className: 'chef-toolbar' },
-        el('div', { className: 'cluster' }, recipes.map((r) => el('button', { type: 'button', className: recipe === r.id ? 'cyber-btn cyber-btn--primary cyber-btn--sm' : 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => { recipe = r.id; awardToolkitUsageOnce(); draw(); } }, r.label))),
+        el(
+          'div',
+          { className: 'cluster' },
+          el(
+            'select',
+            {
+              className: 'ctf-compact-select',
+              'aria-label': isAr ? 'نوع التحويل' : 'Cipher Type',
+              onChange: (e) => { recipe = e.target.value; awardToolkitUsageOnce(); draw(); }
+            },
+            recipes.map((r) => el('option', { value: r.id, selected: recipe === r.id }, `${isAr ? 'الطريقة:' : 'Method:'} ${r.label}`))
+          ),
+          el(
+            'select',
+            {
+              className: 'ctf-compact-select',
+              'aria-label': isAr ? 'أمثلة CTF جاهزة' : 'Sample CTF Inputs',
+              onChange: (e) => {
+                const v = e.target.value;
+                if (v === 'b64') { recipe = 'base64'; direction = 'decode'; encoderInput = 'Q1lCRVJ7Q1lCRVJfQ0hFRn0='; }
+                else if (v === 'hex') { recipe = 'hex'; direction = 'decode'; encoderInput = '43 59 42 45 52 7b 48 45 58 7d'; }
+                else if (v === 'caesar') { recipe = 'caesar'; direction = 'decode'; shift = 3; encoderInput = 'FBEHU{FDHVDU}'; }
+                if (v) draw();
+              }
+            },
+            el('option', { value: '' }, isAr ? 'أمثلة CTF ▾' : 'CTF Samples ▾'),
+            el('option', { value: 'b64' }, 'Base64 Flag'),
+            el('option', { value: 'hex' }, 'Hex Flag'),
+            el('option', { value: 'caesar' }, 'Caesar (+3)')
+          )
+        ),
         recipe !== 'rot13' && recipe !== 'reverse'
           ? el('div', { className: 'p2-mode-switch' }, el('button', { type: 'button', className: direction === 'encode' ? 'p2-mode-btn p2-mode-btn--active' : 'p2-mode-btn', onClick: () => { direction = 'encode'; draw(); } }, isAr ? 'تشفير / ترميز' : 'Encode'), el('button', { type: 'button', className: direction === 'decode' ? 'p2-mode-btn p2-mode-btn--active' : 'p2-mode-btn', onClick: () => { direction = 'decode'; draw(); } }, isAr ? 'فك الترميز' : 'Decode'))
           : null
@@ -201,7 +234,6 @@ export function createCyberChefMini({ lang = 'ar' } = {}) {
             })
           )
         : null,
-      el('div', { className: 'lab-presets-row' }, el('span', { className: 'ret-note-text' }, isAr ? 'أمثلة CTF:' : 'CTF Samples:'), el('button', { type: 'button', className: 'cyber-btn cyber-btn--ghost cyber-btn--sm text-mono', onClick: () => { recipe = 'base64'; direction = 'decode'; encoderInput = 'Q1lCRVJ7Q1lCRVJfQ0hFRn0='; draw(); } }, 'Base64 Flag'), el('button', { type: 'button', className: 'cyber-btn cyber-btn--ghost cyber-btn--sm text-mono', onClick: () => { recipe = 'hex'; direction = 'decode'; encoderInput = '43 59 42 45 52 7b 48 45 58 7d'; draw(); } }, 'Hex Flag'), el('button', { type: 'button', className: 'cyber-btn cyber-btn--ghost cyber-btn--sm text-mono', onClick: () => { recipe = 'caesar'; direction = 'decode'; shift = 3; encoderInput = 'FBEHU{FDHVDU}'; draw(); } }, 'Caesar (+3)')),
       el(
         'div',
         { className: 'chef-io-grid' },
@@ -211,7 +243,7 @@ export function createCyberChefMini({ lang = 'ar' } = {}) {
     );
   };
 
-const renderJwtInspector = () => {
+  const renderJwtInspector = () => {
     const resultSlot = el('div', { className: 'chef-panel' });
 
     const updateJwtResult = () => {
@@ -240,7 +272,12 @@ const renderJwtInspector = () => {
     return el(
       'div',
       { className: 'chef-panel' },
-      el('div', { className: 'lab-presets-row' }, el('span', { className: 'ret-note-text' }, isAr ? 'نماذج JWT جاهزة:' : 'Sample JWTs:'), el('button', { type: 'button', className: 'cyber-btn cyber-btn--secondary cyber-btn--sm', onClick: () => { jwtInput = buildSampleJwt('standard'); jwtTextarea.value = jwtInput; awardToolkitUsageOnce(); updateJwtResult(); } }, isAr ? 'توكن طبيعي (HS256)' : 'Standard JWT'), el('button', { type: 'button', className: 'cyber-btn cyber-btn--danger cyber-btn--sm', onClick: () => { jwtInput = buildSampleJwt('none_vuln'); jwtTextarea.value = jwtInput; awardToolkitUsageOnce(); updateJwtResult(); } }, isAr ? 'ثغرة alg: "none"' : 'Vulnerable alg: "none"')),
+      el(
+        'div',
+        { className: 'set-pair-btns' },
+        el('button', { type: 'button', className: 'cyber-btn cyber-btn--secondary cyber-btn--sm', onClick: () => { jwtInput = buildSampleJwt('standard'); jwtTextarea.value = jwtInput; awardToolkitUsageOnce(); updateJwtResult(); } }, isAr ? 'توكن طبيعي (HS256)' : 'Standard JWT'),
+        el('button', { type: 'button', className: 'cyber-btn cyber-btn--danger cyber-btn--sm', onClick: () => { jwtInput = buildSampleJwt('none_vuln'); jwtTextarea.value = jwtInput; awardToolkitUsageOnce(); updateJwtResult(); } }, isAr ? 'ثغرة alg: "none"' : 'Vulnerable alg: "none"')
+      ),
       jwtTextarea,
       resultSlot
     );
@@ -269,7 +306,22 @@ const renderJwtInspector = () => {
     return el(
       'div',
       { className: 'chef-panel' },
-      el('div', { className: 'lab-presets-row' }, el('span', { className: 'ret-note-text' }, isAr ? 'ملفات أدلة:' : 'Samples:'), SAMPLE_EXIF_FILES.map((item) => el('button', { type: 'button', className: activeExifId === item.id && !localPhotoReport ? 'cyber-btn cyber-btn--secondary cyber-btn--sm text-mono' : 'cyber-btn cyber-btn--ghost cyber-btn--sm text-mono', dir: 'ltr', onClick: () => { activeExifId = item.id; localPhotoReport = null; awardToolkitUsageOnce(); draw(); } }, item.name)), el('label', { className: 'cyber-btn cyber-btn--primary cyber-btn--sm', style: { cursor: 'pointer' } }, createIcon('eye'), el('span', {}, isAr ? 'افحص صورة من جهازك' : 'Inspect Local Photo'), fileInput)),
+      el(
+        'div',
+        { className: 'chef-toolbar' },
+        el(
+          'select',
+          {
+            className: 'ctf-compact-select',
+            'aria-label': isAr ? 'اختر ملف دليل جاهز' : 'Select sample metadata file',
+            onChange: (e) => { activeExifId = e.target.value; localPhotoReport = null; awardToolkitUsageOnce(); draw(); }
+          },
+          SAMPLE_EXIF_FILES.map((item) =>
+            el('option', { value: item.id, selected: activeExifId === item.id && !localPhotoReport }, `${isAr ? 'مثال:' : 'Sample:'} ${item.name}`)
+          )
+        ),
+        el('label', { className: 'cyber-btn cyber-btn--primary cyber-btn--sm', style: { cursor: 'pointer' } }, createIcon('eye'), el('span', {}, isAr ? 'افحص صورة من جهازك' : 'Inspect Local Photo'), fileInput)
+      ),
       localPhotoReport
         ? el('div', { className: 'chef-exif-card' }, el('div', { className: 'cyber-card__header' }, el('strong', { className: 'text-mono', dir: 'ltr' }, localPhotoReport.name), el('span', { className: localPhotoReport.hasExifHeader ? 'cyber-badge cyber-badge--amber' : 'cyber-badge cyber-badge--success' }, localPhotoReport.hasExifHeader ? (isAr ? 'تحتوي Exif Header' : 'Exif Header Found') : (isAr ? 'ملف نظيف' : 'Clean'))), el('div', { className: 'chef-meta-grid', dir: 'ltr' }, el('div', { className: 'chef-meta-item' }, el('span', { className: 'ret-note-text' }, 'Size'), el('strong', { className: 'text-mono' }, localPhotoReport.size)), el('div', { className: 'chef-meta-item' }, el('span', { className: 'ret-note-text' }, 'Dimensions'), el('strong', { className: 'text-mono' }, localPhotoReport.dims)), el('div', { className: 'chef-meta-item' }, el('span', { className: 'ret-note-text' }, 'Type'), el('strong', { className: 'text-mono' }, localPhotoReport.type))), localPhotoReport.tags.length ? el('pre', { className: 'arsenal-code text-mono', dir: 'ltr' }, localPhotoReport.tags.join('\n')) : null)
         : el('div', { className: 'chef-exif-card' }, el('div', { className: 'cyber-card__header' }, el('strong', { className: 'text-mono', dir: 'ltr' }, `${sample.name} (${sample.dims} · ${sample.size})`), el('span', { className: sample.risk === 'high' ? 'cyber-badge cyber-badge--danger' : 'cyber-badge cyber-badge--amber' }, sample.risk === 'high' ? 'GPS LEAK' : 'INFO LEAK')), el('div', { className: 'chef-meta-grid', dir: 'ltr' }, Object.entries(sample.meta).map(([k, v]) => el('div', { className: 'chef-meta-item' }, el('span', { className: 'ret-note-text' }, k), el('strong', { className: 'text-mono' }, v)))), el('p', { className: 'ctf-feedback ctf-feedback--err' }, isAr ? sample.noteAr : sample.noteEn))
@@ -279,16 +331,16 @@ const renderJwtInspector = () => {
   const draw = () => {
     clearElement(root);
     const tabs = [
-      { id: 'encoder', icon: 'lock', label: isAr ? 'محوّل التشفير (CyberChef)' : 'Encoder / Cipher Lab' },
-      { id: 'jwt', icon: 'key-round', label: isAr ? 'محلل JWT' : 'JWT Inspector' },
-      { id: 'exif', icon: 'eye', label: isAr ? 'بيانات الصور (Exif)' : 'Image Metadata' }
+      { id: 'encoder', icon: 'lock', label: isAr ? 'محوّل التشفير' : 'Encoder' },
+      { id: 'jwt', icon: 'key-round', label: isAr ? 'محلل JWT' : 'JWT' },
+      { id: 'exif', icon: 'eye', label: isAr ? 'بيانات الصور' : 'Exif' }
     ];
     root.append(
       el(
         'section',
         { className: 'cyber-card lab-single-panel' },
         el('div', { className: 'cyber-card__header' }, el('div', {}, el('h3', { className: 'ret-section-heading' }, isAr ? 'مختبر التشفير و JWT وبيانات الملفات' : 'Crypto, JWT & Metadata Workbench'), el('p', { className: 'ret-note-text' }, isAr ? 'أدوات عملية لفك التراميز، تحليل توكنات JWT، وكشف البيانات المخفية داخل الصور (100% محليًا).' : 'Practical browser utilities for ciphers, JWT inspection, and image metadata.')), el('span', { className: 'cyber-badge cyber-badge--purple' }, '100% Client-Side')),
-        el('div', { className: 'cluster' }, tabs.map((t) => el('button', { type: 'button', className: subMode === t.id ? 'cyber-btn cyber-btn--secondary cyber-btn--sm' : 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => { subMode = t.id; draw(); } }, createIcon(t.icon), el('span', {}, t.label)))),
+        el('div', { className: 'p2-mode-switch' }, tabs.map((t) => el('button', { type: 'button', className: subMode === t.id ? 'p2-mode-btn p2-mode-btn--active' : 'p2-mode-btn', onClick: () => { subMode = t.id; draw(); } }, createIcon(t.icon), el('span', {}, t.label)))),
         subMode === 'encoder' ? renderEncoder() : subMode === 'jwt' ? renderJwtInspector() : renderExifInspector()
       )
     );

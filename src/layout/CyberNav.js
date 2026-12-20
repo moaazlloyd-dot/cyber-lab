@@ -271,7 +271,7 @@ export function createCyberNav({
   };
 
   // =========================================================================
-  // 1. Fixed-Width Search Bar + Live Results Dropdown (No Layout Shift)
+  // 1. Fixed-Width Search Bar + Live Results Dropdown
   // =========================================================================
   let firstMatchAction = null;
   const mobileSearchOpen = Boolean(cmdOpen);
@@ -496,7 +496,7 @@ export function createCyberNav({
   window.__cyberCmdShortcutCleanup = () => window.removeEventListener('keydown', onShortcut);
 
   // =========================================================================
-  // 2. Tools & Explore Dropdowns (No Duplicates with Account Menu)
+  // 2. Desktop Tools & Explore Dropdowns
   // =========================================================================
   const isToolsActive = effectiveRoute === 'tools';
   toolsDdMenu = el(
@@ -622,7 +622,7 @@ export function createCyberNav({
   );
 
   // =========================================================================
-  // 3. Senior-Level Account Button & Popover Menu
+  // 3. Account Button & Popover Menu
   // =========================================================================
   let isLightTheme = document.documentElement.dataset.theme === 'light';
   let themeDarkBtn = null;
@@ -657,6 +657,21 @@ export function createCyberNav({
     createThemeSvg(true),
     el('span', {}, isAr ? 'نهاري' : 'Light')
   );
+
+  const installRowMenuBtn = !isStandaloneApp()
+    ? el(
+        'button',
+        {
+          type: 'button',
+          role: 'menuitem',
+          className: 'gmenu-row',
+          onClick: () => { closeAllPopovers(); promptPwaInstall(lang); }
+        },
+        el('span', { className: 'gmenu-row__ico' }, createDownloadSvg()),
+        el('span', { className: 'gmenu-row__lbl' }, isAr ? 'تثبيت كتطبيق (بدون نت)' : 'Install App (Offline)'),
+        createIcon(isAr ? 'chevron-left' : 'chevron-right', 'gmenu-row__chev')
+      )
+    : null;
 
   profileMenu = el(
     'div',
@@ -766,20 +781,7 @@ export function createCyberNav({
         el('span', { className: 'gmenu-row__lbl' }, isAr ? 'خريطة التهديد 3D' : '3D Threat Globe'),
         createIcon(isAr ? 'chevron-left' : 'chevron-right', 'gmenu-row__chev')
       ),
-      !isStandaloneApp()
-        ? el(
-            'button',
-            {
-              type: 'button',
-              role: 'menuitem',
-              className: 'gmenu-row',
-              onClick: () => { closeAllPopovers(); promptPwaInstall(lang); }
-            },
-            el('span', { className: 'gmenu-row__ico' }, createDownloadSvg()),
-            el('span', { className: 'gmenu-row__lbl' }, isAr ? 'تثبيت كتطبيق (App)' : 'Install as App'),
-            createIcon(isAr ? 'chevron-left' : 'chevron-right', 'gmenu-row__chev')
-          )
-        : null,
+      installRowMenuBtn,
       isAdminUser
         ? el(
             'button',
@@ -1022,20 +1024,27 @@ export function createCyberNav({
   );
 
   // =========================================================================
-  // 4. Mobile Bottom Dock & Compact "More" Sheet (8 Clean Non-Duplicate Items)
+  // 4. Senior Mobile Floating Pill Dock & Organized Bottom Sheet
   // =========================================================================
-  const mobileExtraRoutes = [
+  const mobileLearnRoutes = [
     { id: 'basics', icon: 'play', label: isAr ? 'فهم السيبراني' : 'Basics' },
     { id: 'missions', icon: 'target', label: copy.nav.missions },
     { id: 'editor', icon: 'code', label: copy.nav.editor },
     { id: 'network', icon: 'network', label: copy.nav.network },
     { id: 'glossary', icon: 'book-open', label: copy.nav.glossary },
-    { id: 'careers', icon: 'award', label: copy.nav.careers },
-    { id: 'quiz', icon: 'target', label: copy.nav.quiz },
-    { id: 'leaderboard', icon: 'trophy', label: copy.nav.leaderboard }
+    { id: 'quiz', icon: 'target', label: copy.nav.quiz }
   ];
 
-  const isMoreActive = mobileExtraRoutes.some((r) => r.id === effectiveRoute);
+  const mobileAccountRoutes = [
+    { id: 'progress', icon: 'activity', label: copy.nav.progress },
+    { id: 'certificate', icon: 'award', label: copy.nav.certificate },
+    { id: 'careers', icon: 'layers', label: copy.nav.careers },
+    { id: 'leaderboard', icon: 'trophy', label: copy.nav.leaderboard },
+    { id: 'profile', icon: 'user', label: copy.nav.profile },
+    { id: 'settings', icon: 'settings', label: copy.nav.settings }
+  ];
+
+  const isMoreActive = [...mobileLearnRoutes, ...mobileAccountRoutes].some((r) => r.id === effectiveRoute);
   let moreBtn = null;
 
   const sheetOfflineBadge = el('span', { className: 'cyber-badge cyber-badge--success' });
@@ -1073,15 +1082,43 @@ export function createCyberNav({
     if (sheetInstallBtn) {
       sheetInstallBtn.hidden = isStandaloneApp();
     }
+    if (installRowMenuBtn) {
+      installRowMenuBtn.hidden = isStandaloneApp();
+    }
   };
+
+  const renderSheetGroup = (title, items) =>
+    el(
+      'div',
+      { className: 'cyber-sheet-group' },
+      el('span', { className: 'cyber-sheet-group__title' }, title),
+      el(
+        'div',
+        { className: 'cyber-mobile-sheet__grid' },
+        items.map((item) =>
+          el(
+            'button',
+            {
+              type: 'button',
+              role: 'menuitem',
+              className: effectiveRoute === item.id ? 'cyber-mobile-sheet__item cyber-mobile-sheet__item--active' : 'cyber-mobile-sheet__item',
+              onClick: () => { moreMenu.hidden = true; moreBtn?.setAttribute('aria-expanded', 'false'); onNavigate(item.id); }
+            },
+            createIcon(item.icon),
+            el('span', {}, item.label)
+          )
+        )
+      )
+    );
 
   const moreMenu = el(
     'div',
     { className: 'cyber-mobile-sheet', role: 'menu', hidden: true },
+    el('span', { className: 'cyber-sheet-handle', 'aria-hidden': 'true' }),
     el(
       'div',
       { className: 'cyber-mobile-sheet__head' },
-      el('div', { className: 'cluster' }, el('strong', {}, isAr ? 'أقسام إضافية' : 'More Sections'), sheetOfflineBadge),
+      el('div', { className: 'cluster' }, el('strong', {}, isAr ? 'كل الأقسام' : 'All Sections'), sheetOfflineBadge),
       el(
         'button',
         {
@@ -1093,23 +1130,8 @@ export function createCyberNav({
         createIcon('x')
       )
     ),
-    el(
-      'div',
-      { className: 'cyber-mobile-sheet__grid' },
-      mobileExtraRoutes.map((item) =>
-        el(
-          'button',
-          {
-            type: 'button',
-            role: 'menuitem',
-            className: effectiveRoute === item.id ? 'cyber-mobile-sheet__item cyber-mobile-sheet__item--active' : 'cyber-mobile-sheet__item',
-            onClick: () => { moreMenu.hidden = true; moreBtn?.setAttribute('aria-expanded', 'false'); onNavigate(item.id); }
-          },
-          createIcon(item.icon),
-          el('span', {}, item.label)
-        )
-      )
-    ),
+    renderSheetGroup(isAr ? 'التدريب والمحاكاة' : 'Training & Labs', mobileLearnRoutes),
+    renderSheetGroup(isAr ? 'حسابي وإنجازاتي' : 'Progress & Account', mobileAccountRoutes),
     sheetInstallBtn
   );
 
@@ -1130,8 +1152,8 @@ export function createCyberNav({
         moreBtn.setAttribute('aria-expanded', String(nextOpen));
       }
     },
-    createIcon('menu'),
-    el('span', {}, isAr ? 'المزيد' : 'More')
+    el('span', { className: 'cyber-mob-tab__ico' }, createIcon('menu')),
+    el('span', { className: 'cyber-mob-tab__lbl' }, isAr ? 'المزيد' : 'More')
   );
 
   const onOutsideClick = (e) => {
@@ -1169,6 +1191,7 @@ export function createCyberNav({
       closeSearchDropdown();
     }
   };
+
   const onEscMenu = (e) => {
     if (e.key === 'Escape') {
       moreMenu.hidden = true;
@@ -1177,6 +1200,7 @@ export function createCyberNav({
       closeAllPopovers();
     }
   };
+
   const onPwaSync = () => syncSheetPwaUi();
 
   document.addEventListener('click', onOutsideClick);
@@ -1210,8 +1234,8 @@ export function createCyberNav({
             'aria-current': active ? 'page' : null,
             onClick: () => { moreMenu.hidden = true; closeAllPopovers(); onNavigate(route.id); }
           },
-          createIcon(route.icon),
-          el('span', {}, shortMap[route.id] || copy.nav[route.id])
+          el('span', { className: 'cyber-mob-tab__ico' }, createIcon(route.icon)),
+          el('span', { className: 'cyber-mob-tab__lbl' }, shortMap[route.id] || copy.nav[route.id])
         );
       }),
       moreBtn
