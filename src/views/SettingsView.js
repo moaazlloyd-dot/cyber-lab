@@ -143,7 +143,7 @@ export function createSettingsView({ lang = 'ar', onNavigate, onToggleLang } = {
         el(
           'div',
           { className: 'cyber-card__title-group' },
-          el('div', { className: 'cyber-card__icon' }, createGearSvg()),
+          el('div', { className: 'cyber-card__icon' }, createIcon('settings')),
           el(
             'div',
             {},

@@ -46,7 +46,8 @@ import {
   Lightbulb,
   Trophy,
   Copy,
-  Code
+  Code,
+  Settings
 } from 'lucide';
 import { el } from './dom.js';
 
@@ -97,7 +98,8 @@ const APP_ICONS = {
   Lightbulb,
   Trophy,
   Copy,
-  Code
+  Code,
+  Settings
 };
 
 export function createIcon(name, extraClass = '') {

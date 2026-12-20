@@ -26,6 +26,7 @@ const SHORT_LABELS = {
     tools: 'الأدوات',
     arsenal: 'التطبيق',
     terminal: 'الطرفية',
+    editor: 'المحرر',
     glossary: 'المصطلحات',
     careers: 'الوظائف',
     quiz: 'الأسئلة',
@@ -37,6 +38,7 @@ const SHORT_LABELS = {
     tools: 'Tools',
     arsenal: 'Practice',
     terminal: 'Terminal',
+    editor: 'Editor',
     glossary: 'Glossary',
     careers: 'Careers',
     quiz: 'Prep Bank',
@@ -254,7 +256,7 @@ export function createCyberNav({
     { id: 'certificate', icon: 'award' },
     { id: 'verify', icon: 'shield-check' },
     { id: 'profile', icon: 'user' },
-    { id: 'settings', icon: 'shield' },
+    { id: 'settings', icon: 'settings' },
     ...(isAdminUser ? [{ id: 'admin', icon: 'shield' }] : [])
   ];
 
@@ -545,7 +547,6 @@ export function createCyberNav({
         { id: 'leaderboard', icon: 'trophy', label: copy.nav.leaderboard },
         { id: 'certificate', icon: 'award', label: copy.nav.certificate },
         { id: 'achievements', icon: 'star', label: copy.nav.achievements },
-        { id: 'settings', icon: 'shield', label: copy.nav.settings },
         ...(isAdminUser ? [{ id: 'admin', icon: 'shield', label: copy.nav.admin }] : [])
       ]
     }
@@ -702,7 +703,7 @@ export function createCyberNav({
           className: effectiveRoute === 'settings' ? 'gmenu-row gmenu-row--active' : 'gmenu-row',
           onClick: () => { closeAllPopovers(); onNavigate('settings'); }
         },
-        el('span', { className: 'gmenu-row__ico' }, createGearSvg()),
+        el('span', { className: 'gmenu-row__ico' }, createIcon('settings')),
         el('span', { className: 'gmenu-row__lbl' }, copy.nav.settings),
         createIcon(isAr ? 'chevron-left' : 'chevron-right', 'gmenu-row__chev')
       ),
@@ -929,6 +930,7 @@ export function createCyberNav({
         toolsDdBtn,
         renderDesktopNavBtn('arsenal'),
         renderDesktopNavBtn('terminal'),
+        renderDesktopNavBtn('editor'),
         desktopDdBtn
       ),
       el(
@@ -950,6 +952,20 @@ export function createCyberNav({
           },
           createAiNavSvg(),
           el('span', { className: 'text-mono' }, 'AI')
+        ),
+        el(
+          'button',
+          {
+            type: 'button',
+            className: effectiveRoute === 'settings' ? 'cyber-bar__icon-btn cyber-bar__icon-btn--active' : 'cyber-bar__icon-btn',
+            title: copy.nav.settings,
+            'aria-label': copy.nav.settings,
+            onClick: () => {
+              closeAllPopovers();
+              onNavigate('settings');
+            }
+          },
+          createIcon('settings')
         ),
         profileBtn
       )
@@ -973,9 +989,9 @@ export function createCyberNav({
     { id: 'editor', icon: 'code', label: copy.nav.editor },
     { id: 'network', icon: 'network', label: copy.nav.network },
     { id: 'certificate', icon: 'award', label: copy.nav.certificate },
-   { id: 'verify', icon: 'shield-check', label: copy.nav.verify },
+    { id: 'verify', icon: 'shield-check', label: copy.nav.verify },
     { id: 'profile', icon: 'user', label: copy.nav.profile },
-    { id: 'settings', icon: 'shield', label: copy.nav.settings },
+    { id: 'settings', icon: 'settings', label: copy.nav.settings },
     ...(isAdminUser ? [{ id: 'admin', icon: 'shield', label: copy.nav.admin }] : [])
   ];
 

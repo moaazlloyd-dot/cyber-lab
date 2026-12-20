@@ -252,8 +252,7 @@ export function createTerminalLabView({ lang = 'ar', onNavigate }) {
   let showHint = false;
   let copiedLastOut = false;
 
-  const initialProgress = getProgress();
-  let guideOpen = (initialProgress.terminalLabsSolved || []).length === 0;
+  let guideOpen = false;
 
   const headerHost = el('div', {});
   const guideHost = el('div', {});
@@ -372,13 +371,14 @@ export function createTerminalLabView({ lang = 'ar', onNavigate }) {
   const renderHeaderAndGuide = () => {
     const progress = getProgress();
     const solvedCount = (progress.terminalLabsSolved || []).length;
+    const pct = Math.round((solvedCount / TERMINAL_TASKS.length) * 100);
     const totalXp = TERMINAL_TASKS.reduce((acc, t) => acc + t.xp, 0);
 
     clearElement(headerHost);
     headerHost.append(
       el(
         'header',
-        { className: 'cyber-card p2-header-bar term-pro-header' },
+        { className: 'cyber-card term-pro-header' },
         el(
           'div',
           { className: 'term-pro-header__info' },
@@ -386,29 +386,45 @@ export function createTerminalLabView({ lang = 'ar', onNavigate }) {
             'div',
             { className: 'cluster' },
             el('span', { className: 'cyber-badge cyber-badge--cyan' }, createIcon('terminal'), el('span', {}, isAr ? 'بيئة Linux معزولة 100%' : '100% Isolated Sandbox')),
-            el('bdi', { dir: 'ltr', className: 'cyber-badge cyber-badge--purple text-mono' }, `${solvedCount}/${TERMINAL_TASKS.length} · ${totalXp} XP`)
+            el('bdi', { dir: 'ltr', className: 'cyber-badge cyber-badge--purple text-mono' }, `${totalXp} XP`)
           ),
           el('h2', { className: 'ret-page-title' }, isAr ? 'محاكي الطرفية التفاعلي' : 'Interactive Terminal Lab'),
-          el('p', { className: 'ret-note-text' }, isAr ? 'اتبع خطوات كل مهمة على اليمين أو اضغط على المجلدات والملفات لتتعلم الأوامر عمليًا خطوة بخطوة.' : 'Follow the live guided steps or click explorer items to master security commands hands-on.')
+          el('p', { className: 'ret-note-text' }, isAr ? 'نفّذ خطوات المهام أو اضغط على الملفات والمجلدات داخل الطرفية للتعلّم العملي.' : 'Follow guided tasks or click explorer items to practice Linux security hands-on.')
         ),
         el(
           'div',
-          { className: 'cluster' },
+          { className: 'term-pro-header__right' },
           el(
-            'button',
-            {
-              type: 'button',
-              className: guideOpen ? 'cyber-btn cyber-btn--secondary cyber-btn--sm' : 'cyber-btn cyber-btn--ghost cyber-btn--sm',
-              onClick: () => { guideOpen = !guideOpen; renderHeaderAndGuide(); }
-            },
-            createIcon('book-open'),
-            el('span', {}, guideOpen ? (isAr ? 'إخفاء دليل المبتدئين' : 'Hide Guide') : (isAr ? 'دليل الأوامر للمبتدئين' : 'Beginner Guide'))
+            'div',
+            { className: 'term-pro-meter-pill' },
+            el('div', { className: 'term-pro-meter-top' }, el('span', { className: 'ret-note-text' }, isAr ? 'إنجاز الطرفية:' : 'Lab Mastery:'), el('bdi', { dir: 'ltr', className: 'text-mono', style: { color: 'var(--color-green-500)', fontWeight: 800 } }, `${solvedCount}/${TERMINAL_TASKS.length}`)),
+            el('div', { className: 'layer-progress-bar' }, el('div', { className: 'layer-progress-bar__fill', style: { width: `${Math.max(8, pct)}%`, background: 'linear-gradient(90deg, #10e88a, #22d3ee)' } }))
           ),
           el(
-            'button',
-            { type: 'button', className: 'cyber-btn ret-btn-outline cyber-btn--sm', onClick: () => onNavigate('network') },
-            createIcon('network'),
-            el('span', {}, isAr ? 'محاكي الشبكة' : 'Network Lab')
+            'div',
+            { className: 'cluster' },
+            el(
+              'button',
+              {
+                type: 'button',
+                className: guideOpen ? 'cyber-btn cyber-btn--secondary cyber-btn--sm' : 'cyber-btn cyber-btn--ghost cyber-btn--sm',
+                onClick: () => { guideOpen = !guideOpen; renderHeaderAndGuide(); }
+              },
+              createIcon('book-open'),
+              el('span', {}, guideOpen ? (isAr ? 'إخفاء الدليل' : 'Hide Guide') : (isAr ? 'دليل الأوامر' : 'Command Guide'))
+            ),
+            el(
+              'button',
+              { type: 'button', className: 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => onNavigate('editor') },
+              createIcon('code'),
+              el('span', {}, isAr ? 'محرر الأكواد' : 'Code Editor')
+            ),
+            el(
+              'button',
+              { type: 'button', className: 'cyber-btn ret-btn-outline cyber-btn--sm', onClick: () => onNavigate('network') },
+              createIcon('network'),
+              el('span', {}, isAr ? 'محاكي الشبكة' : 'Network Lab')
+            )
           )
         )
       )
