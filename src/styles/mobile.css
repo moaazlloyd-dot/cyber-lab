@@ -952,6 +952,86 @@
    3. Mobile Phones (<= 640px) — Side-by-Side Buttons & Clean Spacing
    ========================================================================== */
 @media (max-width: 640px) {
+  /* Compact Solo Tool Header on Mobile */
+  .tool-solo-header {
+    padding: 0.78rem 0.9rem !important;
+    gap: 0.62rem !important;
+  }
+
+  .tool-solo-header__top {
+    flex-wrap: nowrap !important;
+    padding-bottom: 0.5rem !important;
+    gap: 0.4rem !important;
+  }
+
+  .tool-solo-header__top .cluster {
+    flex-wrap: nowrap !important;
+    gap: 0.35rem !important;
+  }
+
+  .tool-solo-header__top .tool-hub-card__badge {
+    display: none;
+  }
+
+  .tool-solo-header__main {
+    gap: 0.68rem !important;
+    align-items: center !important;
+  }
+
+  .tool-solo-header__icon {
+    width: 38px !important;
+    height: 38px !important;
+  }
+
+  /* Keep Input + Submit Button Side-by-Side on Mobile (URL Scanner, Verify, Password) */
+  .ctf-flag-form {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    gap: 0.45rem !important;
+  }
+
+  .ctf-flag-form .tool-input-wrap,
+  .ctf-flag-form .ret-daily-input {
+    flex: 1 1 0% !important;
+    min-width: 0 !important;
+    width: auto !important;
+  }
+
+  .ctf-flag-form > .cyber-btn {
+    flex: 0 0 auto !important;
+    width: auto !important;
+    padding: 0.5rem 0.78rem !important;
+    font-size: 0.82rem !important;
+    white-space: nowrap !important;
+  }
+
+  .tool-sample-bar {
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    gap: 0.5rem !important;
+  }
+
+  .tool-sample-bar .ret-note-text {
+    white-space: nowrap;
+    font-size: 0.8rem !important;
+  }
+
+  .tool-sample-select {
+    flex: 1 1 0% !important;
+    min-width: 0 !important;
+    width: auto !important;
+  }
+
+  .tool-tips-grid {
+    gap: 0.55rem !important;
+  }
+
+  .tool-tip-card {
+    padding: 0.72rem 0.85rem !important;
+  }
+
   .cyber-card,
   .p2-workspace .cyber-card,
   .ret-workspace .cyber-card {
@@ -1624,5 +1704,223 @@
 
   .tool-sample-select {
     width: 100%;
+  }
+}
+
+/* ==========================================================================
+   6. Pro Glass Select Popover + Refined Floating Sheets & Selectors
+   ========================================================================== */
+.cyber-select-wrap {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  min-width: min(100%, 240px);
+}
+
+.cyber-select-btn {
+  width: 100%;
+  height: 40px;
+  padding: 0 0.85rem;
+  border-radius: 11px;
+  background: rgba(15, 23, 42, 0.78);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  color: var(--text-primary);
+  font-size: 0.86rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+}
+
+.cyber-select-btn .cyber-icon {
+  width: 16px;
+  height: 16px;
+  color: var(--color-cyan-400);
+  flex-shrink: 0;
+}
+
+.cyber-select-btn__lbl {
+  flex: 1;
+  min-width: 0;
+  text-align: start;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cyber-select-chev {
+  width: 15px;
+  height: 15px;
+  color: var(--text-muted);
+  flex-shrink: 0;
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms ease;
+}
+
+.cyber-select-btn:hover,
+.cyber-select-btn--open {
+  border-color: rgba(34, 211, 238, 0.55);
+  background: rgba(15, 23, 42, 0.96);
+  box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.12);
+}
+
+.cyber-select-btn--open .cyber-select-chev {
+  transform: rotate(180deg);
+  color: var(--color-cyan-400);
+}
+
+@keyframes glassPopIn {
+  from { opacity: 0; transform: translateY(-6px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.cyber-select-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  inset-inline-start: 0;
+  min-width: 100%;
+  width: max(100%, 300px);
+  max-width: min(360px, calc(100vw - 2rem));
+  padding: 0.42rem;
+  border-radius: 15px;
+  background: rgba(11, 17, 30, 0.96);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 22px 52px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.04);
+  z-index: 80;
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+  animation: glassPopIn 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cyber-select-item {
+  width: 100%;
+  padding: 0.56rem 0.72rem;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  text-align: start;
+  transition: background-color 140ms ease;
+}
+
+.cyber-select-item:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.cyber-select-item--active {
+  background: rgba(34, 211, 238, 0.12);
+}
+
+.cyber-select-item__main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.08rem;
+}
+
+.cyber-select-item__main strong {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.cyber-select-item__main .ret-note-text {
+  font-size: 0.74rem !important;
+  direction: ltr;
+  unicode-bidi: isolate;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Native <select> Styled Cleanly Across Other Pages */
+.ctf-compact-select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-inline: 0.85rem 2.1rem;
+  border-radius: 11px;
+  background-color: rgba(15, 23, 42, 0.82);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='%2394a3b8' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: left 0.65rem center;
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  cursor: pointer;
+}
+
+[dir='ltr'] .ctf-compact-select {
+  padding-inline: 0.85rem 2.1rem;
+  background-position: right 0.65rem center;
+}
+
+.ctf-compact-select option {
+  background: #0c1322;
+  color: #f8fafc;
+}
+
+/* Refined Frosted Glass Look for Bottom Sheet & Desktop Dropdowns */
+.cyber-mobile-sheet {
+  background: rgba(11, 17, 30, 0.96) !important;
+  backdrop-filter: blur(26px) saturate(165%) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(165%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: 0 -16px 48px rgba(0, 0, 0, 0.72) !important;
+}
+
+.cyber-mobile-sheet__item {
+  border-radius: 11px !important;
+  background: rgba(255, 255, 255, 0.04) !important;
+  border: 1px solid rgba(255, 255, 255, 0.07) !important;
+  color: var(--text-primary) !important;
+}
+
+.cyber-mobile-sheet__item--active {
+  background: rgba(34, 211, 238, 0.14) !important;
+  border-color: rgba(34, 211, 238, 0.38) !important;
+  color: var(--color-cyan-400) !important;
+}
+
+.cyber-desktop-dd {
+  background: rgba(11, 17, 30, 0.96) !important;
+  backdrop-filter: blur(26px) saturate(165%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.72) !important;
+}
+
+[data-theme='light'] .cyber-select-btn,
+[data-theme='light'] .ctf-compact-select {
+  background-color: #ffffff;
+  border-color: rgba(15, 23, 42, 0.16);
+  color: #0f172a;
+}
+
+[data-theme='light'] .cyber-select-menu,
+[data-theme='light'] .cyber-desktop-dd {
+  background: rgba(255, 255, 255, 0.98) !important;
+  border-color: rgba(15, 23, 42, 0.12) !important;
+  box-shadow: 0 20px 48px rgba(15, 23, 42, 0.16) !important;
+}
+
+[data-theme='light'] .cyber-select-item:hover {
+  background: #f1f5f9;
+}
+
+[data-theme='light'] .cyber-mobile-sheet__item {
+  background: #f8fafc !important;
+  border-color: rgba(15, 23, 42, 0.1) !important;
+}
+
+@media (max-width: 640px) {
+  .cyber-select-wrap {
+    width: 100%;
+  }
+
+  .cyber-select-menu {
+    width: 100%;
+    max-width: 100%;
   }
 }

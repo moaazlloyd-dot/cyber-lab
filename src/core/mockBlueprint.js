@@ -1,28 +1,15 @@
-import {
-  getProgress,
-  saveProgress,
-  resetProgressStore,
-  recordLearningAction,
-  getSession,
-  getLevelInfo
-} from './dataStore.js';
+import { getProgress, saveProgress, resetProgressStore, recordLearningAction, getSession, getLevelInfo } from './dataStore.js';
 
 const WELCOME_SEEN_KEY = 'cyber_lab_welcome_seen_v1';
 const FLOW_PULSE_KEY = 'cyber_lab_flow_pulse_v1';
 let pendingFocusUnit = null;
 
 export function hasSeenWelcome() {
-  try {
-    return window.localStorage.getItem(WELCOME_SEEN_KEY) === '1';
-  } catch {
-    return false;
-  }
+  try { return window.localStorage.getItem(WELCOME_SEEN_KEY) === '1'; } catch { return false; }
 }
 
 export function markWelcomeSeen() {
-  try {
-    window.localStorage.setItem(WELCOME_SEEN_KEY, '1');
-  } catch {}
+  try { window.localStorage.setItem(WELCOME_SEEN_KEY, '1'); } catch {}
 }
 
 export function setPendingFocusUnit(unitNum) {
@@ -37,9 +24,7 @@ export function consumePendingFocusUnit() {
 }
 
 export function recordFlowPulse(payload) {
-  try {
-    window.sessionStorage.setItem(FLOW_PULSE_KEY, JSON.stringify({ ...payload, ts: Date.now() }));
-  } catch {}
+  try { window.sessionStorage.setItem(FLOW_PULSE_KEY, JSON.stringify({ ...payload, ts: Date.now() })); } catch {}
 }
 
 export function consumeFlowPulse(targetType) {
@@ -195,182 +180,22 @@ export const BOSS_CHECKPOINTS = [
 ];
 
 export const JOURNEY_UNITS = [
-  {
-    num: 0, code: '00', accent: '#38bdf8', xp: 150,
-    ar: { title: 'التأسيس الرقمي من الصفر', subtitle: 'كيف يعمل الإنترنت والبيانات والحماية؟', desc: 'مدخل بسيط للمبتدئين من الصفر: الحاسوب، الشبكة، الروابط، ومعنى الأمن السيبراني.' },
-    en: { title: 'Zero-to-Basics Foundation', subtitle: 'How Web, Data & Security Work', desc: 'Absolute beginner foundation: servers, browsers, URLs & core security.' },
-    lessons: [
-      { id: 'u0-l1', pillar: 'learn', shape: 'chamfer', duration: '5 دقائق', durationEn: '5 min', xp: 40, ar: { title: 'كيف يعمل الحاسوب والإنترنت؟' }, en: { title: 'How Computers & Internet Work' } },
-      { id: 'u0-l2', pillar: 'visualize', shape: 'orbital', duration: '6 دقائق', durationEn: '6 min', xp: 45, ar: { title: 'فهم المتصفح والروابط والعناوين' }, en: { title: 'Browsers, URLs & IP Basics' } },
-      { id: 'u0-l3', pillar: 'practice', shape: 'terminal', duration: '6 دقائق', durationEn: '6 min', xp: 50, ar: { title: 'مدخل مبسط للأمن السيبراني' }, en: { title: 'Intro to Cybersecurity Roles' } }
-    ],
-    exam: { id: 'u0-exam', xp: 80 }
-  },
-  {
-    num: 1, code: '01', accent: '#10e88a', xp: 200,
-    ar: { title: 'أساسيات الأمن السيبراني', subtitle: 'مثلث CIA والمخاطر', desc: 'مبادئ السرية والسلامة والتوافر وحماية الحسابات.' },
-    en: { title: 'Cybersecurity Basics', subtitle: 'CIA Triad & Risk', desc: 'Core principles of Confidentiality, Integrity, and Availability.' },
-    lessons: [
-      { id: 'u1-l1', pillar: 'learn', shape: 'chamfer', duration: '6 دقائق', durationEn: '6 min', xp: 50, ar: { title: 'مثلث الأمان CIA Triad' }, en: { title: 'The CIA Triad' } },
-      { id: 'u1-l2', pillar: 'visualize', shape: 'orbital', duration: '8 دقائق', durationEn: '8 min', xp: 60, ar: { title: 'أنواع التهديدات' }, en: { title: 'Threat Surfaces' } },
-      { id: 'u1-l3', pillar: 'practice', shape: 'terminal', duration: '10 دقائق', durationEn: '10 min', xp: 70, ar: { title: 'حماية الحسابات' }, en: { title: 'Account Hygiene' } }
-    ],
-    exam: { id: 'u1-exam', xp: 100 }
-  },
-  {
-    num: 2, code: '02', accent: '#3b82f6', xp: 240,
-    ar: { title: 'أساسيات الشبكات', subtitle: 'TCP/IP و DNS والمنافذ', desc: 'فهم عناوين IP ونظام DNS وبروتوكولات النقل.' },
-    en: { title: 'Networking Essentials', subtitle: 'TCP/IP, DNS & Ports', desc: 'Packet routing and core protocols.' },
-    lessons: [
-      { id: 'u2-l1', pillar: 'learn', shape: 'chamfer', duration: '7 دقائق', durationEn: '7 min', xp: 60, ar: { title: 'نموذج OSI و TCP/IP' }, en: { title: 'OSI & TCP/IP' } },
-      { id: 'u2-l2', pillar: 'visualize', shape: 'orbital', duration: '9 دقائق', durationEn: '9 min', xp: 70, ar: { title: 'رحلة الحزمة عبر DNS' }, en: { title: 'DNS & HTTPS Flow' } },
-      { id: 'u2-l3', pillar: 'practice', shape: 'terminal', duration: '12 دقيقة', durationEn: '12 min', xp: 80, ar: { title: 'مختبر المنافذ' }, en: { title: 'Ports Lab' } }
-    ],
-    exam: { id: 'u2-exam', xp: 110 }
-  },
-  {
-    num: 3, code: '03', accent: '#00f0ff', xp: 280,
-    ar: { title: 'نظام Linux للأمن', subtitle: 'الصلاحيات وسطر الأوامر', desc: 'صلاحيات الملفات وإدارة العمليات وقراءة السجلات.' },
-    en: { title: 'Linux for Security', subtitle: 'Permissions & CLI', desc: 'Linux filesystem and permissions.' },
-    lessons: [
-      { id: 'u3-l1', pillar: 'learn', shape: 'chamfer', duration: '8 دقائق', durationEn: '8 min', xp: 70, ar: { title: 'هيكل ملفات Linux' }, en: { title: 'Linux Filesystem' } },
-      { id: 'u3-l2', pillar: 'visualize', shape: 'orbital', duration: '9 دقائق', durationEn: '9 min', xp: 80, ar: { title: 'الصلاحيات rwx' }, en: { title: 'Permissions Visual' } },
-      { id: 'u3-l3', pillar: 'practice', shape: 'terminal', duration: '12 دقيقة', durationEn: '12 min', xp: 90, ar: { title: 'مراقبة العمليات' }, en: { title: 'Linux CLI Lab' } }
-    ],
-    exam: { id: 'u3-exam', xp: 120 }
-  },
-  {
-    num: 4, code: '04', accent: '#14b8a6', xp: 300,
-    ar: { title: 'البرمجة والأمن السيبراني', subtitle: 'Python و Bash للأتمتة', desc: 'كتابة سكربتات الفحص وتصفية السجلات بأمان.' },
-    en: { title: 'Programming for Security', subtitle: 'Python & Bash', desc: 'Automate security checks.' },
-    lessons: [
-      { id: 'u4-l1', pillar: 'learn', shape: 'chamfer', duration: '8 دقائق', durationEn: '8 min', xp: 75, ar: { title: 'أساسيات Python' }, en: { title: 'Python Basics' } },
-      { id: 'u4-l2', pillar: 'visualize', shape: 'orbital', duration: '10 دقائق', durationEn: '10 min', xp: 85, ar: { title: 'تحليل السجلات' }, en: { title: 'Log Parser' } },
-      { id: 'u4-l3', pillar: 'practice', shape: 'terminal', duration: '14 دقيقة', durationEn: '14 min', xp: 100, ar: { title: 'سكربت الفحص' }, en: { title: 'Scripting Lab' } }
-    ],
-    exam: { id: 'u4-exam', xp: 130 }
-  },
-  {
-    num: 5, code: '05', accent: '#6366f1', xp: 350,
-    ar: { title: 'الاختراق الأخلاقي', subtitle: 'المنهجية والفحص', desc: 'منهجية جمع المعلومات وتقييم الثغرات ضمن النطاق المصرح.' },
-    en: { title: 'Ethical Hacking', subtitle: 'Methodology & Recon', desc: 'Reconnaissance and safe testing.' },
-    lessons: [
-      { id: 'u5-l1', pillar: 'learn', shape: 'chamfer', duration: '9 دقائق', durationEn: '9 min', xp: 85, ar: { title: 'مراحل اختبار الاختراق' }, en: { title: 'Pentest Lifecycle' } },
-      { id: 'u5-l2', pillar: 'visualize', shape: 'orbital', duration: '11 دقيقة', durationEn: '11 min', xp: 95, ar: { title: 'خريطة الاستطلاع' }, en: { title: 'Recon Map' } },
-      { id: 'u5-l3', pillar: 'practice', shape: 'terminal', duration: '15 دقيقة', durationEn: '15 min', xp: 120, ar: { title: 'تقييم الثغرات' }, en: { title: 'Vulnerability Lab' } }
-    ],
-    exam: { id: 'u5-exam', xp: 150 }
-  },
-  {
-    num: 6, code: '06', accent: '#0ea5e9', xp: 380,
-    ar: { title: 'أمن تطبيقات الويب', subtitle: 'OWASP Top 10', desc: 'فهم ثغرات XSS و SQLi وطرق تأمين واجهات وخوادم الويب.' },
-    en: { title: 'Web Security', subtitle: 'OWASP Top 10', desc: 'XSS, SQLi, and web defense.' },
-    lessons: [
-      { id: 'u6-l1', pillar: 'learn', shape: 'chamfer', duration: '10 دقائق', durationEn: '10 min', xp: 90, ar: { title: 'مقدمة OWASP' }, en: { title: 'OWASP Intro' } },
-      { id: 'u6-l2', pillar: 'visualize', shape: 'orbital', duration: '11 دقيقة', durationEn: '11 min', xp: 100, ar: { title: 'تشريح SQLi و XSS' }, en: { title: 'SQLi & XSS Flow' } },
-      { id: 'u6-l3', pillar: 'practice', shape: 'terminal', duration: '15 دقيقة', durationEn: '15 min', xp: 120, ar: { title: 'ترقيع الثغرات' }, en: { title: 'Web Patching' } }
-    ],
-    exam: { id: 'u6-exam', xp: 160 }
-  },
-  {
-    num: 7, code: '07', accent: '#f59e0b', xp: 400,
-    ar: { title: 'التشفير وحماية البيانات', subtitle: 'Hashing و TLS', desc: 'الفرق بين التشفير والتجزئة الرقمية وحماية الاتصالات.' },
-    en: { title: 'Cryptography', subtitle: 'Encryption & PKI', desc: 'Ciphers, SHA-256, and TLS.' },
-    lessons: [
-      { id: 'u7-l1', pillar: 'learn', shape: 'chamfer', duration: '9 دقائق', durationEn: '9 min', xp: 95, ar: { title: 'التشفير والتجزئة' }, en: { title: 'Ciphers vs Hashing' } },
-      { id: 'u7-l2', pillar: 'visualize', shape: 'orbital', duration: '10 دقائق', durationEn: '10 min', xp: 105, ar: { title: 'مصافحة TLS 1.3' }, en: { title: 'TLS Handshake' } },
-      { id: 'u7-l3', pillar: 'practice', shape: 'terminal', duration: '14 دقيقة', durationEn: '14 min', xp: 120, ar: { title: 'مختبر المفاتيح' }, en: { title: 'Crypto Lab' } }
-    ],
-    exam: { id: 'u7-exam', xp: 170 }
-  },
-  {
-    num: 8, code: '08', accent: '#a855f7', xp: 440,
-    ar: { title: 'تحليل البرمجيات الخبيثة', subtitle: 'بيئة العزل الآمنة', desc: 'فحص الملفات والمؤشرات والسلوك داخل بيئة عزل آمنة.' },
-    en: { title: 'Malware Analysis', subtitle: 'Static & Dynamic', desc: 'Analyze binaries inside sandbox.' },
-    lessons: [
-      { id: 'u8-l1', pillar: 'learn', shape: 'chamfer', duration: '10 دقائق', durationEn: '10 min', xp: 100, ar: { title: 'تصنيف البرمجيات' }, en: { title: 'Malware Types' } },
-      { id: 'u8-l2', pillar: 'visualize', shape: 'orbital', duration: '12 دقيقة', durationEn: '12 min', xp: 110, ar: { title: 'السلوك في العزل' }, en: { title: 'Sandbox Flow' } },
-      { id: 'u8-l3', pillar: 'practice', shape: 'terminal', duration: '16 دقيقة', durationEn: '16 min', xp: 130, ar: { title: 'استخراج المؤشرات' }, en: { title: 'IOC Lab' } }
-    ],
-    exam: { id: 'u8-exam', xp: 190 }
-  },
-  {
-    num: 9, code: '09', accent: '#ec4899', xp: 480,
-    ar: { title: 'التحقيق الجنائي الرقمي', subtitle: 'الأدلة والخط الزمني', desc: 'حفظ الأدلة الرقمية والتحقق من سلامتها وبناء الخط الزمني.' },
-    en: { title: 'Digital Forensics', subtitle: 'Artifacts & Timeline', desc: 'Chain of custody and triage.' },
-    lessons: [
-      { id: 'u9-l1', pillar: 'learn', shape: 'chamfer', duration: '11 دقيقة', durationEn: '11 min', xp: 110, ar: { title: 'حفظ الأدلة' }, en: { title: 'Chain of Custody' } },
-      { id: 'u9-l2', pillar: 'visualize', shape: 'orbital', duration: '12 دقيقة', durationEn: '12 min', xp: 120, ar: { title: 'الخط الزمني' }, en: { title: 'Timeline Flow' } },
-      { id: 'u9-l3', pillar: 'practice', shape: 'terminal', duration: '16 دقيقة', durationEn: '16 min', xp: 140, ar: { title: 'فحص البصمات' }, en: { title: 'Forensics Lab' } }
-    ],
-    exam: { id: 'u9-exam', xp: 200 }
-  },
-  {
-    num: 10, code: '10', accent: '#06b6d4', xp: 500,
-    ar: { title: 'أدوات وأُطر العمل', subtitle: 'MITRE ATT&CK و NIST', desc: 'ربط التنبيهات بتكتيكات المهاجمين وتطبيق الأُطر القياسية.' },
-    en: { title: 'Security Frameworks', subtitle: 'MITRE & NIST', desc: 'Navigate defensive frameworks.' },
-    lessons: [
-      { id: 'u10-l1', pillar: 'learn', shape: 'chamfer', duration: '10 دقائق', durationEn: '10 min', xp: 115, ar: { title: 'إطار MITRE' }, en: { title: 'MITRE Matrix' } },
-      { id: 'u10-l2', pillar: 'visualize', shape: 'orbital', duration: '12 دقيقة', durationEn: '12 min', xp: 125, ar: { title: 'ربط التكتيكات' }, en: { title: 'Mapping TTPs' } },
-      { id: 'u10-l3', pillar: 'practice', shape: 'terminal', duration: '16 دقيقة', durationEn: '16 min', xp: 145, ar: { title: 'تدقيق المعايير' }, en: { title: 'Audit Lab' } }
-    ],
-    exam: { id: 'u10-exam', xp: 220 }
-  },
-  {
-    num: 11, code: '11', accent: '#f97316', xp: 540,
-    ar: { title: 'أمن الشبكات المتقدم', subtitle: 'Firewalls & IDS/IPS', desc: 'تقسيم الشبكات وتحليل الحزم وإعداد جدران الحماية.' },
-    en: { title: 'Network Security', subtitle: 'Firewalls & IDS', desc: 'Segmentation and IDS/IPS.' },
-    lessons: [
-      { id: 'u11-l1', pillar: 'learn', shape: 'chamfer', duration: '11 دقيقة', durationEn: '11 min', xp: 120, ar: { title: 'تقسيم الشبكات' }, en: { title: 'Segmentation' } },
-      { id: 'u11-l2', pillar: 'visualize', shape: 'orbital', duration: '13 دقيقة', durationEn: '13 min', xp: 130, ar: { title: 'كشف التسلل' }, en: { title: 'IDS/IPS Flow' } },
-      { id: 'u11-l3', pillar: 'practice', shape: 'terminal', duration: '16 دقيقة', durationEn: '16 min', xp: 150, ar: { title: 'قواعد الجدار الناري' }, en: { title: 'Firewall Lab' } }
-    ],
-    exam: { id: 'u11-exam', xp: 240 }
-  },
-  {
-    num: 12, code: '12', accent: '#8b5cf6', xp: 580,
-    ar: { title: 'عمليات الأمن (SOC)', subtitle: 'SIEM ورصد الحوادث', desc: 'فرز التنبيهات الأمنية وربط الأحداث واحتواء الخطر.' },
-    en: { title: 'Security Ops (SOC)', subtitle: 'SIEM & Triage', desc: 'Monitor SIEM and triage alerts.' },
-    lessons: [
-      { id: 'u12-l1', pillar: 'learn', shape: 'chamfer', duration: '11 دقيقة', durationEn: '11 min', xp: 130, ar: { title: 'دور محلل SOC' }, en: { title: 'SOC Analyst' } },
-      { id: 'u12-l2', pillar: 'visualize', shape: 'orbital', duration: '13 دقيقة', durationEn: '13 min', xp: 140, ar: { title: 'ارتباط الأحداث' }, en: { title: 'Event Correlation' } },
-      { id: 'u12-l3', pillar: 'practice', shape: 'terminal', duration: '18 دقيقة', durationEn: '18 min', xp: 160, ar: { title: 'فرز التنبيهات' }, en: { title: 'SOC Triage Lab' } }
-    ],
-    exam: { id: 'u12-exam', xp: 260 }
-  },
-  {
-    num: 13, code: '13', accent: '#ef4444', xp: 620,
-    ar: { title: 'الهجمات المتقدمة والدفاع', subtitle: 'APT & Threat Hunting', desc: 'الصيد الاستباقي للتهديدات وتحصين الأنظمة.' },
-    en: { title: 'Advanced Defense', subtitle: 'APT & Hunting', desc: 'Hunt persistent threats.' },
-    lessons: [
-      { id: 'u13-l1', pillar: 'learn', shape: 'chamfer', duration: '12 دقيقة', durationEn: '12 min', xp: 140, ar: { title: 'تشريح APT' }, en: { title: 'APT Anatomy' } },
-      { id: 'u13-l2', pillar: 'visualize', shape: 'orbital', duration: '14 دقيقة', durationEn: '14 min', xp: 150, ar: { title: 'الصيد الاستباقي' }, en: { title: 'Threat Hunting' } },
-      { id: 'u13-l3', pillar: 'practice', shape: 'terminal', duration: '18 دقيقة', durationEn: '18 min', xp: 170, ar: { title: 'احتواء الهجوم' }, en: { title: 'Hardening Lab' } }
-    ],
-    exam: { id: 'u13-exam', xp: 280 }
-  },
-  {
-    num: 14, code: '14', accent: '#2dd4bf', xp: 700,
-    ar: { title: 'مشاريع وتطبيقات أمنية', subtitle: 'تطبيق عملي شامل', desc: 'بناء خطة الدفاع متعدد الطبقات وتنفيذ مشاريع استجابة.' },
-    en: { title: 'Security Projects', subtitle: 'Capstone Labs', desc: 'End-to-end defensive projects.' },
-    lessons: [
-      { id: 'u14-l1', pillar: 'learn', shape: 'chamfer', duration: '12 دقيقة', durationEn: '12 min', xp: 150, ar: { title: 'تصميم التأمين' }, en: { title: 'Architecture' } },
-      { id: 'u14-l2', pillar: 'visualize', shape: 'orbital', duration: '15 دقيقة', durationEn: '15 min', xp: 160, ar: { title: 'الدفاع المتعدد' }, en: { title: 'Defense Layers' } },
-      { id: 'u14-l3', pillar: 'practice', shape: 'terminal', duration: '20 دقيقة', durationEn: '20 min', xp: 200, ar: { title: 'مشروع استجابة' }, en: { title: 'IR Project Lab' } }
-    ],
-    exam: { id: 'u14-exam', xp: 300 }
-  },
-  {
-    num: 15, code: '15', accent: '#fbbf24', xp: 1000,
-    ar: { title: 'خبير الأمن السيبراني', subtitle: 'التحدي النهائي', desc: 'مراجعة شاملة وحل التحدي النهائي لإتمام المسار.' },
-    en: { title: 'Cybersecurity Expert', subtitle: 'Final Capstone', desc: 'Final mastery challenge.' },
-    lessons: [
-      { id: 'u15-l1', pillar: 'learn', shape: 'chamfer', duration: '12 دقيقة', durationEn: '12 min', xp: 180, ar: { title: 'مراجعة شاملة' }, en: { title: 'Final Review' } },
-      { id: 'u15-l2', pillar: 'visualize', shape: 'orbital', duration: '15 دقيقة', durationEn: '15 min', xp: 200, ar: { title: 'سيناريو موحد' }, en: { title: 'Unified Scenario' } },
-      { id: 'u15-l3', pillar: 'practice', shape: 'terminal', duration: '25 دقيقة', durationEn: '25 min', xp: 250, ar: { title: 'تحدي التخرج' }, en: { title: 'Grand Finale CTF' } }
-    ],
-    exam: { id: 'u15-exam', xp: 500 }
-  }
+  { num: 0, code: '00', accent: '#38bdf8', xp: 150, ar: { title: 'التأسيس الرقمي من الصفر', subtitle: 'كيف يعمل الإنترنت والبيانات والحماية؟', desc: 'مدخل بسيط للمبتدئين من الصفر: الحاسوب، الشبكة، الروابط، ومعنى الأمن السيبراني.' }, en: { title: 'Zero-to-Basics Foundation', subtitle: 'How Web, Data & Security Work', desc: 'Absolute beginner foundation: servers, browsers, URLs & core security.' }, lessons: [{ id: 'u0-l1', pillar: 'learn', shape: 'chamfer', duration: '5 دقائق', durationEn: '5 min', xp: 40, ar: { title: 'كيف يعمل الحاسوب والإنترنت؟' }, en: { title: 'How Computers & Internet Work' } }, { id: 'u0-l2', pillar: 'visualize', shape: 'orbital', duration: '6 دقائق', durationEn: '6 min', xp: 45, ar: { title: 'فهم المتصفح والروابط والعناوين' }, en: { title: 'Browsers, URLs & IP Basics' } }, { id: 'u0-l3', pillar: 'practice', shape: 'terminal', duration: '6 دقائق', durationEn: '6 min', xp: 50, ar: { title: 'مدخل مبسط للأمن السيبراني' }, en: { title: 'Intro to Cybersecurity Roles' } }], exam: { id: 'u0-exam', xp: 80 } },
+  { num: 1, code: '01', accent: '#10e88a', xp: 200, ar: { title: 'أساسيات الأمن السيبراني', subtitle: 'مثلث CIA والمخاطر', desc: 'مبادئ السرية والسلامة والتوافر وحماية الحسابات.' }, en: { title: 'Cybersecurity Basics', subtitle: 'CIA Triad & Risk', desc: 'Core principles of Confidentiality, Integrity, and Availability.' }, lessons: [{ id: 'u1-l1', pillar: 'learn', shape: 'chamfer', duration: '6 دقائق', durationEn: '6 min', xp: 50, ar: { title: 'مثلث الأمان CIA Triad' }, en: { title: 'The CIA Triad' } }, { id: 'u1-l2', pillar: 'visualize', shape: 'orbital', duration: '8 دقائق', durationEn: '8 min', xp: 60, ar: { title: 'أنواع التهديدات' }, en: { title: 'Threat Surfaces' } }, { id: 'u1-l3', pillar: 'practice', shape: 'terminal', duration: '10 دقائق', durationEn: '10 min', xp: 70, ar: { title: 'حماية الحسابات' }, en: { title: 'Account Hygiene' } }], exam: { id: 'u1-exam', xp: 100 } },
+  { num: 2, code: '02', accent: '#3b82f6', xp: 240, ar: { title: 'أساسيات الشبكات', subtitle: 'TCP/IP و DNS والمنافذ', desc: 'فهم عناوين IP ونظام DNS وبروتوكولات النقل.' }, en: { title: 'Networking Essentials', subtitle: 'TCP/IP, DNS & Ports', desc: 'Packet routing and core protocols.' }, lessons: [{ id: 'u2-l1', pillar: 'learn', shape: 'chamfer', duration: '7 دقائق', durationEn: '7 min', xp: 60, ar: { title: 'نموذج OSI و TCP/IP' }, en: { title: 'OSI & TCP/IP' } }, { id: 'u2-l2', pillar: 'visualize', shape: 'orbital', duration: '9 دقائق', durationEn: '9 min', xp: 70, ar: { title: 'رحلة الحزمة عبر DNS' }, en: { title: 'DNS & HTTPS Flow' } }, { id: 'u2-l3', pillar: 'practice', shape: 'terminal', duration: '12 دقيقة', durationEn: '12 min', xp: 80, ar: { title: 'مختبر المنافذ' }, en: { title: 'Ports Lab' } }], exam: { id: 'u2-exam', xp: 110 } },
+  { num: 3, code: '03', accent: '#00f0ff', xp: 280, ar: { title: 'نظام Linux للأمن', subtitle: 'الصلاحيات وسطر الأوامر', desc: 'صلاحيات الملفات وإدارة العمليات وقراءة السجلات.' }, en: { title: 'Linux for Security', subtitle: 'Permissions & CLI', desc: 'Linux filesystem and permissions.' }, lessons: [{ id: 'u3-l1', pillar: 'learn', shape: 'chamfer', duration: '8 دقائق', durationEn: '8 min', xp: 70, ar: { title: 'هيكل ملفات Linux' }, en: { title: 'Linux Filesystem' } }, { id: 'u3-l2', pillar: 'visualize', shape: 'orbital', duration: '9 دقائق', durationEn: '9 min', xp: 80, ar: { title: 'الصلاحيات rwx' }, en: { title: 'Permissions Visual' } }, { id: 'u3-l3', pillar: 'practice', shape: 'terminal', duration: '12 دقيقة', durationEn: '12 min', xp: 90, ar: { title: 'مراقبة العمليات' }, en: { title: 'Linux CLI Lab' } }], exam: { id: 'u3-exam', xp: 120 } },
+  { num: 4, code: '04', accent: '#14b8a6', xp: 300, ar: { title: 'البرمجة والأمن السيبراني', subtitle: 'Python و Bash للأتمتة', desc: 'كتابة سكربتات الفحص وتصفية السجلات بأمان.' }, en: { title: 'Programming for Security', subtitle: 'Python & Bash', desc: 'Automate security checks.' }, lessons: [{ id: 'u4-l1', pillar: 'learn', shape: 'chamfer', duration: '8 دقائق', durationEn: '8 min', xp: 75, ar: { title: 'أساسيات Python' }, en: { title: 'Python Basics' } }, { id: 'u4-l2', pillar: 'visualize', shape: 'orbital', duration: '10 دقائق', durationEn: '10 min', xp: 85, ar: { title: 'تحليل السجلات' }, en: { title: 'Log Parser' } }, { id: 'u4-l3', pillar: 'practice', shape: 'terminal', duration: '14 دقيقة', durationEn: '14 min', xp: 100, ar: { title: 'سكربت الفحص' }, en: { title: 'Scripting Lab' } }], exam: { id: 'u4-exam', xp: 130 } },
+  { num: 5, code: '05', accent: '#6366f1', xp: 350, ar: { title: 'الاختراق الأخلاقي', subtitle: 'المنهجية والفحص', desc: 'منهجية جمع المعلومات وتقييم الثغرات ضمن النطاق المصرح.' }, en: { title: 'Ethical Hacking', subtitle: 'Methodology & Recon', desc: 'Reconnaissance and safe testing.' }, lessons: [{ id: 'u5-l1', pillar: 'learn', shape: 'chamfer', duration: '9 دقائق', durationEn: '9 min', xp: 85, ar: { title: 'مراحل اختبار الاختراق' }, en: { title: 'Pentest Lifecycle' } }, { id: 'u5-l2', pillar: 'visualize', shape: 'orbital', duration: '11 دقيقة', durationEn: '11 min', xp: 95, ar: { title: 'خريطة الاستطلاع' }, en: { title: 'Recon Map' } }, { id: 'u5-l3', pillar: 'practice', shape: 'terminal', duration: '15 دقيقة', durationEn: '15 min', xp: 120, ar: { title: 'تقييم الثغرات' }, en: { title: 'Vulnerability Lab' } }], exam: { id: 'u5-exam', xp: 150 } },
+  { num: 6, code: '06', accent: '#0ea5e9', xp: 380, ar: { title: 'أمن تطبيقات الويب', subtitle: 'OWASP Top 10', desc: 'فهم ثغرات XSS و SQLi وطرق تأمين واجهات وخوادم الويب.' }, en: { title: 'Web Security', subtitle: 'OWASP Top 10', desc: 'XSS, SQLi, and web defense.' }, lessons: [{ id: 'u6-l1', pillar: 'learn', shape: 'chamfer', duration: '10 دقائق', durationEn: '10 min', xp: 90, ar: { title: 'مقدمة OWASP' }, en: { title: 'OWASP Intro' } }, { id: 'u6-l2', pillar: 'visualize', shape: 'orbital', duration: '11 دقيقة', durationEn: '11 min', xp: 100, ar: { title: 'تشريح SQLi و XSS' }, en: { title: 'SQLi & XSS Flow' } }, { id: 'u6-l3', pillar: 'practice', shape: 'terminal', duration: '15 دقيقة', durationEn: '15 min', xp: 120, ar: { title: 'ترقيع الثغرات' }, en: { title: 'Web Patching' } }], exam: { id: 'u6-exam', xp: 160 } },
+  { num: 7, code: '07', accent: '#f59e0b', xp: 400, ar: { title: 'التشفير وحماية البيانات', subtitle: 'Hashing و TLS', desc: 'الفرق بين التشفير والتجزئة الرقمية وحماية الاتصالات.' }, en: { title: 'Cryptography', subtitle: 'Encryption & PKI', desc: 'Ciphers, SHA-256, and TLS.' }, lessons: [{ id: 'u7-l1', pillar: 'learn', shape: 'chamfer', duration: '9 دقائق', durationEn: '9 min', xp: 95, ar: { title: 'التشفير والتجزئة' }, en: { title: 'Ciphers vs Hashing' } }, { id: 'u7-l2', pillar: 'visualize', shape: 'orbital', duration: '10 دقائق', durationEn: '10 min', xp: 105, ar: { title: 'مصافحة TLS 1.3' }, en: { title: 'TLS Handshake' } }, { id: 'u7-l3', pillar: 'practice', shape: 'terminal', duration: '14 دقيقة', durationEn: '14 min', xp: 120, ar: { title: 'مختبر المفاتيح' }, en: { title: 'Crypto Lab' } }], exam: { id: 'u7-exam', xp: 170 } },
+  { num: 8, code: '08', accent: '#a855f7', xp: 440, ar: { title: 'تحليل البرمجيات الخبيثة', subtitle: 'بيئة العزل الآمنة', desc: 'فحص الملفات والمؤشرات والسلوك داخل بيئة عزل آمنة.' }, en: { title: 'Malware Analysis', subtitle: 'Static & Dynamic', desc: 'Analyze binaries inside sandbox.' }, lessons: [{ id: 'u8-l1', pillar: 'learn', shape: 'chamfer', duration: '10 دقائق', durationEn: '10 min', xp: 100, ar: { title: 'تصنيف البرمجيات' }, en: { title: 'Malware Types' } }, { id: 'u8-l2', pillar: 'visualize', shape: 'orbital', duration: '12 دقيقة', durationEn: '12 min', xp: 110, ar: { title: 'السلوك في العزل' }, en: { title: 'Sandbox Flow' } }, { id: 'u8-l3', pillar: 'practice', shape: 'terminal', duration: '16 دقيقة', durationEn: '16 min', xp: 130, ar: { title: 'استخراج المؤشرات' }, en: { title: 'IOC Lab' } }], exam: { id: 'u8-exam', xp: 190 } },
+  { num: 9, code: '09', accent: '#ec4899', xp: 480, ar: { title: 'التحقيق الجنائي الرقمي', subtitle: 'الأدلة والخط الزمني', desc: 'حفظ الأدلة الرقمية والتحقق من سلامتها وبناء الخط الزمني.' }, en: { title: 'Digital Forensics', subtitle: 'Artifacts & Timeline', desc: 'Chain of custody and triage.' }, lessons: [{ id: 'u9-l1', pillar: 'learn', shape: 'chamfer', duration: '11 دقيقة', durationEn: '11 min', xp: 110, ar: { title: 'حفظ الأدلة' }, en: { title: 'Chain of Custody' } }, { id: 'u9-l2', pillar: 'visualize', shape: 'orbital', duration: '12 دقيقة', durationEn: '12 min', xp: 120, ar: { title: 'الخط الزمني' }, en: { title: 'Timeline Flow' } }, { id: 'u9-l3', pillar: 'practice', shape: 'terminal', duration: '16 دقيقة', durationEn: '16 min', xp: 140, ar: { title: 'فحص البصمات' }, en: { title: 'Forensics Lab' } }], exam: { id: 'u9-exam', xp: 200 } },
+  { num: 10, code: '10', accent: '#06b6d4', xp: 500, ar: { title: 'أدوات وأُطر العمل', subtitle: 'MITRE ATT&CK و NIST', desc: 'ربط التنبيهات بتكتيكات المهاجمين وتطبيق الأُطر القياسية.' }, en: { title: 'Security Frameworks', subtitle: 'MITRE & NIST', desc: 'Navigate defensive frameworks.' }, lessons: [{ id: 'u10-l1', pillar: 'learn', shape: 'chamfer', duration: '10 دقائق', durationEn: '10 min', xp: 115, ar: { title: 'إطار MITRE' }, en: { title: 'MITRE Matrix' } }, { id: 'u10-l2', pillar: 'visualize', shape: 'orbital', duration: '12 دقيقة', durationEn: '12 min', xp: 125, ar: { title: 'ربط التكتيكات' }, en: { title: 'Mapping TTPs' } }, { id: 'u10-l3', pillar: 'practice', shape: 'terminal', duration: '16 دقيقة', durationEn: '16 min', xp: 145, ar: { title: 'تدقيق المعايير' }, en: { title: 'Audit Lab' } }], exam: { id: 'u10-exam', xp: 220 } },
+  { num: 11, code: '11', accent: '#f97316', xp: 540, ar: { title: 'أمن الشبكات المتقدم', subtitle: 'Firewalls & IDS/IPS', desc: 'تقسيم الشبكات وتحليل الحزم وإعداد جدران الحماية.' }, en: { title: 'Network Security', subtitle: 'Firewalls & IDS', desc: 'Segmentation and IDS/IPS.' }, lessons: [{ id: 'u11-l1', pillar: 'learn', shape: 'chamfer', duration: '11 دقيقة', durationEn: '11 min', xp: 120, ar: { title: 'تقسيم الشبكات' }, en: { title: 'Segmentation' } }, { id: 'u11-l2', pillar: 'visualize', shape: 'orbital', duration: '13 دقيقة', durationEn: '13 min', xp: 130, ar: { title: 'كشف التسلل' }, en: { title: 'IDS/IPS Flow' } }, { id: 'u11-l3', pillar: 'practice', shape: 'terminal', duration: '16 دقيقة', durationEn: '16 min', xp: 150, ar: { title: 'قواعد الجدار الناري' }, en: { title: 'Firewall Lab' } }], exam: { id: 'u11-exam', xp: 240 } },
+  { num: 12, code: '12', accent: '#8b5cf6', xp: 580, ar: { title: 'عمليات الأمن (SOC)', subtitle: 'SIEM ورصد الحوادث', desc: 'فرز التنبيهات الأمنية وربط الأحداث واحتواء الخطر.' }, en: { title: 'Security Ops (SOC)', subtitle: 'SIEM & Triage', desc: 'Monitor SIEM and triage alerts.' }, lessons: [{ id: 'u12-l1', pillar: 'learn', shape: 'chamfer', duration: '11 دقيقة', durationEn: '11 min', xp: 130, ar: { title: 'دور محلل SOC' }, en: { title: 'SOC Analyst' } }, { id: 'u12-l2', pillar: 'visualize', shape: 'orbital', duration: '13 دقيقة', durationEn: '13 min', xp: 140, ar: { title: 'ارتباط الأحداث' }, en: { title: 'Event Correlation' } }, { id: 'u12-l3', pillar: 'practice', shape: 'terminal', duration: '18 دقيقة', durationEn: '18 min', xp: 160, ar: { title: 'فرز التنبيهات' }, en: { title: 'SOC Triage Lab' } }], exam: { id: 'u12-exam', xp: 260 } },
+  { num: 13, code: '13', accent: '#ef4444', xp: 620, ar: { title: 'الهجمات المتقدمة والدفاع', subtitle: 'APT & Threat Hunting', desc: 'الصيد الاستباقي للتهديدات وتحصين الأنظمة.' }, en: { title: 'Advanced Defense', subtitle: 'APT & Hunting', desc: 'Hunt persistent threats.' }, lessons: [{ id: 'u13-l1', pillar: 'learn', shape: 'chamfer', duration: '12 دقيقة', durationEn: '12 min', xp: 140, ar: { title: 'تشريح APT' }, en: { title: 'APT Anatomy' } }, { id: 'u13-l2', pillar: 'visualize', shape: 'orbital', duration: '14 دقيقة', durationEn: '14 min', xp: 150, ar: { title: 'الصيد الاستباقي' }, en: { title: 'Threat Hunting' } }, { id: 'u13-l3', pillar: 'practice', shape: 'terminal', duration: '18 دقيقة', durationEn: '18 min', xp: 170, ar: { title: 'احتواء الهجوم' }, en: { title: 'Hardening Lab' } }], exam: { id: 'u13-exam', xp: 280 } },
+  { num: 14, code: '14', accent: '#2dd4bf', xp: 700, ar: { title: 'مشاريع وتطبيقات أمنية', subtitle: 'تطبيق عملي شامل', desc: 'بناء خطة الدفاع متعدد الطبقات وتنفيذ مشاريع استجابة.' }, en: { title: 'Security Projects', subtitle: 'Capstone Labs', desc: 'End-to-end defensive projects.' }, lessons: [{ id: 'u14-l1', pillar: 'learn', shape: 'chamfer', duration: '12 دقيقة', durationEn: '12 min', xp: 150, ar: { title: 'تصميم التأمين' }, en: { title: 'Architecture' } }, { id: 'u14-l2', pillar: 'visualize', shape: 'orbital', duration: '15 دقيقة', durationEn: '15 min', xp: 160, ar: { title: 'الدفاع المتعدد' }, en: { title: 'Defense Layers' } }, { id: 'u14-l3', pillar: 'practice', shape: 'terminal', duration: '20 دقيقة', durationEn: '20 min', xp: 200, ar: { title: 'مشروع استجابة' }, en: { title: 'IR Project Lab' } }], exam: { id: 'u14-exam', xp: 300 } },
+  { num: 15, code: '15', accent: '#fbbf24', xp: 1000, ar: { title: 'خبير الأمن السيبراني', subtitle: 'التحدي النهائي', desc: 'مراجعة شاملة وحل التحدي النهائي لإتمام المسار.' }, en: { title: 'Cybersecurity Expert', subtitle: 'Final Capstone', desc: 'Final mastery challenge.' }, lessons: [{ id: 'u15-l1', pillar: 'learn', shape: 'chamfer', duration: '12 دقيقة', durationEn: '12 min', xp: 180, ar: { title: 'مراجعة شاملة' }, en: { title: 'Final Review' } }, { id: 'u15-l2', pillar: 'visualize', shape: 'orbital', duration: '15 دقيقة', durationEn: '15 min', xp: 200, ar: { title: 'سيناريو موحد' }, en: { title: 'Unified Scenario' } }, { id: 'u15-l3', pillar: 'practice', shape: 'terminal', duration: '25 دقيقة', durationEn: '25 min', xp: 250, ar: { title: 'تحدي التخرج' }, en: { title: 'Grand Finale CTF' } }], exam: { id: 'u15-exam', xp: 500 } }
 ];
 
 export function loadJourneyState() {
@@ -420,7 +245,8 @@ export function completeJourneyLesson(unitNum, lessonId, xpGain = 60) {
       type: 'lesson',
       titleAr: `إتمام درس: ${lesson?.ar?.title || lessonId}`,
       titleEn: `Completed lesson: ${lesson?.en?.title || lessonId}`,
-      xpGain
+      xpGain,
+      showStreakModal: true
     });
   }
   return state;
@@ -438,14 +264,10 @@ export function completeJourneyUnitExam(unitNum, xpGain = 150) {
     state.completedLessons[unitNum] = list;
     gained = xpGain;
   }
-  if (!state.completedUnits.includes(unitNum)) {
-    state.completedUnits.push(unitNum);
-  }
+  if (!state.completedUnits.includes(unitNum)) state.completedUnits.push(unitNum);
   const nextNum = unitNum + 1;
   if (nextNum <= 15) {
-    if (!state.unlockedUnits.includes(nextNum)) {
-      state.unlockedUnits.push(nextNum);
-    }
+    if (!state.unlockedUnits.includes(nextNum)) state.unlockedUnits.push(nextNum);
     state.activeUnitNum = nextNum;
     const nextUnit = JOURNEY_UNITS.find((u) => u.num === nextNum);
     if (nextUnit) state.activeLessonId = nextUnit.lessons[0].id;
@@ -457,7 +279,8 @@ export function completeJourneyUnitExam(unitNum, xpGain = 150) {
       type: 'exam',
       titleAr: `اجتياز امتحان الوحدة ${unitNum}: ${unit?.ar?.title || ''}`,
       titleEn: `Passed Unit ${unitNum} exam`,
-      xpGain: gained
+      xpGain: gained,
+      showStreakModal: true
     });
   }
   return state;
@@ -510,30 +333,12 @@ export const UI_COPY = {
     searchPlaceholder: 'ابحث عن وحدة أو أداة أو مصطلح...',
     searchShortcut: 'Ctrl+K',
     nav: {
-      landing: 'الرئيسية',
-      dashboard: 'بوابة الترحيب',
-      paths: 'خريطة التعلم',
-      progress: 'تقدّمي',
-      leaderboard: 'المتصدرون',
-      certificate: 'الشهادة',
-      verify: 'التحقق من الشهادة',
-      tools: 'الأدوات',
-      arsenal: 'الهجمات و CTF',
-      terminal: 'محاكي الطرفية',
-      editor: 'محرر الأكواد',
-      cyber3d: 'المجسم 3D + VR',
-      basics: 'فهم العالم السيبراني',
-      glossary: 'المصطلحات',
-      careers: 'المسارات المهنية',
-      course: 'دروس الوحدة',
-      lesson: 'الدرس',
-      network: 'المحاكي البصري',
-      quiz: 'بنك الأسئلة',
-      achievements: 'الإنجازات',
-      profile: 'حسابي',
-      settings: 'الإعدادات',
-      missions: 'المهمات السيبرانية',
-      admin: 'لوحة الإدارة'
+      landing: 'الرئيسية', dashboard: 'بوابة الترحيب', paths: 'خريطة التعلم', progress: 'تقدّمي',
+      leaderboard: 'المتصدرون', certificate: 'الشهادة', verify: 'التحقق من الشهادة', tools: 'الأدوات',
+      arsenal: 'الهجمات و CTF', terminal: 'محاكي الطرفية', editor: 'محرر الأكواد', cyber3d: 'المجسم 3D + VR',
+      basics: 'فهم العالم السيبراني', glossary: 'المصطلحات', careers: 'المسارات المهنية', course: 'دروس الوحدة',
+      lesson: 'الدرس', network: 'المحاكي البصري', quiz: 'بنك الأسئلة', achievements: 'الإنجازات',
+      profile: 'حسابي', settings: 'الإعدادات', missions: 'المهمات السيبرانية', admin: 'لوحة الإدارة'
     }
   },
   en: {
@@ -545,30 +350,12 @@ export const UI_COPY = {
     searchPlaceholder: 'Search unit, tool or term...',
     searchShortcut: 'Ctrl+K',
     nav: {
-      landing: 'Home',
-      dashboard: 'Welcome',
-      paths: 'Roadmap',
-      progress: 'Progress',
-      leaderboard: 'Leaderboard',
-      certificate: 'Certificate',
-      verify: 'Verify Certificate',
-      tools: 'Tools',
-      arsenal: 'Practice & CTF',
-      terminal: 'Terminal Lab',
-      editor: 'Code Editor',
-      cyber3d: '3D Twin & VR',
-      basics: 'Cyber Basics',
-      glossary: 'Glossary',
-      careers: 'Careers',
-      course: 'Unit Lessons',
-      lesson: 'Lesson',
-      network: 'Network Sim',
-      quiz: 'Prep Bank',
-      achievements: 'Achievements',
-      profile: 'Profile',
-      settings: 'Settings',
-      missions: 'Cyber Missions',
-      admin: 'Admin Panel'
+      landing: 'Home', dashboard: 'Welcome', paths: 'Roadmap', progress: 'Progress',
+      leaderboard: 'Leaderboard', certificate: 'Certificate', verify: 'Verify Certificate', tools: 'Tools',
+      arsenal: 'Practice & CTF', terminal: 'Terminal Lab', editor: 'Code Editor', cyber3d: '3D Twin & VR',
+      basics: 'Cyber Basics', glossary: 'Glossary', careers: 'Careers', course: 'Unit Lessons',
+      lesson: 'Lesson', network: 'Network Sim', quiz: 'Prep Bank', achievements: 'Achievements',
+      profile: 'Profile', settings: 'Settings', missions: 'Cyber Missions', admin: 'Admin Panel'
     }
   }
 };

@@ -26,11 +26,7 @@ export const CTF_MAX_FAILS = 3;
 export const CTF_COOLDOWN_MS = 30000;
 
 export function getApiToken() {
-  try {
-    return window.localStorage.getItem(API_TOKEN_KEY) || '';
-  } catch {
-    return '';
-  }
+  try { return window.localStorage.getItem(API_TOKEN_KEY) || ''; } catch { return ''; }
 }
 
 function setApiToken(token) {
@@ -126,27 +122,15 @@ function createDefaultLabs() {
     glossaryReviewed: [],
     glossaryMilestones: { half: false, full: false },
     exploitSandbox: {
-      sqliAttacked: false,
-      sqliDefended: false,
-      sqliRewarded: false,
-      xssAttacked: false,
-      xssDefended: false,
-      xssRewarded: false,
-      idorAttacked: false,
-      idorDefended: false,
-      idorRewarded: false,
+      sqliAttacked: false, sqliDefended: false, sqliRewarded: false,
+      xssAttacked: false, xssDefended: false, xssRewarded: false,
+      idorAttacked: false, idorDefended: false, idorRewarded: false,
       codeSolved: []
     },
-    socCases: {
-      solvedIds: [],
-      bestScores: {}
-    },
+    socCases: { solvedIds: [], bestScores: {} },
     ransomwareSolved: false,
     headersRewarded: false,
-    personalAudit: {
-      checked: [],
-      rewarded: false
-    },
+    personalAudit: { checked: [], rewarded: false },
     chefRewarded: false,
     urlScanned: false,
     passwordTested: false,
@@ -163,22 +147,15 @@ function normalizeLabs(rawLabs) {
   const soc = rawLabs.socCases || {};
   const aud = rawLabs.personalAudit || {};
   const gm = rawLabs.glossaryMilestones || {};
-
   return {
     phishingEmails: Array.isArray(rawLabs.phishingEmails) ? Array.from(new Set(rawLabs.phishingEmails)) : [],
     attacksTested: Array.isArray(rawLabs.attacksTested) ? Array.from(new Set(rawLabs.attacksTested)) : [],
     glossaryReviewed: Array.isArray(rawLabs.glossaryReviewed) ? Array.from(new Set(rawLabs.glossaryReviewed)) : [],
     glossaryMilestones: { half: Boolean(gm.half), full: Boolean(gm.full) },
     exploitSandbox: {
-      sqliAttacked: Boolean(ex.sqliAttacked),
-      sqliDefended: Boolean(ex.sqliDefended),
-      sqliRewarded: Boolean(ex.sqliRewarded),
-      xssAttacked: Boolean(ex.xssAttacked),
-      xssDefended: Boolean(ex.xssDefended),
-      xssRewarded: Boolean(ex.xssRewarded),
-      idorAttacked: Boolean(ex.idorAttacked),
-      idorDefended: Boolean(ex.idorDefended),
-      idorRewarded: Boolean(ex.idorRewarded),
+      sqliAttacked: Boolean(ex.sqliAttacked), sqliDefended: Boolean(ex.sqliDefended), sqliRewarded: Boolean(ex.sqliRewarded),
+      xssAttacked: Boolean(ex.xssAttacked), xssDefended: Boolean(ex.xssDefended), xssRewarded: Boolean(ex.xssRewarded),
+      idorAttacked: Boolean(ex.idorAttacked), idorDefended: Boolean(ex.idorDefended), idorRewarded: Boolean(ex.idorRewarded),
       codeSolved: Array.isArray(ex.codeSolved) ? Array.from(new Set(ex.codeSolved)) : []
     },
     socCases: {
@@ -211,10 +188,7 @@ function mergeLabs(a, b) {
     phishingEmails: [...la.phishingEmails, ...lb.phishingEmails],
     attacksTested: [...la.attacksTested, ...lb.attacksTested],
     glossaryReviewed: [...la.glossaryReviewed, ...lb.glossaryReviewed],
-    glossaryMilestones: {
-      half: la.glossaryMilestones.half || lb.glossaryMilestones.half,
-      full: la.glossaryMilestones.full || lb.glossaryMilestones.full
-    },
+    glossaryMilestones: { half: la.glossaryMilestones.half || lb.glossaryMilestones.half, full: la.glossaryMilestones.full || lb.glossaryMilestones.full },
     exploitSandbox: {
       sqliAttacked: la.exploitSandbox.sqliAttacked || lb.exploitSandbox.sqliAttacked,
       sqliDefended: la.exploitSandbox.sqliDefended || lb.exploitSandbox.sqliDefended,
@@ -227,16 +201,10 @@ function mergeLabs(a, b) {
       idorRewarded: la.exploitSandbox.idorRewarded || lb.exploitSandbox.idorRewarded,
       codeSolved: [...la.exploitSandbox.codeSolved, ...lb.exploitSandbox.codeSolved]
     },
-    socCases: {
-      solvedIds: [...la.socCases.solvedIds, ...lb.socCases.solvedIds],
-      bestScores: mergedScores
-    },
+    socCases: { solvedIds: [...la.socCases.solvedIds, ...lb.socCases.solvedIds], bestScores: mergedScores },
     ransomwareSolved: la.ransomwareSolved || lb.ransomwareSolved,
     headersRewarded: la.headersRewarded || lb.headersRewarded,
-    personalAudit: {
-      checked: [...la.personalAudit.checked, ...lb.personalAudit.checked],
-      rewarded: la.personalAudit.rewarded || lb.personalAudit.rewarded
-    },
+    personalAudit: { checked: [...la.personalAudit.checked, ...lb.personalAudit.checked], rewarded: la.personalAudit.rewarded || lb.personalAudit.rewarded },
     chefRewarded: la.chefRewarded || lb.chefRewarded,
     urlScanned: la.urlScanned || lb.urlScanned,
     passwordTested: la.passwordTested || lb.passwordTested,
@@ -275,11 +243,7 @@ function createDefaultProgress() {
     malwareSolved: [],
     networkScenariosSolved: [],
     leaderboardVisible: true,
-    streak: {
-      currentStreak: 0,
-      longestStreak: 0,
-      lastActiveDate: null
-    },
+    streak: { currentStreak: 0, longestStreak: 0, lastActiveDate: null },
     recentActivity: [],
     certificates: [],
     labs: createDefaultLabs(),
@@ -297,36 +261,23 @@ function readJson(key, fallback) {
 }
 
 function writeJson(key, val) {
-  try {
-    window.localStorage.setItem(key, JSON.stringify(val));
-  } catch {
-    // Ignore storage quota errors
-  }
+  try { window.localStorage.setItem(key, JSON.stringify(val)); } catch {}
 }
 
 function getLegacyKeysForSession(sid) {
   const keys = [
-    `cyber_lab_phish_${sid}`,
-    `cyber_lab_atk_${sid}`,
-    `cyber_lab_exploit_sandbox_v1_${sid}`,
-    `cyber_lab_soc_cases_v1_${sid}`,
-    `cyber_lab_ransomware_drill_v1_${sid}`,
-    `cyber_lab_headers_grader_v1_${sid}`,
-    `cyber_lab_personal_audit_v1_${sid}`,
-    `cyber_lab_chef_used_v1_${sid}`,
-    `cyber_lab_glossary_reviewed_v2_${sid}`,
-    `cyber_lab_glossary_xp_v1_${sid}`
+    `cyber_lab_phish_${sid}`, `cyber_lab_atk_${sid}`, `cyber_lab_exploit_sandbox_v1_${sid}`,
+    `cyber_lab_soc_cases_v1_${sid}`, `cyber_lab_ransomware_drill_v1_${sid}`, `cyber_lab_headers_grader_v1_${sid}`,
+    `cyber_lab_personal_audit_v1_${sid}`, `cyber_lab_chef_used_v1_${sid}`,
+    `cyber_lab_glossary_reviewed_v2_${sid}`, `cyber_lab_glossary_xp_v1_${sid}`
   ];
   if (sid === 'guest') keys.push('cyber_lab_glossary_reviewed_v1');
   return keys;
 }
 
 function clearLegacyLabKeys(sessionId = 'guest') {
-  const keys = getLegacyKeysForSession(sessionId || 'guest');
-  for (const k of keys) {
-    try {
-      window.localStorage.removeItem(k);
-    } catch {}
+  for (const k of getLegacyKeysForSession(sessionId || 'guest')) {
+    try { window.localStorage.removeItem(k); } catch {}
   }
 }
 
@@ -337,32 +288,17 @@ function readLegacyLabsForSession(sessionId = 'guest') {
   const exploit = readJson(`cyber_lab_exploit_sandbox_v1_${sid}`, null);
   const soc = readJson(`cyber_lab_soc_cases_v1_${sid}`, null);
   const audit = readJson(`cyber_lab_personal_audit_v1_${sid}`, null);
-  const gloss =
-    readJson(`cyber_lab_glossary_reviewed_v2_${sid}`, null) ||
-    (sid === 'guest' ? readJson('cyber_lab_glossary_reviewed_v1', null) : null);
+  const gloss = readJson(`cyber_lab_glossary_reviewed_v2_${sid}`, null) || (sid === 'guest' ? readJson('cyber_lab_glossary_reviewed_v1', null) : null);
   const glossXp = readJson(`cyber_lab_glossary_xp_v1_${sid}`, null);
 
-  let rnw = false;
-  let hdr = false;
-  let chef = false;
+  let rnw = false, hdr = false, chef = false;
   try {
     rnw = window.localStorage.getItem(`cyber_lab_ransomware_drill_v1_${sid}`) === '1';
     hdr = window.localStorage.getItem(`cyber_lab_headers_grader_v1_${sid}`) === '1';
     chef = window.localStorage.getItem(`cyber_lab_chef_used_v1_${sid}`) === '1';
   } catch {}
 
-  const hasAny =
-    Array.isArray(phish) ||
-    Array.isArray(atk) ||
-    Boolean(exploit) ||
-    Boolean(soc) ||
-    Boolean(audit) ||
-    Array.isArray(gloss) ||
-    Boolean(glossXp) ||
-    rnw ||
-    hdr ||
-    chef;
-
+  const hasAny = Array.isArray(phish) || Array.isArray(atk) || Boolean(exploit) || Boolean(soc) || Boolean(audit) || Array.isArray(gloss) || Boolean(glossXp) || rnw || hdr || chef;
   if (!hasAny) return null;
 
   return normalizeLabs({
@@ -432,9 +368,7 @@ function emitDataChange() {
 }
 
 function getProgressStorageKey(session = getSession()) {
-  if (session && !session.isGuest && session.id) {
-    return `${USER_PROGRESS_PREFIX}${session.id}`;
-  }
+  if (session && !session.isGuest && session.id) return `${USER_PROGRESS_PREFIX}${session.id}`;
   return GUEST_PROGRESS_KEY;
 }
 
@@ -467,26 +401,15 @@ function loadProgressForSession(session) {
       writeJson(key, normalized);
     }
   }
-
   return normalized;
 }
 
 export function getSession() {
   const saved = readJson(SESSION_KEY, null);
   if (saved && typeof saved === 'object' && saved.id) {
-    return {
-      ...saved,
-      role: saved.role || 'learner'
-    };
+    return { ...saved, role: saved.role || 'learner' };
   }
-  return {
-    id: 'guest',
-    displayName: 'ضيف',
-    email: '',
-    role: 'learner',
-    isGuest: true,
-    createdAt: getTodayKey()
-  };
+  return { id: 'guest', displayName: 'ضيف', email: '', role: 'learner', isGuest: true, createdAt: getTodayKey() };
 }
 
 export function getProfileMeta(session = getSession()) {
@@ -513,7 +436,6 @@ export function updateProfileMeta({ displayName, bio, handle, focusRole, githubU
     githubUrl: githubUrl !== undefined ? String(githubUrl).trim().slice(0, 120) : current.githubUrl,
     avatarDataUrl: avatarDataUrl !== undefined ? String(avatarDataUrl) : current.avatarDataUrl
   };
-
   writeJson(`${PROFILE_META_PREFIX}${sid}`, nextMeta);
 
   if (typeof displayName === 'string' && displayName.trim()) {
@@ -523,13 +445,9 @@ export function updateProfileMeta({ displayName, bio, handle, focusRole, githubU
       writeJson(SESSION_KEY, updatedSession);
       const accounts = readJson(ACCOUNTS_KEY, []);
       const hit = accounts.find((a) => a.id === session.id);
-      if (hit) {
-        hit.displayName = cleanName;
-        writeJson(ACCOUNTS_KEY, accounts);
-      }
+      if (hit) { hit.displayName = cleanName; writeJson(ACCOUNTS_KEY, accounts); }
     }
   }
-
   emitDataChange();
   return nextMeta;
 }
@@ -551,24 +469,17 @@ export function saveProgress(progress) {
   if (API_BASE && !getSession().isGuest && getApiToken()) {
     window.clearTimeout(progressSyncTimer);
     progressSyncTimer = window.setTimeout(() => {
-      apiRequest('/api/progress', {
-        method: 'PUT',
-        body: JSON.stringify({ progress: normalized })
-      });
+      apiRequest('/api/progress', { method: 'PUT', body: JSON.stringify({ progress: normalized }) });
     }, 650);
   }
   return normalized;
 }
 
-export function getLabsState() {
-  return getProgress().labs;
-}
+export function getLabsState() { return getProgress().labs; }
 
 export function updateLabsState(updater) {
   const progress = getProgress();
-  if (typeof updater === 'function') {
-    updater(progress.labs);
-  }
+  if (typeof updater === 'function') updater(progress.labs);
   return saveProgress(progress).labs;
 }
 
@@ -583,12 +494,9 @@ export function resetProgressStore() {
 }
 
 export function getLevelInfo(xp = 0, badgeCount = null) {
-  const badges = Number.isFinite(badgeCount)
-    ? badgeCount
-    : (getProgress().unlockedBadges?.length || 0);
+  const badges = Number.isFinite(badgeCount) ? badgeCount : (getProgress().unlockedBadges?.length || 0);
   let current = LEVEL_CURVE[0];
   let next = LEVEL_CURVE[1] || null;
-
   for (let i = 0; i < LEVEL_CURVE.length; i++) {
     const reqBadges = LEVEL_CURVE[i].minBadges || 0;
     if (xp >= LEVEL_CURVE[i].minXp && badges >= reqBadges) {
@@ -596,19 +504,10 @@ export function getLevelInfo(xp = 0, badgeCount = null) {
       next = LEVEL_CURVE[i + 1] || null;
     }
   }
-
-  if (!next) {
-    return { ...current, nextXp: current.minXp, pct: 100, remainingXp: 0 };
-  }
-
+  if (!next) return { ...current, nextXp: current.minXp, pct: 100, remainingXp: 0 };
   const span = Math.max(1, next.minXp - current.minXp);
   const pct = Math.min(100, Math.round(((xp - current.minXp) / span) * 100));
-  return {
-    ...current,
-    nextXp: next.minXp,
-    pct,
-    remainingXp: Math.max(0, next.minXp - xp)
-  };
+  return { ...current, nextXp: next.minXp, pct, remainingXp: Math.max(0, next.minXp - xp) };
 }
 
 export function getEffectiveStreak(progress = getProgress()) {
@@ -616,11 +515,7 @@ export function getEffectiveStreak(progress = getProgress()) {
   const today = getTodayKey();
   const yesterday = getYesterdayKey();
   const active = s.lastActiveDate === today || s.lastActiveDate === yesterday ? s.currentStreak : 0;
-  return {
-    current: active,
-    longest: Math.max(s.longestStreak || 0, active),
-    activeToday: s.lastActiveDate === today
-  };
+  return { current: active, longest: Math.max(s.longestStreak || 0, active), activeToday: s.lastActiveDate === today };
 }
 
 function applyStreakTick(progress) {
@@ -650,9 +545,7 @@ function applyStreakTick(progress) {
 export function evaluateBadges(progress) {
   const unlocked = new Set(progress.unlockedBadges || []);
   for (const badge of BADGE_DEFINITIONS) {
-    if (badge.check(progress)) {
-      unlocked.add(badge.id);
-    }
+    if (badge.check(progress)) unlocked.add(badge.id);
   }
   progress.unlockedBadges = Array.from(unlocked);
   return progress.unlockedBadges;
@@ -674,12 +567,10 @@ export function addXP(amount, progress = getProgress()) {
   return progress;
 }
 
-export function recordLearningAction({ type, titleAr, titleEn, xpGain = 0 }) {
+export function recordLearningAction({ type, titleAr, titleEn, xpGain = 0, showStreakModal = false }) {
   const progress = getProgress();
-  if (xpGain > 0) {
-    addXP(xpGain, progress);
-  }
-  const isNewStreakDay = applyStreakTick(progress);
+  if (xpGain > 0) addXP(xpGain, progress);
+  applyStreakTick(progress);
 
   const now = new Date();
   const hh = String(now.getHours()).padStart(2, '0');
@@ -696,21 +587,17 @@ export function recordLearningAction({ type, titleAr, titleEn, xpGain = 0 }) {
   progress.recentActivity = progress.recentActivity.slice(0, 12);
 
   const saved = saveProgress(progress);
-  if (isNewStreakDay) {
+  if (showStreakModal && (saved.streak?.currentStreak || 0) >= 1) {
     window.dispatchEvent(
       new CustomEvent('cyberlab:streak-milestone', {
-        detail: {
-          streak: saved.streak.currentStreak,
-          activeDates: saved.activeDates || [],
-          today: getTodayKey(now)
-        }
+        detail: { streak: saved.streak.currentStreak, activeDates: saved.activeDates || [], today: getTodayKey(now) }
       })
     );
   }
   return saved;
 }
 
-export function grantUniqueReward({ sourceType, sourceId, xpGain = 0, titleAr, titleEn, actionType = 'lesson' }) {
+export function grantUniqueReward({ sourceType, sourceId, xpGain = 0, titleAr, titleEn, actionType = 'lesson', showStreakModal = false }) {
   const progress = getProgress();
   const ledgerKey = `${String(sourceType || '').trim()}:${String(sourceId || '').trim()}`;
   if (!sourceType || !sourceId || progress.rewardLedger.includes(ledgerKey)) {
@@ -719,18 +606,8 @@ export function grantUniqueReward({ sourceType, sourceId, xpGain = 0, titleAr, t
   progress.rewardLedger.push(ledgerKey);
   saveProgress(progress);
 
-  const updated = recordLearningAction({
-    type: actionType,
-    titleAr,
-    titleEn,
-    xpGain
-  });
-
-  apiRequest('/api/progress/reward', {
-    method: 'POST',
-    body: JSON.stringify({ sourceType, sourceId, xpGain, titleAr, titleEn })
-  });
-
+  const updated = recordLearningAction({ type: actionType, titleAr, titleEn, xpGain, showStreakModal });
+  apiRequest('/api/progress/reward', { method: 'POST', body: JSON.stringify({ sourceType, sourceId, xpGain, titleAr, titleEn }) });
   return { granted: true, progress: updated };
 }
 
@@ -738,10 +615,7 @@ export function setLeaderboardVisibility(visible) {
   const progress = getProgress();
   progress.leaderboardVisible = Boolean(visible);
   const saved = saveProgress(progress);
-  apiRequest('/api/progress/privacy', {
-    method: 'PUT',
-    body: JSON.stringify({ leaderboardVisible: saved.leaderboardVisible })
-  });
+  apiRequest('/api/progress/privacy', { method: 'PUT', body: JSON.stringify({ leaderboardVisible: saved.leaderboardVisible }) });
   return saved;
 }
 
@@ -755,15 +629,8 @@ export function signUp({ displayName, email, password = '', lang = 'ar' }) {
   }
 
   const accounts = readJson(ACCOUNTS_KEY, []);
-  const existing = accounts.find((a) => a.email === cleanEmail);
-  if (existing) {
-    return {
-      ok: false,
-      error:
-        lang === 'en'
-          ? 'An account with this email already exists on this browser. Please Sign In.'
-          : 'يوجد حساب مسجّل بهذا البريد بالفعل على هذا الجهاز. سجّل دخولك.'
-    };
+  if (accounts.find((a) => a.email === cleanEmail)) {
+    return { ok: false, error: lang === 'en' ? 'An account with this email already exists on this browser. Please Sign In.' : 'يوجد حساب مسجّل بهذا البريد بالفعل على هذا الجهاز. سجّل دخولك.' };
   }
 
   const salt = makeLocalSalt();
@@ -785,24 +652,14 @@ export function signUp({ displayName, email, password = '', lang = 'ar' }) {
   writeJson(SESSION_KEY, publicUser);
 
   if (API_BASE) {
-    apiRequest('/api/auth/register', {
-      method: 'POST',
-      body: JSON.stringify({ displayName: cleanName, email: cleanEmail, password: cleanPwd })
-    }).then((res) => {
+    apiRequest('/api/auth/register', { method: 'POST', body: JSON.stringify({ displayName: cleanName, email: cleanEmail, password: cleanPwd }) }).then((res) => {
       if (res?.ok && res.token) {
         setApiToken(res.token);
-        if (res.user?.role) {
-          const updated = { ...publicUser, role: res.user.role };
-          writeJson(SESSION_KEY, updated);
-        }
-        apiRequest('/api/progress', {
-          method: 'PUT',
-          body: JSON.stringify({ progress: getProgress() })
-        });
+        if (res.user?.role) writeJson(SESSION_KEY, { ...publicUser, role: res.user.role });
+        apiRequest('/api/progress', { method: 'PUT', body: JSON.stringify({ progress: getProgress() }) });
       }
     });
   }
-
   emitDataChange();
   return { ok: true, user: publicUser };
 }
@@ -811,26 +668,15 @@ export function logIn({ email, password = '', lang = 'ar' }) {
   const authCopy = (RETENTION_COPY[lang] || RETENTION_COPY.ar).auth;
   const cleanEmail = String(email || '').trim().toLowerCase();
   const cleanPwd = String(password || '');
-  if (!cleanEmail || !cleanEmail.includes('@') || !cleanPwd) {
-    return { ok: false, error: authCopy.invalidFields };
-  }
+  if (!cleanEmail || !cleanEmail.includes('@') || !cleanPwd) return { ok: false, error: authCopy.invalidFields };
 
   const accounts = readJson(ACCOUNTS_KEY, []);
   const found = accounts.find((a) => a.email === cleanEmail);
-  if (!found) {
-    return { ok: false, error: authCopy.accountNotFound };
-  }
+  if (!found) return { ok: false, error: authCopy.accountNotFound };
 
   if (found.passVerifier && found.salt) {
-    const checkHash = syncSha256Hex(`${found.salt}:${cleanPwd}`);
-    if (checkHash !== found.passVerifier) {
-      return {
-        ok: false,
-        error:
-          lang === 'en'
-            ? 'Incorrect password for this local account.'
-            : 'كلمة المرور غير صحيحة لهذا الحساب المحلي.'
-      };
+    if (syncSha256Hex(`${found.salt}:${cleanPwd}`) !== found.passVerifier) {
+      return { ok: false, error: lang === 'en' ? 'Incorrect password for this local account.' : 'كلمة المرور غير صحيحة لهذا الحساب المحلي.' };
     }
   } else {
     const salt = makeLocalSalt();
@@ -843,16 +689,10 @@ export function logIn({ email, password = '', lang = 'ar' }) {
   writeJson(SESSION_KEY, publicUser);
 
   if (API_BASE) {
-    apiRequest('/api/auth/login', {
-      method: 'POST',
-      body: JSON.stringify({ email: cleanEmail, password: cleanPwd })
-    }).then((res) => {
+    apiRequest('/api/auth/login', { method: 'POST', body: JSON.stringify({ email: cleanEmail, password: cleanPwd }) }).then((res) => {
       if (res?.ok && res.token) {
         setApiToken(res.token);
-        if (res.user?.role) {
-          const updated = { ...publicUser, role: res.user.role };
-          writeJson(SESSION_KEY, updated);
-        }
+        if (res.user?.role) writeJson(SESSION_KEY, { ...publicUser, role: res.user.role });
         if (res.progress && Number(res.progress.xp || 0) > getProgress().xp) {
           writeJson(getProgressStorageKey(publicUser), normalizeProgress(res.progress));
         }
@@ -860,41 +700,24 @@ export function logIn({ email, password = '', lang = 'ar' }) {
       }
     });
   }
-
   emitDataChange();
   return { ok: true, user: publicUser };
 }
 
-export function signInWithSocialProvider({
-  provider = 'google',
-  displayName,
-  email,
-  avatarUrl = '',
-  accessToken = '',
-  lang = 'ar'
-}) {
+export function signInWithSocialProvider({ provider = 'google', displayName, email, avatarUrl = '', accessToken = '', lang = 'ar' }) {
   const authCopy = (RETENTION_COPY[lang] || RETENTION_COPY.ar).auth;
   const cleanName = String(displayName || '').trim().slice(0, 48);
   const cleanEmail = String(email || '').trim().toLowerCase();
-  if (!cleanName || !cleanEmail || !cleanEmail.includes('@')) {
-    return { ok: false, error: authCopy.invalidFields };
-  }
+  if (!cleanName || !cleanEmail || !cleanEmail.includes('@')) return { ok: false, error: authCopy.invalidFields };
 
   const accounts = readJson(ACCOUNTS_KEY, []);
   let account = accounts.find((a) => a.email === cleanEmail);
-
   if (!account) {
     const salt = makeLocalSalt();
     account = {
-      id: `usr_${Date.now().toString(36)}`,
-      displayName: cleanName,
-      email: cleanEmail,
-      role: accounts.length === 0 ? 'admin' : 'learner',
-      provider,
-      isGuest: false,
-      createdAt: getTodayKey(),
-      salt,
-      passVerifier: syncSha256Hex(`${salt}:${makeLocalSalt()}`)
+      id: `usr_${Date.now().toString(36)}`, displayName: cleanName, email: cleanEmail,
+      role: accounts.length === 0 ? 'admin' : 'learner', provider, isGuest: false,
+      createdAt: getTodayKey(), salt, passVerifier: syncSha256Hex(`${salt}:${makeLocalSalt()}`)
     };
     accounts.push(account);
   } else {
@@ -906,21 +729,13 @@ export function signInWithSocialProvider({
   const publicUser = sanitizeSessionAccount(account);
   publicUser.provider = provider;
   writeJson(SESSION_KEY, publicUser);
-
-  if (avatarUrl) {
-    updateProfileMeta({ avatarDataUrl: avatarUrl });
-  }
+  if (avatarUrl) updateProfileMeta({ avatarDataUrl: avatarUrl });
 
   if (API_BASE) {
-    apiRequest('/api/auth/social', {
-      method: 'POST',
-      body: JSON.stringify({ provider, displayName: cleanName, email: cleanEmail, accessToken })
-    }).then((res) => {
+    apiRequest('/api/auth/social', { method: 'POST', body: JSON.stringify({ provider, displayName: cleanName, email: cleanEmail, accessToken }) }).then((res) => {
       if (res?.ok && res.token) {
         setApiToken(res.token);
-        if (res.user?.role) {
-          writeJson(SESSION_KEY, { ...publicUser, role: res.user.role });
-        }
+        if (res.user?.role) writeJson(SESSION_KEY, { ...publicUser, role: res.user.role });
         if (res.progress && Number(res.progress.xp || 0) > getProgress().xp) {
           writeJson(getProgressStorageKey(publicUser), normalizeProgress(res.progress));
         }
@@ -928,29 +743,19 @@ export function signInWithSocialProvider({
       }
     });
   }
-
   emitDataChange();
   return { ok: true, user: publicUser };
 }
 
 export function continueAsGuest() {
   setApiToken('');
-  const guest = {
-    id: 'guest',
-    displayName: 'ضيف',
-    email: '',
-    role: 'learner',
-    isGuest: true,
-    createdAt: getTodayKey()
-  };
+  const guest = { id: 'guest', displayName: 'ضيف', email: '', role: 'learner', isGuest: true, createdAt: getTodayKey() };
   writeJson(SESSION_KEY, guest);
   emitDataChange();
   return guest;
 }
 
-export function logOut() {
-  return continueAsGuest();
-}
+export function logOut() { return continueAsGuest(); }
 
 export function hasGuestMigrationData() {
   const session = getSession();
@@ -958,30 +763,19 @@ export function hasGuestMigrationData() {
   bootstrapLegacyIfNeeded();
   const guest = loadProgressForSession({ id: 'guest', isGuest: true });
   return (
-    guest.xp > 0 ||
-    guest.completedUnits.length > 0 ||
-    guest.solvedCtfs.length > 0 ||
-    Object.keys(guest.completedLessons).length > 0 ||
-    guest.labs.phishingEmails.length > 0 ||
-    guest.labs.attacksTested.length > 0 ||
-    guest.labs.glossaryReviewed.length > 0 ||
-    guest.labs.socCases.solvedIds.length > 0 ||
-    guest.labs.exploitSandbox.codeSolved.length > 0 ||
-    guest.labs.ransomwareSolved ||
-    guest.labs.headersRewarded ||
-    guest.labs.urlScanned ||
-    guest.labs.passwordTested ||
-    guest.labs.networkHardened ||
-    guest.labs.basicsWatched.length > 0 ||
-    guest.labs.basicsQuizPassed.length > 0 ||
-    guest.labs.personalAudit.checked.length > 0
+    guest.xp > 0 || guest.completedUnits.length > 0 || guest.solvedCtfs.length > 0 ||
+    Object.keys(guest.completedLessons).length > 0 || guest.labs.phishingEmails.length > 0 ||
+    guest.labs.attacksTested.length > 0 || guest.labs.glossaryReviewed.length > 0 ||
+    guest.labs.socCases.solvedIds.length > 0 || guest.labs.exploitSandbox.codeSolved.length > 0 ||
+    guest.labs.ransomwareSolved || guest.labs.headersRewarded || guest.labs.urlScanned ||
+    guest.labs.passwordTested || guest.labs.networkHardened || guest.labs.basicsWatched.length > 0 ||
+    guest.labs.basicsQuizPassed.length > 0 || guest.labs.personalAudit.checked.length > 0
   );
 }
 
 export function migrateGuestProgressToAccount() {
   const session = getSession();
   if (session.isGuest) return getProgress();
-
   const guest = loadProgressForSession({ id: 'guest', isGuest: true });
   const user = getProgress();
 
@@ -993,8 +787,7 @@ export function migrateGuestProgressToAccount() {
 
   const realHolder = session.displayName || 'متدرّب CYBER LAB';
   const updatedGuestCerts = (guest.certificates || []).map((c) => ({
-    ...c,
-    holderName: c.holderName === 'متدرّب CYBER LAB' ? realHolder : c.holderName
+    ...c, holderName: c.holderName === 'متدرّب CYBER LAB' ? realHolder : c.holderName
   }));
 
   const merged = normalizeProgress({
@@ -1042,48 +835,36 @@ export function discardGuestMigration() {
 
 export function getDailyChallenge(dateKey = getTodayKey()) {
   let hash = 0;
-  for (let i = 0; i < dateKey.length; i++) {
-    hash = (hash * 31 + dateKey.charCodeAt(i)) >>> 0;
-  }
+  for (let i = 0; i < dateKey.length; i++) hash = (hash * 31 + dateKey.charCodeAt(i)) >>> 0;
   const challenge = DAILY_CHALLENGE_POOL[hash % DAILY_CHALLENGE_POOL.length];
   const progress = getProgress();
   const usedAttempts = Number(progress.dailyAttempts?.[dateKey] || 0);
-  const attemptsLeft = Math.max(0, MAX_DAILY_ATTEMPTS - usedAttempts);
-  const hintUnlocked = (progress.dailyHintsUsed || []).includes(dateKey);
-
   return {
     ...challenge,
     dateKey,
     solvedToday: (progress.dailySolvedDates || []).includes(dateKey),
-    attemptsLeft,
+    attemptsLeft: Math.max(0, MAX_DAILY_ATTEMPTS - usedAttempts),
     maxAttempts: MAX_DAILY_ATTEMPTS,
-    hintUnlocked
+    hintUnlocked: (progress.dailyHintsUsed || []).includes(dateKey)
   };
 }
 
 export function unlockDailyHint() {
   const daily = getDailyChallenge();
   if (daily.hintUnlocked) return { ok: true, alreadyUnlocked: true, costPaid: 0 };
-
   const progress = getProgress();
   const costPaid = Math.min(DAILY_HINT_COST, progress.xp);
   progress.xp = Math.max(0, progress.xp - costPaid);
   progress.weeklyXp = Math.max(0, progress.weeklyXp - costPaid);
-  if (!progress.dailyHintsUsed.includes(daily.dateKey)) {
-    progress.dailyHintsUsed.push(daily.dateKey);
-  }
+  if (!progress.dailyHintsUsed.includes(daily.dateKey)) progress.dailyHintsUsed.push(daily.dateKey);
   saveProgress(progress);
   return { ok: true, alreadyUnlocked: false, costPaid };
 }
 
 export function submitDailyChallenge(answer) {
   const daily = getDailyChallenge();
-  if (daily.solvedToday) {
-    return { ok: true, alreadySolved: true, challenge: daily };
-  }
-  if (daily.attemptsLeft <= 0) {
-    return { ok: false, lockedOut: true, challenge: daily };
-  }
+  if (daily.solvedToday) return { ok: true, alreadySolved: true, challenge: daily };
+  if (daily.attemptsLeft <= 0) return { ok: false, lockedOut: true, challenge: daily };
 
   const clean = String(answer || '').trim().toLowerCase();
   if (!clean || clean !== daily.flag.toLowerCase()) {
@@ -1094,9 +875,7 @@ export function submitDailyChallenge(answer) {
   }
 
   const progress = getProgress();
-  if (!progress.dailySolvedDates.includes(daily.dateKey)) {
-    progress.dailySolvedDates.push(daily.dateKey);
-  }
+  if (!progress.dailySolvedDates.includes(daily.dateKey)) progress.dailySolvedDates.push(daily.dateKey);
   saveProgress(progress);
   grantUniqueReward({
     sourceType: 'daily',
@@ -1104,23 +883,21 @@ export function submitDailyChallenge(answer) {
     actionType: 'daily',
     titleAr: `تحدي اليوم: ${daily.titleAr}`,
     titleEn: `Daily Challenge: ${daily.titleEn}`,
-    xpGain: daily.xp
+    xpGain: daily.xp,
+    showStreakModal: true
   });
   return { ok: true, alreadySolved: false, challenge: getDailyChallenge() };
 }
 
 export function getCtfHintLevel(ctfId) {
-  const progress = getProgress();
-  return Number(progress.ctfHintLevels?.[ctfId] || 0);
+  return Number(getProgress().ctfHintLevels?.[ctfId] || 0);
 }
 
 export function unlockNextCtfHint(ctfId, maxLevels = 3) {
   const progress = getProgress();
   const current = Number(progress.ctfHintLevels?.[ctfId] || 0);
   if (current >= maxLevels) return { ok: false, level: current, costPaid: 0 };
-
-  const cost = CTF_HINT_COSTS[current] || 15;
-  const costPaid = Math.min(cost, progress.xp);
+  const costPaid = Math.min(CTF_HINT_COSTS[current] || 15, progress.xp);
   progress.xp = Math.max(0, progress.xp - costPaid);
   progress.weeklyXp = Math.max(0, progress.weeklyXp - costPaid);
   progress.ctfHintLevels[ctfId] = current + 1;
@@ -1129,36 +906,21 @@ export function unlockNextCtfHint(ctfId, maxLevels = 3) {
 }
 
 export function getCtfRateLimitState(ctfId) {
-  const progress = getProgress();
-  const rec = progress.ctfAttempts?.[ctfId] || { fails: 0, lockUntil: 0 };
+  const rec = getProgress().ctfAttempts?.[ctfId] || { fails: 0, lockUntil: 0 };
   const now = Date.now();
   if (rec.lockUntil && rec.lockUntil > now) {
-    return {
-      locked: true,
-      secondsLeft: Math.ceil((rec.lockUntil - now) / 1000),
-      attemptsLeft: 0
-    };
+    return { locked: true, secondsLeft: Math.ceil((rec.lockUntil - now) / 1000), attemptsLeft: 0 };
   }
   const fails = rec.lockUntil && rec.lockUntil <= now ? 0 : Number(rec.fails || 0);
-  return {
-    locked: false,
-    secondsLeft: 0,
-    attemptsLeft: Math.max(1, CTF_MAX_FAILS - fails)
-  };
+  return { locked: false, secondsLeft: 0, attemptsLeft: Math.max(1, CTF_MAX_FAILS - fails) };
 }
 
 export function recordCtfFailedAttempt(ctfId) {
   const progress = getProgress();
   const prev = progress.ctfAttempts?.[ctfId] || { fails: 0, lockUntil: 0 };
   const now = Date.now();
-  const resetFails = prev.lockUntil && prev.lockUntil <= now ? 0 : Number(prev.fails || 0);
-  const nextFails = resetFails + 1;
-
-  if (nextFails >= CTF_MAX_FAILS) {
-    progress.ctfAttempts[ctfId] = { fails: nextFails, lockUntil: now + CTF_COOLDOWN_MS };
-  } else {
-    progress.ctfAttempts[ctfId] = { fails: nextFails, lockUntil: 0 };
-  }
+  const nextFails = (prev.lockUntil && prev.lockUntil <= now ? 0 : Number(prev.fails || 0)) + 1;
+  progress.ctfAttempts[ctfId] = nextFails >= CTF_MAX_FAILS ? { fails: nextFails, lockUntil: now + CTF_COOLDOWN_MS } : { fails: nextFails, lockUntil: 0 };
   saveProgress(progress);
   return getCtfRateLimitState(ctfId);
 }
@@ -1173,9 +935,7 @@ export function clearCtfAttempts(ctfId) {
 
 export function solveTerminalLab(labId, titleAr, xpGain = 50) {
   const progress = getProgress();
-  if (progress.terminalLabsSolved.includes(labId)) {
-    return { alreadySolved: true, progress };
-  }
+  if (progress.terminalLabsSolved.includes(labId)) return { alreadySolved: true, progress };
   progress.terminalLabsSolved.push(labId);
   saveProgress(progress);
   const { progress: updated } = grantUniqueReward({
@@ -1193,12 +953,7 @@ export function saveModuleQuizResult(unitNum, score, total, passed) {
   const progress = getProgress();
   const prev = progress.moduleQuizScores[unitNum];
   const bestScore = prev ? Math.max(prev.score || 0, score) : score;
-  progress.moduleQuizScores[unitNum] = {
-    score: bestScore,
-    total,
-    passed: Boolean(prev?.passed || passed),
-    date: getTodayKey()
-  };
+  progress.moduleQuizScores[unitNum] = { score: bestScore, total, passed: Boolean(prev?.passed || passed), date: getTodayKey() };
   return saveProgress(progress);
 }
 
@@ -1214,7 +969,8 @@ export function completeBossCheckpoint(bossId, titleAr, badgeAr, xpGain = 250) {
       actionType: 'exam',
       titleAr: `اجتياز نقطة التفتيش: ${titleAr} (${badgeAr})`,
       titleEn: `Cleared Boss Checkpoint: ${bossId}`,
-      xpGain
+      xpGain,
+      showStreakModal: true
     }).progress;
   }
   return progress;
@@ -1224,12 +980,8 @@ export function recordPrepAnswer(questionId, isCorrect, pickedIdx = null) {
   const progress = getProgress();
   const alreadyAnswered = questionId in (progress.prepQuizAnswered || {});
   progress.prepQuizAnswered[questionId] = Boolean(isCorrect);
-  if (!progress.prepQuizChoices || typeof progress.prepQuizChoices !== 'object') {
-    progress.prepQuizChoices = {};
-  }
-  if (Number.isInteger(pickedIdx) && pickedIdx >= 0) {
-    progress.prepQuizChoices[questionId] = pickedIdx;
-  }
+  if (!progress.prepQuizChoices || typeof progress.prepQuizChoices !== 'object') progress.prepQuizChoices = {};
+  if (Number.isInteger(pickedIdx) && pickedIdx >= 0) progress.prepQuizChoices[questionId] = pickedIdx;
   saveProgress(progress);
   if (!alreadyAnswered && isCorrect) {
     grantUniqueReward({
@@ -1238,7 +990,8 @@ export function recordPrepAnswer(questionId, isCorrect, pickedIdx = null) {
       actionType: 'lesson',
       titleAr: 'حل سؤال تدريبي من بنك الشهادات',
       titleEn: 'Solved certification prep question',
-      xpGain: 15
+      xpGain: 15,
+      showStreakModal: true
     });
   }
   return getProgress();
@@ -1260,9 +1013,7 @@ export function getLeaderboard(period = 'alltime') {
 
   const currentUserEntry = {
     id: session.id,
-    displayName: !isVisible
-      ? (session.isGuest ? 'أنت (مخفي)' : `${session.displayName} (مخفي)`)
-      : (session.isGuest ? 'أنت (ضيف)' : session.displayName),
+    displayName: !isVisible ? (session.isGuest ? 'أنت (مخفي)' : `${session.displayName} (مخفي)`) : (session.isGuest ? 'أنت (ضيف)' : session.displayName),
     level: levelInfo.level,
     allTimeXp: progress.xp,
     weeklyXp: progress.weeklyXp,
@@ -1273,25 +1024,17 @@ export function getLeaderboard(period = 'alltime') {
 
   const combined = [...MOCK_LEADERBOARD_SEED.map((p) => ({ ...p, isCurrentUser: false })), currentUserEntry];
   const sortField = period === 'weekly' ? 'weeklyXp' : 'allTimeXp';
-
   combined.sort((a, b) => b[sortField] - a[sortField]);
-  return combined.map((entry, idx) => ({
-    ...entry,
-    rank: idx + 1,
-    displayXp: entry[sortField]
-  }));
+  return combined.map((entry, idx) => ({ ...entry, rank: idx + 1, displayXp: entry[sortField] }));
 }
 
 function generateVerificationCode() {
   const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  const block = () =>
-    Array.from({ length: 4 }, () => alphabet[Math.floor(Math.random() * alphabet.length)]).join('');
+  const block = () => Array.from({ length: 4 }, () => alphabet[Math.floor(Math.random() * alphabet.length)]).join('');
   return `CL-${new Date().getFullYear()}-${block()}-${block()}`;
 }
 
-export function getUserCertificates() {
-  return getProgress().certificates || [];
-}
+export function getUserCertificates() { return getProgress().certificates || []; }
 
 export function issueCertificate({ isPreview = false } = {}) {
   const session = getSession();
@@ -1340,12 +1083,7 @@ export function issueCertificate({ isPreview = false } = {}) {
   registry.unshift(cert);
   writeJson(CERTIFICATES_KEY, registry.slice(0, 50));
 
-  if (API_BASE && getApiToken()) {
-    apiRequest('/api/certificates', {
-      method: 'POST',
-      body: JSON.stringify(cert)
-    });
-  }
+  if (API_BASE && getApiToken()) apiRequest('/api/certificates', { method: 'POST', body: JSON.stringify(cert) });
 
   recordLearningAction({
     type: 'certificate',
@@ -1353,20 +1091,15 @@ export function issueCertificate({ isPreview = false } = {}) {
     titleEn: isPreview ? 'Issued preview certificate' : 'Issued completion certificate',
     xpGain: 0
   });
-
   return cert;
 }
 
 export function verifyCertificateCode(code) {
   const clean = String(code || '').trim().toUpperCase();
   if (!clean) return null;
-
-  const registry = readJson(CERTIFICATES_KEY, []);
-  const inRegistry = registry.find((c) => c.code.toUpperCase() === clean);
+  const inRegistry = readJson(CERTIFICATES_KEY, []).find((c) => c.code.toUpperCase() === clean);
   if (inRegistry) return inRegistry;
-
-  const localCerts = getUserCertificates();
-  return localCerts.find((c) => c.code.toUpperCase() === clean) || null;
+  return getUserCertificates().find((c) => c.code.toUpperCase() === clean) || null;
 }
 
 export async function verifyCertificateRemote(code) {
@@ -1391,18 +1124,11 @@ export function enableReviewerDemoMode() {
   p.terminalLabsSolved = ['term-1', 'term-2', 'term-3', 'term-4'];
   p.xp = Math.max(p.xp, 3050);
   p.weeklyXp = Math.max(p.weeklyXp, 620);
-  p.streak = {
-    currentStreak: Math.max(p.streak?.currentStreak || 0, 7),
-    longestStreak: Math.max(p.streak?.longestStreak || 0, 7),
-    lastActiveDate: getTodayKey()
-  };
+  p.streak = { currentStreak: Math.max(p.streak?.currentStreak || 0, 7), longestStreak: Math.max(p.streak?.longestStreak || 0, 7), lastActiveDate: getTodayKey() };
   p.labs = normalizeLabs({
     phishingEmails: ['mail-1', 'mail-2', 'mail-3', 'mail-4'],
     attacksTested: ['phishing', 'sqli', 'xss', 'bruteforce', 'mitm', 'ddos'],
-    glossaryReviewed: [
-      'cia', 'phishing', 'sqli', 'xss', 'firewall', 'dns', 'port', 'tls',
-      'hashing', 'bruteforce', 'mfa', 'soc', 'siem', 'sandbox', 'vpn', 'ioc'
-    ],
+    glossaryReviewed: ['cia', 'phishing', 'sqli', 'xss', 'firewall', 'dns', 'port', 'tls', 'hashing', 'bruteforce', 'mfa', 'soc', 'siem', 'sandbox', 'vpn', 'ioc'],
     glossaryMilestones: { half: true, full: true },
     exploitSandbox: {
       sqliAttacked: true, sqliDefended: true, sqliRewarded: true,
@@ -1410,20 +1136,10 @@ export function enableReviewerDemoMode() {
       idorAttacked: true, idorDefended: true, idorRewarded: true,
       codeSolved: ['cr-1', 'cr-2', 'cr-3', 'cr-4']
     },
-    socCases: {
-      solvedIds: ['inc-endpoint-c2', 'inc-web-breach'],
-      bestScores: { 'inc-endpoint-c2': 100, 'inc-web-breach': 100 }
-    },
-    ransomwareSolved: true,
-    headersRewarded: true,
-    personalAudit: {
-      checked: ['aud-1', 'aud-2', 'aud-3', 'aud-4', 'aud-5', 'aud-6', 'aud-7', 'aud-8', 'aud-9'],
-      rewarded: true
-    },
-    chefRewarded: true,
-    urlScanned: true,
-    passwordTested: true,
-    networkHardened: true,
+    socCases: { solvedIds: ['inc-endpoint-c2', 'inc-web-breach'], bestScores: { 'inc-endpoint-c2': 100, 'inc-web-breach': 100 } },
+    ransomwareSolved: true, headersRewarded: true,
+    personalAudit: { checked: ['aud-1', 'aud-2', 'aud-3', 'aud-4', 'aud-5', 'aud-6', 'aud-7', 'aud-8', 'aud-9'], rewarded: true },
+    chefRewarded: true, urlScanned: true, passwordTested: true, networkHardened: true,
     basicsWatched: ['main', 'v1', 'v2', 'v3', 'v4', 'v5', 'v6', 'v7'],
     basicsQuizPassed: ['main', 'v1', 'v2', 'v3', 'v4', 'v5', 'v6', 'v7']
   });
@@ -1433,18 +1149,7 @@ export function enableReviewerDemoMode() {
 }
 
 export function exportLocalBackup() {
-  return JSON.stringify(
-    {
-      app: 'CYBER_LAB',
-      version: 2,
-      exportedAt: new Date().toISOString(),
-      session: getSession(),
-      profileMeta: getProfileMeta(),
-      progress: getProgress()
-    },
-    null,
-    2
-  );
+  return JSON.stringify({ app: 'CYBER_LAB', version: 2, exportedAt: new Date().toISOString(), session: getSession(), profileMeta: getProfileMeta(), progress: getProgress() }, null, 2);
 }
 
 export function importLocalBackup(rawJsonText) {
@@ -1452,23 +1157,17 @@ export function importLocalBackup(rawJsonText) {
     const parsed = JSON.parse(String(rawJsonText || ''));
     const isDemoSnap = Boolean(parsed?.demoOnly);
     const rawProgress = parsed?.app === 'CYBER_LAB' && parsed.progress ? parsed.progress : parsed;
-    if (!rawProgress || typeof rawProgress !== 'object' || !Array.isArray(rawProgress.unlockedUnits)) {
-      return { ok: false };
-    }
+    if (!rawProgress || typeof rawProgress !== 'object' || !Array.isArray(rawProgress.unlockedUnits)) return { ok: false };
     if (!isDemoSnap) {
       if (parsed?.session && parsed.session.id && !parsed.session.isGuest && parsed.session.displayName) {
         writeJson(SESSION_KEY, sanitizeSessionAccount(parsed.session));
       }
       if (parsed?.profileMeta && typeof parsed.profileMeta === 'object') {
         const curMeta = getProfileMeta();
-        updateProfileMeta({
-          ...parsed.profileMeta,
-          avatarDataUrl: parsed.profileMeta.avatarDataUrl || curMeta.avatarDataUrl
-        });
+        updateProfileMeta({ ...parsed.profileMeta, avatarDataUrl: parsed.profileMeta.avatarDataUrl || curMeta.avatarDataUrl });
       }
     }
-    const saved = saveProgress({ ...rawProgress, _labsMigrated: true });
-    return { ok: true, progress: saved };
+    return { ok: true, progress: saveProgress({ ...rawProgress, _labsMigrated: true }) };
   } catch {
     return { ok: false };
   }

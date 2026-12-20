@@ -1,12 +1,7 @@
-import { el, clearElement } from '../core/dom.js';
+import { el, svgEl, clearElement } from '../core/dom.js';
 import { createIcon, refreshIcons } from '../core/icons.js';
 import { SECURITY_TOOLS_META } from '../core/config.js';
-import {
-  getLabsState,
-  updateLabsState,
-  recordLearningAction,
-  syncSha256Hex
-} from '../core/dataStore.js';
+import { getLabsState, updateLabsState, recordLearningAction, syncSha256Hex } from '../core/dataStore.js';
 import { createCyberChefMini } from '../components/CyberChefMini.js';
 import { createSecurityAuditLab } from '../components/SecurityAuditLab.js';
 import { createSecurityHeadersLab } from '../components/SecurityHeadersLab.js';
@@ -22,16 +17,10 @@ const TOOL_THEME = {
 
 const PHISHING_EMAILS = [
   {
-    id: 'mail-1',
-    verdict: 'phishing',
-    isPhishing: true,
-    diff: 'easy',
-    senderEmail: 'alerts@noorbank-verify-sec.example',
-    linkUrl: 'http://noorbank.security-update.example/login.php',
+    id: 'mail-1', verdict: 'phishing', isPhishing: true, diff: 'easy',
+    senderEmail: 'alerts@noorbank-verify-sec.example', linkUrl: 'http://noorbank.security-update.example/login.php',
     ar: {
-      diffLabel: 'سهل',
-      senderName: 'مركز أمان بنك النور (NoorBank)',
-      subject: 'عاجل: سيتم إيقاف بطاقتك خلال 3 ساعات!',
+      diffLabel: 'سهل', senderName: 'مركز أمان بنك النور (NoorBank)', subject: 'عاجل: سيتم إيقاف بطاقتك خلال 3 ساعات!',
       body: 'تم رصد محاولة دخول مشبوهة على حسابك في بنك النور. يجب تأكيد هويتك وإدخال كلمة السر الآن عبر الرابط التالي قبل إغلاق الحساب نهائيًا:',
       attachment: 'invoice_urgent.zip',
       clues: {
@@ -42,9 +31,7 @@ const PHISHING_EMAILS = [
       points: ['نطاق المرسل منتحل ولا يطابق النطاق الأصلي noorbank.example.', 'الرابط غير مشفّر ويخفي النطاق الحقيقي.', 'أسلوب التخويف علامة واضحة على التصيد.']
     },
     en: {
-      diffLabel: 'Easy',
-      senderName: 'NoorBank Security Center',
-      subject: 'URGENT: Your card will be suspended in 3 hours!',
+      diffLabel: 'Easy', senderName: 'NoorBank Security Center', subject: 'URGENT: Your card will be suspended in 3 hours!',
       body: 'Suspicious login activity was detected on your NoorBank account. Verify your identity and enter your password immediately before permanent closure:',
       attachment: 'invoice_urgent.zip',
       clues: {
@@ -56,16 +43,10 @@ const PHISHING_EMAILS = [
     }
   },
   {
-    id: 'mail-2',
-    verdict: 'legitimate',
-    isPhishing: false,
-    diff: 'easy',
-    senderEmail: 'noreply@codeforge.example',
-    linkUrl: 'https://codeforge.example/settings/security',
+    id: 'mail-2', verdict: 'legitimate', isPhishing: false, diff: 'easy',
+    senderEmail: 'noreply@codeforge.example', linkUrl: 'https://codeforge.example/settings/security',
     ar: {
-      diffLabel: 'سهل',
-      senderName: 'CodeForge Security',
-      subject: 'تنبيه أمني: تمت إضافة مفتاح SSH جديد لحسابك',
+      diffLabel: 'سهل', senderName: 'CodeForge Security', subject: 'تنبيه أمني: تمت إضافة مفتاح SSH جديد لحسابك',
       body: 'تمت إضافة مفتاح SSH جديد إلى حسابك في منصة CodeForge. إذا كنت أنت من أضافه فلا يلزم أي إجراء، وإلا يمكنك مراجعة إعدادات الأمان من حسابك:',
       attachment: 'بدون مرفقات',
       clues: {
@@ -76,9 +57,7 @@ const PHISHING_EMAILS = [
       points: ['المُرسل والرابط يتطابقان مع codeforge.example.', 'لا يوجد طلب لكلمة المرور ولا تهديد.', 'رسالة إشعار أمني سليمة وموثوقة.']
     },
     en: {
-      diffLabel: 'Easy',
-      senderName: 'CodeForge Security',
-      subject: 'Security Alert: A new SSH key was added to your account',
+      diffLabel: 'Easy', senderName: 'CodeForge Security', subject: 'Security Alert: A new SSH key was added to your account',
       body: 'A new SSH key was added to your CodeForge account. If this was you, no action is needed. Otherwise, review your security settings:',
       attachment: 'No attachments',
       clues: {
@@ -90,16 +69,10 @@ const PHISHING_EMAILS = [
     }
   },
   {
-    id: 'mail-3',
-    verdict: 'phishing',
-    isPhishing: true,
-    diff: 'medium',
-    senderEmail: 'helpdesk@univeristy-portal.example',
-    linkUrl: 'https://portal-edu.example@login-sync.example/auth',
+    id: 'mail-3', verdict: 'phishing', isPhishing: true, diff: 'medium',
+    senderEmail: 'helpdesk@univeristy-portal.example', linkUrl: 'https://portal-edu.example@login-sync.example/auth',
     ar: {
-      diffLabel: 'متوسط',
-      senderName: 'الدعم الفني للجامعة',
-      subject: 'ترقية البريد الجامعي — مطلوب الدخول فورًا',
+      diffLabel: 'متوسط', senderName: 'الدعم الفني للجامعة', subject: 'ترقية البريد الجامعي — مطلوب الدخول فورًا',
       body: 'يرجى تحديث بريدك قبل نهاية اليوم لتجنب حذف حسابك. افتح الرابط وأدخل بريدك وكلمة السر الحالية:',
       attachment: 'بدون مرفقات',
       clues: {
@@ -110,9 +83,7 @@ const PHISHING_EMAILS = [
       points: ['تبديل الحروف في البريد (univeristy) للتمويه.', 'علامة @ في الرابط توجّه المستخدم لنطاق مختلف.', 'الدعم الفني الحقيقي لا يطلب كلمة مرورك.']
     },
     en: {
-      diffLabel: 'Medium',
-      senderName: 'University IT Helpdesk',
-      subject: 'Email Upgrade — Immediate Sign-In Required',
+      diffLabel: 'Medium', senderName: 'University IT Helpdesk', subject: 'Email Upgrade — Immediate Sign-In Required',
       body: 'Update your mailbox before end of day to avoid deletion. Open the link and enter your email and current password:',
       attachment: 'No attachments',
       clues: {
@@ -124,16 +95,10 @@ const PHISHING_EMAILS = [
     }
   },
   {
-    id: 'mail-4',
-    verdict: 'legitimate',
-    isPhishing: false,
-    diff: 'medium',
-    senderEmail: 'billing@cloudvault.example',
-    linkUrl: 'https://console.cloudvault.example/billing',
+    id: 'mail-4', verdict: 'legitimate', isPhishing: false, diff: 'medium',
+    senderEmail: 'billing@cloudvault.example', linkUrl: 'https://console.cloudvault.example/billing',
     ar: {
-      diffLabel: 'متوسط',
-      senderName: 'فواتير CloudVault',
-      subject: 'ملخص الفاتورة الشهرية (#CV-4821)',
+      diffLabel: 'متوسط', senderName: 'فواتير CloudVault', subject: 'ملخص الفاتورة الشهرية (#CV-4821)',
       body: 'تم إصدار ملخص الاستخدام الشهري الخاص بمشروعك التدريبي بمبلغ 0.00$. يمكنك مراجعة التفاصيل من لوحة التحكم:',
       attachment: 'بدون مرفقات',
       clues: {
@@ -144,9 +109,7 @@ const PHISHING_EMAILS = [
       points: ['النطاق الرسمي متطابق في البريد والرابط.', 'اتصال HTTPS بدون مرفقات مشبوهة.', 'لا يطلب إدخال أي بيانات سرية.']
     },
     en: {
-      diffLabel: 'Medium',
-      senderName: 'CloudVault Billing',
-      subject: 'Monthly Invoice Summary (#CV-4821)',
+      diffLabel: 'Medium', senderName: 'CloudVault Billing', subject: 'Monthly Invoice Summary (#CV-4821)',
       body: 'Your monthly usage summary for your training project is $0.00. You can review details in your control panel:',
       attachment: 'No attachments',
       clues: {
@@ -158,16 +121,10 @@ const PHISHING_EMAILS = [
     }
   },
   {
-    id: 'mail-5',
-    verdict: 'suspicious',
-    isPhishing: true,
-    diff: 'medium',
-    senderEmail: 'hr-survey@external-forms-cloud.example',
-    linkUrl: 'https://external-forms-cloud.example/staff-bonus-2026',
+    id: 'mail-5', verdict: 'suspicious', isPhishing: true, diff: 'medium',
+    senderEmail: 'hr-survey@external-forms-cloud.example', linkUrl: 'https://external-forms-cloud.example/staff-bonus-2026',
     ar: {
-      diffLabel: 'متوسط',
-      senderName: 'استطلاع الموارد البشرية',
-      subject: 'مطلوب تأكيد بيانات الراتب لاستلام المكافأة السنوية',
+      diffLabel: 'متوسط', senderName: 'استطلاع الموارد البشرية', subject: 'مطلوب تأكيد بيانات الراتب لاستلام المكافأة السنوية',
       body: 'مرحبًا، يُرجى تعبئة استبيان المكافأة عبر النموذج الخارجي وإدخال الرقم الوظيفي وكود التحقق المرسل لهاتفك قبل الساعة 5 مساءً.',
       attachment: 'بدون مرفقات',
       clues: {
@@ -178,9 +135,7 @@ const PHISHING_EMAILS = [
       points: ['هذه رسالة مشبوهة (Suspicious): لا تنتحل شعارًا مباشرًا لكنها تطلب أكواد تحقق عبر نموذج خارجي.', 'تواصل مع القسم الرسمي داخليًا قبل مشاركة أي بيانات.']
     },
     en: {
-      diffLabel: 'Medium',
-      senderName: 'HR Bonus Survey',
-      subject: 'Confirm payroll details for annual bonus',
+      diffLabel: 'Medium', senderName: 'HR Bonus Survey', subject: 'Confirm payroll details for annual bonus',
       body: 'Please submit your employee ID and SMS verification code in this external form before 5 PM.',
       attachment: 'No attachments',
       clues: {
@@ -192,16 +147,10 @@ const PHISHING_EMAILS = [
     }
   },
   {
-    id: 'mail-6',
-    verdict: 'phishing',
-    isPhishing: true,
-    diff: 'hard',
-    senderEmail: 'security@cloudvault-sso.auth-reset.example',
-    linkUrl: 'https://xn--cloudvalt-90a.example/sso-reset',
+    id: 'mail-6', verdict: 'phishing', isPhishing: true, diff: 'hard',
+    senderEmail: 'security@cloudvault-sso.auth-reset.example', linkUrl: 'https://xn--cloudvalt-90a.example/sso-reset',
     ar: {
-      diffLabel: 'صعب',
-      senderName: 'CloudVault SSO',
-      subject: 'تنبيه تسجيل دخول من جهاز جديد (Tokyo)',
+      diffLabel: 'صعب', senderName: 'CloudVault SSO', subject: 'تنبيه تسجيل دخول من جهاز جديد (Tokyo)',
       body: 'إذا لم تقم بهذا الدخول، اضغط فورًا لإلغاء الجلسة وتحديث كلمة المرور الرئيسية خلال 15 دقيقة:',
       attachment: 'session_details.html',
       clues: {
@@ -212,9 +161,7 @@ const PHISHING_EMAILS = [
       points: ['خدعة Punycode (xn--) + نطاق فرعي مضلّل + مرفق HTML.', 'تصيد احترافي متقدم (Phishing).']
     },
     en: {
-      diffLabel: 'Hard',
-      senderName: 'CloudVault SSO',
-      subject: 'New Sign-in Alert from Tokyo',
+      diffLabel: 'Hard', senderName: 'CloudVault SSO', subject: 'New Sign-in Alert from Tokyo',
       body: 'If this was not you, click immediately to revoke the session and reset your master password within 15 minutes:',
       attachment: 'session_details.html',
       clues: {
@@ -228,42 +175,105 @@ const PHISHING_EMAILS = [
 ];
 
 const URL_PRESETS = [
-  { ar: 'NoorPay منتحل (00 بدل oo)', en: 'Spoofed NoorPay (00)', url: 'https://n00rpay-secure-login.example/auth' },
-  { ar: 'خدعة النطاق الفرعي (Subdomain)', en: 'Subdomain Trick', url: 'https://cloudvault.support-verify.example/login' },
-  { ar: 'عنوان IP مباشر + HTTP', en: 'Raw IP + HTTP', url: 'http://192.0.2.45/bank/update.php' },
-  { ar: 'رابط سليم (NoorPay)', en: 'Safe Link (NoorPay)', url: 'https://noorpay.example/login' }
+  { ar: 'NoorPay منتحل (00 بدل oo)', en: 'Spoofed NoorPay (00)', tagAr: 'انتحال', tagEn: 'Spoof', tone: 'danger', url: 'https://n00rpay-secure-login.example/auth' },
+  { ar: 'خدعة النطاق الفرعي', en: 'Subdomain Trick', tagAr: 'تضليل', tagEn: 'Trick', tone: 'danger', url: 'https://cloudvault.support-verify.example/login' },
+  { ar: 'عنوان IP مباشر + HTTP', en: 'Raw IP + HTTP', tagAr: 'غير مشفّر', tagEn: 'HTTP', tone: 'amber', url: 'http://192.0.2.45/bank/update.php' },
+  { ar: 'رابط سليم (NoorPay)', en: 'Safe Link (NoorPay)', tagAr: 'سليم', tagEn: 'Clean', tone: 'success', url: 'https://noorpay.example/login' }
 ];
 
-const COMMON_WEAK_PASSWORDS = new Set([
-  '123456', '12345678', '123456789', 'password', 'qwerty',
-  'admin', 'admin123', 'welcome', 'letmein', 'iloveyou', '000000', '111111'
-]);
-
+const COMMON_WEAK_PASSWORDS = new Set(['123456', '12345678', '123456789', 'password', 'qwerty', 'admin', 'admin123', 'welcome', 'letmein', 'iloveyou', '000000', '111111']);
 const URL_SHORTENERS = new Set(['bit.ly', 'tinyurl.com', 't.co', 'cutt.ly', 'rb.gy', 'is.gd', 'goo.gl']);
-
 const BRAND_SPOOF_PATTERNS = [
   { regex: /n00rpay|noorpay[-_.]?(verify|secure|auth|alerts)/i, ar: 'انتحال اسم NoorPay (استبدال o بأصفار أو إضافة لاحقة مزيفة)', en: 'NoorPay brand spoofing (00 replacing oo or suspicious suffix)' },
   { regex: /n00rbank|noorbank[-_.]?(verify|secure|auth)/i, ar: 'انتحال اسم NoorBank بنطاق خدمة مزيف', en: 'NoorBank brand spoofing with fake service domain' },
   { regex: /c0deforge|codef0rge|cloudvau1t/i, ar: 'انتحال اسم المنصة باستبدال الأحرف بأرقام (Typosquatting)', en: 'Brand spoofing using lookalike digits (Typosquatting)' },
   { regex: /univeristy|supp0rt-verify|secure-l0gin/i, ar: 'تهجئة مخادعة أو نطاق خدمة مزيف', en: 'Deceptive typosquatting or fake service domain' }
 ];
-
 const KNOWN_BRANDS = ['noorpay', 'noorbank', 'codeforge', 'cloudvault', 'alnoor'];
+const PASSPHRASE_WORDS = ['River', 'Mango', 'Cyber', 'Shield', 'Falcon', 'Cloud', 'Cedar', 'Coral', 'Orbit', 'Beacon', 'Delta', 'Amber', 'Summit', 'Atlas', 'Radar', 'Signal', 'Cipher', 'Frost', 'Anchor', 'Spark'];
 
-const PASSPHRASE_WORDS = [
-  'River', 'Mango', 'Cyber', 'Shield', 'Falcon', 'Cloud', 'Cedar', 'Coral',
-  'Orbit', 'Beacon', 'Delta', 'Amber', 'Summit', 'Atlas', 'Radar', 'Signal',
-  'Cipher', 'Frost', 'Anchor', 'Spark'
-];
+function createChevronDownSvg() {
+  return svgEl(
+    'svg',
+    { viewBox: '0 0 16 16', className: 'cyber-select-chev', 'aria-hidden': 'true' },
+    svgEl('path', { d: 'M4 6 L8 10 L12 6', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.85', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' })
+  );
+}
+
+// Sleek Frosted Glass Popover Selector (replaces ugly native OS <select> menus)
+function createGlassSelect({ placeholder, items, activeValue = '', icon = 'layers', onSelect }) {
+  const activeItem = items.find((it) => it.value === activeValue);
+  const triggerLabel = el('span', { className: 'cyber-select-btn__lbl' }, activeItem ? activeItem.label : placeholder);
+  const menu = el('div', { className: 'cyber-select-menu', role: 'listbox', hidden: true });
+  let triggerBtn = null;
+
+  const closeMenu = () => {
+    if (menu.hidden) return;
+    menu.hidden = true;
+    triggerBtn?.setAttribute('aria-expanded', 'false');
+    triggerBtn?.classList.remove('cyber-select-btn--open');
+  };
+
+  items.forEach((it) => {
+    const isSel = it.value === activeValue;
+    menu.append(
+      el(
+        'button',
+        {
+          type: 'button',
+          role: 'option',
+          'aria-selected': String(isSel),
+          className: isSel ? 'cyber-select-item cyber-select-item--active' : 'cyber-select-item',
+          onClick: () => {
+            closeMenu();
+            onSelect(it.value);
+          }
+        },
+        el('div', { className: 'cyber-select-item__main' }, el('strong', {}, it.label), it.sub ? el('span', { className: 'ret-note-text' }, it.sub) : null),
+        it.tag ? el('span', { className: `cyber-badge cyber-badge--${it.tone || 'neutral'}` }, it.tag) : null
+      )
+    );
+  });
+
+  triggerBtn = el(
+    'button',
+    {
+      type: 'button',
+      className: 'cyber-select-btn',
+      'aria-haspopup': 'listbox',
+      'aria-expanded': 'false',
+      onClick: (e) => {
+        e.stopPropagation();
+        const willOpen = menu.hidden;
+        document.querySelectorAll('.cyber-select-menu').forEach((m) => { if (m !== menu) m.hidden = true; });
+        menu.hidden = !willOpen;
+        triggerBtn.setAttribute('aria-expanded', String(willOpen));
+        triggerBtn.classList.toggle('cyber-select-btn--open', willOpen);
+      }
+    },
+    createIcon(icon),
+    triggerLabel,
+    createChevronDownSvg()
+  );
+
+  const wrap = el('div', { className: 'cyber-select-wrap' }, triggerBtn, menu);
+  const onDocClick = (e) => {
+    if (!wrap.isConnected) {
+      document.removeEventListener('click', onDocClick);
+      return;
+    }
+    if (!wrap.contains(e.target)) closeMenu();
+  };
+  document.addEventListener('click', onDocClick);
+  return wrap;
+}
 
 function getRootDomain(hostname) {
   const parts = hostname.toLowerCase().split('.').filter(Boolean);
   if (parts.length <= 2) return { sub: '', root: hostname.toLowerCase() };
   const lastTwo = parts.slice(-2).join('.');
   const multiTlds = new Set(['co.uk', 'com.sa', 'com.eg', 'edu.eg', 'org.uk']);
-  if (parts.length >= 3 && multiTlds.has(lastTwo)) {
-    return { sub: parts.slice(0, -3).join('.'), root: parts.slice(-3).join('.') };
-  }
+  if (parts.length >= 3 && multiTlds.has(lastTwo)) return { sub: parts.slice(0, -3).join('.'), root: parts.slice(-3).join('.') };
   return { sub: parts.slice(0, -2).join('.'), root: lastTwo };
 }
 
@@ -281,11 +291,7 @@ function analyzeUrlSafety(rawInput, lang = 'ar') {
   }
   const hasExplicitProto = /^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(trimmed);
   let parsed;
-  try {
-    parsed = new URL(hasExplicitProto ? trimmed : `https://${trimmed}`);
-  } catch {
-    return { invalid: true };
-  }
+  try { parsed = new URL(hasExplicitProto ? trimmed : `https://${trimmed}`); } catch { return { invalid: true }; }
   const checks = [];
   let riskPoints = 0;
   const host = parsed.hostname.toLowerCase();
@@ -310,21 +316,11 @@ function analyzeUrlSafety(rawInput, lang = 'ar') {
     riskPoints += 40;
   }
   if (host.includes('xn--') || /[^\x00-\x7F]/.test(host)) {
-    checks.push({
-      ok: false,
-      text: isAr
-        ? 'النطاق يحتوي أحرفًا مخادعة غير لاتينية أو Punycode (هجوم Homograph).'
-        : 'Domain contains non-ASCII lookalike characters or Punycode (Homograph spoofing).'
-    });
+    checks.push({ ok: false, text: isAr ? 'النطاق يحتوي أحرفًا مخادعة غير لاتينية أو Punycode (هجوم Homograph).' : 'Domain contains non-ASCII lookalike characters or Punycode.' });
     riskPoints += 45;
   }
   if (/[?&](redirect|next|url|return|to)=https?(%3A|:)/i.test(trimmed)) {
-    checks.push({
-      ok: false,
-      text: isAr
-        ? 'الرابط يمرّر وجهة خارجية في معامل إعادة توجيه (Open Redirect).'
-        : 'URL passes an external link inside an Open Redirect query parameter.'
-    });
+    checks.push({ ok: false, text: isAr ? 'الرابط يمرّر وجهة خارجية في معامل إعادة توجيه (Open Redirect).' : 'URL passes an external link inside an Open Redirect query parameter.' });
     riskPoints += 35;
   }
   if (URL_SHORTENERS.has(root)) {
@@ -332,11 +328,7 @@ function analyzeUrlSafety(rawInput, lang = 'ar') {
     riskPoints += 30;
   }
   for (const pat of BRAND_SPOOF_PATTERNS) {
-    if (pat.regex.test(host)) {
-      checks.push({ ok: false, text: isAr ? pat.ar : pat.en });
-      riskPoints += 45;
-      break;
-    }
+    if (pat.regex.test(host)) { checks.push({ ok: false, text: isAr ? pat.ar : pat.en }); riskPoints += 45; break; }
   }
   if (sub) {
     const matchedBrand = KNOWN_BRANDS.find((b) => sub.includes(b) && !root.startsWith(`${b}.`));
@@ -356,13 +348,8 @@ function analyzeUrlSafety(rawInput, lang = 'ar') {
   const clamped = Math.min(100, riskPoints);
   let risk = 'low';
   let verdict = isAr ? 'يبدو سليمًا مبدئيًا (تحقق من الهجاء)' : 'Looks clean initially (still verify spelling)';
-  if (clamped >= 45) {
-    risk = 'high';
-    verdict = isAr ? 'تحذير: رابط مضلّل أو علامات تصيد واضحة' : 'Warning: Deceptive URL or clear phishing signs';
-  } else if (clamped >= 20) {
-    risk = 'medium';
-    verdict = isAr ? 'مشبوه: افحص النطاق الفعلي قبل المتابعة' : 'Suspicious: Inspect the true root domain carefully';
-  }
+  if (clamped >= 45) { risk = 'high'; verdict = isAr ? 'تحذير: رابط مضلّل أو علامات تصيد واضحة' : 'Warning: Deceptive URL or clear phishing signs'; }
+  else if (clamped >= 20) { risk = 'medium'; verdict = isAr ? 'مشبوه: افحص النطاق الفعلي قبل المتابعة' : 'Suspicious: Inspect the true root domain carefully'; }
   return { risk, score: clamped, verdict, hostname: host, sub, root, protocol: parsed.protocol.replace(':', ''), checks };
 }
 
@@ -400,34 +387,21 @@ function generatePassphrase() {
   if (w2 === w1) w2 = PASSPHRASE_WORDS[(PASSPHRASE_WORDS.indexOf(w1) + 3) % PASSPHRASE_WORDS.length];
   let w3 = pick(2);
   if (w3 === w2 || w3 === w1) w3 = PASSPHRASE_WORDS[(PASSPHRASE_WORDS.indexOf(w2) + 5) % PASSPHRASE_WORDS.length];
-  const num = 10 + ((arr[3] || Math.floor(Math.random() * 89)) % 89);
-  return `${w1}-${w2}-${w3}-${num}!`;
+  return `${w1}-${w2}-${w3}-${10 + ((arr[3] || Math.floor(Math.random() * 89)) % 89)}!`;
 }
 
 function evaluatePassword(pwd, lang = 'ar') {
   const isAr = lang === 'ar';
   const len = pwd.length;
-  const hasLower = /[a-z]/.test(pwd);
-  const hasUpper = /[A-Z]/.test(pwd);
-  const hasDigit = /\d/.test(pwd);
-  const hasSymbol = /[^A-Za-z0-9]/.test(pwd);
+  const hasLower = /[a-z]/.test(pwd), hasUpper = /[A-Z]/.test(pwd), hasDigit = /\d/.test(pwd), hasSymbol = /[^A-Za-z0-9]/.test(pwd);
   const isCommon = COMMON_WEAK_PASSWORDS.has(pwd.toLowerCase());
-  const hasRepeat = /(.)\1{2,}/.test(pwd);
-  const hasKeyboardWalk = /(qwerty|asdf|zxcv|12345|09876|abcdef)/i.test(pwd);
+  const hasRepeat = /(.)\1{2,}/.test(pwd), hasKeyboardWalk = /(qwerty|asdf|zxcv|12345|09876|abcdef)/i.test(pwd);
   const hasDictWord = /(password|admin|welcome|letmein|iloveyou|cyber123)/i.test(pwd);
   const uniqueChars = new Set(pwd).size;
   const isLowEntropy = len >= 4 && uniqueChars <= 2;
 
-  if (!len) {
-    return { level: 0, label: isAr ? 'اكتب كلمة مرور تجريبية للفحص' : 'Type a sample password to inspect', crackTime: '—', hasLower, hasUpper, hasDigit, hasSymbol, longEnough: false };
-  }
-
-  let pool = 0;
-  if (hasLower) pool += 26;
-  if (hasUpper) pool += 26;
-  if (hasDigit) pool += 10;
-  if (hasSymbol) pool += 32;
-
+  if (!len) return { level: 0, label: isAr ? 'اكتب كلمة مرور تجريبية للفحص' : 'Type a sample password to inspect', crackTime: '—', hasLower, hasUpper, hasDigit, hasSymbol, longEnough: false };
+  let pool = (hasLower ? 26 : 0) + (hasUpper ? 26 : 0) + (hasDigit ? 10 : 0) + (hasSymbol ? 32 : 0);
   const isPatternWeak = isCommon || isLowEntropy || hasKeyboardWalk || (hasRepeat && uniqueChars <= 4) || (hasDictWord && len < 14);
   const seconds = isPatternWeak ? 0.02 : Math.pow(Math.max(pool, 10), Math.min(len, 24)) / 1e10;
 
@@ -440,42 +414,27 @@ function evaluatePassword(pwd, lang = 'ar') {
   else if (seconds >= 1) crackTime = `${Math.round(seconds)} ${isAr ? 'ثانية' : 'seconds'}`;
 
   const criteriaScore = [len >= 12, hasLower, hasUpper, hasDigit, hasSymbol].filter(Boolean).length;
-  let level = 1;
-  let label = isAr ? 'ضعيفة جدًا' : 'Very Weak';
-
+  let level = 1, label = isAr ? 'ضعيفة جدًا' : 'Very Weak';
   if (isCommon || len < 8 || isLowEntropy) {
     level = 1;
-    label = isCommon
-      ? (isAr ? 'ضعيفة جدًا (مسرّبة وشائعة!)' : 'Very Weak (Common / Leaked!)')
-      : isLowEntropy
-        ? (isAr ? 'ضعيفة جدًا (أحرف مكررة)' : 'Very Weak (Repeated characters)')
-        : (isAr ? 'ضعيفة جدًا (قصيرة)' : 'Very Weak (Too short)');
+    label = isCommon ? (isAr ? 'ضعيفة جدًا (مسرّبة وشائعة!)' : 'Very Weak (Common / Leaked!)') : isLowEntropy ? (isAr ? 'ضعيفة جدًا (أحرف مكررة)' : 'Very Weak (Repeated characters)') : (isAr ? 'ضعيفة جدًا (قصيرة)' : 'Very Weak (Too short)');
   } else if (isPatternWeak || criteriaScore <= 2 || len < 10) {
     level = 2;
-    label = isPatternWeak
-      ? (isAr ? 'متوسطة/ضعيفة (تحتوي نمطًا أو كلمة شائعة)' : 'Weak Pattern (Predictable sequence/word)')
-      : (isAr ? 'متوسطة — يسهل تخمينها' : 'Moderate — Still guessable');
+    label = isPatternWeak ? (isAr ? 'متوسطة/ضعيفة (تحتوي نمطًا شائعًا)' : 'Weak Pattern') : (isAr ? 'متوسطة — يسهل تخمينها' : 'Moderate — Still guessable');
   } else if (criteriaScore <= 4) {
-    level = 3;
-    label = isAr ? 'قوية وجيدة' : 'Strong';
+    level = 3; label = isAr ? 'قوية وجيدة' : 'Strong';
   } else {
-    level = 4;
-    label = isAr ? 'ممتازة وعالية الحماية' : 'Excellent Protection';
+    level = 4; label = isAr ? 'ممتازة وعالية الحماية' : 'Excellent Protection';
   }
   return { level, label, crackTime, hasLower, hasUpper, hasDigit, hasSymbol, longEnough: len >= 12 };
 }
 
-function getSessionScopedList() {
-  return { key: 'phishingEmails', list: getLabsState().phishingEmails || [] };
-}
+function getSessionScopedList() { return { key: 'phishingEmails', list: getLabsState().phishingEmails || [] }; }
 
 function saveSessionScopedItem(_prefix, itemId) {
   let added = false;
   updateLabsState((labs) => {
-    if (!labs.phishingEmails.includes(itemId)) {
-      labs.phishingEmails.push(itemId);
-      added = true;
-    }
+    if (!labs.phishingEmails.includes(itemId)) { labs.phishingEmails.push(itemId); added = true; }
   });
   return added;
 }
@@ -504,10 +463,7 @@ export function createToolsView({ lang = 'ar', initialTool = '', onNavigate } = 
   let showAvalanche = false;
 
   const root = el('div', { className: 'app-workspace p2-workspace portal-enter-view', dir: isAr ? 'rtl' : 'ltr' });
-
-  const openTool = (toolId) => {
-    if (onNavigate) onNavigate('tools', toolId || '');
-  };
+  const openTool = (toolId) => { if (onNavigate) onNavigate('tools', toolId || ''); };
 
   const renderMobilePicker = ({ label, value, badgeText }) =>
     el(
@@ -524,7 +480,6 @@ export function createToolsView({ lang = 'ar', initialTool = '', onNavigate } = 
 
   const renderToolsHub = () => {
     const inspectedMails = getSessionScopedList('cyber_lab_phish').list.length;
-
     return el(
       'div',
       { className: 'tools-hub-wrap' },
@@ -534,12 +489,7 @@ export function createToolsView({ lang = 'ar', initialTool = '', onNavigate } = 
         el(
           'div',
           { className: 'calm-top-bar__title' },
-          el(
-            'div',
-            { className: 'cluster' },
-            el('h2', { className: 'ret-page-title' }, isAr ? 'أدوات الفحص والأمان' : 'Security Tools Hub'),
-            el('span', { className: 'cyber-badge cyber-badge--success' }, isAr ? '100% آمن ومحلي بالمتصفح' : '100% Client-Side Safe')
-          ),
+          el('div', { className: 'cluster' }, el('h2', { className: 'ret-page-title' }, isAr ? 'أدوات الفحص والأمان' : 'Security Tools Hub'), el('span', { className: 'cyber-badge cyber-badge--success' }, isAr ? '100% آمن ومحلي بالمتصفح' : '100% Client-Side Safe')),
           el('p', { className: 'ret-body-text' }, isAr ? 'اختر الأداة التي تحتاجها لتفتح لك في مساحة مستقلة ومرتبة بدون أي تشتيت.' : 'Pick any tool below to open it in its own clean, distraction-free workspace.')
         ),
         el('span', { className: 'cyber-badge cyber-badge--cyan' }, isAr ? `${SECURITY_TOOLS_META.length} أدوات مستقلة` : `${SECURITY_TOOLS_META.length} Standalone Tools`)
@@ -549,32 +499,14 @@ export function createToolsView({ lang = 'ar', initialTool = '', onNavigate } = 
         { className: 'tools-hub-grid', 'aria-label': isAr ? 'قائمة أدوات الفحص' : 'Security Tools List' },
         SECURITY_TOOLS_META.map((tool) => {
           const theme = TOOL_THEME[tool.id] || { color: '#00f0ff', badgeAr: '', badgeEn: '' };
-          const badgeLabel = tool.id === 'phishing'
-            ? `${inspectedMails}/${PHISHING_EMAILS.length} · ${isAr ? theme.badgeAr : theme.badgeEn}`
-            : (isAr ? theme.badgeAr : theme.badgeEn);
-
+          const badgeLabel = tool.id === 'phishing' ? `${inspectedMails}/${PHISHING_EMAILS.length} · ${isAr ? theme.badgeAr : theme.badgeEn}` : (isAr ? theme.badgeAr : theme.badgeEn);
           return el(
             'button',
-            {
-              type: 'button',
-              className: 'tool-hub-card',
-              style: { '--tool-accent': theme.color },
-              onClick: () => openTool(tool.id)
-            },
-            el(
-              'div',
-              { className: 'tool-hub-card__top' },
-              el('div', { className: 'tool-hub-card__icon' }, createIcon(tool.icon)),
-              el('span', { className: 'tool-hub-card__badge text-mono' }, badgeLabel)
-            ),
+            { type: 'button', className: 'tool-hub-card', style: { '--tool-accent': theme.color }, onClick: () => openTool(tool.id) },
+            el('div', { className: 'tool-hub-card__top' }, el('div', { className: 'tool-hub-card__icon' }, createIcon(tool.icon)), el('span', { className: 'tool-hub-card__badge' }, badgeLabel)),
             el('h3', { className: 'tool-hub-card__title' }, isAr ? tool.ar : tool.en),
             el('p', { className: 'tool-hub-card__desc' }, isAr ? tool.descAr : tool.descEn),
-            el(
-              'div',
-              { className: 'tool-hub-card__foot' },
-              el('span', {}, isAr ? 'افتح الأداة' : 'Open Tool'),
-              createIcon(nextArrow)
-            )
+            el('div', { className: 'tool-hub-card__foot' }, el('span', {}, isAr ? 'افتح الأداة' : 'Open Tool'), createIcon(nextArrow))
           );
         })
       )
@@ -593,12 +525,11 @@ export function createToolsView({ lang = 'ar', initialTool = '', onNavigate } = 
         onClick: () => {
           urlInputValue = '';
           urlInp.value = '';
-          sampleSelect.value = '';
+          urlInp.dir = isAr ? 'rtl' : 'ltr';
           clearBtn.hidden = true;
           reportCopied = false;
           urlAnalysis = { empty: true };
-          renderUrlResult(urlAnalysis);
-          urlInp.focus();
+          draw();
         }
       },
       createIcon('x')
@@ -622,20 +553,7 @@ export function createToolsView({ lang = 'ar', initialTool = '', onNavigate } = 
               { title: '2. Read the Root Domain', desc: 'The true site sits right before the first / — ignore decoy subdomains.' },
               { title: '3. Spot Lookalikes', desc: 'Watch for digit "1" replacing "l" or hidden "@" redirects.' }
             ];
-        resultSlot.append(
-          el(
-            'div',
-            { className: 'tool-tips-grid' },
-            tips.map((tp) =>
-              el(
-                'div',
-                { className: 'tool-tip-card' },
-                el('strong', {}, tp.title),
-                el('p', { className: 'ret-note-text' }, tp.desc)
-              )
-            )
-          )
-        );
+        resultSlot.append(el('div', { className: 'tool-tips-grid' }, tips.map((tp) => el('div', { className: 'tool-tip-card' }, el('strong', {}, tp.title), el('p', { className: 'ret-note-text' }, tp.desc)))));
         refreshIcons();
         return;
       }
@@ -652,21 +570,11 @@ export function createToolsView({ lang = 'ar', initialTool = '', onNavigate } = 
           type: 'button',
           className: reportCopied ? 'cheat-copy-btn cheat-copy-btn--done' : 'cheat-copy-btn',
           onClick: async () => {
-            const reportText = [
-              'CYBER LAB — URL Inspection Report',
-              `URL: ${urlInputValue}`,
-              `Risk Score: ${res.score}/100 (${res.verdict})`,
-              `Root Domain: ${res.root}`,
-              'Checks:',
-              ...res.checks.map((c) => `- [${c.ok ? 'OK' : 'WARN'}] ${c.text}`)
-            ].join('\n');
+            const reportText = ['CYBER LAB — URL Inspection Report', `URL: ${urlInputValue}`, `Risk Score: ${res.score}/100 (${res.verdict})`, `Root Domain: ${res.root}`, 'Checks:', ...res.checks.map((c) => `- [${c.ok ? 'OK' : 'WARN'}] ${c.text}`)].join('\n');
             try { await navigator.clipboard?.writeText(reportText); } catch {}
             reportCopied = true;
             renderUrlResult(res);
-            window.setTimeout(() => {
-              reportCopied = false;
-              if (resultSlot.isConnected) renderUrlResult(urlAnalysis);
-            }, 1400);
+            window.setTimeout(() => { reportCopied = false; if (resultSlot.isConnected) renderUrlResult(urlAnalysis); }, 1400);
           }
         },
         createIcon(reportCopied ? 'check' : 'copy'),
@@ -674,12 +582,7 @@ export function createToolsView({ lang = 'ar', initialTool = '', onNavigate } = 
       );
 
       resultSlot.append(
-        el(
-          'div',
-          { className: toneCls, role: 'status' },
-          el('div', { className: 'lab-risk-banner__head' }, createIcon(res.risk === 'low' ? 'shield-check' : 'shield-alert'), el('strong', {}, res.verdict)),
-          el('div', { className: 'cluster' }, el('bdi', { dir: 'ltr', className: 'text-mono' }, `${res.score}/100`), copyReportBtn)
-        ),
+        el('div', { className: toneCls, role: 'status' }, el('div', { className: 'lab-risk-banner__head' }, createIcon(res.risk === 'low' ? 'shield-check' : 'shield-alert'), el('strong', {}, res.verdict)), el('div', { className: 'cluster' }, el('bdi', { dir: 'ltr', className: 'text-mono' }, `${res.score}/100`), copyReportBtn)),
         el('div', { className: 'layer-progress-bar', 'aria-hidden': 'true' }, el('div', { className: 'layer-progress-bar__fill', style: { width: `${Math.max(8, res.score)}%`, background: meterColor } })),
         el('div', { className: 'lab-domain-anatomy' }, el('span', { className: 'ret-note-text' }, isAr ? 'النطاق الحقيقي للرابط (باللون البارز):' : 'True Root Domain (highlighted):'), el('div', { className: 'lab-anatomy-pills', dir: 'ltr' }, el('span', { className: res.protocol === 'https' ? 'lab-anat-chip lab-anat-chip--ok text-mono' : 'lab-anat-chip lab-anat-chip--warn text-mono' }, `${res.protocol}://`), res.sub ? el('span', { className: 'lab-anat-chip lab-anat-chip--sub text-mono' }, `${res.sub}.`) : null, el('span', { className: 'lab-anat-chip lab-anat-chip--root text-mono' }, res.root))),
         el('ul', { className: 'lab-check-list' }, res.checks.map((chk) => el('li', { className: chk.ok ? 'lab-check-item lab-check-item--ok' : 'lab-check-item lab-check-item--warn' }, createIcon(chk.ok ? 'check' : 'shield-alert'), el('span', {}, chk.text))))
@@ -690,13 +593,13 @@ export function createToolsView({ lang = 'ar', initialTool = '', onNavigate } = 
     const urlInp = el('input', {
       type: 'text',
       className: 'ret-daily-input ret-mono tool-url-input',
-      dir: 'ltr',
+      dir: urlInputValue ? 'ltr' : (isAr ? 'rtl' : 'ltr'),
       'aria-label': isAr ? 'أدخل رابطًا لفحصه' : 'Enter a URL to inspect',
-      placeholder: isAr ? 'الصق أي رابط هنا للفحص... مثال: https://example.com' : 'Paste any URL to scan... e.g. https://example.com',
+      placeholder: isAr ? 'الصق الرابط هنا... (مثال: example.com)' : 'Paste any URL to scan... (example.com)',
       value: urlInputValue,
       onInput: (e) => {
         urlInputValue = e.target.value;
-        sampleSelect.value = '';
+        urlInp.dir = urlInputValue ? 'ltr' : (isAr ? 'rtl' : 'ltr');
         clearBtn.hidden = !urlInputValue;
         reportCopied = false;
         urlAnalysis = analyzeUrlSafety(urlInputValue, lang);
@@ -704,27 +607,24 @@ export function createToolsView({ lang = 'ar', initialTool = '', onNavigate } = 
       }
     });
 
-    const sampleSelect = el(
-      'select',
-      {
-        className: 'ctf-compact-select tool-sample-select',
-        'aria-label': isAr ? 'أمثلة روابط للتجربة' : 'Sample test URLs',
-        onChange: (e) => {
-          const val = e.target.value;
-          if (!val) return;
-          urlInputValue = val;
-          urlInp.value = val;
-          clearBtn.hidden = false;
-          reportCopied = false;
-          urlAnalysis = analyzeUrlSafety(val, lang);
-          renderUrlResult(urlAnalysis);
-        }
-      },
-      el('option', { value: '' }, isAr ? 'أمثلة روابط للتجربة ▾' : 'Try a sample URL ▾'),
-      URL_PRESETS.map((preset) =>
-        el('option', { value: preset.url, selected: urlInputValue === preset.url }, isAr ? preset.ar : preset.en)
-      )
-    );
+    const sampleMenu = createGlassSelect({
+      placeholder: isAr ? 'جرّب رابطًا جاهزًا' : 'Try a sample URL',
+      icon: 'globe',
+      activeValue: urlInputValue,
+      items: URL_PRESETS.map((p) => ({
+        value: p.url,
+        label: isAr ? p.ar : p.en,
+        sub: p.url,
+        tag: isAr ? p.tagAr : p.tagEn,
+        tone: p.tone
+      })),
+      onSelect: (chosenUrl) => {
+        urlInputValue = chosenUrl;
+        reportCopied = false;
+        urlAnalysis = analyzeUrlSafety(chosenUrl, lang);
+        draw();
+      }
+    });
 
     renderUrlResult(urlAnalysis);
 
@@ -742,29 +642,19 @@ export function createToolsView({ lang = 'ar', initialTool = '', onNavigate } = 
           }
         },
         el('div', { className: 'tool-input-wrap' }, urlInp, clearBtn),
-        el('button', { type: 'submit', className: 'cyber-btn cyber-btn--primary ret-btn' }, createIcon('search'), el('span', {}, isAr ? 'فحص الرابط' : 'Analyze URL'))
+        el('button', { type: 'submit', className: 'cyber-btn cyber-btn--primary ret-btn' }, createIcon('search'), el('span', {}, isAr ? 'فحص' : 'Analyze'))
       ),
-      el(
-        'div',
-        { className: 'tool-sample-bar' },
-        el('span', { className: 'ret-note-text' }, isAr ? 'أو اختر رابطًا تجريبيًا:' : 'Or pick a sample URL:'),
-        sampleSelect
-      ),
+      el('div', { className: 'tool-sample-bar' }, sampleMenu),
       resultSlot
     );
   };
 
   const renderPhishingLab = () => {
     const solvedIds = getSessionScopedList('cyber_lab_phish').list;
-    const filteredMails = PHISHING_EMAILS.filter(
-      (m) => phishDiffFilter === 'all' || m.diff === phishDiffFilter
-    );
+    const filteredMails = PHISHING_EMAILS.filter((m) => phishDiffFilter === 'all' || m.diff === phishDiffFilter);
     const activePool = filteredMails.length > 0 ? filteredMails : PHISHING_EMAILS;
     let mailIdx = activePool.findIndex((m) => m.id === activeEmailId);
-    if (mailIdx < 0) {
-      mailIdx = 0;
-      activeEmailId = activePool[0].id;
-    }
+    if (mailIdx < 0) { mailIdx = 0; activeEmailId = activePool[0].id; }
 
     const mail = activePool[mailIdx] || activePool[0];
     const mailInfo = mail[lang] || mail.ar;
@@ -777,28 +667,13 @@ export function createToolsView({ lang = 'ar', initialTool = '', onNavigate } = 
       if (pickedVerdict === expectedVerdict) {
         const added = saveSessionScopedItem('cyber_lab_phish', mail.id);
         if (added) {
-          recordLearningAction({
-            type: 'ctf',
-            titleAr: `فحص رسالة: ${mail.ar.subject}`,
-            titleEn: `Inspected email: ${mail.en.subject}`,
-            xpGain: 25
-          });
+          recordLearningAction({ type: 'ctf', titleAr: `فحص رسالة: ${mail.ar.subject}`, titleEn: `Inspected email: ${mail.en.subject}`, xpGain: 25 });
         }
-        emailVerdictMap.set(mail.id, {
-          ok: true,
-          msg: added
-            ? (isAr ? 'تشخيص صحيح! حصلت على +25 XP.' : 'Correct verdict! +25 XP awarded.')
-            : (isAr ? 'تشخيص صحيح!' : 'Correct verdict!')
-        });
+        emailVerdictMap.set(mail.id, { ok: true, msg: added ? (isAr ? 'تشخيص صحيح! حصلت على +25 XP.' : 'Correct verdict! +25 XP awarded.') : (isAr ? 'تشخيص صحيح!' : 'Correct verdict!') });
       } else {
         emailVerdictMap.set(mail.id, {
           ok: false,
-          msg:
-            expectedVerdict === 'phishing'
-              ? (isAr ? 'انتبه: هذه الرسالة تصيد خبيث — افحص عنوان المُرسل والرابط.' : 'Careful: this message is Phishing — inspect the sender address and link.')
-              : expectedVerdict === 'suspicious'
-                ? (isAr ? 'تقييم قريب: الرسالة مشبوهة وتطلب بيانات حساسة عبر نموذج خارجي.' : 'Close: this message is Suspicious and asks for sensitive codes externally.')
-                : (isAr ? 'راجع الرسالة جيدًا: المُرسل والرابط رسميان والرسالة سليمة.' : 'Look closely: both the sender and URL belong to the official domain.')
+          msg: expectedVerdict === 'phishing' ? (isAr ? 'انتبه: هذه الرسالة تصيد خبيث — افحص عنوان المُرسل والرابط.' : 'Careful: this message is Phishing — inspect sender & link.') : expectedVerdict === 'suspicious' ? (isAr ? 'تقييم قريب: الرسالة مشبوهة وتطلب بيانات حساسة عبر نموذج خارجي.' : 'Close: Suspicious external credential lure.') : (isAr ? 'راجع الرسالة جيدًا: المُرسل والرابط رسميان والرسالة سليمة.' : 'Look closely: sender & URL are official.')
         });
       }
       draw();
@@ -810,48 +685,28 @@ export function createToolsView({ lang = 'ar', initialTool = '', onNavigate } = 
       { key: 'tone', label: isAr ? 'فحص الأسلوب' : 'Tone', icon: 'info' }
     ];
 
-    const diffFilters = [
-      { id: 'all', ar: 'كل المستويات', en: 'All Levels' },
-      { id: 'easy', ar: 'سهل', en: 'Easy' },
-      { id: 'medium', ar: 'متوسط', en: 'Medium' },
-      { id: 'hard', ar: 'صعب', en: 'Hard' }
-    ];
+    const diffMenu = createGlassSelect({
+      placeholder: isAr ? 'كل المستويات' : 'All Levels',
+      icon: 'target',
+      activeValue: phishDiffFilter,
+      items: [
+        { value: 'all', label: isAr ? 'كل المستويات' : 'All Levels' },
+        { value: 'easy', label: isAr ? 'سهل' : 'Easy', tag: 'Easy', tone: 'success' },
+        { value: 'medium', label: isAr ? 'متوسط' : 'Medium', tag: 'Med', tone: 'amber' },
+        { value: 'hard', label: isAr ? 'صعب' : 'Hard', tag: 'Hard', tone: 'danger' }
+      ],
+      onSelect: (val) => { phishDiffFilter = val; draw(); }
+    });
 
     const revealBtns = Boolean(localVerdict || isSolved);
-    const legitCls = revealBtns
-      ? (expectedVerdict === 'legitimate' ? 'cyber-btn cyber-btn--primary ret-btn' : 'cyber-btn cyber-btn--ghost ret-btn')
-      : 'cyber-btn cyber-btn--ghost ret-btn';
-    const suspCls = revealBtns
-      ? (expectedVerdict === 'suspicious' ? 'cyber-btn cyber-btn--secondary ret-btn' : 'cyber-btn cyber-btn--ghost ret-btn')
-      : 'cyber-btn cyber-btn--ghost ret-btn';
-    const phishCls = revealBtns
-      ? (expectedVerdict === 'phishing' ? 'cyber-btn cyber-btn--danger ret-btn' : 'cyber-btn cyber-btn--ghost ret-btn')
-      : 'cyber-btn cyber-btn--ghost ret-btn';
+    const legitCls = revealBtns ? (expectedVerdict === 'legitimate' ? 'cyber-btn cyber-btn--primary ret-btn' : 'cyber-btn cyber-btn--ghost ret-btn') : 'cyber-btn cyber-btn--ghost ret-btn';
+    const suspCls = revealBtns ? (expectedVerdict === 'suspicious' ? 'cyber-btn cyber-btn--secondary ret-btn' : 'cyber-btn cyber-btn--ghost ret-btn') : 'cyber-btn cyber-btn--ghost ret-btn';
+    const phishCls = revealBtns ? (expectedVerdict === 'phishing' ? 'cyber-btn cyber-btn--danger ret-btn' : 'cyber-btn cyber-btn--ghost ret-btn') : 'cyber-btn cyber-btn--ghost ret-btn';
 
     return el(
       'div',
       { className: 'lab-inspector-wrap' },
-      el(
-        'div',
-        { className: 'ctf-compact-bar' },
-        el(
-          'label',
-          { className: 'ctf-select-wrap' },
-          el('span', { className: 'ret-note-text' }, isAr ? 'المستوى:' : 'Level:'),
-          el(
-            'select',
-            {
-              className: 'ctf-compact-select',
-              'aria-label': isAr ? 'تصفية حسب الصعوبة' : 'Filter by difficulty',
-              onChange: (e) => { phishDiffFilter = e.target.value; draw(); }
-            },
-            diffFilters.map((df) =>
-              el('option', { value: df.id, selected: phishDiffFilter === df.id }, isAr ? df.ar : df.en)
-            )
-          )
-        ),
-        el('span', { className: 'cyber-badge cyber-badge--success' }, isAr ? `تم الفحص: ${solvedIds.length}/${PHISHING_EMAILS.length}` : `Completed: ${solvedIds.length}/${PHISHING_EMAILS.length}`)
-      ),
+      el('div', { className: 'ctf-compact-bar' }, diffMenu, el('span', { className: 'cyber-badge cyber-badge--success' }, isAr ? `تم الفحص: ${solvedIds.length}/${PHISHING_EMAILS.length}` : `Completed: ${solvedIds.length}/${PHISHING_EMAILS.length}`)),
       el(
         'div',
         { className: 'lab-phish-grid' },
@@ -933,10 +788,17 @@ export function createToolsView({ lang = 'ar', initialTool = '', onNavigate } = 
     };
 
     const pwdInput = el('input', {
-      type: pwdVisible ? 'text' : 'password', className: 'ret-daily-input ret-mono', dir: 'ltr',
+      type: pwdVisible ? 'text' : 'password',
+      className: 'ret-daily-input ret-mono',
+      dir: pwdValue ? 'ltr' : (isAr ? 'rtl' : 'ltr'),
       'aria-label': isAr ? 'كلمة مرور تجريبية للفحص' : 'Sample password to evaluate',
-      placeholder: isAr ? 'اكتب كلمة مرور تجريبية...' : 'Type a sample password...', value: pwdValue,
-      onInput: (e) => { pwdValue = e.target.value; updatePwdInPlace(); }
+      placeholder: isAr ? 'اكتب كلمة مرور تجريبية...' : 'Type a sample password...',
+      value: pwdValue,
+      onInput: (e) => {
+        pwdValue = e.target.value;
+        pwdInput.dir = pwdValue ? 'ltr' : (isAr ? 'rtl' : 'ltr');
+        updatePwdInPlace();
+      }
     });
 
     const eyeBtn = el('button', {
@@ -953,42 +815,8 @@ export function createToolsView({ lang = 'ar', initialTool = '', onNavigate } = 
       el(
         'div',
         { className: 'set-pair-btns' },
-        el(
-          'button',
-          {
-            type: 'button',
-            className: 'cyber-btn cyber-btn--primary cyber-btn--sm',
-            onClick: () => {
-              pwdValue = generatePassphrase();
-              pwdInput.value = pwdValue;
-              pwdVisible = true;
-              pwdInput.type = 'text';
-              clearElement(eyeBtn);
-              eyeBtn.append(createIcon('eye-off'));
-              updatePwdInPlace();
-            }
-          },
-          createIcon('shield-check'),
-          el('span', {}, isAr ? 'توليد عبارة سرية' : 'Passphrase')
-        ),
-        el(
-          'button',
-          {
-            type: 'button',
-            className: 'cyber-btn cyber-btn--secondary cyber-btn--sm',
-            onClick: () => {
-              pwdValue = generateStrongPassword();
-              pwdInput.value = pwdValue;
-              pwdVisible = true;
-              pwdInput.type = 'text';
-              clearElement(eyeBtn);
-              eyeBtn.append(createIcon('eye-off'));
-              updatePwdInPlace();
-            }
-          },
-          createIcon('sparkles'),
-          el('span', {}, isAr ? 'كلمة عشوائية (16)' : 'Random (16)')
-        )
+        el('button', { type: 'button', className: 'cyber-btn cyber-btn--primary cyber-btn--sm', onClick: () => { pwdValue = generatePassphrase(); pwdInput.value = pwdValue; pwdInput.dir = 'ltr'; pwdVisible = true; pwdInput.type = 'text'; clearElement(eyeBtn); eyeBtn.append(createIcon('eye-off')); updatePwdInPlace(); } }, createIcon('shield-check'), el('span', {}, isAr ? 'توليد عبارة سرية' : 'Passphrase')),
+        el('button', { type: 'button', className: 'cyber-btn cyber-btn--secondary cyber-btn--sm', onClick: () => { pwdValue = generateStrongPassword(); pwdInput.value = pwdValue; pwdInput.dir = 'ltr'; pwdVisible = true; pwdInput.type = 'text'; clearElement(eyeBtn); eyeBtn.append(createIcon('eye-off')); updatePwdInPlace(); } }, createIcon('sparkles'), el('span', {}, isAr ? 'كلمة عشوائية (16)' : 'Random (16)'))
       ),
       resultSlot
     );
@@ -999,17 +827,12 @@ export function createToolsView({ lang = 'ar', initialTool = '', onNavigate } = 
     const theme = TOOL_THEME[meta.id] || { color: '#00f0ff', badgeAr: '', badgeEn: '' };
 
     const bodyNode =
-      meta.id === 'url'
-        ? renderUrlDetectorLab()
-        : meta.id === 'phishing'
-          ? renderPhishingLab()
-          : meta.id === 'password'
-            ? renderPasswordLab()
-            : meta.id === 'crypto'
-              ? createCyberChefMini({ lang })
-              : meta.id === 'headers'
-                ? createSecurityHeadersLab({ lang, onStateChange: () => draw() })
-                : createSecurityAuditLab({ lang, onStateChange: () => draw() });
+      meta.id === 'url' ? renderUrlDetectorLab()
+      : meta.id === 'phishing' ? renderPhishingLab()
+      : meta.id === 'password' ? renderPasswordLab()
+      : meta.id === 'crypto' ? createCyberChefMini({ lang })
+      : meta.id === 'headers' ? createSecurityHeadersLab({ lang, onStateChange: () => draw() })
+      : createSecurityAuditLab({ lang, onStateChange: () => draw() });
 
     return el(
       'div',
@@ -1020,33 +843,14 @@ export function createToolsView({ lang = 'ar', initialTool = '', onNavigate } = 
         el(
           'div',
           { className: 'tool-solo-header__top' },
-          el(
-            'button',
-            {
-              type: 'button',
-              className: 'cyber-btn cyber-btn--ghost cyber-btn--sm',
-              onClick: () => openTool('')
-            },
-            createIcon(backArrow),
-            el('span', {}, isAr ? 'كل الأدوات' : 'All Tools')
-          ),
-          el(
-            'div',
-            { className: 'cluster' },
-            el('span', { className: 'tool-hub-card__badge text-mono' }, isAr ? theme.badgeAr : theme.badgeEn),
-            el('span', { className: 'cyber-badge cyber-badge--success' }, isAr ? '100% محلي وآمن' : '100% Local & Safe')
-          )
+          el('button', { type: 'button', className: 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => openTool('') }, createIcon(backArrow), el('span', {}, isAr ? 'كل الأدوات' : 'All Tools')),
+          el('div', { className: 'cluster' }, el('span', { className: 'tool-hub-card__badge' }, isAr ? theme.badgeAr : theme.badgeEn), el('span', { className: 'cyber-badge cyber-badge--success' }, isAr ? '100% محلي وآمن' : '100% Local & Safe'))
         ),
         el(
           'div',
           { className: 'tool-solo-header__main' },
           el('div', { className: 'tool-solo-header__icon' }, createIcon(meta.icon)),
-          el(
-            'div',
-            { className: 'tool-solo-header__text' },
-            el('h2', { className: 'ret-page-title' }, isAr ? meta.ar : meta.en),
-            el('p', { className: 'ret-body-text' }, isAr ? meta.descAr : meta.descEn)
-          )
+          el('div', { className: 'tool-solo-header__text' }, el('h2', { className: 'ret-page-title' }, isAr ? meta.ar : meta.en), el('p', { className: 'ret-body-text' }, isAr ? meta.descAr : meta.descEn))
         )
       ),
       bodyNode
