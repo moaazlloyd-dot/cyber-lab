@@ -176,6 +176,7 @@ export function createCyberNav({
   const menuLvlFillNode = el('div', { className: 'gmenu-lvl-fill', style: { width: `${lvlInfo.pct}%` } });
   const menuLvlPctNode = el('bdi', { dir: 'ltr', className: 'text-mono gmenu-lvl-pct' }, `${lvlInfo.pct}%`);
 
+  let prevNavXp = jState.xp;
   const onRetentionSync = () => {
     if (!avatarThumbSlot.isConnected) return;
     const s = getSession();
@@ -191,9 +192,15 @@ export function createCyberNav({
     navUserLabelNode.textContent = nameStr;
     navRankNode.textContent = `L${lv.level}`;
     menuXpNode.textContent = `${p.xp.toLocaleString()}`;
+    if (p.xp > prevNavXp) {
+      navRankNode.classList.remove('is-xp-bumped');
+      void navRankNode.offsetWidth;
+      navRankNode.classList.add('is-xp-bumped');
+    }
+    prevNavXp = p.xp;
     menuStreakNode.textContent = `${st.current}d`;
     menuNameNode.textContent = nameStr;
-    menuRankTitleNode.textContent = `L${lv.level} · ${isAr ? lv.titleAr : lv.titleEn}`;
+    menuRankTitleNode.textContent = `L${lv.level} · ${isAr ? lvl.titleAr : lvl.titleEn}`;
     menuLvlFillNode.style.width = `${lv.pct}%`;
     menuLvlPctNode.textContent = `${lv.pct}%`;
     refreshIcons();

@@ -4120,3 +4120,118 @@
     text-align: center;
   }
 }
+
+/* ==========================================================================
+   26. Global Senior Micro-Interactions & Tactile Physics
+   ========================================================================== */
+.cyber-btn,
+.sq-option-card,
+.p2-quiz-opt,
+.tool-hub-card,
+.mission-lobby-card,
+.roadmap-v-card--3d,
+.p2-glossary-card,
+.ret-badge-tile,
+.audit-item-card,
+.cyber-bar__link {
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 160ms ease,
+    border-color 160ms ease,
+    box-shadow 200ms ease,
+    color 150ms ease !important;
+}
+
+.cyber-btn:active:not(:disabled),
+.sq-option-card:active:not(:disabled),
+.tool-hub-card:active,
+.mission-lobby-card:active {
+  transform: scale(0.975) !important;
+}
+
+.cyber-btn--fx {
+  position: relative;
+  overflow: hidden;
+}
+
+.cyber-btn-ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.28);
+  transform: scale(0);
+  animation: cyberBtnRipple 520ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  pointer-events: none;
+}
+
+@keyframes cyberBtnRipple {
+  to { transform: scale(3.2); opacity: 0; }
+}
+
+.layer-progress-bar__fill,
+.ret-level-fill,
+.prog-kpi-v2__fill {
+  position: relative;
+  overflow: hidden;
+  transition: width 560ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+.layer-progress-bar__fill::after,
+.ret-level-fill::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.34), transparent);
+  transform: translateX(-150%);
+  animation: progressBarSheen 3.2s ease-in-out infinite;
+}
+
+@keyframes progressBarSheen {
+  0%, 55% { transform: translateX(-150%); }
+  100% { transform: translateX(300%); }
+}
+
+.portal-enter-view {
+  animation: seniorViewReveal 320ms cubic-bezier(0.22, 1, 0.36, 1) backwards !important;
+}
+
+@keyframes seniorViewReveal {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.globe-shield-hud {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  padding: 0.28rem 0.72rem;
+  border-radius: 9999px;
+  background: rgba(16, 232, 138, 0.12);
+  border: 1px solid rgba(16, 232, 138, 0.36);
+  color: #10e88a;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.globe-shield-hud .cyber-icon {
+  width: 14px;
+  height: 14px;
+}
+
+@keyframes navXpBump {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.14); color: #10e88a; }
+  100% { transform: scale(1); }
+}
+
+.is-xp-bumped {
+  animation: navXpBump 480ms cubic-bezier(0.22, 1.3, 0.36, 1);
+}
+
+[data-fx='calm'] .layer-progress-bar__fill::after,
+[data-fx='calm'] .ret-level-fill::after,
+[data-fx='calm'] .cyber-toast,
+[data-fx='calm'] .cyber-toast::after,
+[data-fx='calm'] .cyber-btn-ripple {
+  animation: none !important;
+}

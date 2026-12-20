@@ -96,3 +96,67 @@ export function clearElement(element) {
     });
   }
 }
+
+if (typeof window !== 'undefined' && !window.__cyberUxEffectsBound) {
+  window.__cyberUxEffectsBound = true;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  const SPOTLIGHT_SEL = [
+    '.cyber-card',
+    '.tool-hub-card',
+    '.landing-step-card',
+    '.p2-glossary-card',
+    '.ret-badge-tile',
+    '.soc-case-card',
+    '.exp-switch-card',
+    '.p2-career-select-card',
+    '.mission-lobby-card'
+  ].join(', ');
+
+  if (finePointer && !reducedMotion) {
+    let targetCard = null;
+    let mx = 0;
+    let my = 0;
+    let raf = 0;
+
+    window.addEventListener(
+      'pointermove',
+      (e) => {
+        if (document.documentElement.dataset.fx === 'calm') return;
+        const card = e.target?.closest?.(SPOTLIGHT_SEL);
+        if (!card) return;
+        targetCard = card;
+        mx = e.clientX;
+        my = e.clientY;
+        if (!raf) {
+          raf = window.requestAnimationFrame(() => {
+            raf = 0;
+            if (!targetCard || !targetCard.isConnected) return;
+            const r = targetCard.getBoundingClientRect();
+            targetCard.style.setProperty('--mx', `${Math.round(mx - r.left)}px`);
+            targetCard.style.setProperty('--my', `${Math.round(my - r.top)}px`);
+          });
+        }
+      },
+      { passive: true }
+    );
+  }
+
+  document.addEventListener('pointerdown', (e) => {
+    if (reducedMotion || document.documentElement.dataset.fx === 'calm') return;
+    const btn = e.target?.closest?.('.cyber-btn--primary, .cyber-btn--secondary, .cyber-chamfer-btn--primary');
+    if (!btn || btn.disabled) return;
+    const rect = btn.getBoundingClientRect();
+    const size = Math.max(rect.width, rect.height) * 0.45;
+    const ripple = document.createElement('span');
+    ripple.className = 'cyber-btn-ripple';
+    ripple.style.width = `${size}px`;
+    ripple.style.height = `${size}px`;
+    ripple.style.left = `${e.clientX - rect.left - size / 2}px`;
+    ripple.style.top = `${e.clientY - rect.top - size / 2}px`;
+    btn.classList.add('cyber-btn--fx');
+    btn.append(ripple);
+    window.setTimeout(() => ripple.remove(), 540);
+  });
+}

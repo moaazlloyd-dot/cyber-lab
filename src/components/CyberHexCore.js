@@ -847,7 +847,29 @@ export function createCyberHexCore({ lang, onSelectModule, onHoverModule }) {
     renderGlobeFrame(false);
   };
   
-  const globeStage = el('div', { className: 'globe-center-stage' }, globeViewport);
+  const shieldCounterText = el('span', {}, '');
+  const shieldCounterPill = el(
+    'div',
+    { className: 'globe-shield-hud', hidden: true },
+    createIcon('shield-check'),
+    shieldCounterText
+  );
+
+  const updateShieldCounter = () => {
+    const nowMs = performance.now();
+    let activeCount = 0;
+    for (const [id, exp] of shieldedHubs.entries()) {
+      if (exp > nowMs) activeCount += 1;
+      else shieldedHubs.delete(id);
+    }
+    shieldCounterPill.hidden = activeCount === 0;
+    if (activeCount > 0) {
+      shieldCounterText.textContent =
+        lang === 'ar' ? `دروع نشطة: ${activeCount}` : `Active Shields: ${activeCount}`;
+    }
+  };
+
+  const globeStage = el('div', { className: 'globe-center-stage' }, globeViewport, shieldCounterPill);
   const stage = el('div', { className: 'command-room-single' }, globeStage);
 
   if (typeof ResizeObserver !== 'undefined') {

@@ -171,6 +171,22 @@ function drawRoundBox(ctx, x, y, w, h, r) {
   }
 }
 
+function drawLeakingDataBadge(ctx, x, y) {
+  ctx.save();
+  ctx.fillStyle = 'rgba(255, 77, 109, 0.22)';
+  ctx.strokeStyle = '#ff4d6d';
+  ctx.lineWidth = 1.6;
+  drawRoundBox(ctx, x - 20, y - 10, 40, 20, 6);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#fecdd3';
+  ctx.font = '800 9px "JetBrains Mono", monospace';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('DATA', x, y + 0.5);
+  ctx.restore();
+}
+
 // ============================================================================
 // 60FPS Articulated Stickman Skeleton & Interactive Environment Renderers
 // ============================================================================
