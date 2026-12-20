@@ -182,6 +182,7 @@ export function createSettingsView({ lang = 'ar', onNavigate, onToggleLang } = {
       window.removeEventListener('hashchange', cleanupListeners);
     }
   };
+
   window.addEventListener('cyberlab:pwa-state', onSyncSignal);
   window.addEventListener('online', onSyncSignal);
   window.addEventListener('offline', onSyncSignal);
@@ -205,7 +206,7 @@ export function createSettingsView({ lang = 'ar', onNavigate, onToggleLang } = {
       ? ['صغير', 'قياسي', 'كبير', 'أكبر']
       : ['Small', 'Default', 'Large', 'XL'];
 
-    root.append(
+    const nodes = [
       el(
         'div',
         { className: 'p2-mode-switch acct-switcher', role: 'tablist' },
@@ -442,19 +443,19 @@ export function createSettingsView({ lang = 'ar', onNavigate, onToggleLang } = {
                     createDownloadSvg(),
                     el('span', {}, isAr ? 'تثبيت' : 'Install')
                   )
-            ),
+            )
+          ),
 
+          el(
+            'div',
+            { className: 'set-offline-tip' },
+            createIcon('shield-check'),
             el(
-              'div',
-              { className: 'set-offline-tip' },
-              createIcon('shield-check'),
-              el(
-                'span',
-                { className: 'ret-note-text' },
-                isAr
-                  ? 'كل نقاطك، الـ 15 وحدة، الطرفية، محرر الأكواد، والأدوات تعمل محليًا 100% بدون نت وتُحفظ تلقائيًا على جهازك.'
-                  : 'All 15 units, terminal sandbox, code editor & security tools run 100% locally offline.'
-              )
+              'span',
+              { className: 'ret-note-text' },
+              isAr
+                ? 'كل نقاطك، الـ 15 وحدة، الطرفية، محرر الأكواد، والأدوات تعمل محليًا 100% بدون نت وتُحفظ تلقائيًا على جهازك.'
+                : 'All 15 units, terminal sandbox, code editor & security tools run 100% locally offline.'
             )
           )
         ),
@@ -659,52 +660,53 @@ export function createSettingsView({ lang = 'ar', onNavigate, onToggleLang } = {
                   draw();
                 }
               })
-            ),
+            )
+          ),
 
+          el(
+            'div',
+            { className: 'set-row set-row--danger' },
             el(
               'div',
-              { className: 'set-row set-row--danger' },
+              { className: 'set-row__lead' },
+              el('span', { className: 'set-row__ico set-row__ico--danger' }, createIcon('shield-alert')),
               el(
                 'div',
-                { className: 'set-row__lead' },
-                el('span', { className: 'set-row__ico set-row__ico--danger' }, createIcon('shield-alert')),
-                el(
-                  'div',
-                  { className: 'set-row__info' },
-                  el('strong', { style: { color: 'var(--color-danger-400)' } }, isAr ? 'تصفير كافة البيانات' : 'Reset Local Data'),
-                  el('span', { className: 'ret-note-text' }, isAr ? 'حذف النقاط والبدء من الصفر' : 'Wipe local XP & units')
-                )
-              ),
-              el(
-                'button',
-                {
-                  type: 'button',
-                  className: 'cyber-btn cyber-btn--danger cyber-btn--sm set-compact-btn',
-                  onClick: () => {
-                    openConfirmDialog({
-                      lang,
-                      mode: 'confirm',
-                      tone: 'danger',
-                      title: isAr ? 'تصفير التقدّم بالكامل؟' : 'Reset All Progress?',
-                      message: isAr ? 'سيتم حذف جميع النقاط والوحدات المحفوظة على هذا الجهاز ولا يمكن التراجع.' : 'All local XP and completed units will be permanently cleared.',
-                      confirmLabel: isAr ? 'نعم، صفّر التقدّم' : 'Yes, Reset',
-                      cancelLabel: isAr ? 'تراجع' : 'Cancel',
-                      onConfirm: () => {
-                        resetProgressStore();
-                        statusNotice = isAr ? 'تم تصفير التقدّم والعودة للبداية ✓' : 'Progress reset ✓';
-                        draw();
-                      }
-                    });
-                  }
-                },
-                el('span', {}, isAr ? 'تصفير' : 'Reset')
+                { className: 'set-row__info' },
+                el('strong', { style: { color: 'var(--color-danger-400)' } }, isAr ? 'تصفير كافة البيانات' : 'Reset Local Data'),
+                el('span', { className: 'ret-note-text' }, isAr ? 'حذف النقاط والبدء من الصفر' : 'Wipe local XP & units')
               )
+            ),
+            el(
+              'button',
+              {
+                type: 'button',
+                className: 'cyber-btn cyber-btn--danger cyber-btn--sm set-compact-btn',
+                onClick: () => {
+                  openConfirmDialog({
+                    lang,
+                    mode: 'confirm',
+                    tone: 'danger',
+                    title: isAr ? 'تصفير التقدّم بالكامل؟' : 'Reset All Progress?',
+                    message: isAr ? 'سيتم حذف جميع النقاط والوحدات المحفوظة على هذا الجهاز ولا يمكن التراجع.' : 'All local XP and completed units will be permanently cleared.',
+                    confirmLabel: isAr ? 'نعم، صفّر التقدّم' : 'Yes, Reset',
+                    cancelLabel: isAr ? 'تراجع' : 'Cancel',
+                    onConfirm: () => {
+                      resetProgressStore();
+                      statusNotice = isAr ? 'تم تصفير التقدّم والعودة للبداية ✓' : 'Progress reset ✓';
+                      draw();
+                    }
+                  });
+                }
+              },
+              el('span', {}, isAr ? 'تصفير' : 'Reset')
             )
           )
         )
       )
-    );
+    ].filter(Boolean);
 
+    root.append(...nodes);
     refreshIcons();
   };
 
