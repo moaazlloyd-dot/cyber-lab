@@ -40,7 +40,7 @@ const VIEW_LOADERS = {
   editor: () => import('./views/CodeEditorView.js').then((m) => m.createCodeEditorView),
   glossary: () => import('./views/GlossaryView.js').then((m) => m.createGlossaryView),
   careers: () => import('./views/CareersView.js').then((m) => m.createCareersView),
- quiz: () => import('./views/PrepQuizView.js').then((m) => m.createPrepQuizView),
+  quiz: () => import('./views/PrepQuizView.js').then((m) => m.createPrepQuizView),
   missions: () => import('./views/MissionsView.js').then((m) => m.createMissionsView),
   settings: () => import('./views/SettingsView.js').then((m) => m.createSettingsView),
   admin: () => import('./views/AdminView.js').then((m) => m.createAdminView)
@@ -176,7 +176,6 @@ function handleToggleLang() {
   cachedKey = null;
   cachedView = null;
   closeMentorDrawer();
-  initPwaInstall();
   renderApp();
 }
 
@@ -418,6 +417,22 @@ window.addEventListener('cyberlab:auth-complete', () => {
   }
 });
 
+window.addEventListener('offline', () => {
+  showCyberToast({
+    title: appState.lang === 'ar' ? 'تعمل الآن بدون إنترنت — كل بياناتك ومختبراتك محفوظة محليًا' : 'Offline Mode — Lessons & Labs Run Locally',
+    badgeText: 'OFFLINE',
+    variant: 'amber'
+  });
+});
+
+window.addEventListener('online', () => {
+  showCyberToast({
+    title: appState.lang === 'ar' ? 'عاد الاتصال بالإنترنت' : 'Back Online',
+    badgeText: 'ONLINE',
+    variant: 'success'
+  });
+});
+
 if (!window.__cyberMouseFxAdded) {
   window.__cyberMouseFxAdded = true;
   window.addEventListener(
@@ -436,4 +451,5 @@ if (!window.__cyberMouseFxAdded) {
   );
 }
 
+initPwaInstall();
 renderApp();

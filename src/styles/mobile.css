@@ -1,5 +1,5 @@
 /* ==========================================================================
-   CYBER LAB — Complete Mobile & Tablet Responsive System + Clean Bottom Nav
+   CYBER LAB — App-Grade Settings UI + Complete Responsive Fix Pack
    ========================================================================== */
 
 .cyber-pwa-sheet-btn {
@@ -7,9 +7,9 @@
   padding: 0.72rem 0.9rem;
   border-radius: 12px;
   background: linear-gradient(135deg, rgba(16, 232, 138, 0.14), rgba(34, 211, 238, 0.12));
-  border: 1px solid rgba(16, 232, 138, 0.4);
+  border: 1px solid rgba(16, 232, 138, 0.42);
   color: var(--color-green-500);
-  font-size: 0.88rem;
+  font-size: 0.86rem;
   font-weight: 800;
   display: flex;
   align-items: center;
@@ -23,7 +23,333 @@
 }
 
 /* ==========================================================================
-   1. Tablet & Mobile Shell + Straight Bottom App Navbar (<= 960px)
+   1. Modern App Settings UI (2x2 Balanced Desktop + Clean Inline Mobile Rows)
+   ========================================================================== */
+.set-workspace {
+  gap: 1.05rem;
+}
+
+.set-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 1rem;
+}
+
+.set-card {
+  gap: 0.9rem;
+  padding: 1.15rem 1.25rem !important;
+}
+
+.set-card__head {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.set-card__ico {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: rgba(34, 211, 238, 0.12);
+  border: 1px solid rgba(34, 211, 238, 0.28);
+  color: var(--color-cyan-400);
+  flex-shrink: 0;
+}
+
+.set-card__ico .cyber-icon {
+  width: 17px;
+  height: 17px;
+}
+
+.set-theme-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+.set-theme-btn {
+  padding: 0.72rem 0.78rem;
+  border-radius: 12px;
+  background: rgba(6, 11, 24, 0.65);
+  border: 1.5px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  text-align: start;
+  color: var(--text-secondary);
+  min-width: 0;
+  transition: border-color 150ms ease, background-color 150ms ease, transform 150ms ease;
+}
+
+.set-theme-btn .cyber-icon {
+  width: 20px;
+  height: 20px;
+  color: var(--color-cyan-400);
+  flex-shrink: 0;
+}
+
+.set-theme-btn--active {
+  background: rgba(34, 211, 238, 0.12);
+  border-color: var(--color-cyan-400);
+  color: var(--text-primary);
+  box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.14);
+}
+
+.set-theme-btn__txt {
+  display: flex;
+  flex-direction: column;
+  gap: 0.06rem;
+  min-width: 0;
+}
+
+.set-theme-btn__txt strong {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 1.25;
+}
+
+.set-theme-btn__txt .ret-note-text {
+  font-size: 0.76rem !important;
+  line-height: 1.3;
+}
+
+.set-list {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.set-row {
+  padding: 0.78rem 0;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.set-list > .set-row:first-child {
+  border-top: none;
+  padding-top: 0.25rem;
+}
+
+.set-list > .set-row:last-child {
+  padding-bottom: 0.15rem;
+}
+
+.set-row--stack {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.55rem;
+}
+
+.set-row__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.set-row__top strong {
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.set-row__lead {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex: 1;
+  min-width: 0;
+}
+
+.set-row__ico {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  background: rgba(148, 163, 184, 0.08);
+  border: 1px solid var(--border-subtle);
+  color: var(--color-cyan-400);
+  flex-shrink: 0;
+}
+
+.set-row__ico .cyber-icon {
+  width: 15px;
+  height: 15px;
+}
+
+.set-row__ico--danger {
+  color: var(--color-danger-400);
+  background: rgba(251, 113, 133, 0.1);
+  border-color: rgba(251, 113, 133, 0.28);
+}
+
+.set-row__info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.08rem;
+}
+
+.set-row__info strong {
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 1.35;
+}
+
+.set-row__info .ret-note-text {
+  font-size: 0.8rem !important;
+  line-height: 1.45;
+}
+
+/* Native App Toggle Switch */
+.set-switch {
+  width: 46px;
+  height: 26px;
+  padding: 3px;
+  border-radius: 9999px;
+  background: rgba(148, 163, 184, 0.24);
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.set-switch__thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #f8fafc;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+  transition: transform 200ms cubic-bezier(0.22, 1.25, 0.36, 1);
+}
+
+.set-switch--on {
+  background: linear-gradient(135deg, #10e88a 0%, #22d3ee 100%);
+  border-color: rgba(16, 232, 138, 0.65);
+  box-shadow: 0 0 14px rgba(16, 232, 138, 0.24);
+}
+
+.set-switch--on .set-switch__thumb {
+  background: #03120b;
+  transform: translateX(20px);
+}
+
+[dir='rtl'] .set-switch--on .set-switch__thumb {
+  transform: translateX(-20px);
+}
+
+.set-lang-seg {
+  flex-shrink: 0;
+}
+
+.set-font-seg {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  width: 100%;
+}
+
+.set-font-seg .gmenu-seg__opt {
+  justify-content: center;
+  padding: 0.42rem 0.25rem;
+  font-size: 0.8rem;
+}
+
+.set-pair-btns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.set-pair-btns .cyber-btn {
+  width: 100%;
+  justify-content: center;
+  margin: 0;
+}
+
+.set-compact-btn {
+  flex-shrink: 0;
+  white-space: nowrap !important;
+  min-height: 36px;
+  padding: 0.4rem 0.82rem;
+}
+
+.set-offline-tip {
+  margin-top: auto;
+  padding: 0.68rem 0.82rem;
+  border-radius: 11px;
+  background: rgba(16, 232, 138, 0.08);
+  border: 1px solid rgba(16, 232, 138, 0.24);
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  color: var(--color-green-500);
+}
+
+.set-offline-tip .cyber-icon {
+  width: 16px;
+  height: 16px;
+  margin-top: 0.16rem;
+  flex-shrink: 0;
+}
+
+.set-offline-tip .ret-note-text {
+  font-size: 0.8rem !important;
+  line-height: 1.5;
+}
+
+.set-row--danger {
+  margin-top: 0.4rem;
+  padding: 0.72rem 0.85rem !important;
+  border-radius: 12px;
+  background: rgba(251, 113, 133, 0.07);
+  border: 1px solid rgba(251, 113, 133, 0.25) !important;
+}
+
+[data-theme='light'] .set-theme-btn,
+[data-theme='light'] .set-row__ico {
+  background: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.12);
+}
+
+[data-theme='light'] .set-theme-btn--active {
+  background: rgba(2, 132, 199, 0.08);
+  border-color: #0284c7;
+}
+
+[data-theme='light'] .set-switch {
+  background: #cbd5e1;
+  border-color: rgba(15, 23, 42, 0.16);
+}
+
+[data-theme='light'] .set-switch--on {
+  background: linear-gradient(135deg, #059669 0%, #0284c7 100%);
+}
+
+[data-theme='light'] .set-switch--on .set-switch__thumb {
+  background: #ffffff;
+}
+
+/* ==========================================================================
+   2. Tablet & Mobile Shell + Straight Bottom App Navbar (<= 960px)
    ========================================================================== */
 @media (max-width: 960px) {
   html,
@@ -55,7 +381,7 @@
     font-size: 0.84rem !important;
   }
 
-  /* شريط تنقل سفلي مستقيم ومرتب بأسلوب تطبيقات الموبايل */
+  /* Straight Bottom App Navbar */
   .cyber-mobile-dock {
     display: block !important;
     position: fixed !important;
@@ -67,7 +393,7 @@
     overflow: hidden !important;
     border-radius: 16px 16px 0 0 !important;
     padding: 0.36rem 0.5rem max(0.45rem, env(safe-area-inset-bottom)) !important;
-    background: rgba(8, 14, 28, 0.94) !important;
+    background: rgba(8, 14, 28, 0.95) !important;
     backdrop-filter: blur(20px) saturate(150%) !important;
     -webkit-backdrop-filter: blur(20px) saturate(150%) !important;
     border: none !important;
@@ -128,16 +454,10 @@
     box-shadow: none !important;
   }
 
-  .cyber-mob-tab--active .cyber-icon {
-    color: var(--color-cyan-400) !important;
-    transform: none !important;
-    filter: none !important;
-  }
-
+  .cyber-mob-tab--active .cyber-icon,
   .cyber-mob-tab--active span {
     color: var(--color-cyan-400) !important;
     font-weight: 800 !important;
-    text-shadow: none !important;
   }
 
   .cyber-mob-tab--active::after {
@@ -149,17 +469,17 @@
     height: 2.5px;
     border-radius: 99px;
     background: linear-gradient(90deg, #10e88a, #22d3ee);
-    box-shadow: none;
   }
 
   .cyber-mobile-sheet {
     position: fixed !important;
     bottom: calc(66px + env(safe-area-inset-bottom)) !important;
     inset-inline: 0.75rem !important;
-    max-width: 380px !important;
-    max-height: 44dvh !important;
-    padding: 0.72rem !important;
-    gap: 0.5rem !important;
+    max-width: 390px !important;
+    max-height: 58dvh !important;
+    overflow-y: auto !important;
+    padding: 0.75rem !important;
+    gap: 0.55rem !important;
     border-radius: 16px !important;
     z-index: calc(var(--z-overlay) + 8) !important;
   }
@@ -176,8 +496,12 @@
   }
 
   .gmenu-popover {
-    max-height: 72dvh !important;
+    max-height: calc(100dvh - 82px) !important;
     overflow-y: auto !important;
+  }
+
+  .gsearch-dropdown {
+    max-height: calc(100dvh - 135px) !important;
   }
 
   [data-theme='light'] .cyber-mobile-dock {
@@ -215,9 +539,7 @@
     gap: 0.9rem !important;
   }
 
-  /* ========================================================================
-     2. إصلاح الـ Landing Page بالكامل (منع التمدد والقص + تناسق الفوتر و CTA)
-     ======================================================================== */
+  /* Landing Page Mobile Alignment */
   .landing-page,
   .landing-hero-fold,
   .landing-sections-wrap,
@@ -333,18 +655,19 @@
     line-height: 1.72 !important;
   }
 
+  /* Keep 2 Hero CTAs Side-by-Side */
   .hero-cta-group {
     display: grid !important;
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    gap: 0.55rem !important;
+    gap: 0.52rem !important;
     width: 100% !important;
   }
 
   .cyber-chamfer-btn {
     width: 100% !important;
     min-height: 44px !important;
-    padding: 0.55rem 0.65rem !important;
-    font-size: 0.84rem !important;
+    padding: 0.52rem 0.55rem !important;
+    font-size: 0.82rem !important;
   }
 
   .hero-metrics-strip {
@@ -362,10 +685,6 @@
     padding: 0.2rem 0.25rem !important;
     align-items: center !important;
     text-align: center !important;
-  }
-
-  .hero-metric-pill:first-child {
-    padding-inline-start: 0.25rem !important;
   }
 
   .hero-metric-pill__num {
@@ -414,10 +733,11 @@
     width: 100% !important;
     min-width: 0 !important;
     justify-content: flex-start !important;
-    padding: 0.48rem 0.65rem !important;
+    padding: 0.48rem 0.6rem !important;
     font-size: 0.78rem !important;
     border-radius: 13px !important;
-    white-space: nowrap;
+    white-space: normal !important;
+    line-height: 1.25 !important;
   }
 
   .globe-callout--core {
@@ -431,7 +751,6 @@
     margin: 0.15rem auto 0.5rem !important;
   }
 
-  /* استخدام minmax(0, 1fr) بدل 1fr لمنع التمدد الأفقي للكونسول والأكواد */
   .landing-sections-wrap {
     margin: 1.4rem auto 2rem !important;
     gap: 2.25rem !important;
@@ -471,7 +790,6 @@
     padding: 0.78rem !important;
   }
 
-  /* تظبيط بطاقة الـ CTA السفلية والفوتر */
   .landing-bottom-cta {
     width: 100% !important;
     max-width: 100% !important;
@@ -491,16 +809,17 @@
     line-height: 1.45 !important;
   }
 
+  /* Keep 2 Bottom CTA Buttons Side-by-Side */
   .landing-bottom-cta .cluster {
     display: grid !important;
-    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)) !important;
     width: 100% !important;
-    gap: 0.6rem !important;
+    gap: 0.55rem !important;
   }
 
   .landing-bottom-cta .cyber-chamfer-btn {
     width: 100% !important;
-    min-height: 46px !important;
+    min-height: 44px !important;
     white-space: nowrap !important;
   }
 
@@ -536,14 +855,7 @@
     gap: 0.6rem 1.15rem !important;
   }
 
-  /* شبكات باقي صفحات المنصة */
-  .p2-header-bar,
-  .calm-top-bar,
-  .term-pro-header {
-    padding: 0.9rem 1rem !important;
-    gap: 0.75rem !important;
-  }
-
+  /* Single-Column Grids on Tablet & Mobile */
   .ce-split,
   .soc-layout,
   .fr-grid,
@@ -561,6 +873,39 @@
     grid-template-columns: minmax(0, 1fr) !important;
   }
 
+  .acct-switcher {
+    width: 100%;
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .acct-switcher .p2-mode-btn {
+    justify-content: center;
+  }
+
+  /* Keep Podium #2 and #3 Side-by-Side */
+  .lb-podium-stage {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 0.65rem !important;
+    padding-top: 0 !important;
+  }
+
+  .lb-podium-col--gold {
+    grid-column: 1 / -1 !important;
+    order: -1 !important;
+  }
+
+  /* Keep Roadmap Stage Filter Bar 2x2 */
+  .roadmap-phase-bar {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 0.45rem !important;
+  }
+
+  /* Enable Touch Dragging Inside Network Builder */
+  .nb-node {
+    touch-action: none;
+  }
+
   .mentor-drawer {
     width: 100vw !important;
   }
@@ -571,14 +916,18 @@
 }
 
 /* ==========================================================================
-   3. Small Phones (<= 640px)
+   3. Mobile Phones (<= 640px) — Keep Paired Buttons Side-by-Side & Clean!
    ========================================================================== */
 @media (max-width: 640px) {
   .cyber-card,
   .p2-workspace .cyber-card,
   .ret-workspace .cyber-card {
-    padding: 0.9rem !important;
+    padding: 0.95rem !important;
     border-radius: 14px !important;
+  }
+
+  .set-card {
+    padding: 0.95rem 1rem !important;
   }
 
   input,
@@ -593,36 +942,340 @@
     font-size: 16px !important;
   }
 
-  .arsenal-tabs,
-  .calm-seg-bar {
+  /* Settings Cards & Rows stay horizontally aligned */
+  .set-theme-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 0.5rem !important;
+  }
+
+  .set-theme-btn {
+    padding: 0.62rem 0.65rem !important;
+    gap: 0.45rem !important;
+  }
+
+  .set-row:not(.set-row--stack) {
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 0.6rem !important;
+  }
+
+  /* Keep Hub Secondary CTAs Side-by-Side */
+  .hub-cta-bar {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 0.5rem !important;
+  }
+
+  .hub-cta-primary {
+    grid-column: 1 / -1 !important;
+    width: 100% !important;
+  }
+
+  .hub-cta-secondary {
+    width: 100% !important;
+    padding: 0.5rem 0.45rem !important;
+    font-size: 0.78rem !important;
+  }
+
+  /* Keep Submit + Hint Buttons Side-by-Side (CTF & Daily Challenge) */
+  .ret-daily-btns {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    width: 100% !important;
+    gap: 0.5rem !important;
+  }
+
+  .ret-daily-btns .cyber-btn {
+    width: 100% !important;
+    padding: 0.5rem 0.55rem !important;
+    font-size: 0.82rem !important;
+  }
+
+  /* Keep Base64 Input + Decode Button Side-by-Side */
+  .ret-b64-row {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    gap: 0.45rem !important;
+  }
+
+  .ret-b64-row .ret-daily-input {
+    flex: 1 1 0% !important;
+    min-width: 0 !important;
+  }
+
+  .ret-b64-row .cyber-btn {
+    width: auto !important;
+    flex-shrink: 0 !important;
+    padding: 0.5rem 0.85rem !important;
+  }
+
+  /* Keep URL Scanner / Verify Input + Action Side-by-Side when room fits */
+  .ctf-flag-form {
     display: flex !important;
     flex-wrap: wrap !important;
-    width: 100% !important;
+    gap: 0.48rem !important;
+  }
+
+  .ctf-flag-form .ret-daily-input {
+    flex: 1 1 160px !important;
+    min-width: 0 !important;
+  }
+
+  .ctf-flag-form > .cyber-btn {
+    width: auto !important;
+    flex: 0 1 auto !important;
+  }
+
+  /* Keep Phishing 3-Way Verdict Buttons Side-by-Side */
+  .lab-verdict-bar {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 0.45rem !important;
+  }
+
+  .lab-verdict-bar--3 {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
     gap: 0.35rem !important;
+  }
+
+  .lab-verdict-bar--3 .cyber-btn {
+    padding: 0.46rem 0.3rem !important;
+    font-size: 0.74rem !important;
+    gap: 0.28rem !important;
+    min-height: 40px !important;
+  }
+
+  .lab-verdict-bar--3 .cyber-icon {
+    width: 14px;
+    height: 14px;
+  }
+
+  /* Keep Profile Actions, Backup Buttons & Migration Actions Side-by-Side */
+  .prof-backup-row,
+  .prof-hero-v2__actions,
+  .ret-migration-actions {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    width: 100% !important;
+    gap: 0.48rem !important;
+  }
+
+  .prof-hero-v2__actions .cyber-btn,
+  .prof-backup-row .cyber-btn,
+  .ret-migration-actions .cyber-btn {
+    width: 100% !important;
+    padding: 0.46rem 0.5rem !important;
+    font-size: 0.78rem !important;
+  }
+
+  /* Keep Certificate Actions Neat 2-Per-Row */
+  .ret-cert-actions .cluster {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    width: 100% !important;
+    gap: 0.45rem !important;
+  }
+
+  .ret-cert-actions .cluster .cyber-btn,
+  .ret-cert-actions > .cyber-btn {
+    width: 100% !important;
+    flex: initial !important;
+    padding: 0.48rem 0.5rem !important;
+    font-size: 0.78rem !important;
+  }
+
+  /* Keep Modal Footer Buttons Side-by-Side */
+  .cyber-modal .cyber-card__footer {
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 0.55rem !important;
+  }
+
+  .cyber-modal .cyber-card__footer .cluster,
+  .sq-gate-actions,
+  .streak-cele-actions {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)) !important;
+    width: 100% !important;
+    gap: 0.5rem !important;
+  }
+
+  .cyber-modal .cyber-card__footer .cluster .cyber-btn,
+  .sq-gate-actions .cyber-btn,
+  .streak-cele-actions .cyber-btn {
+    width: 100% !important;
+  }
+
+  /* Keep Lesson Previous | Counter | Next in ONE Row */
+  .lesson-nav-foot {
+    display: grid !important;
+    grid-template-columns: 1fr auto 1fr !important;
+    align-items: center !important;
+    gap: 0.45rem !important;
+  }
+
+  .lesson-nav-foot .cyber-btn {
+    width: 100% !important;
+    flex: initial !important;
+    padding: 0.48rem 0.5rem !important;
+    font-size: 0.82rem !important;
+  }
+
+  /* Keep Terminal Input + Run Button Side-by-Side */
+  .term-pro-prompt-row {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 0.4rem !important;
+    padding: 0.45rem 0.55rem !important;
+  }
+
+  .term-pro-prompt-badge {
+    flex: 1 1 100%;
+    font-size: 0.74rem !important;
+    white-space: normal;
+    word-break: break-all;
+  }
+
+  .term-pro-input {
+    flex: 1 1 0% !important;
+    min-width: 0 !important;
+    width: auto !important;
+    padding-inline: 0.25rem !important;
+  }
+
+  .term-pro-prompt-row .cyber-btn {
+    width: auto !important;
+    flex-shrink: 0 !important;
+    padding: 0.42rem 0.88rem !important;
+  }
+
+  /* Keep Offer Terminal Command + Copy Button Side-by-Side */
+  .offer-terminal {
+    flex-wrap: nowrap !important;
+    gap: 0.45rem !important;
+    padding: 0.55rem 0.68rem !important;
+  }
+
+  .offer-terminal__code {
+    flex: 1 1 0% !important;
+    width: auto !important;
+    min-width: 0 !important;
+    font-size: 0.76rem !important;
+  }
+
+  .offer-copy-btn {
+    width: auto !important;
+    flex-shrink: 0 !important;
+  }
+
+  /* Keep 7-Day Activity Strip in 1 Clean Row */
+  .ret-week-interactive {
+    grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+    gap: 0.24rem !important;
+  }
+
+  .ret-day-btn {
+    padding: 0.42rem 0.1rem !important;
+  }
+
+  .ret-day-name {
+    font-size: 0.58rem !important;
+  }
+
+  .ret-day-num {
+    font-size: 0.72rem !important;
+  }
+
+  /* Keep CTF Selects Side-by-Side Without Overflow */
+  .ctf-select-group {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    width: 100% !important;
+    gap: 0.45rem !important;
+  }
+
+  .ctf-select-wrap {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.2rem;
+    min-width: 0;
+  }
+
+  .ctf-compact-select {
+    width: 100%;
+    min-width: 0;
+    height: 36px;
+    font-size: 0.8rem !important;
+  }
+
+  /* Keep Security Audit Row in 1 Clean Horizontal Line */
+  .audit-item-card {
+    flex-wrap: nowrap !important;
+    padding: 0.72rem 0.8rem !important;
+    gap: 0.58rem !important;
+  }
+
+  .audit-item-text {
+    flex: 1 1 0% !important;
+    min-width: 0;
+  }
+
+  /* Horizontal Swipe Pills on Sub-Tools */
+  .tool-quick-pills {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 0.4rem;
+    padding-bottom: 0.25rem;
+  }
+
+  .tool-quick-pills::-webkit-scrollbar {
+    display: none;
+  }
+
+  .tool-quick-pill {
+    flex-shrink: 0;
+  }
+
+  /* Even Side-by-Side Tabs & Segmented Bars */
+  .arsenal-tabs,
+  .calm-seg-bar,
+  .calm-seg-bar--5 {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)) !important;
+    width: 100% !important;
+    gap: 0.32rem !important;
   }
 
   .arsenal-tab,
   .calm-seg-btn {
-    flex: 1 1 calc(50% - 0.35rem) !important;
-    min-width: 115px !important;
-    min-height: 40px !important;
-    padding: 0.45rem 0.55rem !important;
-    font-size: 0.8rem !important;
+    flex: initial !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 38px !important;
+    padding: 0.45rem 0.45rem !important;
+    font-size: 0.78rem !important;
     justify-content: center;
     text-align: center;
   }
 
   .p2-mode-switch {
     width: 100%;
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
   }
 
   .p2-mode-btn {
-    flex: 1 1 auto;
     justify-content: center;
-    padding: 0.45rem 0.55rem;
-    font-size: 0.8rem;
+    padding: 0.44rem 0.45rem;
+    font-size: 0.78rem;
   }
 
   .nb-canvas {
@@ -669,9 +1322,9 @@
 }
 
 /* ==========================================================================
-   4. Extra Narrow Phones (<= 420px)
+   4. Narrow Phones (<= 440px) — Keep #2 & #3 Podium and Hero CTAs Side-by-Side!
    ========================================================================== */
-@media (max-width: 420px) {
+@media (max-width: 440px) {
   .cyber-bridge-nav {
     padding: 0.35rem 0.45rem !important;
   }
@@ -705,7 +1358,13 @@
   }
 
   .hero-cta-group {
-    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 0.45rem !important;
+  }
+
+  .cyber-chamfer-btn {
+    font-size: 0.76rem !important;
+    padding: 0.48rem 0.4rem !important;
   }
 
   .globe-canvas {
@@ -722,5 +1381,54 @@
   .globe-callout__icon {
     width: 22px !important;
     height: 22px !important;
+  }
+
+  /* Keep Podium #2 and #3 Side-by-Side even on narrow phones */
+  .lb-podium-stage {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 0.5rem !important;
+  }
+
+  .lb-podium-card {
+    padding: 0.85rem 0.55rem !important;
+  }
+
+  .lb-podium-name {
+    font-size: 0.88rem !important;
+  }
+
+  .lb-avatar-circle {
+    width: 54px !important;
+    height: 54px !important;
+  }
+
+  /* Keep Intro Story Characters Cleanly Separated */
+  .intro-actor__svg {
+    width: 86px;
+    height: 84px;
+  }
+
+  .intro-actor__svg--server {
+    width: 112px;
+    height: 86px;
+  }
+
+  .intro-actor--defender {
+    right: 4px;
+  }
+
+  .intro-actor--defender .intro-actor__svg {
+    width: 82px;
+    height: 84px;
+  }
+
+  .intro-defender-steps {
+    display: none;
+  }
+}
+
+@media (max-width: 335px) {
+  .hero-cta-group {
+    grid-template-columns: minmax(0, 1fr) !important;
   }
 }

@@ -1,16 +1,49 @@
-const CACHE_NAME = 'cyber-lab-shell-v1';
+const CACHE_NAME = 'cyber-lab-shell-v2';
+const PRECACHE_URLS = /* __PRECACHE_MANIFEST__ */ ['/', '/index.html', '/manifest.webmanifest'];
 
-self.addEventListener('install', () => {
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then(async (cache) => {
+      await Promise.allSettled(
+        PRECACHE_URLS.map((url) =>
+          cache.add(new Request(url, { cache: 'reload' })).catch(() => cache.add(url).catch(() => {}))
+        )
+      );
+    })
+  );
   self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    )
+    caches
+      .keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
+      .then(async () => {
+        const list = await self.clients.matchAll({ type: 'window' });
+        list.forEach((client) => client.postMessage({ type: 'OFFLINE_READY' }));
+      })
   );
-  self.clients.claim();
+});
+
+self.addEventListener('message', (event) => {
+  const type = event.data?.type;
+  if (type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  } else if (type === 'CACHE_NOW') {
+    event.waitUntil(
+      caches.open(CACHE_NAME).then(async (cache) => {
+        await Promise.allSettled(
+          PRECACHE_URLS.map((url) =>
+            cache.add(new Request(url, { cache: 'reload' })).catch(() => cache.add(url).catch(() => {}))
+          )
+        );
+        const list = await self.clients.matchAll({ type: 'window' });
+        list.forEach((client) => client.postMessage({ type: 'OFFLINE_READY' }));
+      })
+    );
+  }
 });
 
 self.addEventListener('fetch', (event) => {
@@ -18,8 +51,30 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
+
+  // Cache Google Fonts for offline typography when available
+  if (url.origin === 'https://fonts.googleapis.com' || url.origin === 'https://fonts.gstatic.com') {
+    event.respondWith(
+      caches.match(req).then((cached) => {
+        const net = fetch(req)
+          .then((res) => {
+            if (res && (res.status === 200 || res.type === 'opaque')) {
+              const copy = res.clone();
+              caches.open(CACHE_NAME).then((c) => c.put(req, copy)).catch(() => {});
+            }
+            return res;
+          })
+          .catch(() => cached);
+        return cached || net;
+      })
+    );
+    return;
+  }
+
   if (url.origin !== self.location.origin) return;
   if (
+    url.pathname === '/sw.js' ||
     url.pathname.startsWith('/api/') ||
     url.pathname.startsWith('/@') ||
     url.pathname.includes('hot-update')
@@ -27,13 +82,47 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Network-First: يضمن أحدث نسخة دائمًا عند توفر الإنترنت ويعمل أوفلاين عند انقطاعه
+  // SPA Navigation requests -> Network First with offline App Shell fallback
+  const acceptHeader = req.headers.get('accept') || '';
+  if (req.mode === 'navigate' || acceptHeader.includes('text/html')) {
+    event.respondWith(
+      fetch(req)
+        .then((res) => {
+          if (res && res.status === 200 && res.type === 'basic') {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((c) => c.put('/index.html', copy)).catch(() => {});
+          }
+          return res;
+        })
+        .catch(async () => (await caches.match('/index.html')) || (await caches.match('/')) || Response.error())
+    );
+    return;
+  }
+
+  // Content-hashed Vite bundles -> Cache First for instant offline launch
+  if (url.pathname.startsWith('/assets/')) {
+    event.respondWith(
+      caches.match(req).then((cached) => {
+        if (cached) return cached;
+        return fetch(req).then((res) => {
+          if (res && res.status === 200 && res.type === 'basic') {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((c) => c.put(req, copy)).catch(() => {});
+          }
+          return res;
+        });
+      })
+    );
+    return;
+  }
+
+  // Other same-origin assets (icons, manifest, dev modules) -> Network First with cache fallback
   event.respondWith(
     fetch(req)
       .then((res) => {
         if (res && res.status === 200 && res.type === 'basic') {
           const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
+          caches.open(CACHE_NAME).then((c) => c.put(req, copy)).catch(() => {});
         }
         return res;
       })

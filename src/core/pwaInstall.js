@@ -4,6 +4,7 @@ import { createBrandLogoSvg } from '../components/BrandLogo.js';
 
 let deferredPrompt = null;
 let initialized = false;
+let offlineReady = false;
 
 export function isStandaloneApp() {
   try {
@@ -20,6 +21,14 @@ export function hasNativeInstallPrompt() {
   return Boolean(deferredPrompt);
 }
 
+export function isOfflineReady() {
+  return offlineReady;
+}
+
+export function isAppOnline() {
+  return typeof navigator !== 'undefined' ? navigator.onLine !== false : true;
+}
+
 function isIosDevice() {
   const ua = window.navigator.userAgent || '';
   return /iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -27,6 +36,30 @@ function isIosDevice() {
 
 function emitPwaState() {
   window.dispatchEvent(new CustomEvent('cyberlab:pwa-state'));
+}
+
+function markOfflineReady() {
+  if (!offlineReady) {
+    offlineReady = true;
+    emitPwaState();
+  }
+}
+
+export async function refreshOfflineCache() {
+  try {
+    if (!('serviceWorker' in navigator)) return false;
+    const reg = await navigator.serviceWorker.getRegistration();
+    if (!reg) return false;
+    await reg.update().catch(() => {});
+    const target = reg.active || navigator.serviceWorker.controller;
+    if (target) {
+      target.postMessage({ type: 'CACHE_NOW' });
+    }
+    markOfflineReady();
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 export function initPwaInstall() {
@@ -44,10 +77,48 @@ export function initPwaInstall() {
     emitPwaState();
   });
 
+  window.addEventListener('online', emitPwaState);
+  window.addEventListener('offline', emitPwaState);
+
+  if ('caches' in window) {
+    caches
+      .keys()
+      .then((keys) => {
+        if (keys.some((k) => k.startsWith('cyber-lab-'))) markOfflineReady();
+      })
+      .catch(() => {});
+  }
+
   if ('serviceWorker' in navigator && window.isSecureContext) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    navigator.serviceWorker.addEventListener('message', (event) => {
+      if (event.data?.type === 'OFFLINE_READY') {
+        markOfflineReady();
+      }
     });
+
+    const registerSw = () => {
+      navigator.serviceWorker
+        .register('/sw.js', { scope: '/' })
+        .then((reg) => {
+          if (reg.active) markOfflineReady();
+          reg.addEventListener('updatefound', () => {
+            const worker = reg.installing;
+            if (!worker) return;
+            worker.addEventListener('statechange', () => {
+              if (worker.state === 'activated') {
+                markOfflineReady();
+              }
+            });
+          });
+        })
+        .catch(() => {});
+    };
+
+    if (document.readyState === 'complete') {
+      registerSw();
+    } else {
+      window.addEventListener('load', registerSw, { once: true });
+    }
   }
 }
 
@@ -72,8 +143,8 @@ function openInstallGuideModal(lang = 'ar') {
     ? (isAr
         ? [
             '1. افتح الموقع من متصفح Safari.',
-            '2. اضغط على زر المشاركة (Share ⬆️) في شريط المتصفح بالأسفل.',
-            '3. انزل واختر "إضافة إلى الشاشة الرئيسية" (Add to Home Screen) ثم اضغط إضافة.'
+            '2. اضغط على زر المشاركة (Share) في شريط المتصفح بالأسفل.',
+            '3. اختر "إضافة إلى الشاشة الرئيسية" (Add to Home Screen) ثم اضغط إضافة.'
           ]
         : [
             '1. Open this site in Safari.',
@@ -82,14 +153,14 @@ function openInstallGuideModal(lang = 'ar') {
           ])
     : (isAr
         ? [
-            '1. افتح قائمة المتصفح (النقاط الثلاث ⋮ في Chrome أو Edge).',
+            '1. افتح قائمة المتصفح (⋮ في Chrome أو Edge).',
             '2. اختر "تثبيت التطبيق" (Install App) أو "الإضافة إلى الشاشة الرئيسية".',
-            '3. سيتم تثبيت CYBER LAB كتطبيق مستقل على جهازك.'
+            '3. سيعمل التطبيق من شاشتك الرئيسية بملء الشاشة وبدون إنترنت.'
           ]
         : [
             '1. Open your browser menu (⋮ in Chrome / Edge).',
-            '2. Select "Install CYBER LAB" or "Add to Home Screen".',
-            '3. Launch CYBER LAB anytime like a native app.'
+            '2. Select "Install App" or "Add to Home Screen".',
+            '3. Launch CYBER LAB full-screen offline anytime.'
           ]);
 
   const backdrop = el(
@@ -114,8 +185,8 @@ function openInstallGuideModal(lang = 'ar') {
           el(
             'div',
             {},
-            el('h2', { className: 'text-heading-md' }, isAr ? 'تثبيت CYBER LAB كتطبيق' : 'Install CYBER LAB App'),
-            el('span', { className: 'text-caption' }, isAr ? 'يعمل بملء الشاشة وبأيقونة مستقلة' : 'Standalone full-screen app experience')
+            el('h2', { className: 'text-heading-md' }, isAr ? 'تثبيت CYBER LAB على جهازك' : 'Install CYBER LAB App'),
+            el('span', { className: 'text-caption' }, isAr ? 'يعمل كتطبيق مستقل وبدون إنترنت' : 'Standalone full-screen & offline ready')
           )
         ),
         el('button', { type: 'button', className: 'cmd-icon-btn', 'aria-label': isAr ? 'إغلاق' : 'Close', onClick: close }, createIcon('x'))

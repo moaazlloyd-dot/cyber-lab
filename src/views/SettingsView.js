@@ -11,27 +11,17 @@ import {
 } from '../core/dataStore.js';
 import { isSoundEnabled, setSoundEnabled, playClickFx } from '../core/soundFx.js';
 import { openConfirmDialog } from '../components/ConfirmDialog.js';
-import { isStandaloneApp, promptPwaInstall } from '../core/pwaInstall.js';
+import {
+  isStandaloneApp,
+  isOfflineReady,
+  isAppOnline,
+  refreshOfflineCache,
+  promptPwaInstall
+} from '../core/pwaInstall.js';
 
 const REDUCED_FX_KEY = 'cyber_lab_reduced_fx_v1';
 const FONT_SCALE_KEY = 'cyber_lab_font_scale_v1';
 const DEMO_SNAP_KEY = 'cyber_lab_pre_demo_snap_v1';
-
-function createGearSvg(className = 'cyber-icon') {
-  return svgEl(
-    'svg',
-    { viewBox: '0 0 24 24', className, 'aria-hidden': 'true' },
-    svgEl('circle', { cx: 12, cy: 12, r: 3.2, fill: 'none', stroke: 'currentColor', 'stroke-width': '1.9' }),
-    svgEl('path', {
-      d: 'M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z',
-      fill: 'none',
-      stroke: 'currentColor',
-      'stroke-width': '1.8',
-      'stroke-linecap': 'round',
-      'stroke-linejoin': 'round'
-    })
-  );
-}
 
 function createThemeModeSvg(isLight) {
   if (isLight) {
@@ -73,10 +63,67 @@ function createSoundSvg(on) {
   );
 }
 
+function createPhoneAppSvg() {
+  return svgEl(
+    'svg',
+    { viewBox: '0 0 24 24', className: 'cyber-icon', 'aria-hidden': 'true' },
+    svgEl('rect', { x: 6, y: 2.5, width: 12, height: 19, rx: 2.6, fill: 'none', stroke: 'currentColor', 'stroke-width': '1.85' }),
+    svgEl('line', { x1: 10.5, y1: 18.2, x2: 13.5, y2: 18.2, stroke: 'currentColor', 'stroke-width': '1.85', 'stroke-linecap': 'round' })
+  );
+}
+
+function createOfflineCloudSvg(online) {
+  return svgEl(
+    'svg',
+    { viewBox: '0 0 24 24', className: 'cyber-icon', 'aria-hidden': 'true' },
+    svgEl('path', {
+      d: 'M17.5 19H7a5 5 0 0 1-.4-9.98A7 7 0 0 1 20 11.2a4 4 0 0 1-2.5 7.8Z',
+      fill: 'none',
+      stroke: 'currentColor',
+      'stroke-width': '1.85',
+      'stroke-linejoin': 'round'
+    }),
+    online
+      ? svgEl('path', { d: 'M9.5 14l2 2 3.5-4', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.85', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' })
+      : svgEl('path', { d: 'M4 4l16 16', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.85', 'stroke-linecap': 'round' })
+  );
+}
+
+function createDownloadSvg() {
+  return svgEl(
+    'svg',
+    { viewBox: '0 0 24 24', className: 'cyber-icon', 'aria-hidden': 'true' },
+    svgEl('path', {
+      d: 'M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2',
+      fill: 'none',
+      stroke: 'currentColor',
+      'stroke-width': '1.9',
+      'stroke-linecap': 'round',
+      'stroke-linejoin': 'round'
+    })
+  );
+}
+
+function createSwitchControl({ checked, label, onToggle }) {
+  return el(
+    'button',
+    {
+      type: 'button',
+      role: 'switch',
+      'aria-checked': String(Boolean(checked)),
+      'aria-label': label,
+      className: checked ? 'set-switch set-switch--on' : 'set-switch',
+      onClick: onToggle
+    },
+    el('span', { className: 'set-switch__thumb', 'aria-hidden': 'true' })
+  );
+}
+
 export function createSettingsView({ lang = 'ar', onNavigate, onToggleLang } = {}) {
   const isAr = lang === 'ar';
   const root = el('div', { className: 'app-workspace set-workspace portal-enter-view', dir: isAr ? 'rtl' : 'ltr' });
   let statusNotice = '';
+  let syncingOffline = false;
 
   const readFontIdx = () => {
     try {
@@ -122,6 +169,24 @@ export function createSettingsView({ lang = 'ar', onNavigate, onToggleLang } = {
     draw();
   };
 
+  const onSyncSignal = () => {
+    if (!root.isConnected) return;
+    draw();
+  };
+
+  const cleanupListeners = () => {
+    if (!root.isConnected) {
+      window.removeEventListener('cyberlab:pwa-state', onSyncSignal);
+      window.removeEventListener('online', onSyncSignal);
+      window.removeEventListener('offline', onSyncSignal);
+      window.removeEventListener('hashchange', cleanupListeners);
+    }
+  };
+  window.addEventListener('cyberlab:pwa-state', onSyncSignal);
+  window.addEventListener('online', onSyncSignal);
+  window.addEventListener('offline', onSyncSignal);
+  window.addEventListener('hashchange', cleanupListeners);
+
   const draw = () => {
     clearElement(root);
     const session = getSession();
@@ -132,6 +197,9 @@ export function createSettingsView({ lang = 'ar', onNavigate, onToggleLang } = {
     const fontIdx = readFontIdx();
     const boardPublic = progress.leaderboardVisible !== false;
     const demoActive = Boolean(window.sessionStorage.getItem(DEMO_SNAP_KEY));
+    const standalone = isStandaloneApp();
+    const offlineOk = isOfflineReady();
+    const online = isAppOnline();
 
     const fontOptions = isAr
       ? ['صغير', 'قياسي', 'كبير', 'أكبر']
@@ -160,6 +228,7 @@ export function createSettingsView({ lang = 'ar', onNavigate, onToggleLang } = {
           el('span', {}, isAr ? 'الإعدادات' : 'Settings')
         )
       ),
+
       el(
         'header',
         { className: 'cyber-card p2-header-bar' },
@@ -170,11 +239,16 @@ export function createSettingsView({ lang = 'ar', onNavigate, onToggleLang } = {
           el(
             'div',
             {},
-            el('h2', { className: 'ret-page-title' }, isAr ? 'إعدادات المنصة والخصوصية' : 'Settings & Preferences'),
-            el('p', { className: 'ret-body-text' }, isAr ? 'تحكّم في المظهر، اللغة، هدوء الحركة، الصوت، خصوصية المتصدرين، والنسخ الاحتياطي.' : 'Customize theme, language, motion calm mode, audio, leaderboard privacy & local backup.')
+            el('h2', { className: 'ret-page-title' }, isAr ? 'إعدادات المنصة والتطبيق' : 'App Settings & Preferences'),
+            el('p', { className: 'ret-body-text' }, isAr ? 'تحكّم في المظهر، اللغة، الصوت، التثبيت والعمل بدون نت، والنسخ الاحتياطي.' : 'Customize appearance, language, offline app mode, privacy & backup.')
           )
         ),
-        el('span', { className: 'cyber-badge cyber-badge--cyan' }, session.isGuest ? (isAr ? 'وضع الضيف' : 'Guest Mode') : session.displayName)
+        el(
+          'div',
+          { className: 'cluster' },
+          el('span', { className: online ? 'cyber-badge cyber-badge--success' : 'cyber-badge cyber-badge--amber' }, online ? (isAr ? 'متصل' : 'Online') : (isAr ? 'وضع أوفلاين' : 'Offline')),
+          el('span', { className: 'cyber-badge cyber-badge--cyan' }, session.isGuest ? (isAr ? 'وضع الضيف' : 'Guest Mode') : session.displayName)
+        )
       ),
 
       statusNotice
@@ -184,11 +258,18 @@ export function createSettingsView({ lang = 'ar', onNavigate, onToggleLang } = {
       el(
         'div',
         { className: 'set-grid' },
+
         // Card 1: Appearance & Experience
         el(
           'section',
           { className: 'cyber-card set-card' },
-          el('h3', { className: 'ret-section-heading' }, isAr ? 'المظهر وتجربة الاستخدام' : 'Appearance & Experience'),
+          el(
+            'div',
+            { className: 'set-card__head' },
+            el('span', { className: 'set-card__ico' }, createThemeModeSvg(isLight)),
+            el('h3', { className: 'ret-section-heading' }, isAr ? 'المظهر وتجربة الاستخدام' : 'Appearance & Experience')
+          ),
+
           el(
             'div',
             { className: 'set-theme-cards' },
@@ -200,7 +281,7 @@ export function createSettingsView({ lang = 'ar', onNavigate, onToggleLang } = {
                 onClick: () => setTheme('dark')
               },
               createThemeModeSvg(false),
-              el('div', { className: 'set-theme-btn__txt' }, el('strong', {}, isAr ? 'الوضع الليلي' : 'Obsidian Dark'), el('span', { className: 'ret-note-text' }, isAr ? 'مريح للجلسات الطويلة' : 'Deep cyber contrast'))
+              el('div', { className: 'set-theme-btn__txt' }, el('strong', {}, isAr ? 'الوضع الليلي' : 'Dark'), el('span', { className: 'ret-note-text' }, isAr ? 'مريح للعين' : 'Obsidian'))
             ),
             el(
               'button',
@@ -210,223 +291,358 @@ export function createSettingsView({ lang = 'ar', onNavigate, onToggleLang } = {
                 onClick: () => setTheme('light')
               },
               createThemeModeSvg(true),
-              el('div', { className: 'set-theme-btn__txt' }, el('strong', {}, isAr ? 'الوضع النهاري' : 'Academic Light'), el('span', { className: 'ret-note-text' }, isAr ? 'مناسب للإضاءة القوية' : 'Clean bright surfaces'))
+              el('div', { className: 'set-theme-btn__txt' }, el('strong', {}, isAr ? 'الوضع النهاري' : 'Light'), el('span', { className: 'ret-note-text' }, isAr ? 'إضاءة واضحة' : 'Academic'))
             )
           ),
 
           el(
             'div',
-            { className: 'set-row' },
-            el('div', { className: 'set-row__info' }, el('strong', {}, isAr ? 'لغة المنصة' : 'Interface Language'), el('span', { className: 'ret-note-text' }, isAr ? 'التبديل الفوري بين العربية والإنجليزية' : 'Switch between Arabic & English')),
+            { className: 'set-list' },
             el(
               'div',
-              { className: 'gmenu-seg' },
-              el('button', { type: 'button', className: isAr ? 'gmenu-seg__opt gmenu-seg__opt--on' : 'gmenu-seg__opt', onClick: () => { if (!isAr && onToggleLang) onToggleLang(); } }, 'العربية'),
-              el('button', { type: 'button', className: !isAr ? 'gmenu-seg__opt gmenu-seg__opt--on' : 'gmenu-seg__opt', onClick: () => { if (isAr && onToggleLang) onToggleLang(); } }, 'English')
-            )
-          ),
+              { className: 'set-row' },
+              el(
+                'div',
+                { className: 'set-row__lead' },
+                el('span', { className: 'set-row__ico' }, createIcon('languages')),
+                el('div', { className: 'set-row__info' }, el('strong', {}, isAr ? 'لغة الواجهة' : 'Language'), el('span', { className: 'ret-note-text' }, isAr ? 'عربي / إنجليزي' : 'Arabic / English'))
+              ),
+              el(
+                'div',
+                { className: 'gmenu-seg set-lang-seg' },
+                el('button', { type: 'button', className: isAr ? 'gmenu-seg__opt gmenu-seg__opt--on' : 'gmenu-seg__opt', onClick: () => { if (!isAr && onToggleLang) onToggleLang(); } }, 'العربية'),
+                el('button', { type: 'button', className: !isAr ? 'gmenu-seg__opt gmenu-seg__opt--on' : 'gmenu-seg__opt', onClick: () => { if (isAr && onToggleLang) onToggleLang(); } }, 'EN')
+              )
+            ),
 
-          el(
-            'div',
-            { className: 'set-row' },
-            el('div', { className: 'set-row__info' }, el('strong', {}, isAr ? 'وضع الهدوء وتقليل الحركة' : 'Calm / Reduced Motion'), el('span', { className: 'ret-note-text' }, isAr ? 'تخفيف حركة الخلفية والأنيميشن لتركيز أعلى' : 'Minimizes background motion & transitions')),
             el(
-              'button',
-              {
-                type: 'button',
-                className: calmOn ? 'cyber-btn cyber-btn--primary cyber-btn--sm' : 'cyber-btn cyber-btn--ghost cyber-btn--sm',
-                onClick: () => setCalmFx(!calmOn)
-              },
-              createIcon('eye'),
-              el('span', {}, calmOn ? (isAr ? 'مُفعّل ✓' : 'Calm On ✓') : (isAr ? 'تفعيل الهدوء' : 'Enable Calm'))
-            )
-          ),
+              'div',
+              { className: 'set-row' },
+              el(
+                'div',
+                { className: 'set-row__lead' },
+                el('span', { className: 'set-row__ico' }, createIcon('eye')),
+                el('div', { className: 'set-row__info' }, el('strong', {}, isAr ? 'وضع الهدوء' : 'Calm Motion'), el('span', { className: 'ret-note-text' }, isAr ? 'تقليل الحركة والخلفيات' : 'Reduce motion effects'))
+              ),
+              createSwitchControl({
+                checked: calmOn,
+                label: isAr ? 'وضع الهدوء وتقليل الحركة' : 'Calm Motion',
+                onToggle: () => setCalmFx(!calmOn)
+              })
+            ),
 
-          el(
-            'div',
-            { className: 'set-row' },
-            el('div', { className: 'set-row__info' }, el('strong', {}, isAr ? 'المؤثرات الصوتية التفاعلية' : 'Subtle UI Sound FX'), el('span', { className: 'ret-note-text' }, isAr ? 'نبضات صوتية خفيفة عند التفاعل والنجاح' : 'Gentle Web Audio feedback on actions')),
             el(
-              'button',
-              {
-                type: 'button',
-                className: soundOn ? 'cyber-btn cyber-btn--secondary cyber-btn--sm' : 'cyber-btn cyber-btn--ghost cyber-btn--sm',
-                onClick: () => {
+              'div',
+              { className: 'set-row' },
+              el(
+                'div',
+                { className: 'set-row__lead' },
+                el('span', { className: 'set-row__ico' }, createSoundSvg(soundOn)),
+                el('div', { className: 'set-row__info' }, el('strong', {}, isAr ? 'المؤثرات الصوتية' : 'Sound FX'), el('span', { className: 'ret-note-text' }, isAr ? 'أصوات التفاعل والنجاح' : 'Interactive audio cues'))
+              ),
+              createSwitchControl({
+                checked: soundOn,
+                label: isAr ? 'المؤثرات الصوتية' : 'Sound FX',
+                onToggle: () => {
                   const next = !soundOn;
                   setSoundEnabled(next);
                   if (next) playClickFx();
                   draw();
                 }
-              },
-              createSoundSvg(soundOn),
-              el('span', {}, soundOn ? (isAr ? 'الصوت يعمل ✓' : 'Sound On ✓') : (isAr ? 'صامت' : 'Muted'))
+              })
             )
-          ),
-          !isStandaloneApp()
-            ? el(
-                'div',
-                { className: 'set-row' },
-                el('div', { className: 'set-row__info' }, el('strong', {}, isAr ? 'تثبيت CYBER LAB كتطبيق' : 'Install CYBER LAB App'), el('span', { className: 'ret-note-text' }, isAr ? 'افتح المنصة من شاشة جهازك بدون شريط المتصفح' : 'Launch standalone from your home screen or desktop')),
-                el(
-                  'button',
-                  {
-                    type: 'button',
-                    className: 'cyber-btn cyber-btn--primary cyber-btn--sm',
-                    onClick: () => promptPwaInstall(lang)
-                  },
-                  createIcon('sparkles'),
-                  el('span', {}, isAr ? 'تثبيت الآن' : 'Install App')
-                )
-              )
-            : null
+          )
         ),
 
-        // Card 2: Learning & Privacy
+        // Card 2: Mobile App Install & Offline Mode
         el(
           'section',
           { className: 'cyber-card set-card' },
-          el('h3', { className: 'ret-section-heading' }, isAr ? 'التعلّم والخصوصية' : 'Learning & Privacy'),
+          el(
+            'div',
+            { className: 'set-card__head' },
+            el('span', { className: 'set-card__ico', style: { color: 'var(--color-green-500)' } }, createPhoneAppSvg()),
+            el('h3', { className: 'ret-section-heading' }, isAr ? 'تطبيق الموبايل والعمل بدون نت' : 'Mobile App & Offline Mode')
+          ),
 
           el(
             'div',
-            { className: 'set-row' },
-            el('div', { className: 'set-row__info' }, el('strong', {}, isAr ? 'حجم خط قراءة الدروس' : 'Lesson Reading Font Size'), el('span', { className: 'ret-note-text' }, isAr ? 'يُطبّق تلقائيًا عند فتح أي درس' : 'Applied automatically inside lesson view')),
+            { className: 'set-list' },
             el(
               'div',
-              { className: 'gmenu-seg' },
-              fontOptions.map((lbl, idx) =>
+              { className: 'set-row' },
+              el(
+                'div',
+                { className: 'set-row__lead' },
+                el('span', { className: 'set-row__ico', style: { color: offlineOk ? 'var(--color-green-500)' : 'var(--color-amber-400)' } }, createOfflineCloudSvg(offlineOk)),
                 el(
-                  'button',
-                  {
-                    type: 'button',
-                    className: fontIdx === idx ? 'gmenu-seg__opt gmenu-seg__opt--on' : 'gmenu-seg__opt',
-                    onClick: () => setFontStep(idx)
-                  },
-                  lbl
+                  'div',
+                  { className: 'set-row__info' },
+                  el('strong', {}, isAr ? 'حالة العمل بدون إنترنت' : 'Offline Availability'),
+                  el(
+                    'span',
+                    { className: 'ret-note-text' },
+                    offlineOk
+                      ? (isAr ? 'جاهز — كل الدروس والمختبرات محفوظة ✓' : 'Ready — Lessons & Labs cached locally ✓')
+                      : (isAr ? 'اضغط تحديث لحفظ التطبيق بالكامل على جهازك' : 'Tap sync to store all labs for offline use')
+                  )
                 )
-              )
-            )
-          ),
-
-          el(
-            'div',
-            { className: 'set-row' },
-            el('div', { className: 'set-row__info' }, el('strong', {}, isAr ? 'الظهور في لوحة المتصدرين' : 'Leaderboard Visibility'), el('span', { className: 'ret-note-text' }, isAr ? 'يمكنك إخفاء اسمك عن بقية المتدرّبين في أي وقت' : 'Hide your display name from other learners anytime')),
-            el(
-              'button',
-              {
-                type: 'button',
-                className: boardPublic ? 'cyber-btn cyber-btn--secondary cyber-btn--sm' : 'cyber-btn cyber-btn--ghost cyber-btn--sm',
-                onClick: () => {
-                  setLeaderboardVisibility(!boardPublic);
-                  playClickFx();
-                  draw();
-                }
-              },
-              createIcon(boardPublic ? 'eye' : 'eye-off'),
-              el('span', {}, boardPublic ? (isAr ? 'ظاهر للعامة' : 'Public') : (isAr ? 'مخفي (خاص)' : 'Private'))
-            )
-          ),
-
-          el(
-            'div',
-            { className: 'set-row' },
-            el('div', { className: 'set-row__info' }, el('strong', {}, isAr ? 'الملف الشخصي والشهادة' : 'Profile & Certificates'), el('span', { className: 'ret-note-text' }, isAr ? 'تعديل الاسم والنبذة وصورة البروفايل أو معاينة الشهادة' : 'Edit bio/avatar or preview your certificate')),
-            el(
-              'div',
-              { className: 'cluster' },
-              el('button', { type: 'button', className: 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => onNavigate && onNavigate('profile') }, createIcon('user'), el('span', {}, isAr ? 'ملفي' : 'Profile')),
-              el('button', { type: 'button', className: 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => onNavigate && onNavigate('certificate') }, createIcon('award'), el('span', {}, isAr ? 'الشهادة' : 'Certificate'))
-            )
-          )
-        )
-      ),
-
-      // Card 3: Backup, Judge Demo & Reset
-      el(
-        'section',
-        { className: 'cyber-card set-card' },
-        el('h3', { className: 'ret-section-heading' }, isAr ? 'إدارة التقدّم والنسخ الاحتياطي' : 'Data Backup & Reset'),
-        el(
-          'div',
-          { className: 'set-actions-grid' },
-          el(
-            'div',
-            { className: 'prof-vault-row' },
-            el('div', { className: 'prof-vault-row__txt' }, el('strong', {}, isAr ? 'تصدير واستيراد نسخة احتياطية' : 'Export / Import Progress Backup'), el('span', { className: 'ret-note-text' }, isAr ? 'احفظ ملف .json لاستعادة نقاطك وشهاداتك على أي جهاز' : 'Save a .json backup of your XP, units & certificates')),
-            el(
-              'div',
-              { className: 'cluster' },
+              ),
               el(
                 'button',
                 {
                   type: 'button',
-                  className: 'cyber-btn cyber-btn--secondary cyber-btn--sm',
-                  onClick: () => {
-                    const blob = new Blob([exportLocalBackup()], { type: 'application/json' });
-                    const url = URL.createObjectURL(blob);
-                    const a = el('a', { href: url, download: `cyber-lab-backup-${new Date().toISOString().slice(0, 10)}.json` });
-                    document.body.append(a);
-                    a.click();
-                    a.remove();
-                    URL.revokeObjectURL(url);
-                    statusNotice = isAr ? 'تم تحميل ملف النسخة الاحتياطية ✓' : 'Backup downloaded ✓';
+                  className: 'cyber-btn cyber-btn--secondary cyber-btn--sm set-compact-btn',
+                  disabled: syncingOffline || !online,
+                  onClick: async () => {
+                    syncingOffline = true;
+                    draw();
+                    const ok = await refreshOfflineCache();
+                    syncingOffline = false;
+                    statusNotice = ok
+                      ? (isAr ? 'تم حفظ وتحديث كافة ملفات العمل بدون إنترنت ✓' : 'Offline cache refreshed ✓')
+                      : (isAr ? 'يعمل التخزين التلقائي عند البناء أو في وضع HTTPS ✓' : 'Offline caching requires HTTPS or localhost');
                     draw();
                   }
                 },
-                createIcon('copy'),
-                el('span', {}, isAr ? 'تصدير (.json)' : 'Export')
-              ),
+                createIcon(offlineOk ? 'check' : 'loader'),
+                el('span', {}, syncingOffline ? (isAr ? 'جارٍ...' : 'Sync...') : (isAr ? 'تحديث الكاش' : 'Sync'))
+              )
+            ),
+
+            el(
+              'div',
+              { className: 'set-row' },
               el(
-                'label',
-                { className: 'cyber-btn cyber-btn--ghost cyber-btn--sm', style: { cursor: 'pointer' } },
-                createIcon('inbox'),
-                el('span', {}, isAr ? 'استيراد نسخة' : 'Import'),
-                el('input', {
-                  type: 'file',
-                  accept: '.json,application/json',
-                  className: 'backup-file-input',
-                  onChange: async (e) => {
-                    const file = e.target.files?.[0];
-                    if (!file) return;
-                    const res = importLocalBackup(await file.text());
-                    if (res.ok) {
-                      statusNotice = isAr ? 'تمت استعادة النسخة بنجاح ✓' : 'Backup restored ✓';
-                      draw();
-                    } else {
-                      openConfirmDialog({
-                        lang,
-                        mode: 'alert',
-                        tone: 'danger',
-                        title: isAr ? 'ملف غير صالح' : 'Invalid File',
-                        message: isAr ? 'تأكد من اختيار ملف JSON صادر من منصة CYBER LAB.' : 'Please pick a valid CYBER LAB JSON export.',
-                        confirmLabel: isAr ? 'حسنًا' : 'OK'
-                      });
-                    }
-                  }
-                })
+                'div',
+                { className: 'set-row__lead' },
+                el('span', { className: 'set-row__ico' }, createDownloadSvg()),
+                el(
+                  'div',
+                  { className: 'set-row__info' },
+                  el('strong', {}, standalone ? (isAr ? 'التطبيق مثبّت بالفعل' : 'App Installed') : (isAr ? 'تثبيت على الشاشة الرئيسية' : 'Install on Device')),
+                  el('span', { className: 'ret-note-text' }, standalone ? (isAr ? 'تستخدم الآن نسخة التطبيق المستقلة ✓' : 'Running in standalone app mode ✓') : (isAr ? 'افتحه بملء الشاشة كتطبيق بدون متصفح' : 'Launch full-screen right from home screen'))
+                )
+              ),
+              standalone
+                ? el('span', { className: 'cyber-badge cyber-badge--success' }, isAr ? 'مُثبّت ✓' : 'Installed ✓')
+                : el(
+                    'button',
+                    {
+                      type: 'button',
+                      className: 'cyber-btn cyber-btn--primary cyber-btn--sm set-compact-btn',
+                      onClick: async () => {
+                        const res = await promptPwaInstall(lang);
+                        if (res?.status === 'accepted') {
+                          statusNotice = isAr ? 'تم تثبيت CYBER LAB على جهازك بنجاح ✓' : 'CYBER LAB installed ✓';
+                          draw();
+                        }
+                      }
+                    },
+                    createDownloadSvg(),
+                    el('span', {}, isAr ? 'تثبيت' : 'Install')
+                  )
+            ),
+
+            el(
+              'div',
+              { className: 'set-offline-tip' },
+              createIcon('shield-check'),
+              el(
+                'span',
+                { className: 'ret-note-text' },
+                isAr
+                  ? 'كل نقاطك، الـ 15 وحدة، الطرفية، محرر الأكواد، والأدوات تعمل محليًا 100% بدون نت وتُحفظ تلقائيًا على جهازك.'
+                  : 'All 15 units, terminal sandbox, code editor & security tools run 100% locally offline.'
               )
             )
+          )
+        ),
+
+        // Card 3: Learning & Privacy
+        el(
+          'section',
+          { className: 'cyber-card set-card' },
+          el(
+            'div',
+            { className: 'set-card__head' },
+            el('span', { className: 'set-card__ico', style: { color: 'var(--color-purple-400)' } }, createIcon('book-open')),
+            el('h3', { className: 'ret-section-heading' }, isAr ? 'التعلّم والخصوصية' : 'Learning & Privacy')
           ),
 
           el(
             'div',
-            { className: 'prof-vault-row' },
-            el('div', { className: 'prof-vault-row__txt' }, el('strong', {}, isAr ? 'وضع معاينة التحكيم (Demo Mode)' : 'Reviewer Demo Mode'), el('span', { className: 'ret-note-text' }, isAr ? 'فتح جميع الوحدات الـ 15 والمختبرات مؤقتًا للتجربة' : 'Unlock all 15 units & labs for full inspection')),
+            { className: 'set-list' },
             el(
-              'button',
-              {
-                type: 'button',
-                className: demoActive ? 'cyber-btn cyber-btn--secondary cyber-btn--sm' : 'cyber-btn cyber-btn--ghost cyber-btn--sm',
-                onClick: () => {
+              'div',
+              { className: 'set-row set-row--stack' },
+              el(
+                'div',
+                { className: 'set-row__top' },
+                el('strong', {}, isAr ? 'حجم خط قراءة الدروس' : 'Lesson Reading Font Size'),
+                el('span', { className: 'cyber-badge cyber-badge--cyan' }, fontOptions[fontIdx])
+              ),
+              el(
+                'div',
+                { className: 'gmenu-seg set-font-seg' },
+                fontOptions.map((lbl, idx) =>
+                  el(
+                    'button',
+                    {
+                      type: 'button',
+                      className: fontIdx === idx ? 'gmenu-seg__opt gmenu-seg__opt--on' : 'gmenu-seg__opt',
+                      onClick: () => setFontStep(idx)
+                    },
+                    lbl
+                  )
+                )
+              )
+            ),
+
+            el(
+              'div',
+              { className: 'set-row' },
+              el(
+                'div',
+                { className: 'set-row__lead' },
+                el('span', { className: 'set-row__ico' }, createIcon(boardPublic ? 'eye' : 'eye-off')),
+                el(
+                  'div',
+                  { className: 'set-row__info' },
+                  el('strong', {}, isAr ? 'الظهور في لوحة المتصدرين' : 'Leaderboard Visibility'),
+                  el('span', { className: 'ret-note-text' }, boardPublic ? (isAr ? 'اسمك ظاهر للعامة' : 'Visible to others') : (isAr ? 'حسابك مخفي (خاص)' : 'Hidden / Private mode'))
+                )
+              ),
+              createSwitchControl({
+                checked: boardPublic,
+                label: isAr ? 'الظهور في لوحة المتصدرين' : 'Leaderboard Visibility',
+                onToggle: () => {
+                  setLeaderboardVisibility(!boardPublic);
+                  playClickFx();
+                  draw();
+                }
+              })
+            ),
+
+            el(
+              'div',
+              { className: 'set-row set-row--stack' },
+              el(
+                'div',
+                { className: 'set-row__info' },
+                el('strong', {}, isAr ? 'الملف الشخصي والشهادة' : 'Profile & Certificates'),
+                el('span', { className: 'ret-note-text' }, isAr ? 'تعديل اسمك وصورتك أو طباعة الشهادة' : 'Edit bio/avatar or print certificate')
+              ),
+              el(
+                'div',
+                { className: 'set-pair-btns' },
+                el('button', { type: 'button', className: 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => onNavigate && onNavigate('profile') }, createIcon('user'), el('span', {}, isAr ? 'ملفي الشخصي' : 'Profile')),
+                el('button', { type: 'button', className: 'cyber-btn cyber-btn--secondary cyber-btn--sm', onClick: () => onNavigate && onNavigate('certificate') }, createIcon('award'), el('span', {}, isAr ? 'الشهادة' : 'Certificate'))
+              )
+            )
+          )
+        ),
+
+        // Card 4: Backup, Judge Demo & Reset
+        el(
+          'section',
+          { className: 'cyber-card set-card' },
+          el(
+            'div',
+            { className: 'set-card__head' },
+            el('span', { className: 'set-card__ico', style: { color: 'var(--color-amber-400)' } }, createIcon('lock')),
+            el('h3', { className: 'ret-section-heading' }, isAr ? 'النسخ الاحتياطي وإدارة البيانات' : 'Data Backup & Reset')
+          ),
+
+          el(
+            'div',
+            { className: 'set-list' },
+            el(
+              'div',
+              { className: 'set-row set-row--stack' },
+              el(
+                'div',
+                { className: 'set-row__info' },
+                el('strong', {}, isAr ? 'النسخ الاحتياطي للتقدّم (.json)' : 'Export / Import Backup'),
+                el('span', { className: 'ret-note-text' }, isAr ? 'احفظ نقاطك وشهاداتك أو انقلها لجهاز آخر' : 'Save or restore XP, units & certificates')
+              ),
+              el(
+                'div',
+                { className: 'set-pair-btns' },
+                el(
+                  'button',
+                  {
+                    type: 'button',
+                    className: 'cyber-btn cyber-btn--secondary cyber-btn--sm',
+                    onClick: () => {
+                      const blob = new Blob([exportLocalBackup()], { type: 'application/json' });
+                      const url = URL.createObjectURL(blob);
+                      const a = el('a', { href: url, download: `cyber-lab-backup-${new Date().toISOString().slice(0, 10)}.json` });
+                      document.body.append(a);
+                      a.click();
+                      a.remove();
+                      URL.revokeObjectURL(url);
+                      statusNotice = isAr ? 'تم تحميل ملف النسخة الاحتياطية ✓' : 'Backup downloaded ✓';
+                      draw();
+                    }
+                  },
+                  createIcon('copy'),
+                  el('span', {}, isAr ? 'تصدير (.json)' : 'Export')
+                ),
+                el(
+                  'label',
+                  { className: 'cyber-btn cyber-btn--ghost cyber-btn--sm', style: { cursor: 'pointer' } },
+                  createIcon('inbox'),
+                  el('span', {}, isAr ? 'استيراد نسخة' : 'Import'),
+                  el('input', {
+                    type: 'file',
+                    accept: '.json,application/json',
+                    className: 'backup-file-input',
+                    onChange: async (e) => {
+                      const file = e.target.files?.[0];
+                      if (!file) return;
+                      const res = importLocalBackup(await file.text());
+                      if (res.ok) {
+                        statusNotice = isAr ? 'تمت استعادة النسخة بنجاح ✓' : 'Backup restored ✓';
+                        draw();
+                      } else {
+                        openConfirmDialog({
+                          lang,
+                          mode: 'alert',
+                          tone: 'danger',
+                          title: isAr ? 'ملف غير صالح' : 'Invalid File',
+                          message: isAr ? 'تأكد من اختيار ملف JSON صادر من منصة CYBER LAB.' : 'Please pick a valid CYBER LAB JSON export.',
+                          confirmLabel: isAr ? 'حسنًا' : 'OK'
+                        });
+                      }
+                    }
+                  })
+                )
+              )
+            ),
+
+            el(
+              'div',
+              { className: 'set-row' },
+              el(
+                'div',
+                { className: 'set-row__lead' },
+                el('span', { className: 'set-row__ico' }, createIcon('sparkles')),
+                el(
+                  'div',
+                  { className: 'set-row__info' },
+                  el('strong', {}, isAr ? 'وضع معاينة التحكيم (Demo)' : 'Reviewer Demo Mode'),
+                  el('span', { className: 'ret-note-text' }, isAr ? 'فتح الـ 15 وحدة والمختبرات للتجربة' : 'Unlock all 15 units for demo')
+                )
+              ),
+              createSwitchControl({
+                checked: demoActive,
+                label: isAr ? 'وضع معاينة التحكيم' : 'Reviewer Demo Mode',
+                onToggle: () => {
                   let snap = null;
-                  try {
-                    snap = window.sessionStorage.getItem(DEMO_SNAP_KEY);
-                  } catch {}
+                  try { snap = window.sessionStorage.getItem(DEMO_SNAP_KEY); } catch {}
                   if (snap) {
-                    try {
-                      window.sessionStorage.removeItem(DEMO_SNAP_KEY);
-                    } catch {}
+                    try { window.sessionStorage.removeItem(DEMO_SNAP_KEY); } catch {}
                     importLocalBackup(snap);
                     statusNotice = isAr ? 'تمت استعادة تقدّمك الأصلي ✓' : 'Original progress restored ✓';
                   } else {
@@ -439,42 +655,50 @@ export function createSettingsView({ lang = 'ar', onNavigate, onToggleLang } = {
                     enableReviewerDemoMode();
                     statusNotice = isAr ? 'تم فتح الـ 15 وحدة والشهادة للمعاينة ✓' : 'All 15 units unlocked for demo ✓';
                   }
+                  playClickFx();
                   draw();
                 }
-              },
-              createIcon('sparkles'),
-              el('span', {}, demoActive ? (isAr ? 'إنهاء المعاينة (استعادة)' : 'Exit Demo') : (isAr ? 'تفعيل المعاينة' : 'Unlock All'))
-            )
-          ),
+              })
+            ),
 
-          el(
-            'div',
-            { className: 'prof-danger-zone' },
-            el('div', { className: 'prof-vault-row__txt' }, el('strong', { style: { color: 'var(--color-danger-400)' } }, isAr ? 'تصفير كافة البيانات المحلية' : 'Reset Local Progress'), el('span', { className: 'ret-note-text' }, isAr ? 'حذف النقاط والأوسمة والوحدات المكتملة والبدء من الوحدة 0' : 'Clear all XP, badges & completed units')),
             el(
-              'button',
-              {
-                type: 'button',
-                className: 'cyber-btn cyber-btn--danger cyber-btn--sm',
-                onClick: () => {
-                  openConfirmDialog({
-                    lang,
-                    mode: 'confirm',
-                    tone: 'danger',
-                    title: isAr ? 'تصفير التقدّم بالكامل؟' : 'Reset All Progress?',
-                    message: isAr ? 'سيتم حذف جميع النقاط والوحدات المحفوظة على هذا الجهاز ولا يمكن التراجع.' : 'All local XP and completed units will be permanently cleared.',
-                    confirmLabel: isAr ? 'نعم، صفّر التقدّم' : 'Yes, Reset',
-                    cancelLabel: isAr ? 'تراجع' : 'Cancel',
-                    onConfirm: () => {
-                      resetProgressStore();
-                      statusNotice = isAr ? 'تم تصفير التقدّم والعودة للبداية ✓' : 'Progress reset ✓';
-                      draw();
-                    }
-                  });
-                }
-              },
-              createIcon('shield-alert'),
-              el('span', {}, isAr ? 'تصفير التقدّم' : 'Reset All')
+              'div',
+              { className: 'set-row set-row--danger' },
+              el(
+                'div',
+                { className: 'set-row__lead' },
+                el('span', { className: 'set-row__ico set-row__ico--danger' }, createIcon('shield-alert')),
+                el(
+                  'div',
+                  { className: 'set-row__info' },
+                  el('strong', { style: { color: 'var(--color-danger-400)' } }, isAr ? 'تصفير كافة البيانات' : 'Reset Local Data'),
+                  el('span', { className: 'ret-note-text' }, isAr ? 'حذف النقاط والبدء من الصفر' : 'Wipe local XP & units')
+                )
+              ),
+              el(
+                'button',
+                {
+                  type: 'button',
+                  className: 'cyber-btn cyber-btn--danger cyber-btn--sm set-compact-btn',
+                  onClick: () => {
+                    openConfirmDialog({
+                      lang,
+                      mode: 'confirm',
+                      tone: 'danger',
+                      title: isAr ? 'تصفير التقدّم بالكامل؟' : 'Reset All Progress?',
+                      message: isAr ? 'سيتم حذف جميع النقاط والوحدات المحفوظة على هذا الجهاز ولا يمكن التراجع.' : 'All local XP and completed units will be permanently cleared.',
+                      confirmLabel: isAr ? 'نعم، صفّر التقدّم' : 'Yes, Reset',
+                      cancelLabel: isAr ? 'تراجع' : 'Cancel',
+                      onConfirm: () => {
+                        resetProgressStore();
+                        statusNotice = isAr ? 'تم تصفير التقدّم والعودة للبداية ✓' : 'Progress reset ✓';
+                        draw();
+                      }
+                    });
+                  }
+                },
+                el('span', {}, isAr ? 'تصفير' : 'Reset')
+              )
             )
           )
         )

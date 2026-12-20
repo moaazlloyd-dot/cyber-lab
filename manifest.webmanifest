@@ -1,27 +1,42 @@
 {
+  "id": "/",
   "name": "CYBER LAB — مختبر الأمن السيبراني",
   "short_name": "CYBER LAB",
-  "description": "منصة تعليمية وتطبيقية آمنة لتعلّم الدفاع السيبراني والتدريب العملي",
-  "start_url": "./",
-  "scope": "./",
+  "description": "منصة تعليمية وتطبيقية آمنة لتعلّم الدفاع السيبراني والتدريب العملي بدون إنترنت.",
+  "start_url": "/",
+  "scope": "/",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
   "orientation": "portrait-primary",
   "background_color": "#04070f",
   "theme_color": "#04070f",
   "dir": "rtl",
   "lang": "ar",
+  "categories": ["education", "security"],
   "icons": [
     {
       "src": "/icons/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
     },
     {
       "src": "/icons/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     },
     {
       "src": "/icons/icon.svg",

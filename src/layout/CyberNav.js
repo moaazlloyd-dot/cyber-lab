@@ -15,7 +15,7 @@ import { el, svgEl, clearElement } from '../core/dom.js';
 import { createIcon, refreshIcons } from '../core/icons.js';
 import { createBrandLogoSvg } from '../components/BrandLogo.js';
 import { createAuthModal } from '../components/AuthModal.js';
-import { isStandaloneApp, promptPwaInstall } from '../core/pwaInstall.js';
+import { isStandaloneApp, isOfflineReady, isAppOnline, promptPwaInstall } from '../core/pwaInstall.js';
 
 const MOBILE_PRIMARY_IDS = ['paths', 'tools', 'arsenal', 'terminal'];
 
@@ -260,7 +260,9 @@ export function createCyberNav({
     menu.hidden = false;
     const rect = btn.getBoundingClientRect();
     const menuW = menu.offsetWidth || (alignEnd ? 300 : 240);
-    menu.style.top = `${Math.round(rect.bottom + 8)}px`;
+    const topPos = Math.round(rect.bottom + 8);
+    menu.style.top = `${topPos}px`;
+    menu.style.maxHeight = `${Math.max(220, window.innerHeight - topPos - 16)}px`;
     const pinRight = isAr ? !alignEnd : alignEnd;
     let leftPos = pinRight ? rect.right - menuW : rect.left;
     leftPos = Math.max(8, Math.min(window.innerWidth - menuW - 8, leftPos));
@@ -1036,13 +1038,50 @@ export function createCyberNav({
   const isMoreActive = mobileExtraRoutes.some((r) => r.id === effectiveRoute);
   let moreBtn = null;
 
+  const sheetOfflineBadge = el('span', { className: 'cyber-badge cyber-badge--success' });
+  const sheetInstallBtn = !isStandaloneApp()
+    ? el(
+        'button',
+        {
+          type: 'button',
+          className: 'cyber-pwa-sheet-btn',
+          onClick: () => {
+            moreMenu.hidden = true;
+            moreBtn?.setAttribute('aria-expanded', 'false');
+            promptPwaInstall(lang);
+          }
+        },
+        createDownloadSvg(),
+        el('span', {}, isAr ? 'تثبيت التطبيق والعمل بدون نت' : 'Install App (Offline Ready)')
+      )
+    : null;
+
+  const syncSheetPwaUi = () => {
+    const online = isAppOnline();
+    const cached = isOfflineReady();
+    if (!online) {
+      sheetOfflineBadge.hidden = false;
+      sheetOfflineBadge.className = 'cyber-badge cyber-badge--amber';
+      sheetOfflineBadge.textContent = isAr ? 'وضع أوفلاين' : 'Offline';
+    } else if (cached) {
+      sheetOfflineBadge.hidden = false;
+      sheetOfflineBadge.className = 'cyber-badge cyber-badge--success';
+      sheetOfflineBadge.textContent = isAr ? 'بدون نت جاهز ✓' : 'Offline Ready ✓';
+    } else {
+      sheetOfflineBadge.hidden = true;
+    }
+    if (sheetInstallBtn) {
+      sheetInstallBtn.hidden = isStandaloneApp();
+    }
+  };
+
   const moreMenu = el(
     'div',
     { className: 'cyber-mobile-sheet', role: 'menu', hidden: true },
     el(
       'div',
       { className: 'cyber-mobile-sheet__head' },
-      el('strong', {}, isAr ? 'أقسام إضافية' : 'More Sections'),
+      el('div', { className: 'cluster' }, el('strong', {}, isAr ? 'أقسام إضافية' : 'More Sections'), sheetOfflineBadge),
       el(
         'button',
         {
@@ -1070,8 +1109,11 @@ export function createCyberNav({
           el('span', {}, item.label)
         )
       )
-    )
+    ),
+    sheetInstallBtn
   );
+
+  syncSheetPwaUi();
 
   moreBtn = el(
     'button',
@@ -1082,6 +1124,7 @@ export function createCyberNav({
       'aria-expanded': 'false',
       onClick: (e) => {
         e.stopPropagation();
+        syncSheetPwaUi();
         const nextOpen = moreMenu.hidden;
         moreMenu.hidden = !nextOpen;
         moreBtn.setAttribute('aria-expanded', String(nextOpen));
@@ -1109,6 +1152,14 @@ export function createCyberNav({
       profileBtn.setAttribute('aria-expanded', 'false');
     }
     if (
+      !mobileSearchRow.hidden &&
+      !mobileSearchRow.contains(e.target) &&
+      !mobileSearchToggleBtn.contains(e.target) &&
+      !searchDropdown.contains(e.target)
+    ) {
+      mobileSearchRow.hidden = true;
+    }
+    if (
       !searchDropdown.hidden &&
       !searchDropdown.contains(e.target) &&
       !desktopSearchBox.contains(e.target) &&
@@ -1122,14 +1173,23 @@ export function createCyberNav({
     if (e.key === 'Escape') {
       moreMenu.hidden = true;
       moreBtn.setAttribute('aria-expanded', 'false');
+      mobileSearchRow.hidden = true;
       closeAllPopovers();
     }
   };
+  const onPwaSync = () => syncSheetPwaUi();
+
   document.addEventListener('click', onOutsideClick);
   window.addEventListener('keydown', onEscMenu);
+  window.addEventListener('cyberlab:pwa-state', onPwaSync);
+  window.addEventListener('online', onPwaSync);
+  window.addEventListener('offline', onPwaSync);
   window.__cyberMoreMenuCleanup = () => {
     document.removeEventListener('click', onOutsideClick);
     window.removeEventListener('keydown', onEscMenu);
+    window.removeEventListener('cyberlab:pwa-state', onPwaSync);
+    window.removeEventListener('online', onPwaSync);
+    window.removeEventListener('offline', onPwaSync);
   };
 
   const mobileDock = el(
