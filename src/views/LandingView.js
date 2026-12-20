@@ -464,17 +464,8 @@ export function createLandingView({ lang, onToggleLang, onEnterRoute }) {
         el('span', {}, isAr ? 'شاهد القصة التعريفية' : 'Watch Quick Story')
       ),
       !isStandaloneApp()
-        ? el(
-            'button',
-            {
-              type: 'button',
-              className: 'cyber-chamfer-btn cyber-chamfer-btn--outline',
-              onClick: () => promptPwaInstall(lang)
-            },
-            createIcon('sparkles'),
-            el('span', {}, isAr ? 'تثبيت كتطبيق' : 'Install App')
-          )
-        : null
+          ? el('button', { type: 'button', className: 'landing-footer-link', onClick: () => promptPwaInstall(lang) }, isAr ? 'تثبيت التطبيق' : 'Install App')
+          : null,
     ),
     el(
       'div',

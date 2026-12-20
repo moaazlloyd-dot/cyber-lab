@@ -996,19 +996,6 @@ export function createCyberNav({
         { className: 'cyber-bar__actions' },
         desktopSearchBox,
      mobileSearchToggleBtn,
-     !isStandaloneApp()
-       ? el(
-           'button',
-           {
-             type: 'button',
-             className: 'cyber-bar__icon-btn cyber-pwa-nav-btn',
-             title: isAr ? 'تثبيت التطبيق على جهازك' : 'Install as App',
-             'aria-label': isAr ? 'تثبيت التطبيق' : 'Install App',
-             onClick: () => { closeAllPopovers(); promptPwaInstall(lang); }
-           },
-           createDownloadSvg()
-         )
-       : null,
         el(
           'button',
           {
