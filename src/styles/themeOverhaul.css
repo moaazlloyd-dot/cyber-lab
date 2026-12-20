@@ -3836,3 +3836,19 @@
     width: 100%;
   }
 }
+
+/* Unified Account & Settings Tab Switcher */
+.acct-switcher {
+  align-self: flex-start;
+}
+
+.p2-mode-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+}
+
+.p2-mode-btn .cyber-icon {
+  width: 15px;
+  height: 15px;
+}

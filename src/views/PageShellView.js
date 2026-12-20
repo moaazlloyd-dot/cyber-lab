@@ -2977,6 +2977,28 @@ function renderProfilePage(lang, onNavigate) {
     ];
 
     root.append(
+      el(
+        'div',
+        { className: 'p2-mode-switch acct-switcher', role: 'tablist' },
+        el(
+          'button',
+          { type: 'button', role: 'tab', 'aria-selected': 'true', className: 'p2-mode-btn p2-mode-btn--active' },
+          createIcon('user'),
+          el('span', {}, isRtl ? 'الملف الشخصي' : 'Profile')
+        ),
+        el(
+          'button',
+          {
+            type: 'button',
+            role: 'tab',
+            'aria-selected': 'false',
+            className: 'p2-mode-btn',
+            onClick: () => onNavigate && onNavigate('settings')
+          },
+          createIcon('settings'),
+          el('span', {}, isRtl ? 'الإعدادات' : 'Settings')
+        )
+      ),
       // 1. Sleek Operative Dossier Hero Card
       el(
         'section',

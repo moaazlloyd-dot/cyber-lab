@@ -952,20 +952,6 @@ export function createCyberNav({
           createAiNavSvg(),
           el('span', { className: 'text-mono' }, 'AI')
         ),
-        el(
-          'button',
-          {
-            type: 'button',
-            className: effectiveRoute === 'settings' ? 'cyber-bar__icon-btn cyber-bar__icon-btn--active' : 'cyber-bar__icon-btn',
-            title: copy.nav.settings,
-            'aria-label': copy.nav.settings,
-            onClick: () => {
-              closeAllPopovers();
-              onNavigate('settings');
-            }
-          },
-          createIcon('settings')
-        ),
         profileBtn
       )
     ),

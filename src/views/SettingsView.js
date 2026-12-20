@@ -138,6 +138,28 @@ export function createSettingsView({ lang = 'ar', onNavigate, onToggleLang } = {
 
     root.append(
       el(
+        'div',
+        { className: 'p2-mode-switch acct-switcher', role: 'tablist' },
+        el(
+          'button',
+          {
+            type: 'button',
+            role: 'tab',
+            'aria-selected': 'false',
+            className: 'p2-mode-btn',
+            onClick: () => onNavigate && onNavigate('profile')
+          },
+          createIcon('user'),
+          el('span', {}, isAr ? 'الملف الشخصي' : 'Profile')
+        ),
+        el(
+          'button',
+          { type: 'button', role: 'tab', 'aria-selected': 'true', className: 'p2-mode-btn p2-mode-btn--active' },
+          createIcon('settings'),
+          el('span', {}, isAr ? 'الإعدادات' : 'Settings')
+        )
+      ),
+      el(
         'header',
         { className: 'cyber-card p2-header-bar' },
         el(
