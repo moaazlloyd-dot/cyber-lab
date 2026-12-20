@@ -2,6 +2,41 @@ import { el, clearElement } from '../core/dom.js';
 import { createIcon, refreshIcons } from '../core/icons.js';
 import { grantUniqueReward } from '../core/dataStore.js';
 
+const CODE_TEMPLATES = [
+  {
+    id: 'safe-js',
+    mode: 'js',
+    file: 'audit.js',
+    ar: 'مثال JS آمن',
+    en: 'Safe JS',
+    code: `const users = ['sara', 'omar', 'ali'];\nfunction findUser(name) {\n  return users.includes(String(name).trim());\n}\nconsole.log('Valid user:', findUser('sara'));`
+  },
+  {
+    id: 'vuln-sqli',
+    mode: 'js',
+    file: 'login_vuln.js',
+    ar: 'ثغرة SQLi',
+    en: 'SQLi Sample',
+    code: `function buildQuery(email) {\n  // Vulnerable: concatenating user input directly\n  const sql = "SELECT * FROM users WHERE email = '" + email + "'";\n  return sql;\n}\nconsole.log(buildQuery("' OR '1'='1"));`
+  },
+  {
+    id: 'vuln-xss',
+    mode: 'js',
+    file: 'comment_vuln.js',
+    ar: 'ثغرة XSS',
+    en: 'XSS Sample',
+    code: `const userComment = "<img src=x onerror=alert(1)>";\nconst preview = { innerHTML: "" };\npreview.innerHTML = userComment;\nconsole.log("Rendered unsafe HTML:", preview.innerHTML);`
+  },
+  {
+    id: 'html-card',
+    mode: 'html',
+    file: 'badge.html',
+    ar: 'بطاقة HTML',
+    en: 'HTML Card',
+    code: `<div style="font-family:sans-serif;padding:16px;border-radius:12px;border:1px solid #22d3ee;background:#0c1322;">\n  <h3 style="margin:0 0 6px;color:#10e88a;">CYBER LAB Sandbox</h3>\n  <p style="margin:0;color:#cbd5e1;">Static HTML rendered safely with sandbox=""</p>\n</div>`
+  }
+];
+
 function analyzeCodeSecurity(codeText, isAr) {
   const code = String(codeText || '');
   const lines = code.split(/\r?\n/);
@@ -77,24 +112,30 @@ function analyzeCodeSecurity(codeText, isAr) {
 export function createCodeEditorView({ lang = 'ar' } = {}) {
   const isAr = lang === 'ar';
   let langMode = 'js';
-  let filename = 'code.js';
-  let codeValue = '';
-  let rightTab = 'console'; // 'console' | 'audit'
+  let filename = 'audit.js';
+  let codeValue = CODE_TEMPLATES[0].code;
+  let rightTab = 'console';
   let fontPx = 14;
   let copied = false;
-  let activeSandboxFrame = null;
+  let activeWorker = null;
+  let activeWorkerUrl = null;
   let consoleLogs = [];
 
   const root = el('div', { className: 'app-workspace p2-workspace ce-workspace portal-enter-view', dir: isAr ? 'rtl' : 'ltr' });
 
   const consoleHost = el('div', { className: 'ce-right-body' });
   const scoreBadgeEl = el('bdi', { dir: 'ltr', className: 'cyber-badge cyber-badge--success text-mono' }, '100%');
+  const scoreBarFillEl = el('div', { className: 'layer-progress-bar__fill', style: { width: '100%', background: '#10e88a' } });
   const gutterEl = el('div', { className: 'ce-gutter text-mono', 'aria-hidden': 'true' });
 
   const cleanupSandbox = () => {
-    if (activeSandboxFrame) {
-      activeSandboxFrame.remove();
-      activeSandboxFrame = null;
+    if (activeWorker) {
+      activeWorker.terminate();
+      activeWorker = null;
+    }
+    if (activeWorkerUrl) {
+      URL.revokeObjectURL(activeWorkerUrl);
+      activeWorkerUrl = null;
     }
   };
 
@@ -105,12 +146,15 @@ export function createCodeEditorView({ lang = 'ar' } = {}) {
 
   const updateRightPane = () => {
     const audit = analyzeCodeSecurity(codeValue, isAr);
+    const barColor = audit.score >= 85 ? '#10e88a' : audit.score >= 60 ? '#fbbf24' : '#fb7185';
     scoreBadgeEl.textContent = `${audit.score}%`;
     scoreBadgeEl.className = audit.score >= 85
       ? 'cyber-badge cyber-badge--success text-mono'
       : audit.score >= 60
         ? 'cyber-badge cyber-badge--amber text-mono'
         : 'cyber-badge cyber-badge--danger text-mono';
+    scoreBarFillEl.style.width = `${Math.max(6, audit.score)}%`;
+    scoreBarFillEl.style.background = barColor;
 
     clearElement(consoleHost);
 
@@ -123,7 +167,7 @@ export function createCodeEditorView({ lang = 'ar' } = {}) {
           srcdoc: `<!doctype html><html><body style="margin:0;padding:12px;background:#070b14;color:#f8fafc;">${codeValue}</body></html>`
         });
         consoleHost.append(
-          el('span', { className: 'ret-note-text' }, isAr ? 'معاينة HTML معزولة (بدون تنفيذ سكربتات sandbox=""):' : 'Isolated HTML Preview (scripts disabled via sandbox=""):'),
+          el('span', { className: 'ret-note-text' }, isAr ? 'معاينة HTML معزولة (sandbox=""):' : 'Isolated HTML Preview (sandbox=""):'),
           previewFrame
         );
       } else {
@@ -132,7 +176,7 @@ export function createCodeEditorView({ lang = 'ar' } = {}) {
             'div',
             { className: 'ce-console-out', dir: consoleLogs.length ? 'ltr' : (isAr ? 'rtl' : 'ltr'), role: 'log', 'aria-live': 'polite' },
             consoleLogs.length === 0
-              ? el('span', { className: 'ret-note-text' }, isAr ? 'المخرجات ستظهر هنا بعد الضغط على "تشغيل الكود".' : 'Output will appear here after you click Run.')
+              ? el('span', { className: 'ret-note-text' }, isAr ? 'اضغط "تشغيل الكود" لرؤية المخرجات هنا أو اختر "فحص الأمان".' : 'Click Run Code to see output here or switch to Security Scan.')
               : consoleLogs.map((entry) =>
                   el('pre', { className: `ce-log-line ce-log-line--${entry.kind} text-mono` }, entry.text)
                 )
@@ -211,8 +255,8 @@ export function createCodeEditorView({ lang = 'ar' } = {}) {
         {
           kind: 'sys',
           text: isAr
-            ? 'ملاحظة: التشغيل المباشر يدعم JavaScript و HTML داخل المتصفح. في Python استخدم تبويب "فحص الأمان" لمراجعة الكود أمنيًا!'
-            : 'Note: Live execution runs JavaScript & HTML in-browser. For Python/SQL, inspect findings in Security Audit!'
+            ? 'ملاحظة: التشغيل المباشر يدعم JavaScript و HTML داخل المتصفح. في Python استخدم تبويب "فحص الأمان".'
+            : 'Note: Live execution runs JavaScript & HTML in-browser. Use Security Scan for Python/SQL.'
         }
       ];
       draw();
@@ -221,88 +265,87 @@ export function createCodeEditorView({ lang = 'ar' } = {}) {
 
     cleanupSandbox();
     rightTab = 'console';
-    consoleLogs = [{ kind: 'sys', text: isAr ? 'جارٍ التشغيل في بيئة معزولة...' : 'Executing in isolated sandbox...' }];
+    consoleLogs = [{ kind: 'sys', text: isAr ? 'جارٍ التشغيل في Web Worker معزول...' : 'Executing in isolated Web Worker...' }];
     draw();
 
-    const runId = `run_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
     const collected = [];
-
-    const onMsg = (ev) => {
-      if (!activeSandboxFrame || ev.source !== activeSandboxFrame.contentWindow) return;
-      if (!ev.data || ev.data.runId !== runId) return;
-
-      if (ev.data.kind === 'done') {
-        window.removeEventListener('message', onMsg);
-        cleanupSandbox();
-        consoleLogs = collected.length > 0
-          ? collected
-          : [{ kind: 'sys', text: isAr ? 'اكتمل التنفيذ بنجاح بدون مخرجات console.log.' : 'Executed cleanly with no console.log output.' }];
-        updateRightPane();
-        return;
-      }
-
-      if (collected.length < 40) {
-        collected.push({
-          kind: ev.data.kind === 'err' ? 'err' : ev.data.kind === 'warn' ? 'warn' : 'out',
-          text: String(ev.data.text || '')
-        });
-      }
-    };
-
-    window.addEventListener('message', onMsg);
-
-    const frame = el('iframe', {
-      sandbox: 'allow-scripts',
-      hidden: true,
-      'aria-hidden': 'true',
-      srcdoc: `<!doctype html><html><head><meta charset="utf-8"></head><body><script>
-        window.addEventListener('message', function(ev) {
-          if (!ev.data || ev.data.type !== 'exec') return;
-          var rid = ev.data.runId;
-          var send = function(kind, args) {
-            try {
-              var text = Array.prototype.slice.call(args).map(function(a) {
-                if (typeof a === 'object' && a !== null) {
-                  try { return JSON.stringify(a); } catch (e) { return String(a); }
-                }
-                return String(a);
-              }).join(' ');
-              parent.postMessage({ runId: rid, kind: kind, text: text }, '*');
-            } catch (e) {}
-          };
-          console.log = function() { send('log', arguments); };
-          console.warn = function() { send('warn', arguments); };
-          console.error = function() { send('err', arguments); };
+    const workerSrc = `
+      self.onmessage = function(ev) {
+        var send = function(kind, args) {
           try {
-            var fn = new Function(ev.data.code);
-            fn();
-          } catch (err) {
-            send('err', [err && err.message ? err.message : String(err)]);
-          }
-          parent.postMessage({ runId: rid, kind: 'done' }, '*');
-        });
-      </script></body></html>`
-    });
+            var text = Array.prototype.slice.call(args).map(function(a) {
+              if (typeof a === 'object' && a !== null) {
+                try { return JSON.stringify(a); } catch (e) { return String(a); }
+              }
+              return String(a);
+            }).join(' ');
+            self.postMessage({ kind: kind, text: text });
+          } catch (e) {}
+        };
+        var console = {
+          log: function() { send('log', arguments); },
+          warn: function() { send('warn', arguments); },
+          error: function() { send('err', arguments); }
+        };
+        try {
+          var fn = new Function('console', ev.data.code);
+          fn(console);
+        } catch (err) {
+          send('err', [err && err.message ? err.message : String(err)]);
+        }
+        self.postMessage({ kind: 'done' });
+      };
+    `;
 
-    activeSandboxFrame = frame;
-    frame.onload = () => {
-      try {
-        frame.contentWindow?.postMessage({ type: 'exec', runId, code: codeValue }, '*');
-      } catch {}
-    };
-    document.body.append(frame);
+    try {
+      const blob = new Blob([workerSrc], { type: 'application/javascript' });
+      activeWorkerUrl = URL.createObjectURL(blob);
+      const worker = new Worker(activeWorkerUrl);
+      activeWorker = worker;
 
-    window.setTimeout(() => {
-      if (activeSandboxFrame === frame) {
-        window.removeEventListener('message', onMsg);
+      const timeoutId = window.setTimeout(() => {
+        if (activeWorker === worker) {
+          cleanupSandbox();
+          consoleLogs = [
+            ...collected,
+            { kind: 'err', text: isAr ? 'تم إيقاف التشغيل بعد 2.5 ثانية (حماية من الحلقات اللانهائية).' : 'Execution stopped after 2.5s (infinite loop protection).' }
+          ];
+          updateRightPane();
+        }
+      }, 2500);
+
+      worker.onmessage = (ev) => {
+        const d = ev.data || {};
+        if (d.kind === 'done') {
+          window.clearTimeout(timeoutId);
+          cleanupSandbox();
+          consoleLogs = collected.length > 0
+            ? collected
+            : [{ kind: 'sys', text: isAr ? 'اكتمل التنفيذ بنجاح بدون مخرجات console.log.' : 'Executed cleanly with no output.' }];
+          updateRightPane();
+          return;
+        }
+        if (collected.length < 40) {
+          collected.push({
+            kind: d.kind === 'err' ? 'err' : d.kind === 'warn' ? 'warn' : 'out',
+            text: String(d.text || '')
+          });
+        }
+      };
+
+      worker.onerror = (err) => {
+        window.clearTimeout(timeoutId);
         cleanupSandbox();
-        consoleLogs = [
-          ...collected,
-          { kind: 'err', text: isAr ? 'انتهت مهلة التشغيل (2.5 ثانية) — تأكد من عدم وجود حلقة لا نهائية.' : 'Execution timed out (2.5s).' }
-        ];
+        consoleLogs = [{ kind: 'err', text: err.message || 'Runtime Error' }];
         updateRightPane();
-      }
-    }, 2500);
+      };
+
+      worker.postMessage({ code: codeValue });
+    } catch (e) {
+      cleanupSandbox();
+      consoleLogs = [{ kind: 'err', text: String(e?.message || 'Sandbox unavailable') }];
+      updateRightPane();
+    }
   };
 
   const draw = () => {
@@ -350,26 +393,47 @@ export function createCodeEditorView({ lang = 'ar' } = {}) {
     root.append(
       el(
         'header',
-        { className: 'cyber-card p2-header-bar' },
+        { className: 'cyber-card p2-header-bar ce-header' },
         el(
           'div',
-          {},
-          el('div', { className: 'cluster' }, el('span', { className: 'cyber-badge cyber-badge--cyan text-mono', dir: 'ltr' }, 'CODE PLAYGROUND'), el('span', { className: 'cyber-badge cyber-badge--success' }, isAr ? 'تشغيل معزول + فحص أمان' : 'Isolated Runner + SAST')),
-          el('h2', { className: 'ret-page-title', style: { marginTop: '0.35rem' } }, isAr ? 'محرر الأكواد التفاعلي' : 'Interactive Code Editor'),
-          el('p', { className: 'ret-note-text' }, isAr ? 'مساحة حرة لكتابة وتجربة الأكواد (JS / HTML / Python) مع فاحص ثغرات فوري وبيئة تشغيل آمنة.' : 'Write and test code freely (JS / HTML / Python) with a live security linter and safe sandbox runner.')
+          { className: 'ce-header__main' },
+          el('h2', { className: 'ret-page-title' }, isAr ? 'محرر الأكواد التفاعلي' : 'Interactive Code Editor'),
+          el('p', { className: 'ret-note-text' }, isAr ? 'جرّب أكواد JS و HTML و Python مع فاحص ثغرات فوري وبيئة تشغيل معزولة.' : 'Test JS, HTML & Python snippets with live security analysis inside an isolated sandbox.')
         ),
         el(
           'div',
-          { className: 'cluster' },
-          el('span', { className: 'ret-note-text' }, isAr ? 'أمان الكود:' : 'Security:'),
-          scoreBadgeEl
+          { className: 'ce-score-box' },
+          el('div', { className: 'ce-score-box__top' }, el('span', { className: 'ret-note-text' }, isAr ? 'أمان الكود (SAST):' : 'Security Score:'), scoreBadgeEl),
+          el('div', { className: 'layer-progress-bar' }, scoreBarFillEl)
+        )
+      ),
+
+      el(
+        'div',
+        { className: 'ce-templates-bar' },
+        el('span', { className: 'ret-note-text' }, isAr ? 'نماذج جاهزة:' : 'Templates:'),
+        CODE_TEMPLATES.map((tpl) =>
+          el(
+            'button',
+            {
+              type: 'button',
+              className: codeValue === tpl.code ? 'cyber-btn cyber-btn--secondary cyber-btn--sm' : 'cyber-btn cyber-btn--ghost cyber-btn--sm',
+              onClick: () => {
+                langMode = tpl.mode;
+                filename = tpl.file;
+                codeValue = tpl.code;
+                consoleLogs = [];
+                draw();
+              }
+            },
+            isAr ? tpl.ar : tpl.en
+          )
         )
       ),
 
       el(
         'div',
         { className: 'ce-split' },
-        // Left: Dark IDE Pane
         el(
           'section',
           { className: 'cyber-card ce-ide-card' },
@@ -413,7 +477,7 @@ export function createCodeEditorView({ lang = 'ar' } = {}) {
               'div',
               { className: 'cluster' },
               [
-                { id: 'js', label: 'JavaScript', file: 'sandbox.js' },
+                { id: 'js', label: 'JavaScript', file: 'audit.js' },
                 { id: 'html', label: 'HTML', file: 'index.html' },
                 { id: 'py', label: 'Python / SQL', file: 'script.py' }
               ].map((m) =>
@@ -437,7 +501,6 @@ export function createCodeEditorView({ lang = 'ar' } = {}) {
           )
         ),
 
-        // Right: Output Console + Live Security Linter
         el(
           'aside',
           { className: 'cyber-card ce-side-card' },

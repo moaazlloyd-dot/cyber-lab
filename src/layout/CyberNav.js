@@ -335,7 +335,7 @@ export function createCyberNav({
     className: 'gsearch-input',
     autocomplete: 'off',
     spellcheck: 'false',
-    placeholder: isAr ? 'ابحث عن درس أو أداة...' : 'Search units or tools...',
+    placeholder: isAr ? 'بحث سريع...' : 'Quick search...',
     'aria-label': copy.searchPlaceholder,
     onFocus: () => {
       closeAllPopovers(searchDropdown);
@@ -594,7 +594,7 @@ export function createCyberNav({
       }
     },
     createIcon('book-open'),
-    el('span', {}, isAr ? 'المزيد والاستكشاف' : 'Explore & Hub'),
+    el('span', {}, isAr ? 'المزيد' : 'More'),
     createChevronDownSvg()
   );
 
@@ -872,7 +872,6 @@ export function createCyberNav({
     },
     avatarThumbSlot,
     navUserLabelNode,
-    navRankNode,
     createChevronDownSvg()
   );
 

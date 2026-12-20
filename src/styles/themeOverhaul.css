@@ -3675,3 +3675,164 @@
     padding: 0.2rem;
   }
 }
+
+/* ==========================================================================
+   23. Calm & Balanced Navbar + Page Header Polish (Fixes Visual Clutter)
+   ========================================================================== */
+
+/* 1. Clean Single-Baseline Brand & Boxless Nav Links */
+.cyber-bar {
+  height: 58px !important;
+  gap: 0.9rem !important;
+}
+
+.cyber-bar__live {
+  display: none !important;
+}
+
+.cyber-bar__brand-text strong {
+  font-size: 0.94rem;
+  letter-spacing: 0.04em;
+}
+
+.cyber-bar__nav {
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  gap: 0.24rem;
+}
+
+.cyber-bar__link {
+  height: 34px;
+  padding: 0 0.68rem;
+  border-radius: 9px;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+/* 2. Uniform Height (34px) & Shape (9px) Across All Navbar Action Controls */
+.cyber-bar__actions {
+  gap: 0.42rem;
+}
+
+.gsearch-box,
+.gsearch-box:focus-within {
+  width: 158px !important;
+  flex: 0 0 158px !important;
+  height: 34px;
+  border-radius: 9px;
+  padding-inline: 0.6rem;
+}
+
+.gsearch-kbd {
+  display: none !important;
+}
+
+.cyber-mentor-pill {
+  height: 34px;
+  padding: 0 0.62rem;
+  border-radius: 9px;
+  background: rgba(167, 139, 250, 0.09);
+  border-color: rgba(167, 139, 250, 0.28);
+  box-shadow: none;
+}
+
+.cyber-bar__icon-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.11);
+}
+
+.cyber-nav-avatar-btn {
+  height: 34px;
+  border-radius: 9px;
+  padding-inline: 5px 10px;
+  gap: 0.42rem;
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.cyber-nav-avatar-box {
+  width: 24px;
+  height: 24px;
+}
+
+/* 3. Refined Page Headers (Compact, Grounded, No Hollow Center Gaps) */
+.p2-header-bar,
+.calm-top-bar {
+  padding: 1rem 1.35rem !important;
+  gap: 0.85rem 1.5rem;
+  align-items: center;
+  border-top: 2px solid rgba(34, 211, 238, 0.48) !important;
+}
+
+.ret-page-title {
+  font-size: clamp(1.22rem, 2vw, 1.54rem);
+  line-height: 1.35;
+}
+
+.cyber-badge {
+  font-size: 0.73rem;
+  padding: 0.22rem 0.58rem;
+  font-weight: 700;
+}
+
+.ce-header__main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+  min-width: 0;
+}
+
+.ce-score-box {
+  min-width: 210px;
+  padding: 0.58rem 0.88rem;
+  border-radius: 11px;
+  background: rgba(4, 8, 18, 0.68);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 0.38rem;
+}
+
+.ce-score-box__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.ce-ide-card,
+.ce-side-card {
+  background: rgba(12, 19, 34, 0.92) !important;
+}
+
+.ce-editor-surface {
+  background: #060b16;
+}
+
+[data-theme='light'] .cyber-bar__icon-btn,
+[data-theme='light'] .cyber-nav-avatar-btn {
+  background: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.14);
+}
+
+[data-theme='light'] .ce-score-box {
+  background: #f8fafc;
+}
+
+@media (max-width: 1180px) and (min-width: 961px) {
+  .gsearch-box,
+  .gsearch-box:focus-within {
+    width: 130px !important;
+    flex: 0 0 130px !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .ce-score-box {
+    width: 100%;
+  }
+}
