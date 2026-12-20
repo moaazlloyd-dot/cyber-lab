@@ -170,117 +170,169 @@ function formatClock(sec) {
   return `00:${String(s).padStart(2, '0')}`;
 }
 
+function renderVideoThumbnailSvg(video) {
+  const c = video.accent || '#22d3ee';
+  const kind = video.visualKind;
+  let art = [];
+
+  if (kind === 'intro') {
+    art = [
+      svgEl('circle', { cx: 160, cy: 84, r: 44, fill: 'rgba(34,211,238,0.1)', stroke: c, 'stroke-width': 2 }),
+      svgEl('path', { d: 'M160 52 L184 62 V84 C184 100 173 111 160 116 C147 111 136 100 136 84 V62 Z', fill: 'rgba(16,232,138,0.16)', stroke: '#10e88a', 'stroke-width': 2.2 }),
+      svgEl('path', { d: 'M150 84 L157 91 L171 76', fill: 'none', stroke: '#10e88a', 'stroke-width': 3, 'stroke-linecap': 'round' })
+    ];
+  } else if (kind === 'firewall') {
+    art = [
+      svgEl('rect', { x: 146, y: 34, width: 28, height: 96, rx: 6, fill: 'rgba(16,232,138,0.16)', stroke: c, 'stroke-width': 2 }),
+      svgEl('line', { x1: 58, y1: 64, x2: 140, y2: 64, stroke: '#10e88a', 'stroke-width': 3, 'stroke-dasharray': '8 6' }),
+      svgEl('line', { x1: 58, y1: 102, x2: 132, y2: 102, stroke: '#fb7185', 'stroke-width': 3 }),
+      svgEl('circle', { cx: 134, cy: 102, r: 8, fill: '#fb7185' })
+    ];
+  } else if (kind === 'phishing') {
+    art = [
+      svgEl('rect', { x: 86, y: 44, width: 148, height: 82, rx: 10, fill: '#0b1428', stroke: c, 'stroke-width': 2 }),
+      svgEl('path', { d: 'M92 50 L160 92 L228 50', fill: 'none', stroke: c, 'stroke-width': 2 }),
+      svgEl('circle', { cx: 220, cy: 48, r: 14, fill: '#fb7185' }),
+      svgEl('text', { x: 220, y: 53, fill: '#fff', 'font-size': 15, 'font-weight': 800, 'text-anchor': 'middle' }, '!')
+    ];
+  } else if (kind === 'hats') {
+    art = [
+      svgEl('circle', { cx: 112, cy: 84, r: 30, fill: 'rgba(16,232,138,0.16)', stroke: '#10e88a', 'stroke-width': 2 }),
+      svgEl('circle', { cx: 208, cy: 84, r: 30, fill: 'rgba(251,113,133,0.16)', stroke: '#fb7185', 'stroke-width': 2 }),
+      svgEl('line', { x1: 146, y1: 84, x2: 174, y2: 84, stroke: c, 'stroke-width': 2, 'stroke-dasharray': '4 4' })
+    ];
+  } else {
+    art = [
+      svgEl('rect', { x: 80, y: 42, width: 160, height: 86, rx: 10, fill: '#081226', stroke: c, 'stroke-width': 1.8 }),
+      svgEl('line', { x1: 98, y1: 64, x2: 196, y2: 64, stroke: c, 'stroke-width': 3 }),
+      svgEl('line', { x1: 98, y1: 82, x2: 222, y2: 82, stroke: '#10e88a', 'stroke-width': 2.5 }),
+      svgEl('line', { x1: 98, y1: 100, x2: 168, y2: 100, stroke: '#a78bfa', 'stroke-width': 2.5 })
+    ];
+  }
+
+  return svgEl(
+    'svg',
+    { viewBox: '0 0 320 170', className: 'cb-thumb-svg', 'aria-hidden': 'true' },
+    svgEl('rect', { x: 0, y: 0, width: 320, height: 170, fill: '#070b14' }),
+    svgEl('path', { d: 'M0 42 H320 M0 85 H320 M0 128 H320 M80 0 V170 M160 0 V170 M240 0 V170', stroke: 'rgba(56,189,248,0.07)', 'stroke-width': 1 }),
+    art
+  );
+}
+
 // =========================================================================
-// Sleek 2D Tactical Vector & Stickman Video Scene Engine
+// Kinetic Stickman & Tactical Vector Video Engine (Zero Boring Cubes!)
 // =========================================================================
-function drawCleanGridFloor(ctx, w, h, accent) {
+function drawPerspectiveFloor(ctx, w, h, now, accent) {
+  const hy = h * 0.45;
+  const cx = w * 0.5;
   ctx.save();
-  ctx.strokeStyle = 'rgba(34, 211, 238, 0.06)';
-  ctx.lineWidth = 1;
-  for (let x = 0; x < w; x += 36) {
-    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+  for (let i = -7; i <= 7; i++) {
+    const g = ctx.createLinearGradient(cx, hy, cx + i * w * 0.15, h);
+    g.addColorStop(0, 'rgba(34, 211, 238, 0)');
+    g.addColorStop(1, 'rgba(34, 211, 238, 0.15)');
+    ctx.strokeStyle = g;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(cx + i * 16, hy);
+    ctx.lineTo(cx + i * w * 0.16, h);
+    ctx.stroke();
   }
-  for (let y = 0; y < h; y += 36) {
-    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+  const offset = (now * 0.0003) % 1;
+  for (let r = 0; r < 7; r++) {
+    const t = (r + offset) / 7;
+    const y = hy + t * t * (h - hy);
+    ctx.strokeStyle = accent || '#22d3ee';
+    ctx.globalAlpha = t * t * 0.2;
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(w, y);
+    ctx.stroke();
   }
-  const floorY = h * 0.78;
-  const grad = ctx.createLinearGradient(0, floorY, w, floorY);
-  grad.addColorStop(0, 'rgba(0,0,0,0)');
-  grad.addColorStop(0.5, accent);
-  grad.addColorStop(1, 'rgba(0,0,0,0)');
-  ctx.strokeStyle = grad;
-  ctx.globalAlpha = 0.55;
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(w * 0.06, floorY);
-  ctx.lineTo(w * 0.94, floorY);
-  ctx.stroke();
   ctx.restore();
 }
 
-function drawCanvasStickman(ctx, x, baseY, scale, color, pose, now, hatColor = null) {
-  const s = scale;
-  const bob = Math.sin(now * 0.004) * 2.5 * s;
-  const armWave = Math.sin(now * 0.007) * 5 * s;
-  const hipY = baseY - 30 * s;
-  const shoulderY = baseY - 62 * s + bob;
-  const headY = baseY - 82 * s + bob;
+function drawPlayerStickman(ctx, x, baseY, sc, color, pose, now, hatColor = null) {
+  const bob = Math.sin(now * 0.005) * 2.5 * sc;
+  const wave = Math.sin(now * 0.012) * 6 * sc;
+  const hipY = baseY - 30 * sc;
+  const shY = baseY - 64 * sc + bob;
+  const headY = baseY - 84 * sc + bob;
 
   ctx.save();
-  // Ground spotlight
   ctx.fillStyle = color;
   ctx.globalAlpha = 0.18;
   ctx.beginPath();
-  ctx.ellipse(x, baseY + 2 * s, 26 * s, 6 * s, 0, 0, Math.PI * 2);
+  ctx.ellipse(x, baseY + 2 * sc, 26 * sc, 6 * sc, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.globalAlpha = 1;
 
   ctx.strokeStyle = color;
-  ctx.lineWidth = 4 * s;
+  ctx.lineWidth = 4.2 * sc;
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
 
   // Legs
   ctx.beginPath();
-  ctx.moveTo(x - 13 * s, baseY);
+  ctx.moveTo(x - 13 * sc, baseY);
   ctx.lineTo(x, hipY);
-  ctx.lineTo(x + 13 * s, baseY);
+  ctx.lineTo(x + 13 * sc, baseY);
   ctx.stroke();
 
-  // Spine
+  // Torso
   ctx.beginPath();
   ctx.moveTo(x, hipY);
-  ctx.lineTo(x, shoulderY);
+  ctx.lineTo(x, shY);
   ctx.stroke();
 
-  // Arms based on pose
+  // Articulated Arms
   ctx.beginPath();
   if (pose === 'attack') {
-    ctx.moveTo(x, shoulderY + 4 * s);
-    ctx.lineTo(x + 18 * s, shoulderY + 10 * s + armWave * 0.4);
-    ctx.lineTo(x + 30 * s, shoulderY + 2 * s + armWave);
-    ctx.moveTo(x, shoulderY + 4 * s);
-    ctx.lineTo(x - 14 * s, shoulderY + 18 * s);
+    ctx.moveTo(x, shY + 4 * sc);
+    ctx.lineTo(x + 18 * sc, shY + 12 * sc);
+    ctx.lineTo(x + 32 * sc, shY + 2 * sc + wave);
+    ctx.moveTo(x, shY + 4 * sc);
+    ctx.lineTo(x - 14 * sc, shY + 18 * sc);
   } else if (pose === 'defend') {
-    ctx.moveTo(x, shoulderY + 4 * s);
-    ctx.lineTo(x - 20 * s, shoulderY + 12 * s);
-    ctx.lineTo(x - 32 * s, shoulderY - 2 * s);
-    ctx.moveTo(x, shoulderY + 4 * s);
-    ctx.lineTo(x + 16 * s, shoulderY + 18 * s);
+    ctx.moveTo(x, shY + 4 * sc);
+    ctx.lineTo(x - 20 * sc, shY + 12 * sc);
+    ctx.lineTo(x - 32 * sc, shY - 2 * sc);
+    ctx.moveTo(x, shY + 4 * sc);
+    ctx.lineTo(x + 16 * sc, shY + 18 * sc);
   } else {
-    ctx.moveTo(x, shoulderY + 4 * s);
-    ctx.lineTo(x - 18 * s, shoulderY + 16 * s + armWave * 0.3);
-    ctx.moveTo(x, shoulderY + 4 * s);
-    ctx.lineTo(x + 18 * s, shoulderY + 16 * s - armWave * 0.3);
+    ctx.moveTo(x, shY + 4 * sc);
+    ctx.lineTo(x - 18 * sc, shY + 16 * sc + wave * 0.4);
+    ctx.moveTo(x, shY + 4 * sc);
+    ctx.lineTo(x + 18 * sc, shY + 16 * sc - wave * 0.4);
   }
   ctx.stroke();
 
-  // Head + Visor
+  // Head + Glowing Visor
   ctx.fillStyle = '#070e20';
-  ctx.lineWidth = 3.5 * s;
+  ctx.lineWidth = 3.5 * sc;
   ctx.beginPath();
-  ctx.arc(x, headY, 13 * s, 0, Math.PI * 2);
+  ctx.arc(x, headY, 13 * sc, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
 
   ctx.fillStyle = color;
-  ctx.fillRect(x - 7 * s, headY - 3 * s, 14 * s, 4 * s);
+  ctx.fillRect(x - 7 * sc, headY - 3 * sc, 14 * sc, 4 * sc);
 
   if (hatColor) {
-    ctx.strokeStyle = hatColor;
     ctx.fillStyle = hatColor;
-    ctx.lineWidth = 2 * s;
+    ctx.strokeStyle = hatColor === '#f8fafc' ? '#10e88a' : '#fb7185';
+    ctx.lineWidth = 1.6 * sc;
     ctx.beginPath();
-    ctx.ellipse(x, headY - 11 * s, 16 * s, 3.5 * s, 0, 0, Math.PI * 2);
+    ctx.ellipse(x, headY - 12 * sc, 16 * sc, 3.6 * sc, 0, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillRect(x - 9 * s, headY - 20 * s, 18 * s, 9 * s);
+    ctx.stroke();
+    ctx.fillRect(x - 9 * sc, headY - 21 * sc, 18 * sc, 9 * sc);
   }
   ctx.restore();
 }
 
-function drawServerRack(ctx, x, baseY, color, isAlert) {
+function drawPlayerServerRack(ctx, x, baseY, color, isAlert) {
   const w = 68;
-  const h = 114;
+  const h = 112;
   const topY = baseY - h;
   ctx.save();
   ctx.fillStyle = '#081226';
@@ -292,7 +344,7 @@ function drawServerRack(ctx, x, baseY, color, isAlert) {
   ctx.stroke();
 
   for (let i = 0; i < 3; i++) {
-    const by = topY + 14 + i * 32;
+    const by = topY + 14 + i * 31;
     ctx.fillStyle = '#040916';
     ctx.fillRect(x - w / 2 + 8, by, w - 16, 22);
     ctx.fillStyle = isAlert ? '#fb7185' : '#10e88a';
@@ -305,77 +357,112 @@ function drawServerRack(ctx, x, baseY, color, isAlert) {
   ctx.restore();
 }
 
+function drawPlayerShieldSphere(ctx, cx, cy, r, now, color) {
+  ctx.save();
+  const rotY = now * 0.0014;
+  const cosY = Math.cos(rotY);
+  const sinY = Math.sin(rotY);
+  const cosX = Math.cos(0.32);
+  const sinX = Math.sin(0.32);
+  const proj = (lat, lon) => {
+    const phi = ((90 - lat) * Math.PI) / 180;
+    const th = (lon * Math.PI) / 180;
+    const x0 = Math.sin(phi) * Math.sin(th);
+    const y0 = Math.cos(phi);
+    const z0 = Math.sin(phi) * Math.cos(th);
+    const x1 = x0 * cosY + z0 * sinY;
+    const z1 = -x0 * sinY + z0 * cosY;
+    const y2 = y0 * cosX + z1 * sinX;
+    const z2 = -y0 * sinX + z1 * cosX;
+    return { sx: cx + x1 * r, sy: cy - y2 * r, z: z2 };
+  };
+  ctx.strokeStyle = color;
+  for (let lat = -45; lat <= 45; lat += 45) {
+    ctx.beginPath();
+    for (let lon = -180; lon <= 180; lon += 15) {
+      const p = proj(lat, lon);
+      ctx.globalAlpha = p.z > 0 ? 0.52 : 0.14;
+      if (lon === -180) ctx.moveTo(p.sx, p.sy);
+      else ctx.lineTo(p.sx, p.sy);
+    }
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+  }
+  for (let lon = 0; lon < 180; lon += 45) {
+    ctx.beginPath();
+    for (let lat = -90; lat <= 90; lat += 15) {
+      const p = proj(lat, lon);
+      ctx.globalAlpha = 0.25;
+      if (lat === -90) ctx.moveTo(p.sx, p.sy);
+      else ctx.lineTo(p.sx, p.sy);
+    }
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 0.65;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+}
+
 function drawPlayerCanvasScene(ctx, w, h, video, elapsedSec, now, isAr) {
   ctx.clearRect(0, 0, w, h);
+  drawPerspectiveFloor(ctx, w, h, now, video.accent);
+
+  const cx = w * 0.5;
+  const cy = h * 0.48;
+  const floorY = h * 0.78;
+  const sc = Math.max(0.74, Math.min(1.05, Math.min(w, h) / 360));
   const kind = video.visualKind;
   const foundIdx = video.scenes.findIndex((s) => elapsedSec >= s.start && elapsedSec < s.end);
   const curIdx = foundIdx >= 0 ? foundIdx : video.scenes.length - 1;
-  const floorY = h * 0.78;
-  const cx = w * 0.5;
-  const cy = h * 0.48;
-  const sc = Math.min(w, h) / 360;
 
-  drawCleanGridFloor(ctx, w, h, video.accent || '#22d3ee');
-
-  // 1) Firewall Laser Wall Scene
+  // 1) Firewall Laser Gate Scene
   if (kind === 'firewall') {
-    const wallX = w * 0.52;
-    drawCanvasStickman(ctx, w * 0.17, floorY, Math.max(0.75, sc), '#fb7185', 'attack', now);
-    drawServerRack(ctx, w * 0.83, floorY, '#22d3ee', false);
+    const wallX = w * 0.5;
+    drawPlayerStickman(ctx, w * 0.17, floorY, sc, '#fb7185', 'attack', now);
+    drawPlayerServerRack(ctx, w * 0.83, floorY, '#22d3ee', false);
 
-    // Laser Firewall Barrier
     ctx.save();
-    ctx.strokeStyle = '#10e88a';
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.moveTo(wallX, h * 0.22);
-    ctx.lineTo(wallX, floorY);
-    ctx.stroke();
     ctx.fillStyle = 'rgba(16, 232, 138, 0.14)';
-    ctx.fillRect(wallX - 14, h * 0.22, 28, floorY - h * 0.22);
-    ctx.restore();
+    ctx.strokeStyle = '#10e88a';
+    ctx.lineWidth = 3;
+    ctx.fillRect(wallX - 12, h * 0.22, 24, floorY - h * 0.22);
+    ctx.strokeRect(wallX - 12, h * 0.22, 24, floorY - h * 0.22);
 
-    // Green Allowed Packet (:443)
-    const okX = w * 0.24 + ((elapsedSec * 0.35) % 1) * (w * 0.54);
-    ctx.save();
-    ctx.fillStyle = 'rgba(16, 232, 138, 0.25)';
+    const okX = w * 0.23 + ((elapsedSec * 0.35) % 1) * (w * 0.54);
+    ctx.fillStyle = 'rgba(16, 232, 138, 0.32)';
     ctx.strokeStyle = '#10e88a';
     ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(okX, h * 0.36, 13, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
+    ctx.beginPath(); ctx.arc(okX, h * 0.36, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     ctx.font = '800 11px "JetBrains Mono", monospace';
     ctx.textAlign = 'center';
     ctx.fillStyle = '#10e88a';
-    ctx.fillText('PORT 443 (HTTPS) ✓', okX, h * 0.26);
+    ctx.fillText('PORT 443 (HTTPS) ✓', okX, h * 0.25);
 
-    // Red Blocked Packet (:3306)
     const badFrac = Math.min(0.95, (elapsedSec * 0.48) % 1);
-    const badX = w * 0.24 + badFrac * (wallX - 20 - w * 0.24);
-    ctx.fillStyle = 'rgba(251, 113, 133, 0.28)';
+    const badX = w * 0.23 + badFrac * (wallX - 24 - w * 0.23);
+    ctx.fillStyle = 'rgba(251, 113, 133, 0.32)';
     ctx.strokeStyle = '#fb7185';
-    ctx.beginPath();
-    ctx.arc(badX, h * 0.62, 12, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
+    ctx.beginPath(); ctx.arc(badX, h * 0.63, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     ctx.fillStyle = '#fda4af';
-    ctx.fillText('PORT 3306 (DB) ✗', badX, h * 0.52);
+    ctx.fillText('PORT 3306 (DB) ✗', badX, h * 0.88);
     ctx.restore();
     return;
   }
 
-  // 2) Phishing Alert Scene
+  // 2) Phishing Browser Card + Stickman User
   if (kind === 'phishing') {
-    drawCanvasStickman(ctx, w * 0.2, floorY, Math.max(0.75, sc), '#22d3ee', 'typing', now);
+    drawPlayerStickman(ctx, w * 0.19, floorY, sc, '#22d3ee', 'typing', now);
     ctx.save();
-    const bx = w * 0.35;
-    const bw = w * 0.55;
+    const bx = w * 0.34;
+    const bw = w * 0.56;
     const by = h * 0.22;
-    const bh = h * 0.46;
+    const bh = h * 0.48;
     ctx.fillStyle = '#091224';
     ctx.strokeStyle = curIdx >= 1 ? '#fbbf24' : '#22d3ee';
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 2.2;
     ctx.beginPath();
     ctx.roundRect ? ctx.roundRect(bx, by, bw, bh, 12) : ctx.rect(bx, by, bw, bh);
     ctx.fill();
@@ -388,18 +475,18 @@ function drawPlayerCanvasScene(ctx, w, h, video, elapsedSec, now, isAr) {
 
     ctx.fillStyle = '#fbbf24';
     ctx.font = '700 13px "Cairo", sans-serif';
-    ctx.fillText(isAr ? '▲ تحذير: 00 بدل oo + استعجال!' : '▲ Alert: 00 Spoof + Urgency!', bx + bw * 0.5, by + bh * 0.65);
+    ctx.fillText(isAr ? '▲ تحذير: 00 بدل oo + استعجال!' : '▲ Alert: 00 Spoof + Urgency!', bx + bw * 0.5, by + bh * 0.62);
 
     if (curIdx >= 2) {
       ctx.fillStyle = '#10e88a';
       ctx.font = '800 13px "Cairo", sans-serif';
-      ctx.fillText(isAr ? '✓ 2FA يحمي حسابك' : '✓ 2FA Shield Active', bx + bw * 0.5, by + bh * 0.88);
+      ctx.fillText(isAr ? '✓ تفعيل 2FA يحمي الحساب' : '✓ 2FA Shield Active', bx + bw * 0.5, by + bh * 0.86);
     }
     ctx.restore();
     return;
   }
 
-  // 3) CIA Triad Circular Nodes (No Cubes!)
+  // 3) CIA Triad Circular Nodes
   if (kind === 'cybersec') {
     const pillars = [
       { x: w * 0.22, code: 'C', title: isAr ? 'السرية' : 'Confidentiality', color: '#10e88a', lit: curIdx >= 1 },
@@ -420,7 +507,7 @@ function drawPlayerCanvasScene(ctx, w, h, video, elapsedSec, now, isAr) {
       const bob = Math.sin(now * 0.003 + idx) * 5;
       ctx.fillStyle = p.lit ? 'rgba(8, 18, 38, 0.96)' : 'rgba(8, 18, 38, 0.65)';
       ctx.strokeStyle = p.color;
-      ctx.lineWidth = p.lit ? 3 : 1.5;
+      ctx.lineWidth = p.lit ? 3 : 1.6;
       ctx.beginPath();
       ctx.arc(p.x, cy + bob, 36, 0, Math.PI * 2);
       ctx.fill();
@@ -440,41 +527,35 @@ function drawPlayerCanvasScene(ctx, w, h, video, elapsedSec, now, isAr) {
 
   // 4) White Hat vs Black Hat Stickman Duel
   if (kind === 'hats') {
-    drawCanvasStickman(ctx, w * 0.3, floorY, Math.max(0.85, sc), '#10e88a', 'defend', now, '#f8fafc');
-    drawCanvasStickman(ctx, w * 0.7, floorY, Math.max(0.85, sc), '#fb7185', 'attack', now, '#1e293b');
+    drawPlayerStickman(ctx, w * 0.28, floorY, sc, '#10e88a', 'defend', now, '#f8fafc');
+    drawPlayerShieldSphere(ctx, w * 0.28, floorY - 46 * sc, 48 * sc, now, '#10e88a');
+    drawPlayerStickman(ctx, w * 0.72, floorY, sc, '#fb7185', 'attack', now, '#1e293b');
 
     ctx.save();
     ctx.textAlign = 'center';
     ctx.font = '800 13px "Cairo", sans-serif';
     ctx.fillStyle = '#10e88a';
-    ctx.fillText(isAr ? 'القبعة البيضاء (إذن + حماية)' : 'White Hat (Auth + Patch)', w * 0.3, h * 0.9);
+    ctx.fillText(isAr ? 'القبعة البيضاء (إذن + حماية)' : 'White Hat (Auth + Patch)', w * 0.28, h * 0.9);
     ctx.fillStyle = '#fb7185';
-    ctx.fillText(isAr ? 'القبعة السوداء (اختراق غير قانوني)' : 'Black Hat (Unauthorized)', w * 0.7, h * 0.9);
+    ctx.fillText(isAr ? 'القبعة السوداء (اختراق غير قانوني)' : 'Black Hat (Unauthorized)', w * 0.72, h * 0.9);
     ctx.restore();
     return;
   }
 
-  // 5) Default Stickman Attacker/Tester -> Shield Gateway -> Server Rack
+  // 5) Stickman Attacker -> 3D Shield Dome -> Server Rack (Intro, Hacker, Attack, Ethical)
   const shieldUp = curIdx >= 2;
   const underAtk = curIdx === 1 && (kind === 'intro' || kind === 'attack');
 
-  drawCanvasStickman(ctx, w * 0.2, floorY, Math.max(0.82, sc), underAtk ? '#fb7185' : '#22d3ee', underAtk ? 'attack' : 'typing', now);
-  drawServerRack(ctx, w * 0.8, floorY, shieldUp ? '#10e88a' : '#a78bfa', underAtk);
+  drawPlayerStickman(ctx, w * 0.2, floorY, sc, underAtk ? '#fb7185' : '#22d3ee', underAtk ? 'attack' : 'typing', now);
+  drawPlayerServerRack(ctx, w * 0.8, floorY, shieldUp ? '#10e88a' : '#a78bfa', underAtk);
 
   if (shieldUp) {
-    drawCanvasStickman(ctx, w * 0.5, floorY, Math.max(0.82, sc), '#10e88a', 'defend', now);
-    ctx.save();
-    ctx.strokeStyle = '#10e88a';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.arc(w * 0.5, cy, 46, -0.7, 0.7);
-    ctx.stroke();
-    ctx.restore();
+    drawPlayerStickman(ctx, w * 0.5, floorY, sc, '#10e88a', 'defend', now);
+    drawPlayerShieldSphere(ctx, w * 0.5, cy, 48 * sc, now, '#10e88a');
   }
 
-  // Animated Flowing Packet
   const fly = (elapsedSec * 0.55) % 1;
-  const px = w * 0.26 + fly * (w * 0.48);
+  const px = w * 0.25 + fly * (w * 0.5);
   if (!(shieldUp && fly > 0.45)) {
     ctx.save();
     ctx.fillStyle = underAtk ? '#fb7185' : '#22d3ee';
@@ -488,9 +569,9 @@ function drawPlayerCanvasScene(ctx, w, h, video, elapsedSec, now, isAr) {
   ctx.textAlign = 'center';
   ctx.font = '800 12px "Cairo", sans-serif';
   ctx.fillStyle = '#e2e8f0';
-  ctx.fillText(isAr ? 'العميل / المهاجم' : 'ACTOR', w * 0.2, h * 0.9);
+  ctx.fillText(isAr ? 'العميل / الفاحص' : 'ACTOR', w * 0.2, h * 0.9);
   ctx.fillStyle = shieldUp ? '#10e88a' : '#fbbf24';
-  ctx.fillText(shieldUp ? (isAr ? 'درع الحماية ✓' : 'SHIELD ON ✓') : (isAr ? 'نقطة الفحص' : 'GATEWAY'), w * 0.5, h * 0.9);
+  ctx.fillText(shieldUp ? (isAr ? 'درع الحماية ✓' : 'SHIELD ON ✓') : (isAr ? 'بوابة الفحص' : 'GATEWAY'), w * 0.5, h * 0.9);
   ctx.fillStyle = '#e2e8f0';
   ctx.fillText(isAr ? 'الخادم' : 'SERVER', w * 0.8, h * 0.9);
   ctx.restore();
@@ -507,6 +588,7 @@ export function createCyberBasicsView({ lang = 'ar', onNavigate } = {}) {
   let playbackRate = 1;
   let showSubtitles = true;
   let animId = null;
+  let bootRafId = null;
   let lastFrameTs = performance.now();
   const quizAnswers = new Map();
 
@@ -528,6 +610,10 @@ export function createCyberBasicsView({ lang = 'ar', onNavigate } = {}) {
   };
 
   const stopLoop = () => {
+    if (bootRafId) {
+      window.cancelAnimationFrame(bootRafId);
+      bootRafId = null;
+    }
     if (animId) {
       window.cancelAnimationFrame(animId);
       animId = null;
@@ -582,7 +668,7 @@ export function createCyberBasicsView({ lang = 'ar', onNavigate } = {}) {
           updatePlayBtnIcon();
         }
       },
-     createIcon('play'),
+      createIcon('play'),
       el('span', {}, isAr ? 'تشغيل الشرح التفاعلي' : 'Play Interactive Visual Lesson')
     );
 
@@ -694,7 +780,8 @@ export function createCyberBasicsView({ lang = 'ar', onNavigate } = {}) {
     };
 
     lastFrameTs = performance.now();
-    window.requestAnimationFrame(() => {
+    bootRafId = window.requestAnimationFrame(() => {
+      bootRafId = null;
       if (root.isConnected) animId = window.requestAnimationFrame(tick);
     });
 
@@ -798,7 +885,7 @@ export function createCyberBasicsView({ lang = 'ar', onNavigate } = {}) {
             el('span', { className: 'cyber-badge cyber-badge--success' }, isAr ? `التقدّم: ${completedVideosCount} / ${totalVideos}` : `Watched: ${completedVideosCount} / ${totalVideos}`)
           ),
           el('h2', { className: 'ret-page-title' }, isAr ? 'أساسيات السيبراني — افهم العالم السيبراني' : 'CYBER BASICS — Understand the Cyber World'),
-          el('p', { className: 'ret-body-text' }, isAr ? 'شاهد الشرح ثلاثي الأبعاد الموضح بالرسوم، تنقّل بين الفصول، ثم اختبر فهمك بعد كل حلقة.' : 'Watch the 3D animated explanation, jump between chapters, and verify your understanding.')
+          el('p', { className: 'ret-body-text' }, isAr ? 'شاهد الشرح التفاعلي الموضح بالرسوم، تنقّل بين الفصول، ثم اختبر فهمك بعد كل حلقة.' : 'Watch the interactive animated explanation, jump between chapters, and verify your understanding.')
         ),
         el(
           'div',
@@ -824,6 +911,7 @@ export function createCyberBasicsView({ lang = 'ar', onNavigate } = {}) {
           'div',
           {
             className: 'cb-seek-bar',
+            dir: 'ltr',
             role: 'slider',
             'aria-label': isAr ? 'شريط وقت الفيديو' : 'Video timeline',
             'aria-valuemin': '0',
@@ -997,3 +1085,4 @@ export function createCyberBasicsView({ lang = 'ar', onNavigate } = {}) {
   draw();
   return root;
 }
+
