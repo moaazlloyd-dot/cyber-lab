@@ -154,10 +154,30 @@
 
   .cyber-mobile-sheet {
     position: fixed !important;
-    bottom: calc(68px + env(safe-area-inset-bottom)) !important;
-    inset-inline: 0.65rem !important;
-    max-height: calc(100dvh - 140px) !important;
+    bottom: calc(66px + env(safe-area-inset-bottom)) !important;
+    inset-inline: 0.75rem !important;
+    max-width: 380px !important;
+    max-height: 44dvh !important;
+    padding: 0.72rem !important;
+    gap: 0.5rem !important;
+    border-radius: 16px !important;
     z-index: calc(var(--z-overlay) + 8) !important;
+  }
+
+  .cyber-mobile-sheet__grid {
+    gap: 0.38rem !important;
+  }
+
+  .cyber-mobile-sheet__item {
+    min-height: 40px !important;
+    padding: 0.42rem 0.62rem !important;
+    font-size: 0.8rem !important;
+    border-radius: 9px !important;
+  }
+
+  .gmenu-popover {
+    max-height: 72dvh !important;
+    overflow-y: auto !important;
   }
 
   [data-theme='light'] .cyber-mobile-dock {
