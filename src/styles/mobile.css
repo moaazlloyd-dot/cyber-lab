@@ -417,6 +417,10 @@
     font-size: 0.84rem !important;
   }
 
+  .cyber-bar__nav {
+    display: none !important;
+  }
+
   .cyber-mobile-dock {
     display: block !important;
     position: fixed !important;
@@ -995,6 +999,24 @@
     padding: 0.78rem 0.85rem !important;
   }
 
+  .set-row .gmenu-seg.set-lang-seg {
+    width: auto !important;
+    flex: 0 0 auto !important;
+    display: inline-flex !important;
+  }
+
+  .set-row .gmenu-seg.set-lang-seg .gmenu-seg__opt {
+    flex: 0 0 auto !important;
+    padding: 0.3rem 0.62rem !important;
+    font-size: 0.78rem !important;
+  }
+
+  .set-font-seg {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    width: 100% !important;
+  }
+
   .hub-cta-bar {
     display: grid !important;
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
@@ -1343,6 +1365,17 @@
    4. Narrow Phones (<= 440px)
    ========================================================================== */
 @media (max-width: 440px) {
+.set-row__ico {
+    width: 30px !important;
+    height: 30px !important;
+  }
+
+  .set-compact-btn {
+    padding: 0.36rem 0.65rem !important;
+    font-size: 0.76rem !important;
+    min-height: 34px !important;
+  }
+
   .cyber-bridge-nav {
     padding: 0.35rem 0.45rem !important;
   }
