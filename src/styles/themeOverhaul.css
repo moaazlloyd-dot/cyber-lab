@@ -3293,3 +3293,144 @@
     height: 260px;
   }
 }
+
+/* ==========================================================================
+   21. Settings Page, Calm FX Mode & Modern Badge/Design Polish
+   ========================================================================== */
+.set-workspace {
+  gap: 1.15rem;
+}
+
+.set-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 1rem;
+}
+
+.set-card {
+  gap: 0.95rem;
+}
+
+.set-theme-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+.set-theme-btn {
+  padding: 0.85rem 0.95rem;
+  border-radius: 13px;
+  background: rgba(6, 11, 24, 0.72);
+  border: 1.5px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  text-align: start;
+  color: var(--text-secondary);
+  transition: border-color 150ms ease, background-color 150ms ease, transform 150ms ease;
+}
+
+.set-theme-btn .cyber-icon {
+  width: 22px;
+  height: 22px;
+  color: var(--color-cyan-400);
+  flex-shrink: 0;
+}
+
+.set-theme-btn:hover {
+  transform: translateY(-1px);
+  border-color: var(--color-cyan-400);
+  color: var(--text-primary);
+}
+
+.set-theme-btn--active {
+  background: rgba(34, 211, 238, 0.11);
+  border-color: var(--color-cyan-400);
+  color: var(--text-primary);
+  box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.1);
+}
+
+.set-theme-btn__txt {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.set-theme-btn__txt strong {
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.set-row {
+  padding: 0.78rem 0.9rem;
+  border-radius: 12px;
+  background: rgba(4, 8, 18, 0.56);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+}
+
+.set-row__info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+  min-width: 0;
+  flex: 1 1 200px;
+}
+
+.set-row__info strong {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.set-actions-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 0.72rem;
+}
+
+[data-theme='light'] .set-theme-btn,
+[data-theme='light'] .set-row {
+  background: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.12);
+}
+
+[data-theme='light'] .set-theme-btn--active {
+  background: rgba(2, 132, 199, 0.08);
+  border-color: #0284c7;
+}
+
+/* Calm / Reduced FX Mode */
+[data-fx='calm'] .defense-backdrop__grid,
+[data-fx='calm'] .defense-backdrop__scanline,
+[data-fx='calm'] .defense-backdrop__orb,
+[data-fx='calm'] .cyber-bar__scanline,
+[data-fx='calm'] .hub-welcome-sheen {
+  animation: none !important;
+  opacity: 0.2 !important;
+}
+
+[data-fx='calm'] *,
+[data-fx='calm'] *::before,
+[data-fx='calm'] *::after {
+  transition-duration: 60ms !important;
+}
+
+@media (max-width: 860px) {
+  .set-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .set-theme-cards {
+    grid-template-columns: 1fr;
+  }
+}

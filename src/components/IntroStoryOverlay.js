@@ -146,44 +146,37 @@ const STORY_COPY = {
   }
 };
 
-function createRealisticAttackerSvg() {
+function createStickmanAttackerSvg() {
   return svgEl(
     'svg',
-    { viewBox: '0 0 180 176', className: 'intro-actor__svg', 'aria-hidden': 'true' },
-    svgEl(
-      'defs',
-      {},
-      svgEl('radialGradient', { id: 'atkScreenGlow', cx: '50%', cy: '55%', r: '50%' }, svgEl('stop', { offset: '0%', 'stop-color': 'rgba(239, 68, 68, 0.35)' }), svgEl('stop', { offset: '100%', 'stop-color': 'rgba(239, 68, 68, 0)' })),
-      svgEl('linearGradient', { id: 'atkJacket', x1: '0%', y1: '0%', x2: '100%', y2: '100%' }, svgEl('stop', { offset: '0%', 'stop-color': '#27172b' }), svgEl('stop', { offset: '100%', 'stop-color': '#100c18' })),
-      svgEl('linearGradient', { id: 'atkSkin', x1: '0%', y1: '0%', x2: '0%', y2: '100%' }, svgEl('stop', { offset: '0%', 'stop-color': '#c79b80' }), svgEl('stop', { offset: '100%', 'stop-color': '#8f654e' }))
-    ),
-    svgEl('ellipse', { cx: 90, cy: 158, rx: 66, ry: 11, fill: 'rgba(239, 68, 68, 0.22)' }),
-    svgEl('circle', { cx: 90, cy: 96, r: 70, fill: 'url(#atkScreenGlow)' }),
-    svgEl('rect', { x: 16, y: 142, width: 148, height: 10, rx: 4, fill: '#0b1224', stroke: 'rgba(239,68,68,0.35)', 'stroke-width': 1.2 }),
-    svgEl('rect', { x: 14, y: 40, width: 46, height: 34, rx: 4, fill: '#070c18', stroke: 'rgba(239,68,68,0.45)', 'stroke-width': 1.3 }),
-    svgEl('line', { x1: 20, y1: 50, x2: 46, y2: 50, stroke: '#ef4444', 'stroke-width': 2 }),
-    svgEl('line', { x1: 20, y1: 57, x2: 52, y2: 57, stroke: '#f59e0b', 'stroke-width': 1.8 }),
-    svgEl('line', { x1: 20, y1: 64, x2: 38, y2: 64, stroke: '#ef4444', 'stroke-width': 1.8 }),
-    svgEl('rect', { x: 120, y: 40, width: 46, height: 34, rx: 4, fill: '#070c18', stroke: 'rgba(239,68,68,0.45)', 'stroke-width': 1.3 }),
-    svgEl('line', { x1: 126, y1: 50, x2: 158, y2: 50, stroke: '#ef4444', 'stroke-width': 2 }),
-    svgEl('line', { x1: 126, y1: 57, x2: 148, y2: 57, stroke: '#fca5a5', 'stroke-width': 1.6 }),
-    svgEl('path', { d: 'M36 142 C38 102, 56 88, 90 88 C124 88, 142 102, 144 142 Z', fill: 'url(#atkJacket)', stroke: '#ef4444', 'stroke-width': 1.6 }),
-    svgEl('path', { d: 'M64 90 L90 112 L116 90', fill: 'none', stroke: 'rgba(239, 68, 68, 0.5)', 'stroke-width': 1.8 }),
-    svgEl('rect', { x: 81, y: 74, width: 18, height: 18, rx: 6, fill: '#8a604a' }),
-    svgEl('path', { d: 'M63 62 C62 34, 118 34, 117 62 C117 78, 104 88, 90 88 C76 88, 63 78, 63 62 Z', fill: 'url(#atkJacket)', stroke: '#ef4444', 'stroke-width': 1.5 }),
-    svgEl('path', { d: 'M71 54 C71 42, 109 42, 109 54 C109 70, 101 80, 90 80 C79 80, 71 70, 71 54 Z', fill: 'url(#atkSkin)' }),
-    svgEl('path', { d: 'M70 50 C70 39, 110 39, 110 50 C102 46, 78 46, 70 50 Z', fill: '#0b0a14' }),
-    svgEl('path', { d: 'M76 54 L85 56', stroke: '#1e1b2e', 'stroke-width': 2.1, 'stroke-linecap': 'round' }),
-    svgEl('path', { d: 'M104 54 L95 56', stroke: '#1e1b2e', 'stroke-width': 2.1, 'stroke-linecap': 'round' }),
-    svgEl('ellipse', { cx: 81, cy: 59, rx: 2.6, ry: 1.7, fill: '#1e1b2e' }),
-    svgEl('ellipse', { cx: 99, cy: 59, rx: 2.6, ry: 1.7, fill: '#1e1b2e' }),
-    svgEl('circle', { cx: 81.5, cy: 58.6, r: 0.7, fill: '#fca5a5' }),
-    svgEl('circle', { cx: 99.5, cy: 58.6, r: 0.7, fill: '#fca5a5' }),
-    svgEl('path', { d: 'M85 69 Q90 70.5 95 69', fill: 'none', stroke: '#6b4634', 'stroke-width': 1.6, 'stroke-linecap': 'round' }),
-    svgEl('path', { d: 'M50 104 L130 104 L126 140 L54 140 Z', fill: '#111827', stroke: '#ef4444', 'stroke-width': 1.7 }),
-    svgEl('polygon', { points: '85,117 95,117 90,127', fill: '#ef4444', opacity: '0.85' }),
-    svgEl('ellipse', { cx: 47, cy: 136, rx: 7, ry: 4.5, fill: '#b88b70' }),
-    svgEl('ellipse', { cx: 133, cy: 136, rx: 7, ry: 4.5, fill: '#b88b70' })
+    { viewBox: '0 0 210 184', className: 'intro-actor__svg', 'aria-hidden': 'true' },
+    // Ambient red floor platform
+    svgEl('line', { x1: 14, y1: 160, x2: 196, y2: 160, stroke: 'rgba(239, 68, 68, 0.5)', 'stroke-width': 2, 'stroke-linecap': 'round' }),
+    // Hacker Ergonomic Chair
+    svgEl('path', { d: 'M50 158 L56 124 L46 92', fill: 'none', stroke: '#334155', 'stroke-width': 5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }),
+    svgEl('line', { x1: 52, y1: 124, x2: 86, y2: 124, stroke: '#475569', 'stroke-width': 5, 'stroke-linecap': 'round' }),
+    // Dual Glowing Hacker Monitors & Desk
+    svgEl('rect', { x: 104, y: 58, width: 66, height: 46, rx: 6, fill: '#080e1e', stroke: '#ef4444', 'stroke-width': 2 }),
+    svgEl('line', { x1: 114, y1: 72, x2: 152, y2: 72, stroke: '#ef4444', 'stroke-width': 2.5, 'stroke-linecap': 'round' }),
+    svgEl('line', { x1: 114, y1: 81, x2: 160, y2: 81, stroke: '#f59e0b', 'stroke-width': 2.2, 'stroke-linecap': 'round' }),
+    svgEl('line', { x1: 114, y1: 90, x2: 138, y2: 90, stroke: '#fca5a5', 'stroke-width': 2, 'stroke-linecap': 'round' }),
+    svgEl('rect', { x: 152, y: 66, width: 42, height: 34, rx: 5, fill: '#050914', stroke: 'rgba(239,68,68,0.65)', 'stroke-width': 1.6 }),
+    svgEl('polygon', { points: '173,74 182,90 164,90', fill: 'none', stroke: '#ef4444', 'stroke-width': 1.8 }),
+    // Desk Table & Keyboard
+    svgEl('line', { x1: 96, y1: 118, x2: 194, y2: 118, stroke: '#334155', 'stroke-width': 6, 'stroke-linecap': 'round' }),
+    svgEl('line', { x1: 174, y1: 118, x2: 174, y2: 160, stroke: '#1e293b', 'stroke-width': 5, 'stroke-linecap': 'round' }),
+    svgEl('rect', { x: 110, y: 112, width: 32, height: 4, rx: 2, fill: '#ef4444', opacity: '0.85' }),
+    // Stickman Attacker Body (Dynamic leaning forward pose)
+    svgEl('path', { d: 'M72 122 L88 140 L84 159', fill: 'none', stroke: '#ef4444', 'stroke-width': 5.5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }),
+    svgEl('path', { d: 'M76 122 L96 142 L98 159', fill: 'none', stroke: '#f87171', 'stroke-width': 5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }),
+    svgEl('line', { x1: 74, y1: 122, x2: 88, y2: 82, stroke: '#ef4444', 'stroke-width': 6, 'stroke-linecap': 'round' }),
+    // Typing Arms
+    svgEl('path', { d: 'M87 88 L106 104 L126 112', fill: 'none', stroke: '#ef4444', 'stroke-width': 5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }),
+    svgEl('path', { d: 'M87 88 L100 100 L114 112', fill: 'none', stroke: '#fca5a5', 'stroke-width': 4.5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }),
+    // Stickman Head + Hood + Red Cyber Visor
+    svgEl('path', { d: 'M74 68 C74 44, 114 44, 112 72', fill: 'none', stroke: '#991b1b', 'stroke-width': 4, 'stroke-linecap': 'round' }),
+    svgEl('circle', { cx: 92, cy: 66, r: 14.5, fill: '#080c18', stroke: '#ef4444', 'stroke-width': 3.5 }),
+    svgEl('rect', { x: 86, y: 61, width: 17, height: 5.5, rx: 2.5, fill: '#ef4444' })
   );
 }
 
@@ -223,63 +216,51 @@ function createFirewallHorizontalSvg() {
   );
 }
 
-function createRealisticDefenderSvg() {
+function createStickmanDefenderSvg() {
   const toolScan = svgEl(
     'g',
     { className: 'intro-def-prop intro-def-prop--scan' },
-    svgEl('rect', { x: 12, y: 82, width: 32, height: 22, rx: 4, fill: '#08142b', stroke: '#06b6d4', 'stroke-width': 1.8 }),
-    svgEl('line', { x1: 18, y1: 89, x2: 38, y2: 89, stroke: '#38bdf8', 'stroke-width': 2 }),
-    svgEl('line', { x1: 18, y1: 95, x2: 30, y2: 95, stroke: '#10e88a', 'stroke-width': 2 })
+    svgEl('rect', { x: 16, y: 74, width: 34, height: 24, rx: 5, fill: '#07142b', stroke: '#22d3ee', 'stroke-width': 2 }),
+    svgEl('line', { x1: 22, y1: 82, x2: 44, y2: 82, stroke: '#38bdf8', 'stroke-width': 2.2, 'stroke-linecap': 'round' }),
+    svgEl('line', { x1: 22, y1: 89, x2: 36, y2: 89, stroke: '#10e88a', 'stroke-width': 2.2, 'stroke-linecap': 'round' })
   );
 
   const toolRepair = svgEl(
     'g',
     { className: 'intro-def-prop intro-def-prop--repair', hidden: true },
-    svgEl('line', { x1: 46, y1: 96, x2: 14, y2: 80, stroke: '#10e88a', 'stroke-width': 4, 'stroke-linecap': 'round' }),
-    svgEl('circle', { cx: 14, cy: 80, r: 6.5, fill: '#22d3ee', stroke: '#ffffff', 'stroke-width': 1.4 })
+    svgEl('line', { x1: 52, y1: 92, x2: 18, y2: 76, stroke: '#10e88a', 'stroke-width': 4.5, 'stroke-linecap': 'round' }),
+    svgEl('circle', { cx: 18, cy: 76, r: 7, fill: '#22d3ee', stroke: '#ffffff', 'stroke-width': 1.5 })
   );
 
   const toolShield = svgEl(
     'g',
     { className: 'intro-def-prop intro-def-prop--shield', hidden: true },
     svgEl('path', {
-      d: 'M24 52 L44 63 V90 C44 106 34 117 24 122 C14 117 4 106 4 90 V63 Z',
-      fill: 'rgba(16, 232, 138, 0.24)',
+      d: 'M28 46 L50 57 V86 C50 104 39 116 28 122 C17 116 6 104 6 86 V57 Z',
+      fill: 'rgba(16, 232, 138, 0.22)',
       stroke: '#10e88a',
-      'stroke-width': 2.6
+      'stroke-width': 2.8
     }),
-    svgEl('path', { d: 'M16 86 L22 92 L33 79', fill: 'none', stroke: '#6ee7b7', 'stroke-width': 2.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' })
+    svgEl('path', { d: 'M18 83 L25 90 L38 75', fill: 'none', stroke: '#6ee7b7', 'stroke-width': 3, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' })
   );
 
   const svg = svgEl(
     'svg',
-    { viewBox: '0 0 180 184', className: 'intro-actor__svg', 'aria-hidden': 'true' },
-    svgEl(
-      'defs',
-      {},
-      svgEl('linearGradient', { id: 'defBlazer', x1: '0%', y1: '0%', x2: '100%', y2: '100%' }, svgEl('stop', { offset: '0%', 'stop-color': '#13315c' }), svgEl('stop', { offset: '100%', 'stop-color': '#091832' })),
-      svgEl('linearGradient', { id: 'defSkin', x1: '0%', y1: '0%', x2: '0%', y2: '100%' }, svgEl('stop', { offset: '0%', 'stop-color': '#f0c6ab' }), svgEl('stop', { offset: '100%', 'stop-color': '#d29c7c' }))
-    ),
-    svgEl('ellipse', { cx: 96, cy: 164, rx: 56, ry: 10, fill: 'rgba(16, 232, 138, 0.2)' }),
-    svgEl('path', { d: 'M46 154 C48 100, 70 88, 98 88 C126 88, 146 100, 148 154 Z', fill: 'url(#defBlazer)', stroke: 'currentColor', 'stroke-width': 1.8 }),
-    svgEl('polygon', { points: '84,88 112,88 98,124', fill: '#e2e8f0' }),
-    svgEl('path', { d: 'M82 90 L98 124 L114 90', fill: 'none', stroke: '#22d3ee', 'stroke-width': 1.8 }),
-    svgEl('rect', { x: 112, y: 118, width: 20, height: 12, rx: 2, fill: '#050c1d', stroke: 'currentColor', 'stroke-width': 1.1 }),
-    svgEl('line', { x1: 115, y1: 124, x2: 129, y2: 124, stroke: '#10e88a', 'stroke-width': 1.8 }),
-    svgEl('rect', { x: 89, y: 74, width: 18, height: 18, rx: 6, fill: '#cf997a' }),
-    svgEl('path', { d: 'M76 50 C76 31, 120 31, 120 50 C120 70, 111 81, 98 81 C85 81, 76 70, 76 50 Z', fill: 'url(#defSkin)', stroke: 'rgba(15,23,42,0.4)', 'stroke-width': 1 }),
-    svgEl('path', { d: 'M74 49 C73 28, 123 26, 122 49 C116 37, 84 36, 74 49 Z', fill: '#0f172a' }),
-    svgEl('path', { d: 'M82 32 C92 26, 110 27, 118 37', fill: 'none', stroke: '#334155', 'stroke-width': 2.2, 'stroke-linecap': 'round' }),
-    svgEl('path', { d: 'M82 48 L91 49', stroke: '#1e293b', 'stroke-width': 1.9, 'stroke-linecap': 'round' }),
-    svgEl('path', { d: 'M105 49 L114 48', stroke: '#1e293b', 'stroke-width': 1.9, 'stroke-linecap': 'round' }),
-    svgEl('rect', { x: 80, y: 51, width: 15, height: 8.5, rx: 2.5, fill: 'rgba(34, 211, 238, 0.2)', stroke: '#22d3ee', 'stroke-width': 1.5 }),
-    svgEl('rect', { x: 101, y: 51, width: 15, height: 8.5, rx: 2.5, fill: 'rgba(34, 211, 238, 0.2)', stroke: '#22d3ee', 'stroke-width': 1.5 }),
-    svgEl('line', { x1: 95, y1: 55, x2: 101, y2: 55, stroke: '#22d3ee', 'stroke-width': 1.5 }),
-    svgEl('circle', { cx: 87.5, cy: 55.2, r: 1.5, fill: '#0f172a' }),
-    svgEl('circle', { cx: 108.5, cy: 55.2, r: 1.5, fill: '#0f172a' }),
-    svgEl('path', { d: 'M92 68 Q98 72 104 68', fill: 'none', stroke: '#9f6b53', 'stroke-width': 1.8, 'stroke-linecap': 'round' }),
-    svgEl('path', { d: 'M60 104 L36 96', stroke: 'url(#defBlazer)', 'stroke-width': 14, 'stroke-linecap': 'round' }),
-    svgEl('circle', { cx: 34, cy: 96, r: 6.5, fill: '#e5b293' }),
+    { viewBox: '0 0 185 184', className: 'intro-actor__svg', 'aria-hidden': 'true' },
+    // Ambient platform line + floating HUD panel
+    svgEl('line', { x1: 24, y1: 162, x2: 168, y2: 162, stroke: 'rgba(34, 211, 238, 0.45)', 'stroke-width': 2, 'stroke-linecap': 'round' }),
+    svgEl('rect', { x: 118, y: 42, width: 52, height: 22, rx: 5, fill: 'rgba(7, 17, 36, 0.9)', stroke: 'rgba(34, 211, 238, 0.45)', 'stroke-width': 1.4 }),
+    svgEl('line', { x1: 125, y1: 50, x2: 162, y2: 50, stroke: '#10e88a', 'stroke-width': 2, 'stroke-linecap': 'round' }),
+    svgEl('line', { x1: 125, y1: 57, x2: 150, y2: 57, stroke: '#22d3ee', 'stroke-width': 1.8, 'stroke-linecap': 'round' }),
+    // Stickman Heroic Stance
+    svgEl('path', { d: 'M84 160 L102 118 L120 160', fill: 'none', stroke: 'currentColor', 'stroke-width': 5.8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }),
+    svgEl('line', { x1: 102, y1: 118, x2: 102, y2: 74, stroke: 'currentColor', 'stroke-width': 6.2, 'stroke-linecap': 'round' }),
+    svgEl('path', { d: 'M102 82 L126 98 L118 118', fill: 'none', stroke: 'currentColor', 'stroke-width': 5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }),
+    svgEl('path', { d: 'M102 82 L74 92 L50 86', fill: 'none', stroke: 'currentColor', 'stroke-width': 5.2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }),
+    // Stickman Head + Tactical Visor + Comm Dot
+    svgEl('circle', { cx: 102, cy: 55, r: 14.5, fill: '#071327', stroke: 'currentColor', 'stroke-width': 3.5 }),
+    svgEl('rect', { x: 89, y: 51, width: 19, height: 5.5, rx: 2.5, fill: '#22d3ee' }),
+    svgEl('circle', { cx: 116, cy: 55, r: 4, fill: '#10e88a' }),
     toolScan,
     toolRepair,
     toolShield
@@ -288,54 +269,53 @@ function createRealisticDefenderSvg() {
   return { svg, toolScan, toolRepair, toolShield };
 }
 
-function createRealisticDevServerSvg() {
+function createStickmanDevServerSvg() {
   return svgEl(
     'svg',
-    { viewBox: '0 0 210 176', className: 'intro-actor__svg intro-actor__svg--server', 'aria-hidden': 'true' },
-    svgEl(
-      'defs',
-      {},
-      svgEl('linearGradient', { id: 'devShirt', x1: '0%', y1: '0%', x2: '100%', y2: '100%' }, svgEl('stop', { offset: '0%', 'stop-color': '#1e293b' }), svgEl('stop', { offset: '100%', 'stop-color': '#0f172a' })),
-      svgEl('linearGradient', { id: 'devSkin', x1: '0%', y1: '0%', x2: '0%', y2: '100%' }, svgEl('stop', { offset: '0%', 'stop-color': '#e9bfa4' }), svgEl('stop', { offset: '100%', 'stop-color': '#c79577' }))
-    ),
-    svgEl('ellipse', { cx: 105, cy: 158, rx: 86, ry: 11, fill: 'rgba(56, 189, 248, 0.16)' }),
-    svgEl('rect', { x: 18, y: 24, width: 82, height: 124, rx: 10, fill: '#0b1428', stroke: 'currentColor', 'stroke-width': 2 }),
-    svgEl('rect', { x: 26, y: 38, width: 66, height: 24, rx: 4, fill: '#040916', stroke: 'rgba(148,163,184,0.3)', 'stroke-width': 1.1 }),
-    svgEl('circle', { cx: 36, cy: 50, r: 3.4, fill: 'currentColor' }),
-    svgEl('rect', { x: 45, y: 47, width: 38, height: 3, rx: 1, fill: 'rgba(148,163,184,0.45)' }),
-    svgEl('rect', { x: 45, y: 53, width: 24, height: 3, rx: 1, fill: 'currentColor', opacity: '0.8' }),
-    svgEl('rect', { x: 26, y: 70, width: 66, height: 24, rx: 4, fill: '#040916', stroke: 'rgba(148,163,184,0.3)', 'stroke-width': 1.1 }),
-    svgEl('circle', { cx: 36, cy: 82, r: 3.4, fill: 'currentColor' }),
-    svgEl('rect', { x: 45, y: 79, width: 38, height: 3, rx: 1, fill: 'rgba(148,163,184,0.45)' }),
-    svgEl('rect', { x: 45, y: 85, width: 28, height: 3, rx: 1, fill: 'currentColor', opacity: '0.8' }),
-    svgEl('rect', { x: 26, y: 102, width: 66, height: 24, rx: 4, fill: '#040916', stroke: 'rgba(148,163,184,0.3)', 'stroke-width': 1.1 }),
-    svgEl('circle', { cx: 36, cy: 114, r: 3.4, fill: 'currentColor' }),
-    svgEl('rect', { x: 45, y: 111, width: 38, height: 3, rx: 1, fill: 'rgba(148,163,184,0.45)' }),
-    svgEl('rect', { x: 45, y: 117, width: 20, height: 3, rx: 1, fill: 'currentColor', opacity: '0.8' }),
-    svgEl('path', { d: 'M112 150 C114 104, 130 94, 154 94 C178 94, 192 104, 194 150 Z', fill: 'url(#devShirt)', stroke: '#38bdf8', 'stroke-width': 1.4 }),
-    svgEl('path', { d: 'M142 94 L154 114 L166 94', fill: '#f1f5f9' }),
-    svgEl('rect', { x: 146, y: 80, width: 16, height: 16, rx: 5, fill: '#c79577' }),
-    svgEl('path', { d: 'M135 58 C135 40, 173 40, 173 58 C173 75, 165 85, 154 85 C143 85, 135 75, 135 58 Z', fill: 'url(#devSkin)' }),
-    svgEl('path', { d: 'M133 56 C132 36, 176 36, 175 56 C168 45, 140 45, 133 56 Z', fill: '#1e293b' }),
-    svgEl('path', { d: 'M133 58 A21 21 0 0 1 175 58', fill: 'none', stroke: '#64748b', 'stroke-width': 2.6 }),
-    svgEl('rect', { x: 130, y: 55, width: 6, height: 12, rx: 3, fill: '#38bdf8' }),
-    svgEl('rect', { x: 172, y: 55, width: 6, height: 12, rx: 3, fill: '#38bdf8' }),
-    svgEl('circle', { cx: 146, cy: 61, r: 1.7, fill: '#0f172a' }),
-    svgEl('circle', { cx: 162, cy: 61, r: 1.7, fill: '#0f172a' }),
-    svgEl('path', { d: 'M148 73 Q154 75 160 73', fill: 'none', stroke: '#8d5b44', 'stroke-width': 1.7, 'stroke-linecap': 'round' }),
-    svgEl('rect', { x: 102, y: 114, width: 42, height: 28, rx: 4, fill: '#060e20', stroke: '#38bdf8', 'stroke-width': 1.4 }),
-    svgEl('line', { x1: 108, y1: 122, x2: 136, y2: 122, stroke: '#10e88a', 'stroke-width': 2 }),
-    svgEl('line', { x1: 108, y1: 129, x2: 128, y2: 129, stroke: '#38bdf8', 'stroke-width': 2 })
+    { viewBox: '0 0 220 184', className: 'intro-actor__svg intro-actor__svg--server', 'aria-hidden': 'true' },
+    // Tech floor line + connecting data cable
+    svgEl('line', { x1: 10, y1: 160, x2: 210, y2: 160, stroke: 'rgba(56, 189, 248, 0.4)', 'stroke-width': 2, 'stroke-linecap': 'round' }),
+    svgEl('path', { d: 'M98 144 H126 V122', fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-dasharray': '4 3', opacity: '0.65' }),
+    // Left: Server Rack
+    svgEl('rect', { x: 16, y: 28, width: 82, height: 130, rx: 10, fill: '#091326', stroke: 'currentColor', 'stroke-width': 2.2 }),
+    svgEl('rect', { x: 24, y: 42, width: 66, height: 24, rx: 4, fill: '#040916', stroke: 'rgba(148,163,184,0.28)', 'stroke-width': 1.2 }),
+    svgEl('circle', { cx: 34, cy: 54, r: 3.5, fill: 'currentColor' }),
+    svgEl('rect', { x: 43, y: 51, width: 38, height: 3, rx: 1, fill: 'rgba(148,163,184,0.45)' }),
+    svgEl('rect', { x: 43, y: 57, width: 24, height: 3, rx: 1, fill: 'currentColor', opacity: '0.85' }),
+    svgEl('rect', { x: 24, y: 74, width: 66, height: 24, rx: 4, fill: '#040916', stroke: 'rgba(148,163,184,0.28)', 'stroke-width': 1.2 }),
+    svgEl('circle', { cx: 34, cy: 86, r: 3.5, fill: 'currentColor' }),
+    svgEl('rect', { x: 43, y: 83, width: 38, height: 3, rx: 1, fill: 'rgba(148,163,184,0.45)' }),
+    svgEl('rect', { x: 43, y: 89, width: 28, height: 3, rx: 1, fill: 'currentColor', opacity: '0.85' }),
+    svgEl('rect', { x: 24, y: 106, width: 66, height: 24, rx: 4, fill: '#040916', stroke: 'rgba(148,163,184,0.28)', 'stroke-width': 1.2 }),
+    svgEl('circle', { cx: 34, cy: 118, r: 3.5, fill: 'currentColor' }),
+    svgEl('rect', { x: 43, y: 115, width: 38, height: 3, rx: 1, fill: 'rgba(148,163,184,0.45)' }),
+    svgEl('rect', { x: 43, y: 121, width: 20, height: 3, rx: 1, fill: 'currentColor', opacity: '0.85' }),
+    // Right: Developer Desk & Monitor
+    svgEl('rect', { x: 110, y: 74, width: 42, height: 32, rx: 5, fill: '#071124', stroke: '#38bdf8', 'stroke-width': 1.8 }),
+    svgEl('line', { x1: 117, y1: 84, x2: 143, y2: 84, stroke: '#10e88a', 'stroke-width': 2.2, 'stroke-linecap': 'round' }),
+    svgEl('line', { x1: 117, y1: 92, x2: 136, y2: 92, stroke: '#38bdf8', 'stroke-width': 2, 'stroke-linecap': 'round' }),
+    svgEl('line', { x1: 104, y1: 118, x2: 162, y2: 118, stroke: '#334155', 'stroke-width': 5.5, 'stroke-linecap': 'round' }),
+    svgEl('line', { x1: 112, y1: 118, x2: 112, y2: 160, stroke: '#1e293b', 'stroke-width': 4.5, 'stroke-linecap': 'round' }),
+    // Developer Chair
+    svgEl('path', { d: 'M186 159 L180 124 L190 92', fill: 'none', stroke: '#334155', 'stroke-width': 4.5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }),
+    svgEl('line', { x1: 158, y1: 124, x2: 184, y2: 124, stroke: '#475569', 'stroke-width': 5, 'stroke-linecap': 'round' }),
+    // Developer Stickman (Coding at Workstation)
+    svgEl('path', { d: 'M168 122 L152 140 L154 159', fill: 'none', stroke: '#38bdf8', 'stroke-width': 5.2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }),
+    svgEl('line', { x1: 168, y1: 122, x2: 162, y2: 82, stroke: '#38bdf8', 'stroke-width': 5.8, 'stroke-linecap': 'round' }),
+    svgEl('path', { d: 'M162 88 L145 104 L132 114', fill: 'none', stroke: '#38bdf8', 'stroke-width': 4.8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }),
+    svgEl('circle', { cx: 160, cy: 66, r: 13.5, fill: '#081226', stroke: '#38bdf8', 'stroke-width': 3.2 }),
+    svgEl('path', { d: 'M146 66 A15 15 0 0 1 174 66', fill: 'none', stroke: '#64748b', 'stroke-width': 2.5 }),
+    svgEl('rect', { x: 143, y: 62, width: 5, height: 10, rx: 2.5, fill: '#22d3ee' }),
+    svgEl('rect', { x: 172, y: 62, width: 5, height: 10, rx: 2.5, fill: '#22d3ee' })
   );
 }
 
-// 3D Isometric Helpers for Cinematic Stage Depth
+// Preserved 3D Perspective Floor, Hologram Pedestals & 3D Wireframe Shield Sphere
 function draw3DFloorGrid(ctx, width, height, now, accentColor) {
   const horizonY = height * 0.42;
   const cx = width * 0.5;
   ctx.save();
 
-  // Perspective Vertical Rays
   for (let i = -8; i <= 8; i++) {
     const grad = ctx.createLinearGradient(cx, horizonY, cx + i * width * 0.14, height);
     grad.addColorStop(0, 'rgba(34, 211, 238, 0)');
@@ -348,10 +328,9 @@ function draw3DFloorGrid(ctx, width, height, now, accentColor) {
     ctx.stroke();
   }
 
-  // Scrolling Perspective Horizontal Rows
-  const scrollOffset = ((now * 0.00025) % 1);
+  const scrollOffset = (now * 0.00025) % 1;
   for (let row = 0; row < 9; row++) {
-    const t = ((row + scrollOffset) / 9);
+    const t = (row + scrollOffset) / 9;
     const eased = t * t;
     const y = horizonY + eased * (height - horizonY);
     ctx.strokeStyle = accentColor;
@@ -362,47 +341,6 @@ function draw3DFloorGrid(ctx, width, height, now, accentColor) {
     ctx.lineTo(width, y);
     ctx.stroke();
   }
-  ctx.restore();
-}
-
-function draw3DCube(ctx, cx, cy, size, rx, ry, fill, stroke) {
-  const hs = size * 0.5;
-  const raw = [
-    [-hs, -hs, -hs], [hs, -hs, -hs], [hs, hs, -hs], [-hs, hs, -hs],
-    [-hs, -hs, hs], [hs, -hs, hs], [hs, hs, hs], [-hs, hs, hs]
-  ];
-  const cosY = Math.cos(ry), sinY = Math.sin(ry);
-  const cosX = Math.cos(rx), sinX = Math.sin(rx);
-  const pts = raw.map(([x, y, z]) => {
-    const x1 = x * cosY + z * sinY;
-    const z1 = -x * sinY + z * cosY;
-    const y2 = y * cosX + z1 * sinX;
-    const z2 = -y * sinX + z1 * cosX;
-    const scale = 280 / (280 + z2);
-    return { sx: cx + x1 * scale, sy: cy - y2 * scale, z: z2 };
-  });
-  const quads = [
-    [0, 1, 2, 3], [4, 5, 6, 7], [0, 1, 5, 4], [2, 3, 7, 6], [0, 3, 7, 4], [1, 2, 6, 5]
-  ].map((q) => ({
-    q,
-    z: (pts[q[0]].z + pts[q[1]].z + pts[q[2]].z + pts[q[3]].z) * 0.25
-  }));
-  quads.sort((a, b) => b.z - a.z);
-
-  ctx.save();
-  quads.forEach(({ q }) => {
-    ctx.beginPath();
-    ctx.moveTo(pts[q[0]].sx, pts[q[0]].sy);
-    ctx.lineTo(pts[q[1]].sx, pts[q[1]].sy);
-    ctx.lineTo(pts[q[2]].sx, pts[q[2]].sy);
-    ctx.lineTo(pts[q[3]].sx, pts[q[3]].sy);
-    ctx.closePath();
-    ctx.fillStyle = fill;
-    ctx.fill();
-    ctx.strokeStyle = stroke;
-    ctx.lineWidth = 1.25;
-    ctx.stroke();
-  });
   ctx.restore();
 }
 
@@ -443,8 +381,10 @@ function draw3DHologramPedestal(ctx, x, y, color, now, radius = 56) {
 function draw3DShieldSphere(ctx, cx, cy, r, now, color) {
   ctx.save();
   const rotY = now * 0.0012;
-  const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
-  const cosX = Math.cos(0.32), sinX = Math.sin(0.32);
+  const cosY = Math.cos(rotY);
+  const sinY = Math.sin(rotY);
+  const cosX = Math.cos(0.32);
+  const sinX = Math.sin(0.32);
 
   const proj = (lat, lon) => {
     const phi = ((90 - lat) * Math.PI) / 180;
@@ -489,6 +429,47 @@ function draw3DShieldSphere(ctx, cx, cy, r, now, color) {
   ctx.restore();
 }
 
+function drawGapAlertBeacon(ctx, x, y, now) {
+  ctx.save();
+  const pulse = 1 + Math.sin(now * 0.008) * 0.15;
+  ctx.translate(x, y);
+  ctx.scale(pulse, pulse);
+  ctx.fillStyle = 'rgba(245, 158, 11, 0.22)';
+  ctx.strokeStyle = '#fbbf24';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(0, -13);
+  ctx.lineTo(13, 10);
+  ctx.lineTo(-13, 10);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#fef3c7';
+  ctx.font = '800 12px "JetBrains Mono", monospace';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('!', 0, 3);
+  ctx.restore();
+}
+
+function drawLeakingDataBadge(ctx, x, y) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.fillStyle = 'rgba(245, 158, 11, 0.24)';
+  ctx.strokeStyle = '#fbbf24';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.roundRect ? ctx.roundRect(-14, -9, 28, 18, 5) : ctx.rect(-14, -9, 28, 18);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#fef3c7';
+  ctx.font = '800 9px "JetBrains Mono", monospace';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('DATA', 0, 0.5);
+  ctx.restore();
+}
+
 export function createIntroStoryOverlay({ lang = 'ar', onFinish }) {
   const isAr = lang === 'ar';
   const copy = STORY_COPY[lang] || STORY_COPY.ar;
@@ -521,7 +502,12 @@ export function createIntroStoryOverlay({ lang = 'ar', onFinish }) {
   const canvas = el('canvas', { className: 'intro-story-canvas', 'aria-hidden': 'true' });
   const ctx = canvas.getContext('2d');
 
-  const attackerNode = el('div', { className: 'intro-actor intro-actor--attacker' }, createRealisticAttackerSvg(), el('span', { className: 'intro-actor__label' }, copy.attacker));
+  const attackerNode = el(
+    'div',
+    { className: 'intro-actor intro-actor--attacker' },
+    createStickmanAttackerSvg(),
+    el('span', { className: 'intro-actor__label' }, copy.attacker)
+  );
 
   const firewallLabelEl = el('span', { className: 'intro-actor__label' }, copy.firewallOpen);
   const firewallNode = el(
@@ -533,7 +519,7 @@ export function createIntroStoryOverlay({ lang = 'ar', onFinish }) {
   );
 
   const defChips = copy.defChips.map((txt) => el('span', { className: 'intro-def-chip' }, txt));
-  const defenderArt = createRealisticDefenderSvg();
+  const defenderArt = createStickmanDefenderSvg();
   const defenderLabelEl = el('span', { className: 'intro-actor__label' }, copy.defenderScan);
   const defenderNode = el(
     'div',
@@ -548,9 +534,13 @@ export function createIntroStoryOverlay({ lang = 'ar', onFinish }) {
   const serverNode = el(
     'div',
     { className: 'intro-actor intro-actor--server' },
-    createRealisticDevServerSvg(),
+    createStickmanDevServerSvg(),
     el('span', { className: 'intro-actor__label' }, copy.server),
-    el('div', { className: 'intro-server-data-pills', dir: isAr ? 'rtl' : 'ltr' }, copy.dataPills.map((d) => el('span', { className: 'intro-data-pill' }, d)))
+    el(
+      'div',
+      { className: 'intro-server-data-pills', dir: isAr ? 'rtl' : 'ltr' },
+      copy.dataPills.map((d) => el('span', { className: 'intro-data-pill' }, d))
+    )
   );
 
   const cinemaStage = el('div', { className: 'intro-cinema-stage', dir: 'ltr' }, attackerNode, defenseZone, serverNode);
@@ -747,7 +737,7 @@ export function createIntroStoryOverlay({ lang = 'ar', onFinish }) {
     const svgs = Array.from(node.querySelectorAll('svg'));
     const visible = svgs.find((s) => s.getBoundingClientRect().width > 0) || node;
     const r = visible.getBoundingClientRect();
-    return { x: r.left + r.width / 2, y: r.top + r.height / 2, bottom: r.bottom };
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2, bottom: r.top + r.height * 0.89 };
   };
 
   const spawnBurst = (x, y, color, count = 10) => {
@@ -871,12 +861,12 @@ export function createIntroStoryOverlay({ lang = 'ar', onFinish }) {
 
     if (sceneIdx < 3) {
       const firewallPatched = sceneIdx >= 3 || (sceneIdx === 2 && lastDefSub >= 1);
-      draw3DHologramPedestal(ctx, atkC.x, atkC.bottom - 6, '#ef4444', now, isMobile ? 38 : 60);
-      draw3DHologramPedestal(ctx, fwC.x, fwC.bottom - 6, firewallPatched ? '#10e88a' : '#f59e0b', now, isMobile ? 36 : 52);
-      draw3DHologramPedestal(ctx, srvC.x, srvC.bottom - 6, sceneIdx === 1 ? '#ef4444' : firewallPatched ? '#10e88a' : '#38bdf8', now, isMobile ? 42 : 68);
+      draw3DHologramPedestal(ctx, atkC.x, atkC.bottom, '#ef4444', now, isMobile ? 42 : 66);
+      draw3DHologramPedestal(ctx, fwC.x, fwC.bottom, firewallPatched ? '#10e88a' : '#f59e0b', now, isMobile ? 36 : 52);
+      draw3DHologramPedestal(ctx, srvC.x, srvC.bottom, sceneIdx === 1 ? '#ef4444' : firewallPatched ? '#10e88a' : '#38bdf8', now, isMobile ? 46 : 72);
 
       if (sceneIdx === 0 && !reducedMotion) {
-        draw3DCube(ctx, fwC.x, fwC.y - 46, isMobile ? 16 : 22, 0.45, now * 0.0025, 'rgba(245, 158, 11, 0.2)', '#fbbf24');
+        drawGapAlertBeacon(ctx, fwC.x, fwC.y - 46, now);
       }
       if (sceneIdx === 2 && lastDefSub >= 2) {
         draw3DShieldSphere(ctx, fwC.x, fwC.y, isMobile ? 52 : 84, now, '#10e88a');
@@ -988,7 +978,7 @@ export function createIntroStoryOverlay({ lang = 'ar', onFinish }) {
       ctx.fill();
     }
 
-    // 3D Rotating Leaking Data Cubes!
+    // Glowing Leaking Data Badges (Zero 3D Cubes!)
     for (let i = leaks.length - 1; i >= 0; i--) {
       const lk = leaks[i];
       if (!isPaused) lk.t += lk.speed * dt;
@@ -996,7 +986,7 @@ export function createIntroStoryOverlay({ lang = 'ar', onFinish }) {
       const ly = srvC.y - totalDy * lk.t + (isMobile ? 0 : lk.offset);
 
       if (firewallPatched && lk.t >= 1 - fwT) {
-        spawnBurst(fwC.x, fwC.y, '#10b981', 6);
+        spawnBurst(fwC.x, fwC.y, '#10e88a', 6);
         leaks.splice(i, 1);
         continue;
       }
@@ -1004,7 +994,7 @@ export function createIntroStoryOverlay({ lang = 'ar', onFinish }) {
         leaks.splice(i, 1);
         continue;
       }
-      draw3DCube(ctx, lx, ly, 16, 0.45, now * 0.004 + i, 'rgba(245, 158, 11, 0.35)', '#fbbf24');
+      drawLeakingDataBadge(ctx, lx, ly);
     }
 
     for (let i = ripples3D.length - 1; i >= 0; i--) {

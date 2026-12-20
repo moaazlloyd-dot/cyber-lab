@@ -38,8 +38,9 @@ const VIEW_LOADERS = {
   editor: () => import('./views/CodeEditorView.js').then((m) => m.createCodeEditorView),
   glossary: () => import('./views/GlossaryView.js').then((m) => m.createGlossaryView),
   careers: () => import('./views/CareersView.js').then((m) => m.createCareersView),
-  quiz: () => import('./views/PrepQuizView.js').then((m) => m.createPrepQuizView),
+ quiz: () => import('./views/PrepQuizView.js').then((m) => m.createPrepQuizView),
   missions: () => import('./views/MissionsView.js').then((m) => m.createMissionsView),
+  settings: () => import('./views/SettingsView.js').then((m) => m.createSettingsView),
   admin: () => import('./views/AdminView.js').then((m) => m.createAdminView)
 };
 
@@ -61,6 +62,9 @@ try {
   const savedTheme = window.localStorage.getItem('cyber_lab_theme_v1');
   if (savedTheme === 'light' || savedTheme === 'dark') {
     document.documentElement.dataset.theme = savedTheme;
+  }
+  if (window.localStorage.getItem('cyber_lab_reduced_fx_v1') === '1') {
+    document.documentElement.dataset.fx = 'calm';
   }
 } catch {}
 
@@ -196,6 +200,7 @@ function instantiateView(routeId, factory, lang, routeParam) {
   if (routeId === 'tools') return factory({ lang, initialTool: routeParam, onNavigate: handleNavigate });
   if (routeId === 'glossary') return factory({ lang, initialTermId: routeParam, onNavigate: handleNavigate });
   if (routeId === 'verify') return factory({ lang, initialCode: routeParam, onNavigate: handleNavigate });
+  if (routeId === 'settings') return factory({ lang, onNavigate: handleNavigate, onToggleLang: handleToggleLang });
   if (VIEW_LOADERS[routeId]) return factory({ lang, onNavigate: handleNavigate });
   return factory({ lang, routeId, onNavigate: handleNavigate });
 }

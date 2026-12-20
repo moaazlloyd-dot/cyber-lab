@@ -171,290 +171,329 @@ function formatClock(sec) {
 }
 
 // =========================================================================
-// True 3D Perspective Projection Engine for Video Scenes
+// Sleek 2D Tactical Vector & Stickman Video Scene Engine
 // =========================================================================
-function proj3D(x, y, z, cosY, sinY, cosX, sinX, cx, cy, fov = 420) {
-  const x1 = x * cosY + z * sinY;
-  const z1 = -x * sinY + z * cosY;
-  const y2 = y * cosX + z1 * sinX;
-  const z2 = -y * sinX + z1 * cosX;
-  const s = fov / Math.max(120, 440 + z2);
-  return { sx: cx + x1 * s, sy: cy - y2 * s, z: z2, s };
-}
-
-function drawBox3D(ctx, { x, y, z, w, h, d, ry, rx, cx, cy, fill, stroke, fov = 420 }) {
-  const hx = w / 2, hy = h / 2, hz = d / 2;
-  const raw = [
-    [x - hx, y - hy, z - hz], [x + hx, y - hy, z - hz], [x + hx, y + hy, z - hz], [x - hx, y + hy, z - hz],
-    [x - hx, y - hy, z + hz], [x + hx, y - hy, z + hz], [x + hx, y + hy, z + hz], [x - hx, y + hy, z + hz]
-  ];
-  const cosY = Math.cos(ry), sinY = Math.sin(ry);
-  const cosX = Math.cos(rx), sinX = Math.sin(rx);
-  const pts = raw.map(([vx, vy, vz]) => proj3D(vx, vy, vz, cosY, sinY, cosX, sinX, cx, cy, fov));
-  const faces = [
-    [3, 2, 6, 7], [0, 1, 5, 4], [0, 1, 2, 3], [4, 5, 6, 7], [0, 3, 7, 4], [1, 2, 6, 5]
-  ].map((q) => ({
-    q,
-    z: (pts[q[0]].z + pts[q[1]].z + pts[q[2]].z + pts[q[3]].z) * 0.25
-  }));
-  faces.sort((a, b) => b.z - a.z);
-
+function drawCleanGridFloor(ctx, w, h, accent) {
   ctx.save();
-  faces.forEach(({ q }) => {
-    ctx.beginPath();
-    ctx.moveTo(pts[q[0]].sx, pts[q[0]].sy);
-    ctx.lineTo(pts[q[1]].sx, pts[q[1]].sy);
-    ctx.lineTo(pts[q[2]].sx, pts[q[2]].sy);
-    ctx.lineTo(pts[q[3]].sx, pts[q[3]].sy);
-    ctx.closePath();
-    ctx.fillStyle = fill;
-    ctx.fill();
-    ctx.strokeStyle = stroke;
-    ctx.lineWidth = 1.4;
-    ctx.stroke();
-  });
-  ctx.restore();
-}
-
-function drawSphere3D(ctx, cx, cy, r, now, color) {
-  ctx.save();
-  const cosY = Math.cos(now * 0.0014), sinY = Math.sin(now * 0.0014);
-  const cosX = Math.cos(0.32), sinX = Math.sin(0.32);
-  const pLatLon = (lat, lon) => {
-    const phi = ((90 - lat) * Math.PI) / 180;
-    const th = (lon * Math.PI) / 180;
-    const x0 = Math.sin(phi) * Math.sin(th), y0 = Math.cos(phi), z0 = Math.sin(phi) * Math.cos(th);
-    const x1 = x0 * cosY + z0 * sinY, z1 = -x0 * sinY + z0 * cosY;
-    const y2 = y0 * cosX + z1 * sinX, z2 = -y0 * sinX + z1 * cosX;
-    return { sx: cx + x1 * r, sy: cy - y2 * r, z: z2 };
-  };
-  ctx.strokeStyle = color;
-  for (let lat = -45; lat <= 45; lat += 45) {
-    ctx.beginPath();
-    for (let lon = -180; lon <= 180; lon += 15) {
-      const p = pLatLon(lat, lon);
-      ctx.globalAlpha = p.z > 0 ? 0.52 : 0.14;
-      if (lon === -180) ctx.moveTo(p.sx, p.sy);
-      else ctx.lineTo(p.sx, p.sy);
-    }
-    ctx.lineWidth = 1.2;
-    ctx.stroke();
+  ctx.strokeStyle = 'rgba(34, 211, 238, 0.06)';
+  ctx.lineWidth = 1;
+  for (let x = 0; x < w; x += 36) {
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
   }
-  for (let lon = 0; lon < 180; lon += 45) {
-    ctx.beginPath();
-    for (let lat = -90; lat <= 90; lat += 15) {
-      const p = pLatLon(lat, lon);
-      ctx.globalAlpha = 0.25;
-      if (lat === -90) ctx.moveTo(p.sx, p.sy);
-      else ctx.lineTo(p.sx, p.sy);
-    }
-    ctx.stroke();
+  for (let y = 0; y < h; y += 36) {
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
   }
-  ctx.globalAlpha = 0.65;
+  const floorY = h * 0.78;
+  const grad = ctx.createLinearGradient(0, floorY, w, floorY);
+  grad.addColorStop(0, 'rgba(0,0,0,0)');
+  grad.addColorStop(0.5, accent);
+  grad.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.strokeStyle = grad;
+  ctx.globalAlpha = 0.55;
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.moveTo(w * 0.06, floorY);
+  ctx.lineTo(w * 0.94, floorY);
   ctx.stroke();
   ctx.restore();
 }
 
-function drawPerspectiveFloor(ctx, w, h, now) {
-  const hy = h * 0.45;
-  const cx = w * 0.5;
+function drawCanvasStickman(ctx, x, baseY, scale, color, pose, now, hatColor = null) {
+  const s = scale;
+  const bob = Math.sin(now * 0.004) * 2.5 * s;
+  const armWave = Math.sin(now * 0.007) * 5 * s;
+  const hipY = baseY - 30 * s;
+  const shoulderY = baseY - 62 * s + bob;
+  const headY = baseY - 82 * s + bob;
+
   ctx.save();
-  for (let i = -7; i <= 7; i++) {
-    const g = ctx.createLinearGradient(cx, hy, cx + i * w * 0.15, h);
-    g.addColorStop(0, 'rgba(34, 211, 238, 0)');
-    g.addColorStop(1, 'rgba(34, 211, 238, 0.16)');
-    ctx.strokeStyle = g;
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(cx + i * 16, hy);
-    ctx.lineTo(cx + i * w * 0.16, h);
-    ctx.stroke();
+  // Ground spotlight
+  ctx.fillStyle = color;
+  ctx.globalAlpha = 0.18;
+  ctx.beginPath();
+  ctx.ellipse(x, baseY + 2 * s, 26 * s, 6 * s, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.globalAlpha = 1;
+
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 4 * s;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+
+  // Legs
+  ctx.beginPath();
+  ctx.moveTo(x - 13 * s, baseY);
+  ctx.lineTo(x, hipY);
+  ctx.lineTo(x + 13 * s, baseY);
+  ctx.stroke();
+
+  // Spine
+  ctx.beginPath();
+  ctx.moveTo(x, hipY);
+  ctx.lineTo(x, shoulderY);
+  ctx.stroke();
+
+  // Arms based on pose
+  ctx.beginPath();
+  if (pose === 'attack') {
+    ctx.moveTo(x, shoulderY + 4 * s);
+    ctx.lineTo(x + 18 * s, shoulderY + 10 * s + armWave * 0.4);
+    ctx.lineTo(x + 30 * s, shoulderY + 2 * s + armWave);
+    ctx.moveTo(x, shoulderY + 4 * s);
+    ctx.lineTo(x - 14 * s, shoulderY + 18 * s);
+  } else if (pose === 'defend') {
+    ctx.moveTo(x, shoulderY + 4 * s);
+    ctx.lineTo(x - 20 * s, shoulderY + 12 * s);
+    ctx.lineTo(x - 32 * s, shoulderY - 2 * s);
+    ctx.moveTo(x, shoulderY + 4 * s);
+    ctx.lineTo(x + 16 * s, shoulderY + 18 * s);
+  } else {
+    ctx.moveTo(x, shoulderY + 4 * s);
+    ctx.lineTo(x - 18 * s, shoulderY + 16 * s + armWave * 0.3);
+    ctx.moveTo(x, shoulderY + 4 * s);
+    ctx.lineTo(x + 18 * s, shoulderY + 16 * s - armWave * 0.3);
   }
-  const offset = (now * 0.0003) % 1;
-  for (let r = 0; r < 7; r++) {
-    const t = (r + offset) / 7;
-    const y = hy + t * t * (h - hy);
-    ctx.strokeStyle = 'rgba(34, 211, 238, 0.14)';
-    ctx.globalAlpha = t * t;
+  ctx.stroke();
+
+  // Head + Visor
+  ctx.fillStyle = '#070e20';
+  ctx.lineWidth = 3.5 * s;
+  ctx.beginPath();
+  ctx.arc(x, headY, 13 * s, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = color;
+  ctx.fillRect(x - 7 * s, headY - 3 * s, 14 * s, 4 * s);
+
+  if (hatColor) {
+    ctx.strokeStyle = hatColor;
+    ctx.fillStyle = hatColor;
+    ctx.lineWidth = 2 * s;
     ctx.beginPath();
-    ctx.moveTo(0, y);
-    ctx.lineTo(w, y);
-    ctx.stroke();
+    ctx.ellipse(x, headY - 11 * s, 16 * s, 3.5 * s, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillRect(x - 9 * s, headY - 20 * s, 18 * s, 9 * s);
   }
   ctx.restore();
 }
 
-function renderVideoThumbnailSvg(video) {
-  const c = video.accent || '#22d3ee';
-  const kind = video.visualKind;
-  let art = [];
+function drawServerRack(ctx, x, baseY, color, isAlert) {
+  const w = 68;
+  const h = 114;
+  const topY = baseY - h;
+  ctx.save();
+  ctx.fillStyle = '#081226';
+  ctx.strokeStyle = isAlert ? '#fb7185' : color;
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  ctx.roundRect ? ctx.roundRect(x - w / 2, topY, w, h, 8) : ctx.rect(x - w / 2, topY, w, h);
+  ctx.fill();
+  ctx.stroke();
 
-  if (kind === 'intro') {
-    art = [
-      svgEl('circle', { cx: 160, cy: 84, r: 44, fill: 'rgba(34,211,238,0.1)', stroke: c, 'stroke-width': 2 }),
-      svgEl('path', { d: 'M160 52 L184 62 V84 C184 100 173 111 160 116 C147 111 136 100 136 84 V62 Z', fill: 'rgba(16,232,138,0.16)', stroke: '#10e88a', 'stroke-width': 2.2 }),
-      svgEl('path', { d: 'M150 84 L157 91 L171 76', fill: 'none', stroke: '#10e88a', 'stroke-width': 3, 'stroke-linecap': 'round' })
-    ];
-  } else if (kind === 'firewall') {
-    art = [
-      svgEl('rect', { x: 146, y: 34, width: 28, height: 96, rx: 6, fill: 'rgba(16,232,138,0.16)', stroke: c, 'stroke-width': 2 }),
-      svgEl('line', { x1: 58, y1: 64, x2: 140, y2: 64, stroke: '#10e88a', 'stroke-width': 3, 'stroke-dasharray': '8 6' }),
-      svgEl('line', { x1: 58, y1: 102, x2: 132, y2: 102, stroke: '#fb7185', 'stroke-width': 3 }),
-      svgEl('circle', { cx: 134, cy: 102, r: 8, fill: '#fb7185' })
-    ];
-  } else if (kind === 'phishing') {
-    art = [
-      svgEl('rect', { x: 86, y: 44, width: 148, height: 82, rx: 10, fill: '#0b1428', stroke: c, 'stroke-width': 2 }),
-      svgEl('path', { d: 'M92 50 L160 92 L228 50', fill: 'none', stroke: c, 'stroke-width': 2 }),
-      svgEl('circle', { cx: 220, cy: 48, r: 14, fill: '#fb7185' }),
-      svgEl('text', { x: 220, y: 53, fill: '#fff', 'font-size': 15, 'font-weight': 800, 'text-anchor': 'middle' }, '!')
-    ];
-  } else if (kind === 'hats') {
-    art = [
-      svgEl('circle', { cx: 112, cy: 84, r: 30, fill: 'rgba(16,232,138,0.16)', stroke: '#10e88a', 'stroke-width': 2 }),
-      svgEl('circle', { cx: 208, cy: 84, r: 30, fill: 'rgba(251,113,133,0.16)', stroke: '#fb7185', 'stroke-width': 2 }),
-      svgEl('line', { x1: 146, y1: 84, x2: 174, y2: 84, stroke: c, 'stroke-width': 2, 'stroke-dasharray': '4 4' })
-    ];
-  } else {
-    art = [
-      svgEl('rect', { x: 80, y: 42, width: 160, height: 86, rx: 10, fill: '#081226', stroke: c, 'stroke-width': 1.8 }),
-      svgEl('line', { x1: 98, y1: 64, x2: 196, y2: 64, stroke: c, 'stroke-width': 3 }),
-      svgEl('line', { x1: 98, y1: 82, x2: 222, y2: 82, stroke: '#10e88a', 'stroke-width': 2.5 }),
-      svgEl('line', { x1: 98, y1: 100, x2: 168, y2: 100, stroke: '#a78bfa', 'stroke-width': 2.5 })
-    ];
+  for (let i = 0; i < 3; i++) {
+    const by = topY + 14 + i * 32;
+    ctx.fillStyle = '#040916';
+    ctx.fillRect(x - w / 2 + 8, by, w - 16, 22);
+    ctx.fillStyle = isAlert ? '#fb7185' : '#10e88a';
+    ctx.beginPath();
+    ctx.arc(x - w / 2 + 16, by + 11, 3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(148, 163, 184, 0.35)';
+    ctx.fillRect(x - w / 2 + 25, by + 9, 28, 4);
   }
-
-  return svgEl(
-    'svg',
-    { viewBox: '0 0 320 170', className: 'cb-thumb-svg', 'aria-hidden': 'true' },
-    svgEl('rect', { x: 0, y: 0, width: 320, height: 170, fill: '#070b14' }),
-    svgEl('path', { d: 'M0 42 H320 M0 85 H320 M0 128 H320 M80 0 V170 M160 0 V170 M240 0 V170', stroke: 'rgba(56,189,248,0.07)', 'stroke-width': 1 }),
-    art
-  );
+  ctx.restore();
 }
 
 function drawPlayerCanvasScene(ctx, w, h, video, elapsedSec, now, isAr) {
   ctx.clearRect(0, 0, w, h);
-  drawPerspectiveFloor(ctx, w, h, now);
-
-  const cx = w * 0.5;
-  const cy = h * 0.5;
   const kind = video.visualKind;
   const foundIdx = video.scenes.findIndex((s) => elapsedSec >= s.start && elapsedSec < s.end);
   const curIdx = foundIdx >= 0 ? foundIdx : video.scenes.length - 1;
-  const fov = Math.min(w, h) * 1.15;
-  const spin = now * 0.0012;
+  const floorY = h * 0.78;
+  const cx = w * 0.5;
+  const cy = h * 0.48;
+  const sc = Math.min(w, h) / 360;
 
-  // 1) 3D Firewall Gatekeeper Scene
+  drawCleanGridFloor(ctx, w, h, video.accent || '#22d3ee');
+
+  // 1) Firewall Laser Wall Scene
   if (kind === 'firewall') {
-    const wallX = w * 0.5;
-    drawBox3D(ctx, { x: 0, y: 0, z: 0, w: 32, h: 155, d: 95, ry: -0.35 + Math.sin(spin * 0.6) * 0.12, rx: 0.28, cx: wallX, cy, fill: 'rgba(16, 232, 138, 0.22)', stroke: '#10e88a', fov });
-    drawBox3D(ctx, { x: 0, y: 0, z: 0, w: 62, h: 112, d: 52, ry: -0.5, rx: 0.3, cx: w * 0.8, cy, fill: 'rgba(34, 211, 238, 0.2)', stroke: '#22d3ee', fov });
+    const wallX = w * 0.52;
+    drawCanvasStickman(ctx, w * 0.17, floorY, Math.max(0.75, sc), '#fb7185', 'attack', now);
+    drawServerRack(ctx, w * 0.83, floorY, '#22d3ee', false);
 
-    // 3D Green Cubes Passing Through Port 443
-    const okX = w * 0.14 + ((elapsedSec * 0.35) % 1) * (w * 0.68);
-    drawBox3D(ctx, { x: 0, y: 0, z: 0, w: 24, h: 24, d: 24, ry: spin * 1.8, rx: 0.4, cx: okX, cy: h * 0.36, fill: 'rgba(16, 232, 138, 0.45)', stroke: '#10e88a', fov });
+    // Laser Firewall Barrier
+    ctx.save();
+    ctx.strokeStyle = '#10e88a';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(wallX, h * 0.22);
+    ctx.lineTo(wallX, floorY);
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(16, 232, 138, 0.14)';
+    ctx.fillRect(wallX - 14, h * 0.22, 28, floorY - h * 0.22);
+    ctx.restore();
+
+    // Green Allowed Packet (:443)
+    const okX = w * 0.24 + ((elapsedSec * 0.35) % 1) * (w * 0.54);
+    ctx.save();
+    ctx.fillStyle = 'rgba(16, 232, 138, 0.25)';
+    ctx.strokeStyle = '#10e88a';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(okX, h * 0.36, 13, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
     ctx.font = '800 11px "JetBrains Mono", monospace';
     ctx.textAlign = 'center';
     ctx.fillStyle = '#10e88a';
-    ctx.fillText('PORT 443 (HTTPS) ✓', okX, h * 0.23);
+    ctx.fillText('PORT 443 (HTTPS) ✓', okX, h * 0.26);
 
-    // 3D Red Attack Cubes Shattering Against Wall at Port 3306
+    // Red Blocked Packet (:3306)
     const badFrac = Math.min(0.95, (elapsedSec * 0.48) % 1);
-    const badX = w * 0.14 + badFrac * (wallX - 42 - w * 0.14);
-    drawBox3D(ctx, { x: 0, y: 0, z: 0, w: 22, h: 22, d: 22, ry: -spin * 2.4, rx: 0.5, cx: badX, cy: h * 0.68, fill: 'rgba(251, 113, 133, 0.48)', stroke: '#fb7185', fov });
+    const badX = w * 0.24 + badFrac * (wallX - 20 - w * 0.24);
+    ctx.fillStyle = 'rgba(251, 113, 133, 0.28)';
+    ctx.strokeStyle = '#fb7185';
+    ctx.beginPath();
+    ctx.arc(badX, h * 0.62, 12, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
     ctx.fillStyle = '#fda4af';
-    ctx.fillText('PORT 3306 (DB) ✗', badX, h * 0.84);
+    ctx.fillText('PORT 3306 (DB) ✗', badX, h * 0.52);
+    ctx.restore();
     return;
   }
 
-  // 2) 3D Phishing Hologram Browser Card
+  // 2) Phishing Alert Scene
   if (kind === 'phishing') {
-    const tiltY = Math.sin(spin * 0.7) * 0.18;
-    drawBox3D(ctx, { x: 0, y: 0, z: 0, w: 260, h: 145, d: 18, ry: tiltY, rx: 0.16, cx, cy, fill: 'rgba(12, 19, 34, 0.88)', stroke: curIdx >= 1 ? '#fbbf24' : '#22d3ee', fov });
+    drawCanvasStickman(ctx, w * 0.2, floorY, Math.max(0.75, sc), '#22d3ee', 'typing', now);
+    ctx.save();
+    const bx = w * 0.35;
+    const bw = w * 0.55;
+    const by = h * 0.22;
+    const bh = h * 0.46;
+    ctx.fillStyle = '#091224';
+    ctx.strokeStyle = curIdx >= 1 ? '#fbbf24' : '#22d3ee';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect ? ctx.roundRect(bx, by, bw, bh, 12) : ctx.rect(bx, by, bw, bh);
+    ctx.fill();
+    ctx.stroke();
+
     ctx.textAlign = 'center';
     ctx.font = '700 12px "JetBrains Mono", monospace';
     ctx.fillStyle = curIdx >= 1 ? '#fb7185' : '#e2e8f0';
-    ctx.fillText('http://n00rpay-alerts.example/auth', cx, cy - 32);
+    ctx.fillText('http://n00rpay-alerts.example/auth', bx + bw * 0.5, by + bh * 0.36);
+
     ctx.fillStyle = '#fbbf24';
     ctx.font = '700 13px "Cairo", sans-serif';
-    ctx.fillText(isAr ? '▲ تحذير: 00 بدل oo + استعجال!' : '▲ Alert: 00 Spoof + Urgency!', cx, cy + 4);
+    ctx.fillText(isAr ? '▲ تحذير: 00 بدل oo + استعجال!' : '▲ Alert: 00 Spoof + Urgency!', bx + bw * 0.5, by + bh * 0.65);
+
     if (curIdx >= 2) {
-      drawBox3D(ctx, { x: 0, y: 0, z: 0, w: 34, h: 34, d: 34, ry: spin * 2, rx: 0.45, cx: w * 0.82, cy: h * 0.3, fill: 'rgba(16, 232, 138, 0.35)', stroke: '#10e88a', fov });
       ctx.fillStyle = '#10e88a';
-      ctx.font = '800 12px "Cairo", sans-serif';
-      ctx.fillText(isAr ? '2FA ✓' : '2FA ✓', w * 0.82, h * 0.45);
+      ctx.font = '800 13px "Cairo", sans-serif';
+      ctx.fillText(isAr ? '✓ 2FA يحمي حسابك' : '✓ 2FA Shield Active', bx + bw * 0.5, by + bh * 0.88);
     }
+    ctx.restore();
     return;
   }
 
-  // 3) 3D Rotating CIA Pillars
+  // 3) CIA Triad Circular Nodes (No Cubes!)
   if (kind === 'cybersec') {
     const pillars = [
-      { x: w * 0.22, code: 'C', title: isAr ? 'السرية' : 'Confidentiality', color: '#10e88a', fill: 'rgba(16, 232, 138, 0.28)', lit: curIdx >= 1 },
-      { x: w * 0.5, code: 'I', title: isAr ? 'السلامة' : 'Integrity', color: '#22d3ee', fill: 'rgba(34, 211, 238, 0.28)', lit: curIdx >= 1 },
-      { x: w * 0.78, code: 'A', title: isAr ? 'التوافر' : 'Availability', color: '#a78bfa', fill: 'rgba(167, 139, 250, 0.28)', lit: curIdx >= 2 }
+      { x: w * 0.22, code: 'C', title: isAr ? 'السرية' : 'Confidentiality', color: '#10e88a', lit: curIdx >= 1 },
+      { x: w * 0.5, code: 'I', title: isAr ? 'السلامة' : 'Integrity', color: '#22d3ee', lit: curIdx >= 1 },
+      { x: w * 0.78, code: 'A', title: isAr ? 'التوافر' : 'Availability', color: '#a78bfa', lit: curIdx >= 2 }
     ];
+    ctx.save();
+    ctx.strokeStyle = 'rgba(34, 211, 238, 0.28)';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([6, 6]);
+    ctx.beginPath();
+    ctx.moveTo(w * 0.22, cy);
+    ctx.lineTo(w * 0.78, cy);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
     pillars.forEach((p, idx) => {
-      const bob = Math.sin(now * 0.003 + idx) * 6;
-      drawBox3D(ctx, { x: 0, y: 0, z: 0, w: 58, h: 86, d: 58, ry: spin + idx * 0.7, rx: 0.35, cx: p.x, cy: cy + bob, fill: p.lit ? p.fill : 'rgba(148, 163, 184, 0.08)', stroke: p.color, fov });
+      const bob = Math.sin(now * 0.003 + idx) * 5;
+      ctx.fillStyle = p.lit ? 'rgba(8, 18, 38, 0.96)' : 'rgba(8, 18, 38, 0.65)';
+      ctx.strokeStyle = p.color;
+      ctx.lineWidth = p.lit ? 3 : 1.5;
+      ctx.beginPath();
+      ctx.arc(p.x, cy + bob, 36, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
       ctx.textAlign = 'center';
       ctx.fillStyle = p.color;
-      ctx.font = '800 20px "JetBrains Mono", monospace';
-      ctx.fillText(p.code, p.x, cy + bob + 6);
+      ctx.font = '800 22px "JetBrains Mono", monospace';
+      ctx.fillText(p.code, p.x, cy + bob + 7);
       ctx.fillStyle = '#f8fafc';
       ctx.font = '700 13px "Cairo", sans-serif';
-      ctx.fillText(p.title, p.x, cy + 84);
+      ctx.fillText(p.title, p.x, cy + 64);
     });
+    ctx.restore();
     return;
   }
 
-  // 4) 3D White Hat vs Black Hat Pedestals
+  // 4) White Hat vs Black Hat Stickman Duel
   if (kind === 'hats') {
-    drawBox3D(ctx, { x: 0, y: 0, z: 0, w: 66, h: 66, d: 66, ry: spin, rx: 0.35, cx: w * 0.28, cy, fill: 'rgba(16, 232, 138, 0.26)', stroke: '#10e88a', fov });
-    drawSphere3D(ctx, w * 0.28, cy, 56, now, '#10e88a');
+    drawCanvasStickman(ctx, w * 0.3, floorY, Math.max(0.85, sc), '#10e88a', 'defend', now, '#f8fafc');
+    drawCanvasStickman(ctx, w * 0.7, floorY, Math.max(0.85, sc), '#fb7185', 'attack', now, '#1e293b');
 
-    drawBox3D(ctx, { x: 0, y: 0, z: 0, w: 66, h: 66, d: 66, ry: -spin * 1.2, rx: 0.42, cx: w * 0.72, cy, fill: 'rgba(251, 113, 133, 0.26)', stroke: '#fb7185', fov });
-
+    ctx.save();
     ctx.textAlign = 'center';
     ctx.font = '800 13px "Cairo", sans-serif';
     ctx.fillStyle = '#10e88a';
-    ctx.fillText(isAr ? 'القبعة البيضاء (إذن + حماية)' : 'White Hat (Auth + Patch)', w * 0.28, h * 0.84);
+    ctx.fillText(isAr ? 'القبعة البيضاء (إذن + حماية)' : 'White Hat (Auth + Patch)', w * 0.3, h * 0.9);
     ctx.fillStyle = '#fb7185';
-    ctx.fillText(isAr ? 'القبعة السوداء (اختراق غير قانوني)' : 'Black Hat (Unauthorized)', w * 0.72, h * 0.84);
+    ctx.fillText(isAr ? 'القبعة السوداء (اختراق غير قانوني)' : 'Black Hat (Unauthorized)', w * 0.7, h * 0.9);
+    ctx.restore();
     return;
   }
 
-  // 5) 3D Client -> Defense Sphere -> Server Tower (Intro, Hacker, Attack, Ethical)
+  // 5) Default Stickman Attacker/Tester -> Shield Gateway -> Server Rack
   const shieldUp = curIdx >= 2;
   const underAtk = curIdx === 1 && (kind === 'intro' || kind === 'attack');
 
-  drawBox3D(ctx, { x: 0, y: 0, z: 0, w: 54, h: 48, d: 54, ry: spin * 0.8, rx: 0.35, cx: w * 0.2, cy, fill: underAtk ? 'rgba(251, 113, 133, 0.3)' : 'rgba(34, 211, 238, 0.25)', stroke: underAtk ? '#fb7185' : '#22d3ee', fov });
-  drawBox3D(ctx, { x: 0, y: 0, z: 0, w: 64, h: 108, d: 64, ry: -0.55 + Math.sin(spin * 0.5) * 0.12, rx: 0.28, cx: w * 0.8, cy, fill: shieldUp ? 'rgba(16, 232, 138, 0.26)' : 'rgba(167, 139, 250, 0.25)', stroke: shieldUp ? '#10e88a' : '#a78bfa', fov });
+  drawCanvasStickman(ctx, w * 0.2, floorY, Math.max(0.82, sc), underAtk ? '#fb7185' : '#22d3ee', underAtk ? 'attack' : 'typing', now);
+  drawServerRack(ctx, w * 0.8, floorY, shieldUp ? '#10e88a' : '#a78bfa', underAtk);
 
   if (shieldUp) {
-    drawSphere3D(ctx, w * 0.5, cy, 52, now, '#10e88a');
-  } else {
-    drawBox3D(ctx, { x: 0, y: 0, z: 0, w: 36, h: 36, d: 36, ry: spin * 1.5, rx: 0.5, cx: w * 0.5, cy, fill: 'rgba(251, 191, 36, 0.25)', stroke: '#fbbf24', fov });
+    drawCanvasStickman(ctx, w * 0.5, floorY, Math.max(0.82, sc), '#10e88a', 'defend', now);
+    ctx.save();
+    ctx.strokeStyle = '#10e88a';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(w * 0.5, cy, 46, -0.7, 0.7);
+    ctx.stroke();
+    ctx.restore();
   }
 
+  // Animated Flowing Packet
   const fly = (elapsedSec * 0.55) % 1;
-  const px = w * 0.22 + fly * (w * 0.56);
-  if (!(shieldUp && fly > 0.48)) {
-    drawBox3D(ctx, { x: 0, y: 0, z: 0, w: 16, h: 16, d: 16, ry: spin * 3, rx: 0.4, cx: px, cy, fill: underAtk ? 'rgba(251, 113, 133, 0.5)' : 'rgba(34, 211, 238, 0.45)', stroke: underAtk ? '#fb7185' : '#22d3ee', fov });
+  const px = w * 0.26 + fly * (w * 0.48);
+  if (!(shieldUp && fly > 0.45)) {
+    ctx.save();
+    ctx.fillStyle = underAtk ? '#fb7185' : '#22d3ee';
+    ctx.beginPath();
+    ctx.arc(px, cy, 7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
   }
 
+  ctx.save();
   ctx.textAlign = 'center';
   ctx.font = '800 12px "Cairo", sans-serif';
   ctx.fillStyle = '#e2e8f0';
-  ctx.fillText(isAr ? 'العميل' : 'CLIENT', w * 0.2, h * 0.84);
+  ctx.fillText(isAr ? 'العميل / المهاجم' : 'ACTOR', w * 0.2, h * 0.9);
   ctx.fillStyle = shieldUp ? '#10e88a' : '#fbbf24';
-  ctx.fillText(shieldUp ? (isAr ? 'درع الحماية ✓' : 'SHIELD ON ✓') : (isAr ? 'نقطة الفحص' : 'GATEWAY'), w * 0.5, h * 0.84);
+  ctx.fillText(shieldUp ? (isAr ? 'درع الحماية ✓' : 'SHIELD ON ✓') : (isAr ? 'نقطة الفحص' : 'GATEWAY'), w * 0.5, h * 0.9);
   ctx.fillStyle = '#e2e8f0';
-  ctx.fillText(isAr ? 'الخادم' : 'SERVER', w * 0.8, h * 0.84);
+  ctx.fillText(isAr ? 'الخادم' : 'SERVER', w * 0.8, h * 0.9);
+  ctx.restore();
 }
 
 export function createCyberBasicsView({ lang = 'ar', onNavigate } = {}) {
@@ -543,8 +582,8 @@ export function createCyberBasicsView({ lang = 'ar', onNavigate } = {}) {
           updatePlayBtnIcon();
         }
       },
-      createIcon('play'),
-      el('span', {}, isAr ? 'تشغيل الشرح التفاعلي 3D' : 'Play 3D Visual Lesson')
+     createIcon('play'),
+      el('span', {}, isAr ? 'تشغيل الشرح التفاعلي' : 'Play Interactive Visual Lesson')
     );
 
     const playBtn = el('button', {

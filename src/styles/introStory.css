@@ -191,15 +191,15 @@
 }
 
 .intro-actor__svg {
-  width: 170px;
-  height: 168px;
+  width: 196px;
+  height: 176px;
   display: block;
   filter: drop-shadow(0 14px 26px rgba(2, 6, 18, 0.72));
 }
 
 .intro-actor__svg--server {
-  width: 200px;
-  height: 168px;
+  width: 214px;
+  height: 176px;
 }
 
 .intro-actor__label {

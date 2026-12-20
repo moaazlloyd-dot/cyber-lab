@@ -502,8 +502,9 @@ export const UI_COPY = {
       lesson: 'الدرس',
       network: 'المحاكي البصري',
       quiz: 'بنك الأسئلة',
-      achievements: 'الإنجازات',
+     achievements: 'الإنجازات',
       profile: 'حسابي',
+      settings: 'الإعدادات',
       missions: 'المهمات السيبرانية',
       admin: 'لوحة الإدارة'
     }
@@ -536,8 +537,9 @@ export const UI_COPY = {
       lesson: 'Lesson',
       network: 'Network Sim',
       quiz: 'Prep Bank',
-      achievements: 'Achievements',
+     achievements: 'Achievements',
       profile: 'Profile',
+      settings: 'Settings',
       missions: 'Cyber Missions',
       admin: 'Admin Panel'
     }

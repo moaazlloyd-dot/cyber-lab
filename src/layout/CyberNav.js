@@ -110,6 +110,22 @@ function createAiNavSvg() {
   );
 }
 
+function createGearSvg() {
+  return svgEl(
+    'svg',
+    { viewBox: '0 0 24 24', className: 'cyber-icon', 'aria-hidden': 'true' },
+    svgEl('circle', { cx: 12, cy: 12, r: 3.2, fill: 'none', stroke: 'currentColor', 'stroke-width': '1.9' }),
+    svgEl('path', {
+      d: 'M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z',
+      fill: 'none',
+      stroke: 'currentColor',
+      'stroke-width': '1.8',
+      'stroke-linecap': 'round',
+      'stroke-linejoin': 'round'
+    })
+  );
+}
+
 export function createCyberNav({
   lang,
   currentRoute,
@@ -231,13 +247,14 @@ export function createCyberNav({
   // =========================================================================
   let firstMatchAction = null;
   const mobileSearchOpen = Boolean(cmdOpen);
-  const allCmdRoutes = [
+ const allCmdRoutes = [
     ...APP_ROUTES,
     { id: 'missions', icon: 'target' },
     { id: 'network', icon: 'network' },
     { id: 'certificate', icon: 'award' },
     { id: 'verify', icon: 'shield-check' },
     { id: 'profile', icon: 'user' },
+    { id: 'settings', icon: 'shield' },
     ...(isAdminUser ? [{ id: 'admin', icon: 'shield' }] : [])
   ];
 
@@ -523,11 +540,12 @@ export function createCyberNav({
     },
     {
       title: isAr ? 'تقدّمك والشهادة' : 'Progress & Recognition',
-      items: [
+    items: [
         { id: 'progress', icon: 'activity', label: copy.nav.progress },
         { id: 'leaderboard', icon: 'trophy', label: copy.nav.leaderboard },
         { id: 'certificate', icon: 'award', label: copy.nav.certificate },
         { id: 'achievements', icon: 'star', label: copy.nav.achievements },
+        { id: 'settings', icon: 'shield', label: copy.nav.settings },
         ...(isAdminUser ? [{ id: 'admin', icon: 'shield', label: copy.nav.admin }] : [])
       ]
     }
@@ -664,7 +682,7 @@ export function createCyberNav({
     el(
       'div',
       { className: 'gmenu-section' },
-      el(
+     el(
         'button',
         {
           type: 'button',
@@ -674,6 +692,18 @@ export function createCyberNav({
         },
         el('span', { className: 'gmenu-row__ico' }, createIcon('user')),
         el('span', { className: 'gmenu-row__lbl' }, copy.nav.profile),
+        createIcon(isAr ? 'chevron-left' : 'chevron-right', 'gmenu-row__chev')
+      ),
+      el(
+        'button',
+        {
+          type: 'button',
+          role: 'menuitem',
+          className: effectiveRoute === 'settings' ? 'gmenu-row gmenu-row--active' : 'gmenu-row',
+          onClick: () => { closeAllPopovers(); onNavigate('settings'); }
+        },
+        el('span', { className: 'gmenu-row__ico' }, createGearSvg()),
+        el('span', { className: 'gmenu-row__lbl' }, copy.nav.settings),
         createIcon(isAr ? 'chevron-left' : 'chevron-right', 'gmenu-row__chev')
       ),
       el(
@@ -943,8 +973,9 @@ export function createCyberNav({
     { id: 'editor', icon: 'code', label: copy.nav.editor },
     { id: 'network', icon: 'network', label: copy.nav.network },
     { id: 'certificate', icon: 'award', label: copy.nav.certificate },
-    { id: 'verify', icon: 'shield-check', label: copy.nav.verify },
+   { id: 'verify', icon: 'shield-check', label: copy.nav.verify },
     { id: 'profile', icon: 'user', label: copy.nav.profile },
+    { id: 'settings', icon: 'shield', label: copy.nav.settings },
     ...(isAdminUser ? [{ id: 'admin', icon: 'shield', label: copy.nav.admin }] : [])
   ];
 

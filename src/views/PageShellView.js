@@ -1676,8 +1676,14 @@ function renderLessonPage(lang, onNavigate) {
   let simClientStep = 0;
   let snippetCopied = false;
   let focusMode = false;
-  const FONT_STEPS = [0.92, 1, 1.1, 1.2];
+ const FONT_STEPS = [0.92, 1, 1.1, 1.2];
   let fontStepIdx = 1;
+  try {
+    const savedFont = Number(window.localStorage.getItem('cyber_lab_font_scale_v1'));
+    if (Number.isInteger(savedFont) && savedFont >= 0 && savedFont < FONT_STEPS.length) {
+      fontStepIdx = savedFont;
+    }
+  } catch {}
   const lessonQuizAnswers = new Map();
 
   const prevArrow = isRtl ? 'chevron-right' : 'chevron-left';
