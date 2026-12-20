@@ -1256,16 +1256,22 @@
    ========================================================================== */
 .cyber-toast-stack {
   position: fixed;
-  top: calc(var(--topbar-height, 60px) + 14px);
+  top: calc(var(--topbar-height, 60px) + 8px);
   left: 50%;
   transform: translateX(-50%);
   z-index: calc(var(--z-modal, 1000) + 25);
-  width: min(420px, calc(100vw - 1.5rem));
+  width: fit-content;
+  max-width: min(390px, calc(100vw - 1.5rem));
   display: flex;
-  flex-direction: column;
+  flex-direction: column-reverse;
   align-items: center;
-  gap: 0.6rem;
+  gap: 0.45rem;
   pointer-events: none;
+}
+
+/* منع تراكم أكثر من رسالتين فوق بعض مهما اتفتح من أوسمة مرة واحدة */
+.cyber-toast-stack > .cyber-toast:nth-child(n + 3) {
+  display: none !important;
 }
 
 @keyframes seniorToastIn {
@@ -1301,11 +1307,13 @@
   position: relative;
   overflow: hidden;
   pointer-events: auto;
-  width: 100%;
+  width: auto;
+  min-width: min(260px, calc(100vw - 2rem));
+  max-width: 100%;
   display: flex;
   align-items: center;
-  gap: 0.72rem;
-  padding: 0.78rem 1rem 0.88rem;
+  gap: 0.62rem;
+  padding: 0.56rem 0.92rem 0.66rem;
   border-radius: 14px;
   background: rgba(10, 16, 30, 0.94);
   backdrop-filter: blur(22px) saturate(160%);
@@ -2827,4 +2835,10 @@
     grid-column: 1 / -1;
     color: var(--text-secondary);
   }
+}
+
+.gmenu-avatar .cyber-nav-avatar-ico {
+  width: 21px;
+  height: 21px;
+  color: #10e88a;
 }

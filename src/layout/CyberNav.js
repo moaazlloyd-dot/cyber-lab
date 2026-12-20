@@ -90,12 +90,31 @@ function createChevronDownSvg(className = 'cyber-nav-dd-chev') {
   );
 }
 
+function createUserAvatarSvg(className = 'cyber-nav-avatar-ico') {
+  return svgEl(
+    'svg',
+    { viewBox: '0 0 24 24', className, 'aria-hidden': 'true' },
+    svgEl('circle', { cx: 12, cy: 8.5, r: 3.8, fill: 'none', stroke: 'currentColor', 'stroke-width': '1.9' }),
+    svgEl('path', {
+      d: 'M5 19.5c.9-3.2 3.7-5 7-5s6.1 1.8 7 5',
+      fill: 'none',
+      stroke: 'currentColor',
+      'stroke-width': '1.9',
+      'stroke-linecap': 'round'
+    })
+  );
+}
+
 function renderAvatarThumb(avatarDataUrl, displayName, isGuest = false, sizeClass = 'cyber-nav-avatar-img') {
   if (avatarDataUrl) {
-    return el('img', { src: avatarDataUrl, alt: displayName || 'Avatar', className: sizeClass });
+    const img = el('img', { src: avatarDataUrl, alt: displayName || 'Avatar', className: sizeClass });
+    img.addEventListener('error', () => {
+      img.replaceWith(createUserAvatarSvg('cyber-nav-avatar-ico'));
+    });
+    return img;
   }
   if (isGuest) {
-    return createIcon('user', 'cyber-nav-avatar-ico');
+    return createUserAvatarSvg('cyber-nav-avatar-ico');
   }
   const initial = String(displayName || 'C').replace(/[^\p{L}\p{N}]/gu, '').charAt(0).toUpperCase() || 'C';
   return el('span', { className: 'cyber-nav-avatar-fallback' }, initial);
