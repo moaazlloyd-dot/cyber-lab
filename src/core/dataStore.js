@@ -625,6 +625,7 @@ function applyStreakTick(progress) {
   const today = getTodayKey();
   const yesterday = getYesterdayKey();
   const s = progress.streak || { currentStreak: 0, longestStreak: 0, lastActiveDate: null };
+  const isNewStreakDay = s.lastActiveDate !== today;
 
   if (s.lastActiveDate === today) {
     // Already counted today
@@ -641,6 +642,7 @@ function applyStreakTick(progress) {
     progress.activeDates.push(today);
     progress.activeDates = progress.activeDates.slice(-30);
   }
+  return isNewStreakDay;
 }
 
 export function evaluateBadges(progress) {
@@ -675,7 +677,7 @@ export function recordLearningAction({ type, titleAr, titleEn, xpGain = 0 }) {
   if (xpGain > 0) {
     addXP(xpGain, progress);
   }
-  applyStreakTick(progress);
+  const isNewStreakDay = applyStreakTick(progress);
 
   const now = new Date();
   const hh = String(now.getHours()).padStart(2, '0');
@@ -691,7 +693,19 @@ export function recordLearningAction({ type, titleAr, titleEn, xpGain = 0 }) {
   });
   progress.recentActivity = progress.recentActivity.slice(0, 12);
 
-  return saveProgress(progress);
+  const saved = saveProgress(progress);
+  if (isNewStreakDay) {
+    window.dispatchEvent(
+      new CustomEvent('cyberlab:streak-milestone', {
+        detail: {
+          streak: saved.streak.currentStreak,
+          activeDates: saved.activeDates || [],
+          today: getTodayKey(now)
+        }
+      })
+    );
+  }
+  return saved;
 }
 
 export function grantUniqueReward({ sourceType, sourceId, xpGain = 0, titleAr, titleEn, actionType = 'lesson' }) {

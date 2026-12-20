@@ -160,3 +160,156 @@ if (typeof window !== 'undefined' && !window.__cyberUxEffectsBound) {
     window.setTimeout(() => ripple.remove(), 540);
   });
 }
+
+if (typeof window !== 'undefined' && !window.__cyberStreakModalBound) {
+  window.__cyberStreakModalBound = true;
+
+  const createStreakFlameSvg = () =>
+    svgEl(
+      'svg',
+      { viewBox: '0 0 64 64', className: 'streak-cele-flame-svg', 'aria-hidden': 'true' },
+      svgEl('ellipse', { cx: 32, cy: 56, rx: 16, ry: 4.5, fill: 'rgba(251, 191, 36, 0.28)' }),
+      svgEl('path', {
+        d: 'M33 6 C36 16, 48 22, 48 36 C48 47, 40 54, 32 54 C22 54, 16 46, 16 36 C16 26, 23 19, 25 14 C27 19, 29 21, 31 19 C29 14, 31 9, 33 6 Z',
+        fill: '#f59e0b',
+        stroke: '#fde68a',
+        'stroke-width': '1.6',
+        'stroke-linejoin': 'round'
+      }),
+      svgEl('path', {
+        d: 'M32 24 C36 30, 40 34, 40 41 C40 46, 36.5 50, 32 50 C27.5 50, 24 46, 24 41 C24 35, 28 31, 32 24 Z',
+        fill: '#fde047'
+      })
+    );
+
+  const createCheckSvg = () =>
+    svgEl(
+      'svg',
+      { viewBox: '0 0 16 16', className: 'streak-cele-check-svg', 'aria-hidden': 'true' },
+      svgEl('path', {
+        d: 'M3.2 8.4 L6.4 11.6 L12.8 4.4',
+        fill: 'none',
+        stroke: 'currentColor',
+        'stroke-width': '2.4',
+        'stroke-linecap': 'round',
+        'stroke-linejoin': 'round'
+      })
+    );
+
+  window.addEventListener('cyberlab:streak-milestone', (e) => {
+    const detail = e.detail || {};
+    const today = detail.today || new Date().toISOString().slice(0, 10);
+    if (!detail.force) {
+      try {
+        if (window.sessionStorage.getItem('cyber_lab_streak_shown') === today) return;
+        window.sessionStorage.setItem('cyber_lab_streak_shown', today);
+      } catch {}
+    }
+
+    const isAr = document.documentElement.dir !== 'ltr';
+    const streak = Math.max(1, Number(detail.streak) || 1);
+    const activeSet = new Set(Array.isArray(detail.activeDates) ? detail.activeDates : [today]);
+    const dayLetters = isAr ? ['ح', 'ن', 'ث', 'ر', 'خ', 'ج', 'س'] : ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+    const now = new Date();
+    const offsetStart = streak >= 5 ? -4 : -(streak - 1);
+
+    let goalDays = 7;
+    try {
+      const savedGoal = Number(window.localStorage.getItem('cyber_lab_streak_goal_v1'));
+      if (savedGoal > 0) goalDays = savedGoal;
+    } catch {}
+
+    const daysRow = [];
+    for (let i = 0; i < 5; i++) {
+      const offset = offsetStart + i;
+      const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset);
+      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      const lit = offset <= 0 && (activeSet.has(key) || offset === 0);
+      const isToday = offset === 0;
+      daysRow.push(
+        el(
+          'div',
+          { className: isToday ? 'streak-cele-day streak-cele-day--today' : 'streak-cele-day' },
+          el('span', { className: 'streak-cele-day__lbl' }, dayLetters[d.getDay()]),
+          el('span', { className: lit ? 'streak-cele-day__dot streak-cele-day__dot--lit' : 'streak-cele-day__dot' }, lit ? createCheckSvg() : null)
+        )
+      );
+    }
+
+    const closeModal = () => {
+      window.removeEventListener('keydown', onEsc);
+      document.body.classList.remove('modal-open-lock');
+      backdrop.classList.add('streak-cele-backdrop--closing');
+      window.setTimeout(() => backdrop.remove(), 200);
+    };
+
+    const onEsc = (ev) => {
+      if (ev.key === 'Escape') closeModal();
+    };
+
+    const backdrop = el(
+      'div',
+      {
+        className: 'cyber-modal-backdrop streak-cele-backdrop',
+        role: 'dialog',
+        'aria-modal': 'true',
+        dir: isAr ? 'rtl' : 'ltr',
+        onClick: (ev) => { if (ev.target === backdrop) closeModal(); }
+      },
+      el(
+        'div',
+        { className: 'cyber-modal streak-cele-modal' },
+        el('div', { className: 'streak-cele-glow', 'aria-hidden': 'true' }),
+        el('div', { className: 'streak-cele-flame-wrap' }, createStreakFlameSvg()),
+        el('bdi', { dir: 'ltr', className: 'streak-cele-num text-mono' }, String(streak)),
+        el(
+          'h2',
+          { className: 'streak-cele-title' },
+          isAr ? (streak === 1 ? 'يوم حماسة!' : `${streak} أيام حماسة!`) : `${streak}-Day Cyber Streak!`
+        ),
+        el('span', { className: 'cyber-badge cyber-badge--amber text-mono' }, isAr ? `هدفك الحالي: ${streak} / ${goalDays} يوم` : `Goal: ${streak} / ${goalDays} days`),
+        el(
+          'div',
+          { className: 'streak-cele-card' },
+          el('div', { className: 'streak-cele-week' }, daysRow),
+          el(
+            'p',
+            { className: 'streak-cele-warn' },
+            isAr
+              ? 'لكن إن لم تتدرّب غدًا فستعود بسلسلة حماستك إلى نقطة الصفر. حافظ على الدرع!'
+              : 'Train again tomorrow to keep your cyber defense streak alive—don’t reset to zero!'
+          )
+        ),
+        el(
+          'div',
+          { className: 'streak-cele-actions' },
+          el(
+            'button',
+            {
+              type: 'button',
+              className: 'cyber-btn cyber-btn--ghost cyber-btn--md',
+              onClick: () => {
+                closeModal();
+                window.location.hash = '#/progress';
+              }
+            },
+            isAr ? 'استعرض تقدّمي' : 'View Progress'
+          ),
+          el(
+            'button',
+            {
+              type: 'button',
+              className: 'cyber-btn cyber-btn--primary cyber-btn--md streak-cele-cta',
+              onClick: closeModal
+            },
+            isAr ? 'يمكنني فعلها!' : 'I Can Do This!'
+          )
+        )
+      )
+    );
+
+    document.body.classList.add('modal-open-lock');
+    document.body.append(backdrop);
+    window.addEventListener('keydown', onEsc);
+  });
+}
