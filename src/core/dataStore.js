@@ -19,6 +19,7 @@ const CERTIFICATES_KEY = 'cyber_lab_certificates_v1';
 const LEGACY_ROADMAP_KEY = 'cyber_lab_roadmap_v5';
 const PROFILE_META_PREFIX = 'cyber_lab_profile_meta_';
 const API_TOKEN_KEY = 'cyber_lab_api_token_v1';
+const ONBOARDING_KEY = 'cyber_lab_onboarding_v1';
 const API_BASE = (typeof import.meta !== 'undefined' && import.meta.env?.VITE_API_URL) || '';
 
 export const CTF_HINT_COSTS = [5, 10, 15];
@@ -860,6 +861,8 @@ export function migrateGuestProgressToAccount() {
       longestStreak: Math.max(user.streak.longestStreak, guest.streak.longestStreak),
       lastActiveDate: user.streak.lastActiveDate || guest.streak.lastActiveDate
     },
+    streakFreezes: Math.max(user.streakFreezes || 0, guest.streakFreezes || 0, 1),
+    onboarding: user.onboarding || guest.onboarding || null,
     recentActivity: [...guest.recentActivity, ...user.recentActivity].slice(0, 12),
     certificates: [...user.certificates, ...updatedGuestCerts],
     labs: mergeLabs(user.labs, guest.labs),
@@ -1217,4 +1220,100 @@ export function importLocalBackup(rawJsonText) {
   } catch {
     return { ok: false };
   }
+}
+
+export function hasCompletedOnboarding() {
+  try {
+    if (window.localStorage.getItem(ONBOARDING_KEY) === '1') return true;
+  } catch {}
+  const p = getProgress();
+  return Boolean(p.onboarding) || p.xp > 0 || (p.completedUnits || []).length > 0;
+}
+
+export function saveOnboardingPrefs(prefs) {
+  try {
+    window.localStorage.setItem(ONBOARDING_KEY, '1');
+  } catch {}
+  const p = getProgress();
+  p.onboarding = { ...prefs, completedAt: getTodayKey() };
+  return saveProgress(p);
+}
+
+export function buyStreakFreeze(cost = 150) {
+  const p = getProgress();
+  if ((p.streakFreezes || 0) >= 3) return { ok: false, reason: 'max' };
+  if (p.xp < cost) return { ok: false, reason: 'xp' };
+  p.xp -= cost;
+  p.streakFreezes = (p.streakFreezes || 0) + 1;
+  saveProgress(p);
+  return { ok: true, freezes: p.streakFreezes };
+}
+
+export function recordDailyQuestProgress(kind = 'lesson') {
+  const p = getProgress();
+  const today = getTodayKey();
+  if (!p.dailyQuests || p.dailyQuests.date !== today) {
+    p.dailyQuests = { date: today, lessonsToday: 0, cmdsToday: 0, challengesToday: 0, claimedIds: [] };
+  }
+  if (kind === 'lesson') p.dailyQuests.lessonsToday += 1;
+  else if (kind === 'cmd') p.dailyQuests.cmdsToday += 1;
+  else if (kind === 'ctf' || kind === 'daily' || kind === 'exam') p.dailyQuests.challengesToday += 1;
+  return saveProgress(p);
+}
+
+export function getDailyQuestsStatus() {
+  const p = getProgress();
+  const today = getTodayKey();
+  const dq = p.dailyQuests?.date === today
+    ? p.dailyQuests
+    : { date: today, lessonsToday: 0, cmdsToday: 0, challengesToday: 0, claimedIds: [] };
+
+  return [
+    {
+      id: 'dq-lesson',
+      xp: 25,
+      icon: 'book-open',
+      ar: 'أكمل درسًا أو سؤالًا اليوم',
+      en: 'Complete 1 lesson or prep question today',
+      cur: Math.min(1, dq.lessonsToday || 0),
+      target: 1,
+      claimed: dq.claimedIds.includes('dq-lesson')
+    },
+    {
+      id: 'dq-cmd',
+      xp: 25,
+      icon: 'terminal',
+      ar: 'نفّذ 3 أوامر في محاكي الطرفية',
+      en: 'Run 3 commands in Terminal Lab',
+      cur: Math.min(3, dq.cmdsToday || 0),
+      target: 3,
+      claimed: dq.claimedIds.includes('dq-cmd')
+    },
+    {
+      id: 'dq-challenge',
+      xp: 35,
+      icon: 'flag',
+      ar: 'حل تحديًا أو امتحان وحدة اليوم',
+      en: 'Solve 1 challenge or unit exam today',
+      cur: Math.min(1, dq.challengesToday || 0),
+      target: 1,
+      claimed: dq.claimedIds.includes('dq-challenge')
+    }
+  ];
+}
+
+export function claimDailyQuest(questId, xpGain) {
+  const p = getProgress();
+  const today = getTodayKey();
+  if (!p.dailyQuests || p.dailyQuests.date !== today) return false;
+  if (p.dailyQuests.claimedIds.includes(questId)) return false;
+  p.dailyQuests.claimedIds.push(questId);
+  saveProgress(p);
+  recordLearningAction({
+    type: 'daily',
+    titleAr: 'مكافأة مهمة يومية (Daily Quest)',
+    titleEn: 'Daily Quest Reward',
+    xpGain
+  });
+  return true;
 }
