@@ -2442,23 +2442,86 @@ function renderLessonPage(lang, onNavigate) {
 
     root.append(
       el(
-        'div',
-        { className: 'lesson-topbar' },
+        'header',
+        { className: 'cyber-card lesson-cmd-card' },
         el(
           'div',
-          { className: 'lesson-topbar__lead' },
-          el('button', { type: 'button', className: 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => { clearFocusMode(); onNavigate('course'); } }, createIcon(backArrow), el('span', {}, isRtl ? `الوحدة ${activeUnit.num}` : `Unit ${activeUnit.num}`)),
-          el('bdi', { dir: 'ltr', className: 'cyber-badge cyber-badge--cyan text-mono' }, `${stageIdx + 1}/${LESSON_STAGES.length} · ${stagePct}%`)
+          { className: 'lesson-cmd-top' },
+          el(
+            'button',
+            {
+              type: 'button',
+              className: 'cyber-btn cyber-btn--ghost cyber-btn--sm lesson-back-btn',
+              onClick: () => { clearFocusMode(); onNavigate('course'); }
+            },
+            createIcon(backArrow),
+            el('span', {}, isRtl ? `الوحدة ${activeUnit.num}` : `Unit ${activeUnit.num}`)
+          ),
+          el(
+            'div',
+            { className: 'lesson-cmd-tools' },
+            el(
+              'div',
+              { className: 'lesson-font-seg', role: 'group', 'aria-label': isRtl ? 'حجم الخط' : 'Font size' },
+              el('button', { type: 'button', className: 'lesson-font-seg__btn', disabled: fontStepIdx === 0, onClick: () => setFontStep(Math.max(0, fontStepIdx - 1)) }, isRtl ? 'أ-' : 'A-'),
+              el('button', { type: 'button', className: 'lesson-font-seg__btn', disabled: fontStepIdx === FONT_STEPS.length - 1, onClick: () => setFontStep(Math.min(FONT_STEPS.length - 1, fontStepIdx + 1)) }, isRtl ? 'أ+' : 'A+')
+            ),
+            el(
+              'button',
+              {
+                type: 'button',
+                className: focusMode ? 'cyber-btn cyber-btn--secondary cyber-btn--sm' : 'cyber-btn cyber-btn--ghost cyber-btn--sm',
+                onClick: () => { focusMode = !focusMode; draw(); }
+              },
+              createIcon(focusMode ? 'x' : 'eye'),
+              el('span', {}, focusMode ? (isRtl ? 'خروج' : 'Exit') : (isRtl ? 'تركيز' : 'Focus'))
+            ),
+            el(
+              'button',
+              {
+                type: 'button',
+                className: 'cyber-btn cyber-btn--primary cyber-btn--sm',
+                onClick: () => { clearFocusMode(); completeJourneyLesson(activeUnit.num, activeLesson.id, activeLesson.xp); onNavigate('course'); }
+              },
+              createIcon('check'),
+              el('span', {}, isRtl ? 'إنهاء' : 'Finish')
+            )
+          )
         ),
         el(
           'div',
-          { className: 'lesson-topbar__tools' },
-          el('div', { className: 'lesson-font-ctrl', role: 'group', 'aria-label': isRtl ? 'حجم الخط' : 'Font size' },
-            el('button', { type: 'button', className: 'cyber-btn cyber-btn--ghost cyber-btn--sm', disabled: fontStepIdx === 0, onClick: () => setFontStep(Math.max(0, fontStepIdx - 1)) }, isRtl ? 'أ-' : 'A-'),
-            el('button', { type: 'button', className: 'cyber-btn cyber-btn--ghost cyber-btn--sm', disabled: fontStepIdx === FONT_STEPS.length - 1, onClick: () => setFontStep(Math.min(FONT_STEPS.length - 1, fontStepIdx + 1)) }, isRtl ? 'أ+' : 'A+')
+          { className: 'lesson-cmd-status' },
+          el(
+            'span',
+            { className: 'lesson-cmd-stage-name' },
+            isRtl ? `المرحلة ${stageIdx + 1} من ${LESSON_STAGES.length} · ${currentStage[lang]}` : `Stage ${stageIdx + 1} of ${LESSON_STAGES.length} · ${currentStage[lang]}`
           ),
-          el('button', { type: 'button', className: focusMode ? 'cyber-btn cyber-btn--primary cyber-btn--sm' : 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => { focusMode = !focusMode; draw(); } }, createIcon(focusMode ? 'x' : 'eye'), el('span', {}, focusMode ? (isRtl ? 'خروج' : 'Exit') : (isRtl ? 'تركيز' : 'Focus'))),
-          el('button', { type: 'button', className: 'cyber-btn cyber-btn--secondary cyber-btn--sm', onClick: () => { clearFocusMode(); completeJourneyLesson(activeUnit.num, activeLesson.id, activeLesson.xp); onNavigate('course'); } }, createIcon('check'), el('span', {}, isRtl ? 'إنهاء ✓' : 'Finish ✓'))
+          el('bdi', { dir: 'ltr', className: 'lesson-cmd-pct text-mono' }, `${stagePct}%`)
+        ),
+        el(
+          'div',
+          { className: 'layer-progress-bar lesson-cmd-bar', 'aria-hidden': 'true' },
+          el('div', { className: 'layer-progress-bar__fill', style: { width: `${stagePct}%`, background: 'linear-gradient(90deg, #10e88a, #22d3ee)' } })
+        ),
+        el(
+          'nav',
+          { className: 'lesson-stepper-7', 'aria-label': 'Lesson Stages' },
+          LESSON_STAGES.map((st, idx) => {
+            const cls = idx < stageIdx ? 'lesson-step-pill lesson-step-pill--done' : idx === stageIdx ? 'lesson-step-pill lesson-step-pill--active' : 'lesson-step-pill';
+            return el(
+              'button',
+              {
+                type: 'button',
+                className: cls,
+                title: st[lang],
+                'aria-label': `${idx + 1}. ${st[lang]}`,
+                'aria-current': idx === stageIdx ? 'step' : null,
+                onClick: () => { playClickFx(); stageIdx = idx; draw(); }
+              },
+              el('span', { className: 'lesson-step-pill__num text-mono', dir: 'ltr' }, idx < stageIdx ? '✓' : `0${idx + 1}`),
+              el('span', { className: 'lesson-step-pill__lbl' }, st[lang])
+            );
+          })
         )
       ),
       el('div', { className: 'layer-progress-bar', 'aria-hidden': 'true' }, el('div', { className: 'layer-progress-bar__fill', style: { width: `${stagePct}%`, background: 'linear-gradient(90deg, #10e88a, #00f0ff)' } })),
