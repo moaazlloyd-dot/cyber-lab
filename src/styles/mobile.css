@@ -4250,3 +4250,212 @@
     grid-template-columns: 1fr !important;
   }
 }
+
+/* ==========================================================================
+   Duolingo-Inspired Cyber Leagues & Clean Leaderboard Roster
+   ========================================================================== */
+.lb-league-hero {
+  align-items: center;
+  text-align: center;
+  gap: 1.15rem !important;
+  border-top: 2.5px solid var(--lg-c, #22d3ee) !important;
+  background:
+    radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--lg-c, #22d3ee) 14%, transparent), transparent 55%),
+    var(--bg-surface) !important;
+}
+
+.lb-league-topbar {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+}
+
+.lb-leagues-strip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.4rem, 1.8vw, 1.15rem);
+  padding-block: 0.35rem;
+  width: 100%;
+}
+
+.lb-league-item {
+  display: grid;
+  place-items: center;
+  transition: transform 180ms ease;
+}
+
+.lb-league-svg {
+  width: 44px;
+  height: 50px;
+  display: block;
+}
+
+.lb-league-svg--cur {
+  width: 68px;
+  height: 76px;
+  filter: drop-shadow(0 8px 20px color-mix(in srgb, var(--lg-c, #22d3ee) 45%, transparent));
+}
+
+.lb-league-item--past {
+  opacity: 0.9;
+}
+
+.lb-league-item--locked {
+  opacity: 0.55;
+}
+
+.lb-league-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.lb-league-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.32rem, 2.3vw, 1.72rem);
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.lb-start-cta {
+  margin-top: 0.35rem;
+  min-width: 195px;
+  border-radius: 13px !important;
+}
+
+.lb-duo-list-card {
+  padding: 0 !important;
+  gap: 0 !important;
+  overflow: hidden;
+}
+
+.lb-duo-row {
+  padding: 0.82rem 1.15rem;
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  border-top: 1px solid var(--border-subtle);
+  transition: background-color 140ms ease;
+}
+
+.lb-duo-row:first-child {
+  border-top: none;
+}
+
+.lb-duo-row:hover {
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.lb-duo-row--me {
+  background: rgba(16, 232, 138, 0.09) !important;
+  border-inline-start: 3.5px solid var(--color-green-500);
+}
+
+.lb-duo-rank-cell {
+  width: 38px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.lb-duo-medal {
+  padding: 0.16rem 0.48rem;
+  border-radius: 8px;
+  border: 1.5px solid;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.lb-duo-rank-num {
+  font-size: 0.94rem;
+  font-weight: 800;
+  color: var(--text-muted);
+}
+
+.lb-row-avatar--me {
+  background: rgba(16, 232, 138, 0.18) !important;
+  border-color: var(--color-green-500) !important;
+  color: var(--color-green-500) !important;
+}
+
+.lb-duo-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+}
+
+.lb-duo-sub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.lb-duo-xp {
+  font-size: 0.94rem;
+  font-weight: 800;
+  color: var(--color-green-500);
+  flex-shrink: 0;
+}
+
+.lb-promo-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.42rem 1rem;
+  background: rgba(16, 232, 138, 0.05);
+  border-top: 1px solid rgba(16, 232, 138, 0.2);
+}
+
+.lb-promo-line {
+  flex: 1;
+  height: 1.5px;
+  background: rgba(16, 232, 138, 0.35);
+}
+
+.lb-promo-pill {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--color-green-500);
+  white-space: nowrap;
+}
+
+[data-theme='light'] .lb-duo-row:hover {
+  background: #f8fafc;
+}
+
+@media (max-width: 640px) {
+  .lb-leagues-strip {
+    gap: 0.28rem;
+  }
+
+  .lb-league-svg {
+    width: 32px;
+    height: 36px;
+  }
+
+  .lb-league-svg--cur {
+    width: 50px;
+    height: 56px;
+  }
+
+  .lb-league-topbar {
+    justify-content: center;
+  }
+
+  .lb-duo-row {
+    padding: 0.72rem 0.8rem;
+    gap: 0.58rem;
+  }
+
+  .lb-duo-xp {
+    font-size: 0.84rem;
+  }
+}
