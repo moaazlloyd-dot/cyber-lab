@@ -10,6 +10,9 @@ import './styles/pages.css';
 import './styles/retention.css';
 import './styles/phase2.css';
 import './styles/labsAddon.css';
+import './styles/themeOverhaul.css';
+import './styles/mobile.css';
+import './styles/lessonPro.css';
 
 import { APP_CONFIG } from './core/config.js';
 import { el, clearElement } from './core/dom.js';

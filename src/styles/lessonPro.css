@@ -1,0 +1,451 @@
+/* ==========================================================================
+   CYBER LAB — Pro Lesson Studio (Desktop Sidebar + Zero-Scroll Mobile UI)
+   ========================================================================== */
+html,
+body,
+.app-shell,
+.app-main,
+.app-workspace {
+  max-width: 100% !important;
+  overflow-x: clip !important;
+}
+
+/* 1. Desktop 2-Column Lesson Studio (Sticky Sidebar + Clean Reading Canvas) */
+.lesson-studio-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 278px minmax(0, 1fr);
+  align-items: start;
+  gap: 1.15rem;
+}
+
+.lesson-sidebar {
+  position: sticky;
+  top: 76px;
+  padding: 1rem !important;
+  gap: 0.85rem !important;
+  border-top: 2.5px solid var(--color-cyan-400) !important;
+}
+
+.lesson-workspace--focused .lesson-sidebar {
+  top: 1rem;
+}
+
+.lesson-side-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+}
+
+.lesson-side-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.lesson-font-seg {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 2px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.lesson-font-seg__btn {
+  height: 26px;
+  min-width: 30px;
+  padding: 0 0.4rem;
+  border-radius: 6px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.lesson-font-seg__btn:hover:not(:disabled) {
+  background: rgba(34, 211, 238, 0.16);
+  color: var(--color-cyan-400);
+}
+
+.lesson-font-seg__btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.lesson-focus-btn {
+  height: 32px !important;
+  min-height: 32px !important;
+  padding: 0 0.55rem !important;
+}
+
+.lesson-side-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 0.38rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: 12px;
+  background: rgba(4, 8, 18, 0.55);
+  border: 1px solid var(--border-subtle);
+}
+
+.lesson-side-progress__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  font-size: 0.82rem;
+}
+
+.lesson-side-progress__row strong {
+  color: var(--color-cyan-400);
+}
+
+/* Vertical 7-Step Sidebar List on Desktop */
+.lesson-stepper-7 {
+  display: flex;
+  flex-direction: column;
+  gap: 0.34rem;
+}
+
+.lesson-step-pill {
+  width: 100%;
+  padding: 0.52rem 0.72rem;
+  border-radius: 11px;
+  background: rgba(4, 8, 18, 0.5);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  text-align: start;
+  font-size: 0.84rem;
+  font-weight: 700;
+  transition: all 150ms ease;
+}
+
+.lesson-step-pill:hover {
+  border-color: rgba(34, 211, 238, 0.42);
+  color: var(--text-primary);
+}
+
+.lesson-step-pill__num {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  display: grid;
+  place-items: center;
+  background: rgba(148, 163, 184, 0.12);
+  font-size: 0.72rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.lesson-step-pill__lbl {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lesson-step-pill--done {
+  border-color: rgba(16, 232, 138, 0.32);
+  background: rgba(16, 232, 138, 0.08);
+  color: var(--color-green-500);
+}
+
+.lesson-step-pill--done .lesson-step-pill__num {
+  background: rgba(16, 232, 138, 0.2);
+  color: var(--color-green-500);
+}
+
+.lesson-step-pill--active {
+  border-color: var(--color-cyan-400);
+  background: linear-gradient(135deg, rgba(34, 211, 238, 0.16), rgba(16, 232, 138, 0.1));
+  color: #ffffff;
+}
+
+.lesson-step-pill--active .lesson-step-pill__num {
+  background: var(--color-cyan-400);
+  color: #030712;
+}
+
+.lesson-finish-desk {
+  width: 100%;
+  justify-content: center;
+}
+
+.lesson-finish-mob {
+  display: none !important;
+}
+
+/* Main Reading Area + Sleek Code Cards + Clean Action Grids */
+.lesson-studio-grid .lesson-reading-card {
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+}
+
+.lesson-glossary-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  font-size: 0.86rem;
+  color: var(--color-cyan-400);
+}
+
+.lesson-code-card {
+  width: 100%;
+  border-radius: 13px;
+  overflow: hidden;
+  border: 1px solid rgba(56, 189, 248, 0.26);
+  background: #030712;
+}
+
+.lesson-code-head {
+  padding: 0.48rem 0.78rem;
+  background: rgba(15, 23, 42, 0.88);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.lesson-code-pre {
+  border: none !important;
+  border-radius: 0 !important;
+  margin: 0 !important;
+  padding: 0.85rem 1rem !important;
+}
+
+.lesson-action-pair,
+.lab-btn-pair {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+
+.lab-btn-grid-3 {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+
+.lab-btn-grid-4 {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+
+.lesson-action-pair .cyber-btn,
+.lab-btn-pair .cyber-btn,
+.lab-btn-grid-3 .cyber-btn,
+.lab-btn-grid-4 .cyber-btn {
+  width: 100%;
+  justify-content: center;
+}
+
+/* Toast & Install Guide & Unit Syllabus */
+.cyber-toast__body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.1rem; }
+.cyber-toast__kicker { font-size: 0.72rem; font-weight: 800; color: var(--color-cyan-400); }
+.pwa-guide-steps { display: flex; flex-direction: column; gap: 0.55rem; }
+.pwa-guide-step { padding: 0.78rem 0.95rem; border-radius: 12px; background: rgba(6, 11, 24, 0.75); border: 1px solid rgba(34, 211, 238, 0.24); border-inline-start: 3.5px solid var(--color-cyan-400); font-size: 0.9rem; font-weight: 600; line-height: 1.65; }
+.unit-syllabus-toggle { width: 100%; text-align: start; cursor: pointer; }
+.unit-syllabus-card--collapsed { padding-block: 0.78rem !important; gap: 0 !important; }
+
+[data-theme='light'] .lesson-side-progress,
+[data-theme='light'] .lesson-step-pill,
+[data-theme='light'] .pwa-guide-step {
+  background: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.12);
+}
+
+[data-theme='light'] .lesson-step-pill--active {
+  color: #0284c7;
+  background: rgba(2, 132, 199, 0.12);
+}
+
+[data-theme='light'] .lesson-font-seg {
+  background: #f1f5f9;
+  border-color: rgba(15, 23, 42, 0.12);
+}
+
+/* 2. Mobile & Tablet Clean Zero-Scroll Layout (<= 960px) */
+@media (max-width: 960px) {
+  .lesson-studio-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.85rem;
+  }
+
+  .lesson-sidebar {
+    position: static;
+    padding: 0.78rem 0.85rem !important;
+    gap: 0.62rem !important;
+  }
+
+  .lesson-finish-desk {
+    display: none !important;
+  }
+
+  .lesson-finish-mob {
+    display: inline-flex !important;
+    height: 32px !important;
+    min-height: 32px !important;
+    padding: 0 0.65rem !important;
+    font-size: 0.78rem !important;
+  }
+
+  .lesson-focus-btn span {
+    display: none;
+  }
+
+  .lesson-side-top .cyber-btn {
+    height: 32px !important;
+    min-height: 32px !important;
+    padding: 0 0.58rem !important;
+    font-size: 0.78rem !important;
+    white-space: nowrap !important;
+  }
+
+  /* 7-Step Horizontal Bar: 100% Fit Without ANY Right/Left Scrolling! */
+  .lesson-stepper-7 {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 0.28rem;
+  }
+
+  .lesson-step-pill {
+    padding: 0;
+    min-height: 34px;
+    justify-content: center;
+    border-radius: 9px;
+  }
+
+  .lesson-step-pill__lbl {
+    display: none;
+  }
+
+  .lesson-step-pill__num {
+    width: auto;
+    height: auto;
+    background: transparent !important;
+    font-size: 0.76rem;
+  }
+
+  .lesson-step-pill--active {
+    background: linear-gradient(135deg, #22d3ee, #10e88a);
+    border-color: transparent;
+  }
+
+  .lesson-step-pill--active .lesson-step-pill__num {
+    color: #030712;
+  }
+
+  /* Connected Vertical Rail for Unit Lessons (#/course) */
+  .lesson-trail-grid {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 0 !important;
+  }
+
+  .lesson-map-node {
+    width: 100% !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 0.72rem !important;
+  }
+
+  .holo-stage-3d--lesson,
+  .holo-stage-3d--lesson .holo-3d-wrap,
+  .holo-3d-svg--lesson {
+    width: 56px !important;
+    height: 48px !important;
+    flex-shrink: 0 !important;
+  }
+
+  .lesson-map-node__card {
+    flex: 1 1 0% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+  }
+
+  .lesson-trail-bridge {
+    width: 4px !important;
+    height: 20px !important;
+    margin-top: 0 !important;
+    margin-inline-start: 26px !important;
+    align-self: flex-start !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .lab-btn-grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .lab-btn-grid-3 {
+    grid-template-columns: 1fr;
+  }
+
+  .p2-chmod-col .lab-btn-grid-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .lesson-studio-grid .lesson-reading-card {
+    padding: 0.9rem 0.85rem !important;
+  }
+
+  .p2-lesson-stage-card {
+    padding: 0 !important;
+    background: transparent !important;
+    border: none !important;
+    gap: 0.85rem !important;
+  }
+
+  .roadmap-hero-deck .cluster {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.45rem;
+    width: 100%;
+  }
+
+  .roadmap-hero-deck .cluster .cyber-btn {
+    width: 100%;
+  }
+
+  .roadmap-phase-bar {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    scrollbar-width: none;
+    gap: 0.45rem !important;
+  }
+
+  .roadmap-phase-bar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .roadmap-phase-chip {
+    flex: 0 0 auto !important;
+  }
+
+  .unit-hero-title-wrap {
+    flex-direction: row !important;
+    align-items: center !important;
+  }
+
+  .unit-hero-book,
+  .unit-hero-book .holo-3d-svg {
+    width: 56px !important;
+    height: 48px !important;
+  }
+}

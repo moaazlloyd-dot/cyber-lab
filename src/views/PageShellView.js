@@ -1682,23 +1682,11 @@ function renderLessonPage(lang, onNavigate) {
   const isRtl = lang === 'ar';
   let stageIdx = 0;
   let activeTooltipId = null;
-  let chmodBits = { o: 7, g: 5, a: 0 };
-  let activeCiaIdx = 0;
-  let activeThreatIdx = 0;
-  let threatDefenseOn = false;
-  let demoPwd = 'Ahmed123';
-  let demo2FA = false;
-  let demoReused = true;
-  let activePort = '443';
-  let sqlPatched = false;
-  let logFilter = 'ALL';
-  let hashInputText = 'CYBER-EVIDENCE-2026';
   let quickQuizPick = null;
-  let simClientStep = 0;
   let snippetCopied = false;
   let focusMode = false;
   let glossaryOpen = false;
- const FONT_STEPS = [0.92, 1, 1.1, 1.2];
+  const FONT_STEPS = [0.92, 1, 1.1, 1.2];
   let fontStepIdx = 1;
   try {
     const savedFont = Number(window.localStorage.getItem('cyber_lab_font_scale_v1'));
@@ -1734,12 +1722,10 @@ function renderLessonPage(lang, onNavigate) {
   const doneInUnit = jState.completedLessons[activeUnit.num] || [];
 
   const mappedTermIds = UNIT_GLOSSARY_MAP[activeUnit.num] || [];
-  const mappedTerms = mappedTermIds
-    .map((id) => GLOSSARY_TERMS.find((t) => t.id === id))
-    .filter(Boolean);
+  const mappedTerms = mappedTermIds.map((id) => GLOSSARY_TERMS.find((t) => t.id === id)).filter(Boolean);
   const lessonGlossaryTerms = mappedTerms.length > 0 ? mappedTerms : GLOSSARY_TERMS.slice(0, 6);
 
- const richLesson = isRtl
+  const richLesson = isRtl
     ? (LESSON_CONTENT_BY_ID[activeLesson.id] || getAdvancedLessonContent(activeLesson.id, 'ar'))
     : getAdvancedLessonContent(activeLesson.id, 'en');
   const unitData = UNIT_LESSON_CONTENT[activeUnit.num] ?? UNIT_LESSON_CONTENT[1];
@@ -1753,304 +1739,50 @@ function renderLessonPage(lang, onNavigate) {
   const renderCopyableCode = (codeText) =>
     el(
       'div',
-      { className: 'calm-code-wrap' },
-      el('pre', { className: 'arsenal-code text-mono', dir: 'ltr' }, codeText),
+      { className: 'lesson-code-card' },
       el(
         'div',
-        { className: 'calm-code-actions' },
-        isRunnableCliCmd(codeText)
-          ? el(
-              'button',
-              {
-                type: 'button',
-                className: 'cheat-copy-btn cheat-try-btn',
-                onClick: () => {
-                  clearFocusMode();
-                  setPendingTerminalCmd(codeText.trim());
-                  onNavigate('terminal');
-                }
-              },
-              createIcon('terminal'),
-              el('span', {}, isRtl ? 'جرّب بالطرفية' : 'Try in Shell')
-            )
-          : null,
-        el(
-          'button',
-          {
-            type: 'button',
-            className: snippetCopied ? 'cheat-copy-btn cheat-copy-btn--done' : 'cheat-copy-btn',
-            onClick: async () => {
-              try { await navigator.clipboard?.writeText(codeText); } catch {}
-              snippetCopied = true;
-              draw();
-              window.setTimeout(() => { snippetCopied = false; draw(); }, 1300);
-            }
-          },
-          createIcon(snippetCopied ? 'check' : 'copy'),
-          el('span', {}, snippetCopied ? (isRtl ? 'تم' : 'Copied') : (isRtl ? 'نسخ' : 'Copy'))
-        )
-      )
-    );
-
-  const renderInteractiveMiniLab = () => {
-    const type = richLesson?.interactiveType || unitData.interactiveType;
-
-    if (type === 'clientserver') {
-      const steps = isRtl
-        ? [
-            { title: '1. جهازك (العميل)', desc: 'كتبت example.com في المتصفح وضغطت Enter.' },
-            { title: '2. نظام DNS', desc: 'ترجم اسم الموقع example.com إلى عنوان IP رقمي للوصول للخادم.' },
-            { title: '3. الخادم (Server) + HTTPS', desc: 'ردّ الخادم بصفحة الموقع عبر اتصال مشفّر يحمي بياناتك في الطريق ✓' }
-          ]
-        : [
-            { title: '1. Your Device (Client)', desc: 'You typed example.com and pressed Enter.' },
-            { title: '2. DNS Lookup', desc: 'Translated example.com into the server IP address.' },
-            { title: '3. Server + HTTPS', desc: 'Server returned the webpage over an encrypted TLS tunnel ✓' }
-          ];
-      const curStep = steps[simClientStep] || steps[0];
-      return el(
-        'div',
-        { className: 'p2-inline-lab' },
+        { className: 'lesson-code-head', dir: 'ltr' },
         el(
           'div',
-          { className: 'cyber-card__header' },
-          el('strong', {}, isRtl ? 'محاكي رحلة الطلب على الإنترنت:' : 'Web Request Flow Simulator:'),
+          { className: 'cluster', style: { gap: '0.35rem' } },
+          el('span', { className: 'term-win-dots', 'aria-hidden': 'true' }, el('i', { className: 'term-dot term-dot--r' }), el('i', { className: 'term-dot term-dot--y' }), el('i', { className: 'term-dot term-dot--g' })),
+          el('span', { className: 'text-mono ret-note-text' }, 'SHELL / CODE')
+        ),
+        el(
+          'div',
+          { className: 'cluster', style: { gap: '0.35rem' } },
+          isRunnableCliCmd(codeText)
+            ? el(
+                'button',
+                {
+                  type: 'button',
+                  className: 'cheat-copy-btn cheat-try-btn',
+                  onClick: () => { clearFocusMode(); setPendingTerminalCmd(codeText.trim()); onNavigate('terminal'); }
+                },
+                createIcon('terminal'),
+                el('span', {}, isRtl ? 'جرّب بالطرفية' : 'Try in Shell')
+              )
+            : null,
           el(
             'button',
             {
               type: 'button',
-              className: 'cyber-btn cyber-btn--primary cyber-btn--sm',
-              onClick: () => { simClientStep = (simClientStep + 1) % steps.length; draw(); }
+              className: snippetCopied ? 'cheat-copy-btn cheat-copy-btn--done' : 'cheat-copy-btn',
+              onClick: async () => {
+                try { await navigator.clipboard?.writeText(codeText); } catch {}
+                snippetCopied = true;
+                draw();
+                window.setTimeout(() => { snippetCopied = false; draw(); }, 1300);
+              }
             },
-            isRtl ? 'الخطوة التالية ←' : 'Next Step →'
+            createIcon(snippetCopied ? 'check' : 'copy'),
+            el('span', {}, snippetCopied ? (isRtl ? 'تم' : 'Copied') : (isRtl ? 'نسخ' : 'Copy'))
           )
-        ),
-        el(
-          'div',
-          { className: 'calm-sim-screen calm-sim-screen--defense' },
-          el('strong', { style: { color: '#38bdf8' } }, curStep.title),
-          el('p', { className: 'calm-sim-outcome' }, curStep.desc)
         )
-      );
-    }
-
-    if (type === 'threats') {
-      const threats = isRtl
-        ? [
-            { id: 'phishing', title: 'التصيد (Phishing)', surface: 'البريد الإلكتروني / رسائل واتساب', attack: 'المهاجم يبعث رابط paypa1.example ويخوّفك إن حسابك هيتقفل خلال ساعة.', defense: 'افحص اسم النطاق حرفًا بحرف + فعّل المصادقة الثنائية 2FA لوقف الدخول حتى لو اتسرقت الكلمة.' },
-            { id: 'malware', title: 'البرمجيات الخبيثة (Malware)', surface: 'مرفقات مجهولة / كراكات برامج', attack: 'برنامج مقرصن يزرع أداة تجسس أو تشفير فدية (Ransomware) في الخلفية.', defense: 'التحميل من المصادر الرسمية فقط + فحص الملفات المشبوهة في Sandbox + نسخ احتياطي.' },
-            { id: 'bruteforce', title: 'التخمين الآلي (Brute Force)', surface: 'صفحة تسجيل الدخول', attack: 'بوت يجرب 500 كلمة سر شائعة في الدقيقة مثل 123456 وadmin123.', defense: 'كلمة مرور 12+ حرف + حظر بعد 5 محاولات (Rate Limiting) + 2FA.' },
-            { id: 'ddos', title: 'تعطيل الخدمة (DDoS)', surface: 'خادم الموقع على الإنترنت', attack: 'إغراق الخادم بملايين الطلبات الوهمية لتعطيله ومنع الزوار الحقيقيين (خطأ 503).', defense: 'جدار حماية التطبيقات WAF + شبكة توزيع المحتوى CDN لتصفية الطلبات الآلية.' }
-          ]
-        : [
-            { id: 'phishing', title: 'Phishing', surface: 'Email / Messaging Apps', attack: 'Attacker sends lookalike link paypa1.example with false urgency.', defense: 'Verify root domain spelling character by character + enforce 2FA.' },
-            { id: 'malware', title: 'Malware & Ransomware', surface: 'Unknown attachments / cracked apps', attack: 'Trojanized app steals browser cookies or encrypts files for ransom.', defense: 'Install only from trusted sources + test files in Sandbox + maintain backups.' },
-            { id: 'bruteforce', title: 'Brute Force', surface: 'Login Endpoint', attack: 'Automated bot tries 500 common passwords per minute.', defense: '12+ char passphrase + server Rate Limiting + 2FA.' },
-            { id: 'ddos', title: 'DDoS Flood', surface: 'Public Web Server', attack: 'Botnet overwhelms server CPU/bandwidth causing HTTP 503 downtime.', defense: 'Edge CDN + WAF traffic filtering and rate limiting.' }
-          ];
-      const cur = threats[activeThreatIdx] || threats[0];
-
-      return el(
-        'div',
-        { className: 'p2-inline-lab' },
-        el(
-          'div',
-          { className: 'cyber-card__header' },
-          el('strong', {}, isRtl ? 'مستكشف التهديدات وأسطح الهجوم:' : 'Threat & Attack Surface Explorer:'),
-          el(
-            'button',
-            {
-              type: 'button',
-              className: threatDefenseOn ? 'cyber-btn cyber-btn--primary cyber-btn--sm' : 'cyber-btn cyber-btn--danger cyber-btn--sm',
-              onClick: () => { threatDefenseOn = !threatDefenseOn; draw(); }
-            },
-            createIcon(threatDefenseOn ? 'shield-check' : 'shield-alert'),
-            el('span', {}, threatDefenseOn ? (isRtl ? 'الحماية مُفعّلة ✓' : 'Defense Active ✓') : (isRtl ? 'وضع بدون حماية' : 'Unprotected Mode'))
-          )
-        ),
-        el('div', { className: 'cluster' }, threats.map((item, idx) => el('button', { type: 'button', className: idx === activeThreatIdx ? 'cyber-btn cyber-btn--secondary cyber-btn--sm' : 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => { activeThreatIdx = idx; draw(); } }, item.title))),
-        el('div', { className: threatDefenseOn ? 'calm-sim-screen calm-sim-screen--defense' : 'calm-sim-screen calm-sim-screen--attack' }, el('span', { className: 'text-caption' }, `${isRtl ? 'سطح الهجوم المستهدف:' : 'Target Attack Surface:'} ${cur.surface}`), el('p', { className: 'calm-sim-outcome' }, threatDefenseOn ? `${isRtl ? 'الدفاع الناجح:' : 'Active Defense:'} ${cur.defense}` : `${isRtl ? 'كيف يقع الاختراق:' : 'Attack Impact:'} ${cur.attack}`))
-      );
-    }
-
-    if (type === 'account') {
-      const presets = ['123456', 'Ahmed123', 'Blue-Mango-River-74!'];
-      const resultSlot = el('div', {});
-
-      const updateAccountLab = () => {
-        clearElement(resultSlot);
-        const isLong = demoPwd.length >= 12;
-        const isStrong = isLong && /[A-Z]/.test(demoPwd) && /[a-z]/.test(demoPwd) && /\d/.test(demoPwd);
-        const breachedOnSiteA = !isStrong || demoReused;
-        const breachedOnGmail = (demoReused || !isStrong) && !demo2FA;
-
-        resultSlot.append(
-          el(
-            'div',
-            { className: breachedOnGmail ? 'calm-sim-screen calm-sim-screen--attack' : 'calm-sim-screen calm-sim-screen--defense' },
-            el('strong', {}, isRtl ? `طول الكلمة: ${demoPwd.length} خانة — ${isStrong ? 'قوية ومناسبة' : 'قصيرة أو يسهل تخمينها'}` : `Length: ${demoPwd.length} chars — ${isStrong ? 'Strong' : 'Short / Guessable'}`),
-            el(
-              'p',
-              { className: 'calm-sim-outcome' },
-              breachedOnGmail
-                ? demoReused
-                  ? (isRtl ? 'نتيجة المحاكاة: تسرب موقع قديم كشف كلمتك، ولأنك مكررها وبدون 2FA قدر المهاجم يدخل بريدك الرئيسي!' : 'Result: A small breach leaked your reused password, and without 2FA your primary email was compromised!')
-                  : (isRtl ? 'نتيجة المحاكاة: كلمة المرور قصيرة وسهلة التخمين ولا توجد مصادقة ثنائية 2FA، فالحساب معرض للاختراق.' : 'Result: Password is short/guessable and 2FA is off — account at high risk.')
-                : breachedOnSiteA
-                  ? (isRtl ? 'نتيجة المحاكاة: حتى لو تسرب موقع صغير، بريدك الرئيسي محمي لأن كلمته مختلفة و2FA مفعّل!' : 'Result: Even if a minor site leaks, your primary email stays safe thanks to unique passwords + 2FA!')
-                  : (isRtl ? 'نتيجة المحاكاة: أمان ممتاز! عبارة سرية طويلة + كلمة فريدة + تطبيق 2FA.' : 'Result: Excellent hygiene! Long passphrase + unique password + App 2FA.')
-            )
-          )
-        );
-      };
-
-      const pwdInput = el('input', {
-        type: 'text',
-        className: 'ret-daily-input ret-mono',
-        dir: 'ltr',
-        value: demoPwd,
-        'aria-label': isRtl ? 'تجربة كلمة مرور' : 'Sample password',
-        onInput: (e) => {
-          demoPwd = e.target.value;
-          updateAccountLab();
-        }
-      });
-
-      updateAccountLab();
-
-      return el(
-        'div',
-        { className: 'p2-inline-lab' },
-        el('strong', {}, isRtl ? 'مختبر أمان الحسابات (جرّب تأثير الكلمة + التكرار + 2FA):' : 'Account Hygiene Lab (Password + Reuse + 2FA):'),
-        el('div', { className: 'cluster' }, presets.map((p) => el('button', { type: 'button', className: demoPwd === p ? 'cyber-btn cyber-btn--secondary cyber-btn--sm ret-mono' : 'cyber-btn cyber-btn--ghost cyber-btn--sm ret-mono', dir: 'ltr', onClick: () => { demoPwd = p; pwdInput.value = p; draw(); } }, p))),
-        pwdInput,
-        el(
-          'div',
-          { className: 'cluster' },
-          el('button', { type: 'button', className: demoReused ? 'cyber-btn cyber-btn--danger cyber-btn--sm' : 'cyber-btn cyber-btn--primary cyber-btn--sm', onClick: () => { demoReused = !demoReused; draw(); } }, demoReused ? (isRtl ? 'نفس الكلمة في كل المواقع (خطر!)' : 'Password Reused Everywhere (Risk!)') : (isRtl ? 'كلمة فريدة لكل موقع ✓' : 'Unique Password Per Site ✓')),
-          el('button', { type: 'button', className: demo2FA ? 'cyber-btn cyber-btn--primary cyber-btn--sm' : 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => { demo2FA = !demo2FA; draw(); } }, demo2FA ? (isRtl ? 'تطبيق المصادقة 2FA مفعّل ✓' : 'Authenticator 2FA On ✓') : (isRtl ? 'تفعيل تطبيق المصادقة 2FA' : 'Enable Authenticator 2FA'))
-        ),
-        resultSlot
-      );
-    }
-
-    if (type === 'chmod') {
-      const roles = isRtl
-        ? [{ key: 'o', label: 'المالك (Owner)' }, { key: 'g', label: 'المجموعة (Group)' }, { key: 'a', label: 'الآخرون (Others)' }]
-        : [{ key: 'o', label: 'Owner' }, { key: 'g', label: 'Group' }, { key: 'a', label: 'Others' }];
-      const bits = isRtl
-        ? [{ val: 4, sym: 'r', name: 'قراءة (4)' }, { val: 2, sym: 'w', name: 'كتابة (2)' }, { val: 1, sym: 'x', name: 'تنفيذ (1)' }]
-        : [{ val: 4, sym: 'r', name: 'Read (4)' }, { val: 2, sym: 'w', name: 'Write (2)' }, { val: 1, sym: 'x', name: 'Exec (1)' }];
-      const codeNum = `${chmodBits.o}${chmodBits.g}${chmodBits.a}`;
-      const rwxStr = roles.map((r) => bits.map((b) => (chmodBits[r.key] & b.val ? b.sym : '-')).join('')).join('');
-      const isRisky = (chmodBits.a & 2) !== 0;
-
-      return el(
-        'div',
-        { className: 'p2-inline-lab' },
-        el('div', { className: 'cyber-card__header' }, el('strong', {}, isRtl ? 'مختبر حساب صلاحيات chmod' : 'Interactive chmod Calculator'), el('bdi', { dir: 'ltr', className: 'cyber-badge cyber-badge--cyan text-mono' }, `chmod ${codeNum} (-${rwxStr})`)),
-        el('div', { className: 'p2-chmod-grid' }, roles.map((r) => el('div', { className: 'p2-chmod-col' }, el('span', { className: 'text-caption', style: { fontWeight: 700 } }, r.label), el('div', { className: 'cluster' }, bits.map((b) => { const on = (chmodBits[r.key] & b.val) !== 0; return el('button', { type: 'button', className: on ? 'cyber-btn cyber-btn--primary cyber-btn--sm' : 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => { chmodBits[r.key] = on ? chmodBits[r.key] & ~b.val : chmodBits[r.key] | b.val; draw(); } }, b.name); }))))),
-        el('p', { className: isRisky ? 'ctf-feedback ctf-feedback--err' : 'ctf-feedback ctf-feedback--ok' }, isRisky ? (isRtl ? 'تحذير: السماح للآخرين (Others) بالكتابة يعرض الملف للتعديل.' : 'Warning: Write access for Others is unsafe!') : (isRtl ? 'صلاحية متزنة وفق مبدأ أقل صلاحية.' : 'Safe least-privilege permission.'))
-      );
-    }
-
-    if (type === 'cia') {
-      const items = isRtl
-        ? [
-            { title: 'السرية (Confidentiality)', attack: 'سرقة ملفات العملاء غير المشفرة أو التجسس على Wi-Fi عام.', fix: 'التشفير (HTTPS / AES) + الصلاحيات المحدودة + 2FA.' },
-            { title: 'السلامة (Integrity)', attack: 'تعديل مبلغ فاتورة مالية أو استبدال ملف تحميل بنسخة مزيفة.', fix: 'التحقق من الصلاحيات + بصمة SHA-256 + التوقيع الرقمي.' },
-            { title: 'التوافر (Availability)', attack: 'تعطيل الموقع بهجوم إغراق DDoS أو قفل الملفات ببرمجية فدية.', fix: 'WAF + CDN + نسخ احتياطي دوري (Backups).' }
-          ]
-        : [
-            { title: 'Confidentiality', attack: 'Unencrypted customer files leaked.', fix: 'Encryption + Access Control + 2FA.' },
-            { title: 'Integrity', attack: 'Invoice values altered in transit.', fix: 'Signatures + SHA-256 hashing.' },
-            { title: 'Availability', attack: 'Server taken offline via DDoS.', fix: 'WAF + CDN + Backups.' }
-          ];
-      const cur = items[activeCiaIdx] || items[0];
-      return el(
-        'div',
-        { className: 'p2-inline-lab' },
-        el('strong', {}, isRtl ? 'جرّب أثر كل ركن من مثلث الأمان:' : 'Explore each CIA Triad pillar:'),
-        el('div', { className: 'cluster' }, items.map((it, idx) => el('button', { type: 'button', className: idx === activeCiaIdx ? 'cyber-btn cyber-btn--primary cyber-btn--sm' : 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => { activeCiaIdx = idx; draw(); } }, it.title))),
-        el('p', { className: 'text-caption' }, el('strong', { style: { color: '#fda4af' } }, isRtl ? 'الخطر عند انهياره: ' : 'Risk: '), cur.attack),
-        el('p', { className: 'text-caption' }, el('strong', { style: { color: '#6ee7b7' } }, isRtl ? 'كيف نحميه: ' : 'Control: '), cur.fix)
-      );
-    }
-
-    if (type === 'ports') {
-      const ports = isRtl
-        ? {
-            '22': 'SSH (TCP) — إدارة السيرفرات عن بُعد بتشفير. يُؤمّن بمفاتيح SSH.',
-            '80': 'HTTP (TCP) — تصفح نص صريح غير مشفر، ويجب تحويله إلى 443.',
-            '443': 'HTTPS (TCP) — اتصال مشفر عبر TLS 1.3 مع شهادة موقع موثقة.',
-            '3306': 'MySQL (TCP) — منفذ قاعدة البيانات؛ يُقيّد بالشبكة الداخلية فقط.'
-          }
-        : {
-            '22': 'SSH (TCP) — Encrypted remote shell. Secure with SSH keys.',
-            '80': 'HTTP (TCP) — Plaintext web traffic. Always redirect to 443.',
-            '443': 'HTTPS (TCP) — TLS 1.3 encrypted web traffic.',
-            '3306': 'MySQL (TCP) — Database port. Keep bound to internal host only.'
-          };
-      return el(
-        'div',
-        { className: 'p2-inline-lab' },
-        el('strong', {}, isRtl ? 'فاحص المنافذ السريع:' : 'Quick Port Inspector:'),
-        el('div', { className: 'cluster' }, Object.keys(ports).map((p) => el('button', { type: 'button', className: activePort === p ? 'cyber-btn cyber-btn--secondary cyber-btn--sm' : 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => { activePort = p; draw(); } }, `Port ${p}`))),
-        el('p', { className: 'text-body', style: { color: 'var(--text-primary)' } }, ports[activePort])
-      );
-    }
-
-    if (type === 'sqlxss') {
-      return el(
-        'div',
-        { className: 'p2-inline-lab' },
-        el('div', { className: 'cyber-card__header' }, el('strong', {}, isRtl ? 'مقارنة الكود المصاب بالمحمي' : 'Vulnerable vs Patched Code'), el('button', { type: 'button', className: sqlPatched ? 'cyber-btn cyber-btn--primary cyber-btn--sm' : 'cyber-btn cyber-btn--danger cyber-btn--sm', onClick: () => { sqlPatched = !sqlPatched; draw(); } }, sqlPatched ? (isRtl ? 'الوضع المحمي (Prepared)' : 'Patched (Prepared)') : (isRtl ? 'الكود المصاب' : 'Vulnerable'))),
-        el('pre', { className: 'arsenal-code text-mono', dir: 'ltr' }, sqlPatched ? "const stmt = db.prepare('SELECT * FROM users WHERE email = ?');\nstmt.get(userInput);" : "const q = \"SELECT * FROM users WHERE email='\" + userInput + \"'\";\n// Unsafe: ' OR '1'='1 bypasses auth")
-      );
-    }
-
-    if (type === 'hash') {
-      const digest = syncSha256Hex(hashInputText);
-      const b64 = (() => {
-        try { return window.btoa(unescape(encodeURIComponent(hashInputText))); } catch { return ''; }
-      })();
-      const outEl = el('pre', { className: 'arsenal-code text-mono', dir: 'ltr' }, `Base64 (Reversible): ${b64 || '—'}\nSHA-256 (One-Way):   ${digest}`);
-      const inp = el('input', {
-        type: 'text', className: 'ret-daily-input ret-mono', dir: 'ltr', value: hashInputText,
-        'aria-label': isRtl ? 'نص لتجربة التجزئة' : 'Hash input text',
-        onInput: (e) => {
-          hashInputText = e.target.value;
-          const nextDigest = syncSha256Hex(hashInputText);
-          let nextB64 = '';
-          try { nextB64 = window.btoa(unescape(encodeURIComponent(hashInputText))); } catch {}
-          outEl.textContent = `Base64 (Reversible): ${nextB64 || '—'}\nSHA-256 (One-Way):   ${nextDigest}`;
-        }
-      });
-
-      return el(
-        'div',
-        { className: 'p2-inline-lab' },
-        el('div', { className: 'cyber-card__header' }, el('strong', {}, isRtl ? 'مقارنة الترميز Base64 وبصمة SHA-256' : 'Base64 Encoding vs SHA-256 Hash'), el('button', { type: 'button', className: 'cyber-btn cyber-btn--secondary cyber-btn--sm', onClick: () => { hashInputText = hashInputText === 'CYBER-EVIDENCE-2026' ? 'cyber-evidence-2026' : 'CYBER-EVIDENCE-2026'; draw(); } }, isRtl ? 'تبديل حالة الأحرف' : 'Flip Case')),
-        inp,
-        outEl,
-        el('p', { className: 'text-caption' }, isRtl ? 'لاحظ كيف يتغير ناتج SHA-256 بالكامل عند تغيير حرف واحد، بينما يمكن عكس Base64 بسهولة.' : 'Notice how changing a single character changes the entire SHA-256 digest, while Base64 is reversible.')
-      );
-    }
-
-    const logLines = [
-      { sev: 'OK', text: '203.0.113.5   | LOGIN_OK     | user=sara' },
-      { sev: 'FAILED', text: '198.51.100.44 | LOGIN_FAIL   | attempts=420 (Brute Force)' },
-      { sev: 'CRITICAL', text: '198.51.100.44 | LATERAL_EXEC | isolated_by_edr' }
-    ];
-    const shownLogs = logLines.filter((l) => logFilter === 'ALL' || l.sev === logFilter);
-
-    return el(
-      'div',
-      { className: 'p2-inline-lab' },
-      el('div', { className: 'cyber-card__header' }, el('strong', {}, isRtl ? 'تصفية السجلات' : 'Log Filter'), el('div', { className: 'cluster' }, ['ALL', 'FAILED', 'CRITICAL'].map((f) => el('button', { type: 'button', className: logFilter === f ? 'cyber-btn cyber-btn--secondary cyber-btn--sm' : 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => { logFilter = f; draw(); } }, f)))),
-      el('pre', { className: 'arsenal-code text-mono', dir: 'ltr' }, shownLogs.map((l) => l.text).join('\n'))
+      ),
+      el('pre', { className: 'arsenal-code text-mono lesson-code-pre', dir: 'ltr' }, codeText)
     );
-  };
 
   const renderTooltipChip = (term) => {
     const isOpen = activeTooltipId === term.id;
@@ -2072,7 +1804,7 @@ function renderLessonPage(lang, onNavigate) {
         el('p', { className: 'text-body' }, isRtl ? `أنهيت "${activeLesson.ar.title}" وحصلت على +${activeLesson.xp} XP.` : `Completed "${activeLesson.en.title}" (+${activeLesson.xp} XP).`),
         el(
           'div',
-          { className: 'cluster', style: { justifyContent: 'center' } },
+          { className: nextLessonInUnit ? 'lesson-action-pair' : 'cluster', style: { justifyContent: 'center' } },
           nextLessonInUnit
             ? el(
                 'button',
@@ -2108,10 +1840,8 @@ function renderLessonPage(lang, onNavigate) {
       );
     }
 
-    const activeTerm = lessonGlossaryTerms.find((t) => t.id === activeTooltipId) || null;
     const pts = isRtl ? unitData.pointsAr : unitData.pointsEn;
     const scenario = isRtl ? unitData.scenarioAr : unitData.scenarioEn;
-
     let stageSpecificBody = null;
 
     if (stage.id === 'intro') {
@@ -2119,48 +1849,23 @@ function renderLessonPage(lang, onNavigate) {
         stageSpecificBody = el(
           'div',
           { className: 'p2-lesson-stage-card' },
-          el(
-            'div',
-            { className: 'p2-lesson-stage-card__head' },
-            el('div', { className: 'cyber-card__title-group' }, createIcon('sparkles'), el('strong', {}, 'لماذا ندرس هذا الموضوع؟')),
-            createStatusBadge({ label: richLesson.tag, variant: 'amber' })
-          ),
+          el('div', { className: 'p2-lesson-stage-card__head' }, el('div', { className: 'cyber-card__title-group' }, createIcon('sparkles'), el('strong', {}, 'لماذا ندرس هذا الموضوع؟')), createStatusBadge({ label: richLesson.tag, variant: 'amber' })),
           el('div', { className: 'lesson-hook-box' }, el('strong', {}, richLesson.intro.hook)),
-          el(
-            'div',
-            { className: 'lesson-story-box' },
-            el('div', { className: 'lesson-story-box__title' }, createIcon('book-open'), el('strong', {}, 'موقف من الواقع')),
-            el('p', { className: 'lesson-prose' }, richLesson.intro.story)
-          ),
-          el(
-            'div',
-            { className: 'lesson-goals-box' },
-            el('strong', { className: 'lesson-subhead' }, 'ماذا ستتعلّم في هذا الدرس؟'),
-            el('ul', { className: 'attack-defense-list lesson-rich-list' }, richLesson.intro.objectives.map((obj) => el('li', {}, obj)))
-          ),
-          el(
-            'div',
-            { className: 'p2-lesson-objectives' },
-            activeUnit.lessons.map((lItem, lIdx) => {
-              const isDoneItem = doneInUnit.includes(lItem.id);
-              const isCurrentItem = lItem.id === activeLesson.id;
-              const cls = isDoneItem ? 'p2-lesson-obj-item p2-lesson-obj-item--done' : isCurrentItem ? 'p2-lesson-obj-item p2-lesson-obj-item--current' : 'p2-lesson-obj-item';
-              return el('div', { className: cls }, createIcon(isDoneItem ? 'check' : isCurrentItem ? 'play' : 'lock'), el('span', {}, `${lIdx + 1}. ${lItem[lang].title}`));
-            })
-          )
-        );
-      } else {
-        stageSpecificBody = el(
-          'div',
-          { className: 'p2-lesson-stage-card' },
-          el('div', { className: 'p2-lesson-stage-card__head' }, el('div', { className: 'cyber-card__title-group' }, createIcon('shield-alert'), el('strong', {}, isRtl ? 'موقف واقعي من الميدان' : 'Real-World Scenario')), createStatusBadge({ label: isRtl ? unitData.tag : activeUnit.en.subtitle, variant: 'amber' })),
-          el('div', { className: 'lesson-story-box' }, el('p', { className: 'lesson-prose' }, scenario)),
+          el('div', { className: 'lesson-story-box' }, el('div', { className: 'lesson-story-box__title' }, createIcon('book-open'), el('strong', {}, 'موقف من الواقع')), el('p', { className: 'lesson-prose' }, richLesson.intro.story)),
+          el('div', { className: 'lesson-goals-box' }, el('strong', { className: 'lesson-subhead' }, 'ماذا ستتعلّم في هذا الدرس؟'), el('ul', { className: 'attack-defense-list lesson-rich-list' }, richLesson.intro.objectives.map((obj) => el('li', {}, obj)))),
           el('div', { className: 'p2-lesson-objectives' }, activeUnit.lessons.map((lItem, lIdx) => {
             const isDoneItem = doneInUnit.includes(lItem.id);
             const isCurrentItem = lItem.id === activeLesson.id;
             const cls = isDoneItem ? 'p2-lesson-obj-item p2-lesson-obj-item--done' : isCurrentItem ? 'p2-lesson-obj-item p2-lesson-obj-item--current' : 'p2-lesson-obj-item';
             return el('div', { className: cls }, createIcon(isDoneItem ? 'check' : isCurrentItem ? 'play' : 'lock'), el('span', {}, `${lIdx + 1}. ${lItem[lang].title}`));
           }))
+        );
+      } else {
+        stageSpecificBody = el(
+          'div',
+          { className: 'p2-lesson-stage-card' },
+          el('div', { className: 'p2-lesson-stage-card__head' }, el('div', { className: 'cyber-card__title-group' }, createIcon('shield-alert'), el('strong', {}, isRtl ? 'موقف واقعي من الميدان' : 'Real-World Scenario')), createStatusBadge({ label: isRtl ? unitData.tag : activeUnit.en.subtitle, variant: 'amber' })),
+          el('div', { className: 'lesson-story-box' }, el('p', { className: 'lesson-prose' }, scenario))
         );
       }
     } else if (stage.id === 'theory') {
@@ -2169,48 +1874,11 @@ function renderLessonPage(lang, onNavigate) {
         stageSpecificBody = el(
           'div',
           { className: 'p2-lesson-stage-card' },
-          el(
-            'div',
-            { className: 'p2-lesson-stage-card__head' },
-            el('div', { className: 'cyber-card__title-group' }, createIcon(activePillar.icon), el('strong', {}, 'الشرح المبسط خطوة بخطوة')),
-            createStatusBadge({ label: `+${activeLesson.xp} XP`, variant: 'purple', icon: 'zap' })
-          ),
-          el(
-            'div',
-            { className: 'lesson-analogy-card' },
-            el('div', { className: 'lesson-analogy-card__head' }, createIcon('lightbulb'), el('strong', {}, th.analogyTitle)),
-            el('p', { className: 'lesson-prose' }, th.analogyText)
-          ),
+          el('div', { className: 'p2-lesson-stage-card__head' }, el('div', { className: 'cyber-card__title-group' }, createIcon(activePillar.icon), el('strong', {}, 'الشرح المبسط خطوة بخطوة')), createStatusBadge({ label: `+${activeLesson.xp} XP`, variant: 'purple', icon: 'zap' })),
+          el('div', { className: 'lesson-analogy-card' }, el('div', { className: 'lesson-analogy-card__head' }, createIcon('lightbulb'), el('strong', {}, th.analogyTitle)), el('p', { className: 'lesson-prose' }, th.analogyText)),
           createLessonPredictionBox({ lessonId: activeLesson.id, richLesson, lang }),
-          el(
-            'div',
-            { className: 'lesson-concepts-stack' },
-            th.concepts.map((c) =>
-              el(
-                'article',
-                { className: 'lesson-concept-card', style: { '--concept-accent': c.accent || '#00f0ff' } },
-                el('div', { className: 'lesson-concept-card__head' }, el('strong', { className: 'lesson-concept-card__title' }, c.title), el('bdi', { dir: 'ltr', className: 'ret-mono lesson-concept-card__code' }, c.code)),
-                el('p', { className: 'lesson-prose' }, c.explain),
-                el('div', { className: 'lesson-concept-example' }, el('strong', {}, 'مثال يوضح الفكرة: '), c.example),
-                el('div', { className: 'lesson-concept-defense' }, createIcon('shield-check'), el('span', {}, c.defense))
-              )
-            )
-          ),
-          th.mistakes?.length
-            ? el(
-                'div',
-                { className: 'lesson-mistakes-wrap' },
-                el('strong', { className: 'lesson-subhead' }, 'أخطاء شائعة انتبه منها:'),
-                th.mistakes.map((m) =>
-                  el(
-                    'div',
-                    { className: 'lesson-mistake-card' },
-                    el('p', { className: 'lesson-mistake-wrong' }, `✗ الشائع خطأً: ${m.wrong}`),
-                    el('p', { className: 'lesson-mistake-right' }, `✓ الفهم الصحيح: ${m.right}`)
-                  )
-                )
-              )
-            : null,
+          el('div', { className: 'lesson-concepts-stack' }, th.concepts.map((c) => el('article', { className: 'lesson-concept-card', style: { '--concept-accent': c.accent || '#00f0ff' } }, el('div', { className: 'lesson-concept-card__head' }, el('strong', { className: 'lesson-concept-card__title' }, c.title), el('bdi', { dir: 'ltr', className: 'ret-mono lesson-concept-card__code' }, c.code)), el('p', { className: 'lesson-prose' }, c.explain), el('div', { className: 'lesson-concept-example' }, el('strong', {}, 'مثال يوضح الفكرة: '), c.example), el('div', { className: 'lesson-concept-defense' }, createIcon('shield-check'), el('span', {}, c.defense))))),
+          th.mistakes?.length ? el('div', { className: 'lesson-mistakes-wrap' }, el('strong', { className: 'lesson-subhead' }, 'أخطاء شائعة انتبه منها:'), th.mistakes.map((m) => el('div', { className: 'lesson-mistake-card' }, el('p', { className: 'lesson-mistake-wrong' }, `✗ الشائع خطأً: ${m.wrong}`), el('p', { className: 'lesson-mistake-right' }, `✓ الفهم الصحيح: ${m.right}`)))) : null,
           el('strong', { className: 'lesson-subhead' }, th.snippetTitle || 'الخلاصة التقنية:'),
           renderCopyableCode(th.snippet)
         );
@@ -2220,18 +1888,7 @@ function renderLessonPage(lang, onNavigate) {
           'div',
           { className: 'p2-lesson-stage-card' },
           el('div', { className: 'p2-lesson-stage-card__head' }, el('div', { className: 'cyber-card__title-group' }, createIcon(activePillar.icon), el('strong', {}, isRtl ? 'المفاهيم الأساسية' : 'Core Concepts')), createStatusBadge({ label: `+${activeLesson.xp} XP`, variant: 'purple', icon: 'zap' })),
-          el(
-            'div',
-            { className: 'lesson-concepts-stack' },
-            pts.map((pt, idx) =>
-              el(
-                'article',
-                { className: 'lesson-concept-card', style: { '--concept-accent': conceptColors[idx % conceptColors.length] } },
-                el('div', { className: 'lesson-concept-card__head' }, el('strong', { className: 'lesson-concept-card__title' }, isRtl ? `القاعدة 0${idx + 1}` : `Key Concept 0${idx + 1}`)),
-                el('p', { className: 'lesson-prose' }, pt)
-              )
-            )
-          ),
+          el('div', { className: 'lesson-concepts-stack' }, pts.map((pt, idx) => el('article', { className: 'lesson-concept-card', style: { '--concept-accent': conceptColors[idx % conceptColors.length] } }, el('div', { className: 'lesson-concept-card__head' }, el('strong', { className: 'lesson-concept-card__title' }, isRtl ? `القاعدة 0${idx + 1}` : `Key Concept 0${idx + 1}`)), el('p', { className: 'lesson-prose' }, pt)))),
           el('strong', { className: 'lesson-subhead' }, isRtl ? 'النموذج العملي:' : 'Technical Snippet:'),
           renderCopyableCode(unitData.snippet)
         );
@@ -2258,9 +1915,9 @@ function renderLessonPage(lang, onNavigate) {
           el('p', { className: 'ret-note-text' }, pr.cmdExplain),
           el(
             'div',
-            { className: 'cluster' },
-            el('button', { type: 'button', className: 'cyber-btn cyber-btn--primary cyber-btn--sm', onClick: () => { clearFocusMode(); onNavigate('terminal'); } }, createIcon('terminal'), el('span', {}, 'فتح محاكي الطرفية')),
-            el('button', { type: 'button', className: 'cyber-btn cyber-btn--secondary cyber-btn--sm', onClick: () => { clearFocusMode(); onNavigate('tools'); } }, createIcon('shield-check'), el('span', {}, 'فتح أدوات الفحص'))
+            { className: 'lesson-action-pair' },
+            el('button', { type: 'button', className: 'cyber-btn cyber-btn--primary cyber-btn--sm', onClick: () => { clearFocusMode(); onNavigate('terminal'); } }, createIcon('terminal'), el('span', {}, 'محاكي الطرفية')),
+            el('button', { type: 'button', className: 'cyber-btn cyber-btn--secondary cyber-btn--sm', onClick: () => { clearFocusMode(); onNavigate('tools'); } }, createIcon('shield-check'), el('span', {}, 'أدوات الفحص'))
           )
         );
       } else {
@@ -2272,8 +1929,8 @@ function renderLessonPage(lang, onNavigate) {
           renderCopyableCode(unitData.practiceCmd),
           el(
             'div',
-            { className: 'cluster' },
-            el('button', { type: 'button', className: 'cyber-btn cyber-btn--primary cyber-btn--sm', onClick: () => { clearFocusMode(); onNavigate('terminal'); } }, createIcon('terminal'), el('span', {}, isRtl ? 'فتح محاكي الطرفية' : 'Open Terminal Lab')),
+            { className: 'lesson-action-pair' },
+            el('button', { type: 'button', className: 'cyber-btn cyber-btn--primary cyber-btn--sm', onClick: () => { clearFocusMode(); onNavigate('terminal'); } }, createIcon('terminal'), el('span', {}, isRtl ? 'محاكي الطرفية' : 'Terminal Lab')),
             el('button', { type: 'button', className: 'cyber-btn cyber-btn--secondary cyber-btn--sm', onClick: () => { clearFocusMode(); onNavigate('arsenal'); } }, createIcon('flag'), el('span', {}, isRtl ? 'الميدان التطبيقي' : 'Practice & CTF'))
           )
         );
@@ -2287,12 +1944,7 @@ function renderLessonPage(lang, onNavigate) {
         stageSpecificBody = el(
           'div',
           { className: 'p2-lesson-stage-card', dir: 'rtl' },
-          el(
-            'div',
-            { className: 'cyber-card__header' },
-            el('strong', {}, 'اختبر فهمك للدرس (أسئلة خاصة بالدرس وليست مكررة من الامتحان):'),
-            el('span', { className: 'cyber-badge cyber-badge--cyan' }, `النتيجة: ${rightCount}/${answeredCount || lqs.length}`)
-          ),
+          el('div', { className: 'cyber-card__header' }, el('strong', {}, 'اختبر فهمك للدرس:'), el('span', { className: 'cyber-badge cyber-badge--cyan' }, `النتيجة: ${rightCount}/${answeredCount || lqs.length}`)),
           el(
             'div',
             { className: 'p2-quiz-scroll' },
@@ -2307,36 +1959,25 @@ function renderLessonPage(lang, onNavigate) {
                 el('strong', { className: 'p2-quiz-q-title' }, `${qIdx + 1}. ${qObj.q}`),
                 el(
                   'div',
-                  { className: 'p2-quiz-options' },
+                  { className: 'sq-options-grid' },
                   qObj.options.map((opt, oIdx) => {
-                    let cls = 'p2-quiz-opt';
+                    let cls = 'sq-option-card';
+                    let ico = null;
                     if (hasPicked) {
-                      if (oIdx === qObj.correct) cls += ' p2-quiz-opt--correct';
-                      else if (oIdx === picked) cls += ' p2-quiz-opt--wrong';
+                      if (oIdx === qObj.correct) { cls += ' sq-option-card--correct'; ico = createIcon('check'); }
+                      else if (oIdx === picked) { cls += ' sq-option-card--wrong'; ico = createIcon('x'); }
+                      else cls += ' sq-option-card--dim';
                     }
                     return el(
                       'button',
-                      {
-                        type: 'button',
-                        className: cls,
-                        disabled: hasPicked,
-                        onClick: () => {
-                          lessonQuizAnswers.set(qIdx, oIdx);
-                          draw();
-                        }
-                      },
-                      opt
+                      { type: 'button', className: cls, disabled: hasPicked, onClick: () => { lessonQuizAnswers.set(qIdx, oIdx); draw(); } },
+                      el('span', { className: 'sq-opt-letter text-mono', dir: 'ltr' }, String.fromCharCode(65 + oIdx)),
+                      el('span', { className: 'sq-opt-text' }, opt),
+                      el('span', { className: 'sq-opt-indicator', 'aria-hidden': 'true' }, ico)
                     );
                   })
                 ),
-                hasPicked
-                  ? el(
-                      'p',
-                      { className: isRight ? 'p2-quiz-explain p2-quiz-explain--ok' : 'p2-quiz-explain p2-quiz-explain--err', role: 'status' },
-                      el('strong', {}, isRight ? 'أحسنت! ' : 'انتبه: '),
-                      qObj.explain
-                    )
-                  : null
+                hasPicked ? el('p', { className: isRight ? 'p2-quiz-explain p2-quiz-explain--ok' : 'p2-quiz-explain p2-quiz-explain--err', role: 'status' }, el('strong', {}, isRight ? 'أحسنت! ' : 'انتبه: '), qObj.explain) : null
               );
             })
           )
@@ -2353,43 +1994,42 @@ function renderLessonPage(lang, onNavigate) {
           el('p', { className: 'p2-quiz-q-title' }, qText),
           el(
             'div',
-            { className: 'p2-quiz-options' },
+            { className: 'sq-options-grid' },
             opts.map((opt, idx) => {
-              let cls = 'p2-quiz-opt';
+              let cls = 'sq-option-card';
+              let ico = null;
               if (answered) {
-                if (idx === quickQ.correct) cls += ' p2-quiz-opt--correct';
-                else if (idx === quickQuizPick) cls += ' p2-quiz-opt--wrong';
+                if (idx === quickQ.correct) { cls += ' sq-option-card--correct'; ico = createIcon('check'); }
+                else if (idx === quickQuizPick) { cls += ' sq-option-card--wrong'; ico = createIcon('x'); }
+                else cls += ' sq-option-card--dim';
               }
-              return el('button', { type: 'button', className: cls, disabled: answered, onClick: () => { quickQuizPick = idx; draw(); } }, opt);
+              return el(
+                'button',
+                { type: 'button', className: cls, disabled: answered, onClick: () => { quickQuizPick = idx; draw(); } },
+                el('span', { className: 'sq-opt-letter text-mono', dir: 'ltr' }, String.fromCharCode(65 + idx)),
+                el('span', { className: 'sq-opt-text' }, opt),
+                el('span', { className: 'sq-opt-indicator', 'aria-hidden': 'true' }, ico)
+              );
             })
           ),
           answered ? el('p', { className: quickQuizPick === quickQ.correct ? 'p2-quiz-explain p2-quiz-explain--ok' : 'p2-quiz-explain p2-quiz-explain--err' }, explainText) : null
         );
       }
     } else {
-      if (richLesson?.summary) {
-        stageSpecificBody = el(
-          'div',
-          { className: 'p2-lesson-stage-card' },
-          el('strong', { className: 'lesson-subhead' }, 'الخلاصة الذهبية للدرس:'),
-          el('ul', { className: 'attack-defense-list lesson-rich-list' }, richLesson.summary.takeaways.map((tk) => el('li', {}, tk))),
-          el(
+      stageSpecificBody = richLesson?.summary
+        ? el(
             'div',
-            { className: 'lesson-tip-box' },
-            el('div', { className: 'lesson-analogy-card__head' }, createIcon('target'), el('strong', {}, 'نصيحة للامتحانات وسوق العمل')),
-            el('p', { className: 'lesson-prose' }, richLesson.summary.examTip)
-          ),
-          el('p', { className: 'text-caption' }, 'اضغط "التالي" لاعتماد الدرس والحصول على نقاط الخبرة.')
-        );
-      } else {
-        stageSpecificBody = el(
-          'div',
-          { className: 'p2-lesson-stage-card' },
-          el('strong', { className: 'lesson-subhead' }, isRtl ? 'ملخص الدرس:' : 'Lesson Summary:'),
-          el('ul', { className: 'attack-defense-list lesson-rich-list' }, pts.map((pt) => el('li', {}, pt))),
-          el('p', { className: 'text-caption' }, isRtl ? 'اضغط "التالي" لإتمام الدرس وحفظ النقاط.' : 'Click Next to complete and earn XP.')
-        );
-      }
+            { className: 'p2-lesson-stage-card' },
+            el('strong', { className: 'lesson-subhead' }, 'الخلاصة الذهبية للدرس:'),
+            el('ul', { className: 'attack-defense-list lesson-rich-list' }, richLesson.summary.takeaways.map((tk) => el('li', {}, tk))),
+            el('div', { className: 'lesson-tip-box' }, el('div', { className: 'lesson-analogy-card__head' }, createIcon('target'), el('strong', {}, 'نصيحة للامتحانات وسوق العمل')), el('p', { className: 'lesson-prose' }, richLesson.summary.examTip))
+          )
+        : el(
+            'div',
+            { className: 'p2-lesson-stage-card' },
+            el('strong', { className: 'lesson-subhead' }, isRtl ? 'ملخص الدرس:' : 'Lesson Summary:'),
+            el('ul', { className: 'attack-defense-list lesson-rich-list' }, pts.map((pt) => el('li', {}, pt)))
+          );
     }
 
     return el(
@@ -2397,6 +2037,108 @@ function renderLessonPage(lang, onNavigate) {
       { className: 'lesson-slot-shell' },
       createStatusBadge({ label: `${activeUnit[lang].title} • ${stage[lang]} (${stageIdx + 1}/7)`, variant: 'cyan' }),
       el('h2', { className: 'text-display' }, `${activeLesson[lang].title} — ${stage[lang]}`),
+      stageSpecificBody
+    );
+  };
+
+  const draw = () => {
+    clearElement(root);
+    root.className = focusMode
+      ? 'app-workspace portal-enter-view lesson-workspace--focused'
+      : 'app-workspace portal-enter-view';
+    root.style.setProperty('--lesson-font-scale', String(FONT_STEPS[fontStepIdx]));
+    document.body.classList.toggle('lesson-focus-active', focusMode);
+
+    const setFontStep = (nextIdx) => {
+      fontStepIdx = nextIdx;
+      try { window.localStorage.setItem('cyber_lab_font_scale_v1', String(fontStepIdx)); } catch {}
+      draw();
+    };
+
+    const currentStage = LESSON_STAGES[stageIdx];
+    const stagePct = Math.round(((stageIdx + 1) / LESSON_STAGES.length) * 100);
+    const activeTerm = lessonGlossaryTerms.find((t) => t.id === activeTooltipId) || null;
+
+    const sidebarEl = el(
+      'aside',
+      { className: 'cyber-card lesson-sidebar' },
+      el(
+        'div',
+        { className: 'lesson-side-top' },
+        el(
+          'button',
+          {
+            type: 'button',
+            className: 'cyber-btn cyber-btn--ghost cyber-btn--sm',
+            onClick: () => { clearFocusMode(); onNavigate('course'); }
+          },
+          createIcon(backArrow),
+          el('span', {}, isRtl ? `الوحدة ${activeUnit.num}` : `Unit ${activeUnit.num}`)
+        ),
+        el(
+          'div',
+          { className: 'lesson-side-tools' },
+          el(
+            'div',
+            { className: 'lesson-font-seg', role: 'group', 'aria-label': isRtl ? 'حجم الخط' : 'Font size' },
+            el('button', { type: 'button', className: 'lesson-font-seg__btn', disabled: fontStepIdx === 0, onClick: () => setFontStep(Math.max(0, fontStepIdx - 1)) }, isRtl ? 'أ-' : 'A-'),
+            el('button', { type: 'button', className: 'lesson-font-seg__btn', disabled: fontStepIdx === FONT_STEPS.length - 1, onClick: () => setFontStep(Math.min(FONT_STEPS.length - 1, fontStepIdx + 1)) }, isRtl ? 'أ+' : 'A+')
+          ),
+          el(
+            'button',
+            {
+              type: 'button',
+              className: focusMode ? 'cyber-btn cyber-btn--secondary cyber-btn--sm lesson-focus-btn' : 'cyber-btn cyber-btn--ghost cyber-btn--sm lesson-focus-btn',
+              title: isRtl ? 'وضع التركيز' : 'Focus Mode',
+              'aria-label': isRtl ? 'وضع التركيز' : 'Focus Mode',
+              onClick: () => { focusMode = !focusMode; draw(); }
+            },
+            createIcon(focusMode ? 'x' : 'eye'),
+            el('span', {}, focusMode ? (isRtl ? 'خروج' : 'Exit') : (isRtl ? 'تركيز' : 'Focus'))
+          ),
+          el(
+            'button',
+            {
+              type: 'button',
+              className: 'cyber-btn cyber-btn--primary cyber-btn--sm lesson-finish-mob',
+              onClick: () => { clearFocusMode(); completeJourneyLesson(activeUnit.num, activeLesson.id, activeLesson.xp); onNavigate('course'); }
+            },
+            createIcon('check'),
+            el('span', {}, isRtl ? 'إنهاء' : 'Finish')
+          )
+        )
+      ),
+      el(
+        'div',
+        { className: 'lesson-side-progress' },
+        el(
+          'div',
+          { className: 'lesson-side-progress__row' },
+          el('strong', {}, isRtl ? `المرحلة ${stageIdx + 1} من ${LESSON_STAGES.length} · ${currentStage[lang]}` : `Stage ${stageIdx + 1}/${LESSON_STAGES.length} · ${currentStage[lang]}`),
+          el('bdi', { dir: 'ltr', className: 'text-mono', style: { color: '#10e88a', fontWeight: 800 } }, `${stagePct}%`)
+        ),
+        el('div', { className: 'layer-progress-bar', 'aria-hidden': 'true' }, el('div', { className: 'layer-progress-bar__fill', style: { width: `${stagePct}%`, background: 'linear-gradient(90deg, #10e88a, #22d3ee)' } }))
+      ),
+      el(
+        'nav',
+        { className: 'lesson-stepper-7', 'aria-label': 'Lesson Stages' },
+        LESSON_STAGES.map((st, idx) => {
+          const cls = idx < stageIdx ? 'lesson-step-pill lesson-step-pill--done' : idx === stageIdx ? 'lesson-step-pill lesson-step-pill--active' : 'lesson-step-pill';
+          return el(
+            'button',
+            {
+              type: 'button',
+              className: cls,
+              title: st[lang],
+              'aria-label': `${idx + 1}. ${st[lang]}`,
+              'aria-current': idx === stageIdx ? 'step' : null,
+              onClick: () => { playClickFx(); stageIdx = idx; draw(); }
+            },
+            el('span', { className: 'lesson-step-pill__num text-mono', dir: 'ltr' }, idx < stageIdx ? '✓' : `0${idx + 1}`),
+            el('span', { className: 'lesson-step-pill__lbl' }, st[lang])
+          );
+        })
+      ),
       el(
         'div',
         { className: 'p2-lesson-glossary-bar' },
@@ -2412,144 +2154,40 @@ function renderLessonPage(lang, onNavigate) {
               draw();
             }
           },
-          el('span', { className: 'cluster' }, createIcon('book-open'), el('strong', {}, isRtl ? `مصطلحات الدرس (${lessonGlossaryTerms.length})` : `Lesson Terms (${lessonGlossaryTerms.length})`)),
-          el('span', { className: 'ret-note-text' }, (glossaryOpen || Boolean(activeTerm)) ? (isRtl ? 'إخفاء ▴' : 'Hide ▴') : (isRtl ? 'اضغط للشرح ▾' : 'Tap to expand ▾'))
+          el('span', { className: 'cluster', style: { gap: '0.4rem' } }, createIcon('book-open'), el('strong', {}, isRtl ? `مصطلحات (${lessonGlossaryTerms.length})` : `Terms (${lessonGlossaryTerms.length})`)),
+          el('span', { className: 'ret-note-text' }, (glossaryOpen || Boolean(activeTerm)) ? '▴' : '▾')
         ),
         (glossaryOpen || Boolean(activeTerm))
           ? el('div', { className: 'cluster' }, lessonGlossaryTerms.map(renderTooltipChip))
           : null,
         activeTerm ? el('div', { className: 'p2-tip-panel', role: 'status', dir: isRtl ? 'rtl' : 'ltr' }, el('strong', {}, isRtl ? `${activeTerm.termAr} (${activeTerm.termEn}): ` : `${activeTerm.termEn} (${activeTerm.termAr}): `), el('span', {}, isRtl ? (activeTerm.descAr || activeTerm.shortAr) : (activeTerm.descEn || activeTerm.shortEn))) : null
       ),
-      stageSpecificBody
-    );
-  };
-
-  const draw = () => {
-    clearElement(root);
-    root.className = focusMode
-      ? 'app-workspace portal-enter-view lesson-workspace--focused'
-      : 'app-workspace portal-enter-view';
-    root.style.setProperty('--lesson-font-scale', String(FONT_STEPS[fontStepIdx]));
-    document.body.classList.toggle('lesson-focus-active', focusMode);
-
-    const currentStage = LESSON_STAGES[stageIdx];
-    const stagePct = Math.round(((stageIdx + 1) / LESSON_STAGES.length) * 100);
-    const setFontStep = (nextIdx) => {
-      fontStepIdx = nextIdx;
-      try { window.localStorage.setItem('cyber_lab_font_scale_v1', String(fontStepIdx)); } catch {}
-      draw();
-    };
-
-    root.append(
       el(
-        'header',
-        { className: 'cyber-card lesson-cmd-card' },
-        el(
-          'div',
-          { className: 'lesson-cmd-top' },
-          el(
-            'button',
-            {
-              type: 'button',
-              className: 'cyber-btn cyber-btn--ghost cyber-btn--sm lesson-back-btn',
-              onClick: () => { clearFocusMode(); onNavigate('course'); }
-            },
-            createIcon(backArrow),
-            el('span', {}, isRtl ? `الوحدة ${activeUnit.num}` : `Unit ${activeUnit.num}`)
-          ),
-          el(
-            'div',
-            { className: 'lesson-cmd-tools' },
-            el(
-              'div',
-              { className: 'lesson-font-seg', role: 'group', 'aria-label': isRtl ? 'حجم الخط' : 'Font size' },
-              el('button', { type: 'button', className: 'lesson-font-seg__btn', disabled: fontStepIdx === 0, onClick: () => setFontStep(Math.max(0, fontStepIdx - 1)) }, isRtl ? 'أ-' : 'A-'),
-              el('button', { type: 'button', className: 'lesson-font-seg__btn', disabled: fontStepIdx === FONT_STEPS.length - 1, onClick: () => setFontStep(Math.min(FONT_STEPS.length - 1, fontStepIdx + 1)) }, isRtl ? 'أ+' : 'A+')
-            ),
-            el(
-              'button',
-              {
-                type: 'button',
-                className: focusMode ? 'cyber-btn cyber-btn--secondary cyber-btn--sm' : 'cyber-btn cyber-btn--ghost cyber-btn--sm',
-                onClick: () => { focusMode = !focusMode; draw(); }
-              },
-              createIcon(focusMode ? 'x' : 'eye'),
-              el('span', {}, focusMode ? (isRtl ? 'خروج' : 'Exit') : (isRtl ? 'تركيز' : 'Focus'))
-            ),
-            el(
-              'button',
-              {
-                type: 'button',
-                className: 'cyber-btn cyber-btn--primary cyber-btn--sm',
-                onClick: () => { clearFocusMode(); completeJourneyLesson(activeUnit.num, activeLesson.id, activeLesson.xp); onNavigate('course'); }
-              },
-              createIcon('check'),
-              el('span', {}, isRtl ? 'إنهاء' : 'Finish')
-            )
-          )
-        ),
-        el(
-          'div',
-          { className: 'lesson-cmd-status' },
-          el(
-            'span',
-            { className: 'lesson-cmd-stage-name' },
-            isRtl ? `المرحلة ${stageIdx + 1} من ${LESSON_STAGES.length} · ${currentStage[lang]}` : `Stage ${stageIdx + 1} of ${LESSON_STAGES.length} · ${currentStage[lang]}`
-          ),
-          el('bdi', { dir: 'ltr', className: 'lesson-cmd-pct text-mono' }, `${stagePct}%`)
-        ),
-        el(
-          'div',
-          { className: 'layer-progress-bar lesson-cmd-bar', 'aria-hidden': 'true' },
-          el('div', { className: 'layer-progress-bar__fill', style: { width: `${stagePct}%`, background: 'linear-gradient(90deg, #10e88a, #22d3ee)' } })
-        ),
-        el(
-          'nav',
-          { className: 'lesson-stepper-7', 'aria-label': 'Lesson Stages' },
-          LESSON_STAGES.map((st, idx) => {
-            const cls = idx < stageIdx ? 'lesson-step-pill lesson-step-pill--done' : idx === stageIdx ? 'lesson-step-pill lesson-step-pill--active' : 'lesson-step-pill';
-            return el(
-              'button',
-              {
-                type: 'button',
-                className: cls,
-                title: st[lang],
-                'aria-label': `${idx + 1}. ${st[lang]}`,
-                'aria-current': idx === stageIdx ? 'step' : null,
-                onClick: () => { playClickFx(); stageIdx = idx; draw(); }
-              },
-              el('span', { className: 'lesson-step-pill__num text-mono', dir: 'ltr' }, idx < stageIdx ? '✓' : `0${idx + 1}`),
-              el('span', { className: 'lesson-step-pill__lbl' }, st[lang])
-            );
-          })
-        )
-      ),
-      el('div', { className: 'layer-progress-bar', 'aria-hidden': 'true' }, el('div', { className: 'layer-progress-bar__fill', style: { width: `${stagePct}%`, background: 'linear-gradient(90deg, #10e88a, #00f0ff)' } })),
-      el('span', { className: 'p2-lesson-swipe-hint' }, isRtl ? `المرحلة ${stageIdx + 1} من 7` : `Stage ${stageIdx + 1} of 7`),
-      el(
-        'nav',
-        { className: 'lesson-stage-tracker', 'aria-label': 'Lesson Stages' },
-        LESSON_STAGES.map((st, idx) => {
-          const cls = idx < stageIdx ? 'stage-pill stage-pill--done' : idx === stageIdx ? 'stage-pill stage-pill--active' : 'stage-pill';
-          return el('button', { type: 'button', className: cls, onClick: () => { playClickFx(); stageIdx = idx; draw(); } }, el('span', { className: 'stage-pill__num text-mono', dir: 'ltr' }, idx < stageIdx ? '✓' : `0${idx + 1}`), el('span', {}, st[lang]));
-        })
-      ),
-      el(
-        'article',
-        { className: 'lesson-reading-card' },
-        renderStageShell(currentStage),
-        el(
-          'footer',
-          { className: 'lesson-nav-foot' },
-          el('button', { type: 'button', className: 'cyber-btn cyber-btn--ghost cyber-btn--sm', disabled: stageIdx === 0, onClick: () => { if (stageIdx > 0) { playClickFx(); stageIdx--; draw(); window.scrollTo({ top: 0, behavior: 'smooth' }); } } }, createIcon(prevArrow), el('span', {}, isRtl ? 'السابق' : 'Previous')),
-          el('span', { className: 'text-mono text-caption', dir: 'ltr' }, `${stageIdx + 1} / ${LESSON_STAGES.length}`),
-          el('button', { type: 'button', className: 'cyber-btn cyber-btn--primary cyber-btn--sm', disabled: stageIdx === LESSON_STAGES.length - 1, onClick: () => { if (stageIdx < LESSON_STAGES.length - 1) { playClickFx(); stageIdx++; draw(); window.scrollTo({ top: 0, behavior: 'smooth' }); } } }, el('span', {}, isRtl ? 'التالي' : 'Next'), createIcon(nextArrow))
-        )
+        'button',
+        {
+          type: 'button',
+          className: 'cyber-btn cyber-btn--primary cyber-btn--sm lesson-finish-desk',
+          onClick: () => { clearFocusMode(); completeJourneyLesson(activeUnit.num, activeLesson.id, activeLesson.xp); onNavigate('course'); }
+        },
+        createIcon('check'),
+        el('span', {}, isRtl ? 'إنهاء الدرس وحفظ النقاط' : 'Finish & Save XP')
       )
     );
-    window.requestAnimationFrame(() => {
-      root.querySelector('.stage-pill--active')?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
-    });
+
+    const readingEl = el(
+      'article',
+      { className: 'lesson-reading-card' },
+      renderStageShell(currentStage),
+      el(
+        'footer',
+        { className: 'lesson-nav-foot' },
+        el('button', { type: 'button', className: 'cyber-btn cyber-btn--ghost cyber-btn--sm', disabled: stageIdx === 0, onClick: () => { if (stageIdx > 0) { playClickFx(); stageIdx--; draw(); window.scrollTo({ top: 0, behavior: 'smooth' }); } } }, createIcon(prevArrow), el('span', {}, isRtl ? 'السابق' : 'Previous')),
+        el('span', { className: 'text-mono text-caption', dir: 'ltr' }, `${stageIdx + 1} / ${LESSON_STAGES.length}`),
+        el('button', { type: 'button', className: 'cyber-btn cyber-btn--primary cyber-btn--sm', disabled: stageIdx === LESSON_STAGES.length - 1, onClick: () => { if (stageIdx < LESSON_STAGES.length - 1) { playClickFx(); stageIdx++; draw(); window.scrollTo({ top: 0, behavior: 'smooth' }); } } }, el('span', {}, isRtl ? 'التالي' : 'Next'), createIcon(nextArrow))
+      )
+    );
+
+    root.append(el('div', { className: 'lesson-studio-grid' }, sidebarEl, readingEl));
     refreshIcons();
   };
 

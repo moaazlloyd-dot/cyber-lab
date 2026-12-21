@@ -23,14 +23,32 @@ export function createLessonPredictionBox({ lessonId, richLesson, lang = 'ar' })
       el('strong', { className: 'p2-quiz-q-title' }, quiz.q || hook),
       el(
         'div',
-        { className: 'p2-quiz-options', style: { gridTemplateColumns: '1fr' } },
+        { className: 'sq-options-grid' },
         opts.slice(0, 3).map((opt, idx) => {
-          let cls = 'p2-quiz-opt';
+          let cls = 'sq-option-card';
+          let ico = null;
           if (hasPicked) {
-            if (idx === quiz.correct) cls += ' p2-quiz-opt--correct';
-            else if (idx === picked) cls += ' p2-quiz-opt--wrong';
+            if (idx === quiz.correct) { cls += ' sq-option-card--correct'; ico = createIcon('check'); }
+            else if (idx === picked) { cls += ' sq-option-card--wrong'; ico = createIcon('x'); }
+            else cls += ' sq-option-card--dim';
           }
-          return el('button', { type: 'button', className: cls, disabled: hasPicked, onClick: () => { picked = idx; if (idx === quiz.correct) playSuccessFx(); else playClickFx(); render(); } }, opt);
+          return el(
+            'button',
+            {
+              type: 'button',
+              className: cls,
+              disabled: hasPicked,
+              onClick: () => {
+                picked = idx;
+                if (idx === quiz.correct) playSuccessFx();
+                else playClickFx();
+                render();
+              }
+            },
+            el('span', { className: 'sq-opt-letter text-mono', dir: 'ltr' }, String.fromCharCode(65 + idx)),
+            el('span', { className: 'sq-opt-text' }, opt),
+            el('span', { className: 'sq-opt-indicator', 'aria-hidden': 'true' }, ico)
+          );
         })
       ),
       hasPicked
@@ -61,7 +79,6 @@ export function createLessonVisualLab({ type = 'cia', unitNum = 1, lang = 'ar' }
   const draw = () => {
     clearElement(host);
 
-    // 1. Client -> DNS -> Server Animated Packet Diagram
     if (type === 'clientserver') {
       const stages = isAr
         ? ['1. جهازك يرسل الطلب', '2. DNS يترجم الاسم لـ IP', httpsOn ? '3. نفق TLS المشفر يحمي البيانات ✓' : '3. اتصال HTTP مكشوف للسرقة!']
@@ -88,15 +105,20 @@ export function createLessonVisualLab({ type = 'cia', unitNum = 1, lang = 'ar' }
       );
 
       host.append(
-        el('div', { className: 'cyber-card__header' }, el('strong', {}, isAr ? 'محاكي رحلة الطلب على الإنترنت:' : 'Live Request Journey Simulator:'), el('div', { className: 'cluster' }, el('button', { type: 'button', className: httpsOn ? 'cyber-btn cyber-btn--primary cyber-btn--sm' : 'cyber-btn cyber-btn--danger cyber-btn--sm', onClick: () => { playClickFx(); httpsOn = !httpsOn; draw(); } }, createIcon(httpsOn ? 'lock' : 'unlock'), el('span', {}, httpsOn ? 'HTTPS ✓' : 'HTTP (Risk)')), el('button', { type: 'button', className: 'cyber-btn cyber-btn--secondary cyber-btn--sm', onClick: () => { playClickFx(); stepIdx = (stepIdx + 1) % 3; draw(); } }, isAr ? 'الخطوة التالية ▶' : 'Next Step ▶'))),
+        el('strong', {}, isAr ? 'محاكي رحلة الطلب على الإنترنت:' : 'Live Request Journey Simulator:'),
         svgDiagram,
+        el(
+          'div',
+          { className: 'lab-btn-pair' },
+          el('button', { type: 'button', className: httpsOn ? 'cyber-btn cyber-btn--primary cyber-btn--sm' : 'cyber-btn cyber-btn--danger cyber-btn--sm', onClick: () => { playClickFx(); httpsOn = !httpsOn; draw(); } }, createIcon(httpsOn ? 'lock' : 'unlock'), el('span', {}, httpsOn ? 'HTTPS ✓' : 'HTTP (Risk)')),
+          el('button', { type: 'button', className: 'cyber-btn cyber-btn--secondary cyber-btn--sm', onClick: () => { playClickFx(); stepIdx = (stepIdx + 1) % 3; draw(); } }, el('span', {}, isAr ? 'الخطوة التالية ▶' : 'Next Step ▶'))
+        ),
         el('p', { className: httpsOn ? 'ctf-feedback ctf-feedback--ok' : 'ctf-feedback ctf-feedback--err' }, stages[stepIdx])
       );
       refreshIcons();
       return;
     }
 
-    // 2. CIA Triad Live Attack & Defense Reactor
     if (type === 'cia' || type === 'threats' || type === 'account') {
       const scenarios = isAr
         ? [
@@ -112,15 +134,14 @@ export function createLessonVisualLab({ type = 'cia', unitNum = 1, lang = 'ar' }
       const cur = scenarios[ciaAttack] || scenarios[0];
 
       host.append(
-        el('div', { className: 'cyber-card__header' }, el('strong', {}, isAr ? 'مفاعل اختبار مثلث الأمان (CIA Reactor):' : 'CIA Triad Live Reactor:'), el('button', { type: 'button', className: ciaShieldOn ? 'cyber-btn cyber-btn--primary cyber-btn--sm' : 'cyber-btn cyber-btn--danger cyber-btn--sm', onClick: () => { if (!ciaShieldOn) playSuccessFx(); else playClickFx(); ciaShieldOn = !ciaShieldOn; draw(); } }, createIcon(ciaShieldOn ? 'shield-check' : 'shield-alert'), el('span', {}, ciaShieldOn ? (isAr ? 'الدرع الدفاعي مفعّل ✓' : 'Defense Active ✓') : (isAr ? 'اضغط لتفعيل الدرع' : 'Activate Shield')))),
-        el('div', { className: 'cluster' }, scenarios.map((sc, i) => el('button', { type: 'button', className: i === ciaAttack ? 'cyber-btn cyber-btn--secondary cyber-btn--sm' : 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => { playClickFx(); ciaAttack = i; draw(); } }, sc.name))),
+        el('div', { className: 'cyber-card__header' }, el('strong', {}, isAr ? 'مفاعل اختبار مثلث الأمان (CIA Reactor):' : 'CIA Triad Live Reactor:'), el('button', { type: 'button', className: ciaShieldOn ? 'cyber-btn cyber-btn--primary cyber-btn--sm' : 'cyber-btn cyber-btn--danger cyber-btn--sm', onClick: () => { if (!ciaShieldOn) playSuccessFx(); else playClickFx(); ciaShieldOn = !ciaShieldOn; draw(); } }, createIcon(ciaShieldOn ? 'shield-check' : 'shield-alert'), el('span', {}, ciaShieldOn ? (isAr ? 'الدرع مفعّل ✓' : 'Shield On ✓') : (isAr ? 'تفعيل الدرع' : 'Enable Shield')))),
+        el('div', { className: 'lab-btn-grid-3' }, scenarios.map((sc, i) => el('button', { type: 'button', className: i === ciaAttack ? 'cyber-btn cyber-btn--secondary cyber-btn--sm' : 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => { playClickFx(); ciaAttack = i; draw(); } }, sc.name))),
         el('div', { className: ciaShieldOn ? 'calm-sim-screen calm-sim-screen--defense' : 'calm-sim-screen calm-sim-screen--attack' }, el('p', { className: 'calm-sim-outcome' }, ciaShieldOn ? cur.fix : cur.bad))
       );
       refreshIcons();
       return;
     }
 
-    // 3. Interactive Port Gatekeeper
     if (type === 'ports') {
       const ports = {
         '443': { safe: true, ar: 'المنفذ 443 (HTTPS): مسموح للزوار — الاتصال مشفر بالكامل بـ TLS 1.3.', en: 'Port 443 (HTTPS): Allowed — encrypted TLS 1.3 traffic.' },
@@ -132,14 +153,13 @@ export function createLessonVisualLab({ type = 'cia', unitNum = 1, lang = 'ar' }
 
       host.append(
         el('strong', {}, isAr ? 'اختبر بوابة الجدار الناري لكل منفذ:' : 'Test Firewall Gatekeeper by Port:'),
-        el('div', { className: 'cluster' }, Object.keys(ports).map((p) => el('button', { type: 'button', className: activePort === p ? 'cyber-btn cyber-btn--secondary cyber-btn--sm text-mono' : 'cyber-btn cyber-btn--ghost cyber-btn--sm text-mono', onClick: () => { playClickFx(); activePort = p; draw(); } }, `PORT :${p}`))),
+        el('div', { className: 'lab-btn-grid-4' }, Object.keys(ports).map((p) => el('button', { type: 'button', className: activePort === p ? 'cyber-btn cyber-btn--secondary cyber-btn--sm text-mono' : 'cyber-btn cyber-btn--ghost cyber-btn--sm text-mono', onClick: () => { playClickFx(); activePort = p; draw(); } }, `PORT :${p}`))),
         el('div', { className: pInfo.safe ? 'calm-sim-screen calm-sim-screen--defense' : 'calm-sim-screen calm-sim-screen--attack' }, el('p', { className: 'calm-sim-outcome' }, isAr ? pInfo.ar : pInfo.en))
       );
       refreshIcons();
       return;
     }
 
-    // 4. Interactive Chmod Visual Matrix
     if (type === 'chmod') {
       const roles = isAr
         ? [{ key: 'o', label: 'المالك' }, { key: 'g', label: 'المجموعة' }, { key: 'a', label: 'الآخرون' }]
@@ -150,27 +170,25 @@ export function createLessonVisualLab({ type = 'cia', unitNum = 1, lang = 'ar' }
 
       host.append(
         el('div', { className: 'cyber-card__header' }, el('strong', {}, isAr ? 'حاسبة صلاحيات Linux التفاعلية' : 'Interactive chmod Matrix'), el('bdi', { dir: 'ltr', className: risky ? 'cyber-badge cyber-badge--danger text-mono' : 'cyber-badge cyber-badge--success text-mono' }, `chmod ${code}`)),
-        el('div', { className: 'p2-chmod-grid' }, roles.map((r) => el('div', { className: 'p2-chmod-col' }, el('span', { className: 'text-caption', style: { fontWeight: 800 } }, r.label), el('div', { className: 'cluster' }, bits.map((b) => { const on = (chmodBits[r.key] & b.val) !== 0; return el('button', { type: 'button', className: on ? 'cyber-btn cyber-btn--primary cyber-btn--sm text-mono' : 'cyber-btn cyber-btn--ghost cyber-btn--sm text-mono', onClick: () => { playClickFx(); chmodBits[r.key] = on ? chmodBits[r.key] & ~b.val : chmodBits[r.key] | b.val; draw(); } }, b.sym); }))))),
+        el('div', { className: 'p2-chmod-grid' }, roles.map((r) => el('div', { className: 'p2-chmod-col' }, el('span', { className: 'text-caption', style: { fontWeight: 800 } }, r.label), el('div', { className: 'lab-btn-grid-3' }, bits.map((b) => { const on = (chmodBits[r.key] & b.val) !== 0; return el('button', { type: 'button', className: on ? 'cyber-btn cyber-btn--primary cyber-btn--sm text-mono' : 'cyber-btn cyber-btn--ghost cyber-btn--sm text-mono', onClick: () => { playClickFx(); chmodBits[r.key] = on ? chmodBits[r.key] & ~b.val : chmodBits[r.key] | b.val; draw(); } }, b.sym); }))))),
         el('p', { className: risky ? 'ctf-feedback ctf-feedback--err' : 'ctf-feedback ctf-feedback--ok' }, risky ? (isAr ? 'خطر! منحت الغرباء صلاحية التعديل والكتابة على الملف.' : 'Risk! Others have write permission.') : (isAr ? 'صلاحية آمنة ومضبوطة بمبدأ أقل صلاحية ✓' : 'Safe least-privilege permissions ✓'))
       );
       refreshIcons();
       return;
     }
 
-    // 5. Real-time SHA-256 Avalanche Effect Animator
     if (type === 'hash') {
       const d1 = syncSha256Hex(hashText);
       const d2 = syncSha256Hex(`${hashText}!`);
       host.append(
-        el('div', { className: 'cyber-card__header' }, el('strong', {}, isAr ? 'تجربة تأثير الانهيار (Avalanche Effect) لـ SHA-256' : 'Live SHA-256 Avalanche Effect')),
+        el('strong', {}, isAr ? 'تجربة تأثير الانهيار (Avalanche Effect) لـ SHA-256' : 'Live SHA-256 Avalanche Effect'),
         el('input', { type: 'text', className: 'ret-daily-input ret-mono', dir: 'ltr', value: hashText, onInput: (e) => { hashText = e.target.value; draw(); } }),
-        el('pre', { className: 'arsenal-code text-mono', dir: 'ltr' }, `Input 1 ("${hashText}"):\n${d1}\n\nInput 2 ("${hashText}!") — حرف واحد زيادة:\n${d2}`)
+        el('pre', { className: 'arsenal-code text-mono', dir: 'ltr' }, `Input 1 ("${hashText}"):\n${d1}\n\nInput 2 ("${hashText}!"):\n${d2}`)
       );
       refreshIcons();
       return;
     }
 
-    // 6. SQLi / XSS Toggle Simulator
     if (type === 'sqlxss') {
       host.append(
         el('div', { className: 'cyber-card__header' }, el('strong', {}, isAr ? 'محاكي الحقن والترقيع البرمجي' : 'Live Code Injection vs Patch'), el('button', { type: 'button', className: sqlPatched ? 'cyber-btn cyber-btn--primary cyber-btn--sm' : 'cyber-btn cyber-btn--danger cyber-btn--sm', onClick: () => { if (!sqlPatched) playSuccessFx(); else playClickFx(); sqlPatched = !sqlPatched; draw(); } }, sqlPatched ? (isAr ? 'محمي بـ Prepared Statements ✓' : 'Patched ✓') : (isAr ? 'مصاب (دمج نصي)' : 'Vulnerable'))),
@@ -180,7 +198,6 @@ export function createLessonVisualLab({ type = 'cia', unitNum = 1, lang = 'ar' }
       return;
     }
 
-    // 7. Interactive Attack Kill-Chain & SOC Defense (Units 8-15)
     const chain = isAr
       ? [
           { title: '1. الوصول الأولي', atk: 'رسالة تصيد أو استغلال ثغرة ويب مكشوفة.', def: 'تفعيل MFA + تصفية البريد + تحديث التطبيقات.' },
@@ -198,7 +215,7 @@ export function createLessonVisualLab({ type = 'cia', unitNum = 1, lang = 'ar' }
 
     host.append(
       el('strong', {}, isAr ? `محاكي سلسلة الهجوم والدفاع التفاعلي (الوحدة ${unitNum}):` : `Interactive Kill-Chain & Defense (Unit ${unitNum}):`),
-      el('div', { className: 'cluster' }, chain.map((st, idx) => el('button', { type: 'button', className: idx === killStage ? 'cyber-btn cyber-btn--secondary cyber-btn--sm' : 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => { playClickFx(); killStage = idx; draw(); } }, st.title))),
+      el('div', { className: 'lab-btn-grid-4' }, chain.map((st, idx) => el('button', { type: 'button', className: idx === killStage ? 'cyber-btn cyber-btn--secondary cyber-btn--sm' : 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => { playClickFx(); killStage = idx; draw(); } }, st.title))),
       el('div', { className: 'p2-vs-grid' }, el('div', { className: 'calm-vs-box calm-vs-box--attack' }, el('strong', { className: 'calm-vs-title' }, isAr ? 'خطوة المهاجم' : 'Attacker Action'), el('p', { className: 'ret-note-text' }, cStep.atk)), el('div', { className: 'calm-vs-box calm-vs-box--defense' }, el('strong', { className: 'calm-vs-title' }, isAr ? 'رد المدافع المحترف' : 'Blue Team Defense'), el('p', { className: 'ret-note-text' }, cStep.def)))
     );
     refreshIcons();
