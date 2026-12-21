@@ -1,16 +1,32 @@
-const CACHE_NAME = 'cyber-lab-shell-v2';
-const PRECACHE_URLS = /* __PRECACHE_MANIFEST__ */ ['/', '/index.html', '/manifest.webmanifest'];
+const CACHE_NAME = 'cyber-lab-shell-v3';
+const PRECACHE_URLS = /* __PRECACHE_MANIFEST__ */ [
+  '/',
+  '/index.html',
+  '/manifest.webmanifest',
+  '/favicon.svg',
+  '/icons/icon.svg',
+  '/icons/icon-192.png',
+  '/icons/icon-512.png'
+];
+
+function fetchWithTimeout(req, ms = 2500) {
+  return Promise.race([
+    fetch(req),
+    new Promise((_, reject) => setTimeout(() => reject(new Error('NETWORK_TIMEOUT')), ms))
+  ]);
+}
+
+async function precacheAppShell() {
+  const cache = await caches.open(CACHE_NAME);
+  await Promise.allSettled(
+    PRECACHE_URLS.map((url) =>
+      cache.add(new Request(url, { cache: 'reload' })).catch(() => cache.add(url).catch(() => {}))
+    )
+  );
+}
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then(async (cache) => {
-      await Promise.allSettled(
-        PRECACHE_URLS.map((url) =>
-          cache.add(new Request(url, { cache: 'reload' })).catch(() => cache.add(url).catch(() => {}))
-        )
-      );
-    })
-  );
+  event.waitUntil(precacheAppShell());
   self.skipWaiting();
 });
 
@@ -33,12 +49,7 @@ self.addEventListener('message', (event) => {
     self.skipWaiting();
   } else if (type === 'CACHE_NOW') {
     event.waitUntil(
-      caches.open(CACHE_NAME).then(async (cache) => {
-        await Promise.allSettled(
-          PRECACHE_URLS.map((url) =>
-            cache.add(new Request(url, { cache: 'reload' })).catch(() => cache.add(url).catch(() => {}))
-          )
-        );
+      precacheAppShell().then(async () => {
         const list = await self.clients.matchAll({ type: 'window' });
         list.forEach((client) => client.postMessage({ type: 'OFFLINE_READY' }));
       })
@@ -53,7 +64,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
 
-  // Cache Google Fonts for offline typography when available
+  // Google Fonts: Cache First with background refresh for instant offline typography
   if (url.origin === 'https://fonts.googleapis.com' || url.origin === 'https://fonts.gstatic.com') {
     event.respondWith(
       caches.match(req).then((cached) => {
@@ -82,11 +93,11 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // SPA Navigation requests -> Network First with offline App Shell fallback
+  // SPA Navigation: Fast network timeout -> instant offline App Shell fallback
   const acceptHeader = req.headers.get('accept') || '';
   if (req.mode === 'navigate' || acceptHeader.includes('text/html')) {
     event.respondWith(
-      fetch(req)
+      fetchWithTimeout(req, 2500)
         .then((res) => {
           if (res && res.status === 200 && res.type === 'basic') {
             const copy = res.clone();
@@ -116,9 +127,9 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Other same-origin assets (icons, manifest, dev modules) -> Network First with cache fallback
+  // Icons, manifest, local files -> Cache fallback with fast timeout
   event.respondWith(
-    fetch(req)
+    fetchWithTimeout(req, 2500)
       .then((res) => {
         if (res && res.status === 200 && res.type === 'basic') {
           const copy = res.clone();

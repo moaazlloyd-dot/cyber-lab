@@ -706,19 +706,46 @@ export function createToolsView({ lang = 'ar', initialTool = '', onNavigate } = 
     return el(
       'div',
       { className: 'lab-inspector-wrap' },
-      el('div', { className: 'ctf-compact-bar' }, diffMenu, el('span', { className: 'cyber-badge cyber-badge--success' }, isAr ? `تم الفحص: ${solvedIds.length}/${PHISHING_EMAILS.length}` : `Completed: ${solvedIds.length}/${PHISHING_EMAILS.length}`)),
+      el(
+        'div',
+        { className: 'ctf-compact-bar phish-top-bar' },
+        diffMenu,
+        el(
+          'div',
+          { className: 'phish-nums-strip', role: 'tablist', 'aria-label': isAr ? 'الرسائل' : 'Emails' },
+          activePool.map((item, idx) => {
+            const done = solvedIds.includes(item.id);
+            const active = item.id === mail.id;
+            return el(
+              'button',
+              {
+                type: 'button',
+                role: 'tab',
+                'aria-selected': String(active),
+                className: active
+                  ? 'sq-pal-dot sq-pal-dot--cur text-mono'
+                  : done
+                    ? 'sq-pal-dot sq-pal-dot--ok text-mono'
+                    : 'sq-pal-dot text-mono',
+                onClick: () => { activeEmailId = item.id; activeClueKey = null; draw(); }
+              },
+              done ? `${idx + 1}✓` : `#${idx + 1}`
+            );
+          })
+        ),
+        el('span', { className: 'cyber-badge cyber-badge--success' }, isAr ? `تم الفحص: ${solvedIds.length}/${PHISHING_EMAILS.length}` : `Completed: ${solvedIds.length}/${PHISHING_EMAILS.length}`)
+      ),
       el(
         'div',
         { className: 'lab-phish-grid' },
         el(
           'aside',
-          { className: mobileNavOpen ? 'cyber-card calm-nav-card calm-nav-card--open' : 'cyber-card calm-nav-card' },
-          renderMobilePicker({ label: isAr ? 'الرسالة الحالية (اضغط للتبديل):' : 'Current Email (tap to switch):', value: `#${mailIdx + 1} · ${mailInfo.senderName}`, badgeText: `${solvedIds.length}/${PHISHING_EMAILS.length}` }),
-          el('div', { className: 'cyber-card__header calm-nav-desktop-head' }, el('strong', { className: 'ret-section-heading' }, isAr ? 'صندوق الوارد' : 'Inbox'), el('span', { className: 'cyber-badge cyber-badge--neutral' }, `${solvedIds.length}/${PHISHING_EMAILS.length}`)),
+          { className: 'cyber-card calm-nav-card phish-desktop-inbox' },
+          el('div', { className: 'cyber-card__header' }, el('strong', { className: 'ret-section-heading' }, isAr ? 'صندوق الوارد' : 'Inbox'), el('span', { className: 'cyber-badge cyber-badge--neutral' }, `${solvedIds.length}/${PHISHING_EMAILS.length}`)),
           el('div', { className: 'calm-nav-list' }, activePool.map((item, idx) => {
             const itInfo = item[lang] || item.ar;
             const done = solvedIds.includes(item.id);
-            return el('button', { type: 'button', className: item.id === mail.id ? 'calm-nav-item calm-nav-item--active' : 'calm-nav-item', onClick: () => { activeEmailId = item.id; activeClueKey = null; mobileNavOpen = false; draw(); } }, el('div', { className: 'calm-nav-item__text' }, el('div', { className: 'lab-mail-item__top' }, el('strong', {}, itInfo.senderName), el('bdi', { dir: 'ltr', className: 'ret-note-text text-mono lab-mail-num' }, done ? '✓' : `#${idx + 1}`)), el('span', { className: 'ret-note-text' }, `${itInfo.diffLabel} · ${itInfo.subject}`)));
+            return el('button', { type: 'button', className: item.id === mail.id ? 'calm-nav-item calm-nav-item--active' : 'calm-nav-item', onClick: () => { activeEmailId = item.id; activeClueKey = null; draw(); } }, el('div', { className: 'calm-nav-item__text' }, el('div', { className: 'lab-mail-item__top' }, el('strong', {}, itInfo.senderName), el('bdi', { dir: 'ltr', className: 'ret-note-text text-mono lab-mail-num' }, done ? '✓' : `#${idx + 1}`)), el('span', { className: 'ret-note-text' }, `${itInfo.diffLabel} · ${itInfo.subject}`)));
           }))
         ),
         el(

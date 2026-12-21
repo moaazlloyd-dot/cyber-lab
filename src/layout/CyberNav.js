@@ -259,13 +259,14 @@ export function createCyberNav({
   const placeMenuUnderButton = (btn, menu, alignEnd = false) => {
     menu.hidden = false;
     const rect = btn.getBoundingClientRect();
-    const menuW = menu.offsetWidth || (alignEnd ? 300 : 240);
+    const vw = document.documentElement.clientWidth || window.innerWidth;
+    const menuW = Math.min(menu.offsetWidth || (alignEnd ? 300 : 240), vw - 16);
     const topPos = Math.round(rect.bottom + 8);
     menu.style.top = `${topPos}px`;
     menu.style.maxHeight = `${Math.max(220, window.innerHeight - topPos - 16)}px`;
     const pinRight = isAr ? !alignEnd : alignEnd;
     let leftPos = pinRight ? rect.right - menuW : rect.left;
-    leftPos = Math.max(8, Math.min(window.innerWidth - menuW - 8, leftPos));
+    leftPos = Math.max(8, Math.min(vw - menuW - 8, leftPos));
     menu.style.left = `${Math.round(leftPos)}px`;
     menu.style.right = 'auto';
   };
@@ -1016,11 +1017,7 @@ export function createCyberNav({
         profileBtn
       )
     ),
-    mobileSearchRow,
-    searchDropdown,
-    toolsDdMenu,
-    desktopDdMenu,
-    profileMenu
+    mobileSearchRow
   );
 
   // =========================================================================
@@ -1242,7 +1239,17 @@ export function createCyberNav({
     )
   );
 
-  const dock = el('div', { className: 'cyber-nav-wrap' }, topbar, moreMenu, mobileDock);
+  const dock = el(
+    'div',
+    { className: 'cyber-nav-wrap' },
+    topbar,
+    searchDropdown,
+    toolsDdMenu,
+    desktopDdMenu,
+    profileMenu,
+    moreMenu,
+    mobileDock
+  );
 
   return { dock, modal: null };
 }

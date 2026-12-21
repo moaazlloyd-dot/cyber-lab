@@ -546,24 +546,51 @@ export function createTerminalLabView({ lang = 'ar', onNavigate }) {
   const renderQuickCommands = () => {
     clearElement(quickCmdsHost);
     const task = TERMINAL_TASKS[activeTaskIdx] || TERMINAL_TASKS[0];
-    const taskStepCmds = task.steps.map((s) => s.cmd).filter(Boolean);
-    const baseCmds = ['help', 'ls -la', 'clear'];
-    const merged = Array.from(new Set([...taskStepCmds, ...baseCmds]));
+    const missionCmds = Array.from(new Set(task.steps.map((s) => s.cmd).filter(Boolean)));
+
+    quickCmdsHost.className = 'term-quick-dock';
+    quickCmdsHost.dir = isAr ? 'rtl' : 'ltr';
 
     quickCmdsHost.append(
-      el('span', { className: 'term-pro-quick-label' }, isAr ? 'أوامر سريعة:' : 'Quick Run:'),
-      ...merged.map((qc) =>
+      el(
+        'div',
+        { className: 'term-quick-dock__head' },
+        el('span', { className: 'term-pro-quick-label' }, isAr ? 'أوامر المهمة السريعة:' : 'Mission Quick Commands:'),
         el(
-          'button',
-          {
-            type: 'button',
-            className: 'p2-quick-cmd-chip ret-mono',
-            onClick: () => {
-              runAndRefresh(qc);
-              cmdInput.focus();
-            }
-          },
-          qc
+          'div',
+          { className: 'term-quick-dock__utils', dir: 'ltr' },
+          ['help', 'clear'].map((uCmd) =>
+            el(
+              'button',
+              {
+                type: 'button',
+                className: 'p2-quick-cmd-chip p2-quick-cmd-chip--util ret-mono',
+                onClick: () => {
+                  runAndRefresh(uCmd);
+                  cmdInput.focus();
+                }
+              },
+              uCmd
+            )
+          )
+        )
+      ),
+      el(
+        'div',
+        { className: 'term-quick-dock__grid', dir: 'ltr' },
+        missionCmds.map((qc) =>
+          el(
+            'button',
+            {
+              type: 'button',
+              className: 'p2-quick-cmd-chip ret-mono',
+              onClick: () => {
+                runAndRefresh(qc);
+                cmdInput.focus();
+              }
+            },
+            qc
+          )
         )
       )
     );

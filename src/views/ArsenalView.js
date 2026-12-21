@@ -737,28 +737,130 @@ export function createArsenalView({ lang = 'ar', onNavigate } = {}) {
       draw();
     };
 
+    const practiceTarget =
+      selected.id === 'phishing'
+        ? { label: isAr ? 'جرّب فحص رسائل التصيد عمليًا' : 'Open Phishing Lab', onGo: () => onNavigate && onNavigate('tools', 'phishing') }
+        : selected.id === 'sqli' || selected.id === 'xss'
+          ? { label: isAr ? 'جرّب الثغرة حيّة في المختبر' : 'Try in Live Sandbox', onGo: () => openModule('sandbox') }
+          : null;
+
     return el(
       'section',
       { className: 'calm-split' },
       el(
         'aside',
-        { className: mobileNavOpen ? 'cyber-card calm-nav-card calm-nav-card--open' : 'cyber-card calm-nav-card' },
-        renderMobilePicker({ label: isAr ? 'اختر الهجمة (اضغط للتبديل):' : 'Select Attack (tap to switch):', value: info.title, badgeText: `${testedList.length}/${ATTACK_GUIDES.length}` }),
-        el('div', { className: 'cyber-card__header calm-nav-desktop-head' }, el('strong', { className: 'ret-section-heading' }, isAr ? 'اختر الهجمة' : 'Select Attack'), el('span', { className: 'cyber-badge cyber-badge--neutral' }, `${testedList.length}/${ATTACK_GUIDES.length}`)),
-        el('div', { className: 'calm-nav-list', role: 'tablist', 'aria-label': isAr ? 'قائمة الهجمات' : 'Attacks list' }, ATTACK_GUIDES.map((atk) => {
-          const aInfo = atk[lang] || atk.ar;
-          const isSel = atk.id === selected.id;
-          const done = testedList.includes(atk.id);
-          return el('button', { type: 'button', role: 'tab', 'aria-selected': isSel ? 'true' : 'false', className: isSel ? 'calm-nav-item calm-nav-item--active' : 'calm-nav-item', onClick: () => { activeAttackId = atk.id; mobileNavOpen = false; draw(); } }, el('span', { className: 'calm-nav-item__icon' }, createIcon(atk.icon)), el('div', { className: 'calm-nav-item__text' }, el('strong', {}, done ? `${aInfo.title} ✓` : aInfo.title), el('span', { className: 'ret-note-text' }, done ? `${aInfo.tag} • ${isAr ? 'تمت التجربة ✓' : 'Tested ✓'}` : aInfo.tag)));
-        }))
+        { className: 'cyber-card calm-nav-card calm-nav-card--pills' },
+        el(
+          'div',
+          { className: 'cyber-card__header' },
+          el('strong', { className: 'ret-section-heading' }, isAr ? 'اختر الهجمة' : 'Select Attack'),
+          el('bdi', { dir: 'ltr', className: 'cyber-badge cyber-badge--neutral text-mono' }, `${testedList.length}/${ATTACK_GUIDES.length}`)
+        ),
+        el(
+          'div',
+          { className: 'calm-nav-list calm-nav-list--pills', role: 'tablist', 'aria-label': isAr ? 'قائمة الهجمات' : 'Attacks list' },
+          ATTACK_GUIDES.map((atk, idx) => {
+            const aInfo = atk[lang] || atk.ar;
+            const isSel = atk.id === selected.id;
+            const done = testedList.includes(atk.id);
+            return el(
+              'button',
+              {
+                type: 'button',
+                role: 'tab',
+                'aria-selected': isSel ? 'true' : 'false',
+                className: isSel ? 'calm-nav-item calm-nav-item--active' : 'calm-nav-item',
+                onClick: () => { activeAttackId = atk.id; draw(); }
+              },
+              el('span', { className: 'calm-nav-item__icon' }, createIcon(atk.icon)),
+              el(
+                'div',
+                { className: 'calm-nav-item__text' },
+                el('strong', {}, `${idx + 1}. ${aInfo.title}${done ? ' ✓' : ''}`),
+                el('span', { className: 'ret-note-text' }, aInfo.tag)
+              )
+            );
+          })
+        )
       ),
       el(
         'article',
         { className: 'cyber-card calm-detail-card' },
-        el('div', { className: 'cyber-card__header' }, el('div', { className: 'cyber-card__title-group' }, el('div', { className: 'cyber-card__icon' }, createIcon(selected.icon)), el('div', {}, el('span', { className: 'ret-note-text' }, info.tag), el('h3', { className: 'ret-section-heading' }, info.title))), isTested ? createStatusBadge({ label: isAr ? 'تم اختبار الدفاع ✓' : 'Defense Tested ✓', variant: 'success' }) : createStatusBadge({ label: isAr ? '+10 XP للتجربة' : '+10 XP to Test', variant: 'cyan' })),
+        el(
+          'div',
+          { className: 'cyber-card__header' },
+          el(
+            'div',
+            { className: 'cyber-card__title-group' },
+            el('div', { className: 'cyber-card__icon' }, createIcon(selected.icon)),
+            el('div', {}, el('span', { className: 'ret-note-text' }, info.tag), el('h3', { className: 'ret-section-heading' }, info.title))
+          ),
+          isTested
+            ? createStatusBadge({ label: isAr ? 'تم اختبار الدفاع ✓' : 'Defense Tested ✓', variant: 'success' })
+            : createStatusBadge({ label: isAr ? '+10 XP للتجربة' : '+10 XP to Test', variant: 'cyan' })
+        ),
         el('p', { className: 'ret-body-text' }, info.summary),
-        el('div', { className: 'calm-sim-box' }, el('div', { className: 'calm-sim-bar' }, el('span', { className: 'ret-note-text' }, isAr ? 'جرّب الفرق بين الهجوم والحماية:' : 'Compare Attack vs Defense live:'), el('div', { className: 'cluster' }, el('button', { type: 'button', className: simMode === 'attack' ? 'cyber-btn cyber-btn--danger cyber-btn--sm' : 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => { attackSimState.set(selected.id, 'attack'); draw(); } }, createIcon('play'), el('span', {}, isAr ? 'تشغيل الهجوم' : 'Simulate Attack')), el('button', { type: 'button', className: simMode === 'defense' ? 'cyber-btn cyber-btn--primary cyber-btn--sm' : 'cyber-btn cyber-btn--secondary cyber-btn--sm', onClick: runDefenseSim }, createIcon('shield-check'), el('span', {}, isAr ? 'تفعيل الحماية' : 'Enable Defense')))), el('div', { className: simMode === 'attack' ? 'calm-sim-screen calm-sim-screen--attack' : simMode === 'defense' ? 'calm-sim-screen calm-sim-screen--defense' : 'calm-sim-screen', role: 'status' }, el('code', { dir: 'ltr', className: 'text-mono calm-sim-cmd' }, simMode === 'attack' ? selected.sim.attackLabel : simMode === 'defense' ? selected.sim.defenseLabel : selected.sim.example), el('p', { className: 'calm-sim-outcome' }, simMode === 'attack' ? simLang.attackResult : simMode === 'defense' ? simLang.defenseResult : (isAr ? 'اضغط "تشغيل الهجوم" لترى الأثر بدون حماية، ثم "تفعيل الحماية" لإيقافه.' : 'Click "Simulate Attack" to see impact, then "Enable Defense" to stop it.')))),
-        el('div', { className: 'p2-vs-grid' }, el('div', { className: 'calm-vs-box calm-vs-box--attack' }, el('strong', { className: 'calm-vs-title' }, isAr ? 'كيف تتم الهجمة' : 'How the Attack Works'), el('ul', { className: 'attack-defense-list' }, info.attackSide.map((step) => el('li', {}, step)))), el('div', { className: 'calm-vs-box calm-vs-box--defense' }, el('strong', { className: 'calm-vs-title' }, isAr ? 'كيف تحمي نفسك' : 'How to Defend'), el('ul', { className: 'attack-defense-list' }, info.defenseSide.map((d) => el('li', {}, d)))))
+        el(
+          'div',
+          { className: 'calm-sim-box' },
+          el('span', { className: 'ret-note-text' }, isAr ? 'جرّب الفرق بين الهجوم والحماية:' : 'Compare Attack vs Defense live:'),
+          el(
+            'div',
+            { className: 'calm-sim-actions' },
+            el(
+              'button',
+              {
+                type: 'button',
+                className: simMode === 'attack' ? 'cyber-btn cyber-btn--danger cyber-btn--sm' : 'cyber-btn cyber-btn--ghost cyber-btn--sm',
+                onClick: () => { attackSimState.set(selected.id, 'attack'); draw(); }
+              },
+              createIcon('play'),
+              el('span', {}, isAr ? 'تشغيل الهجوم' : 'Simulate Attack')
+            ),
+            el(
+              'button',
+              {
+                type: 'button',
+                className: simMode === 'defense' ? 'cyber-btn cyber-btn--primary cyber-btn--sm' : 'cyber-btn cyber-btn--secondary cyber-btn--sm',
+                onClick: runDefenseSim
+              },
+              createIcon('shield-check'),
+              el('span', {}, isAr ? 'تفعيل الحماية' : 'Enable Defense')
+            )
+          ),
+          el(
+            'div',
+            {
+              className: simMode === 'attack'
+                ? 'calm-sim-screen calm-sim-screen--attack'
+                : simMode === 'defense'
+                  ? 'calm-sim-screen calm-sim-screen--defense'
+                  : 'calm-sim-screen',
+              role: 'status'
+            },
+            el('code', { dir: 'ltr', className: 'text-mono calm-sim-cmd' }, simMode === 'attack' ? selected.sim.attackLabel : simMode === 'defense' ? selected.sim.defenseLabel : selected.sim.example),
+            el('p', { className: 'calm-sim-outcome' }, simMode === 'attack' ? simLang.attackResult : simMode === 'defense' ? simLang.defenseResult : (isAr ? 'اضغط "تشغيل الهجوم" لترى الأثر بدون حماية، ثم "تفعيل الحماية" لإيقافه.' : 'Click "Simulate Attack" to see impact, then "Enable Defense" to stop it.'))
+          )
+        ),
+        el(
+          'div',
+          { className: 'p2-vs-grid' },
+          el('div', { className: 'calm-vs-box calm-vs-box--attack' }, el('strong', { className: 'calm-vs-title' }, isAr ? 'كيف تتم الهجمة' : 'How the Attack Works'), el('ul', { className: 'attack-defense-list' }, info.attackSide.map((step) => el('li', {}, step)))),
+          el('div', { className: 'calm-vs-box calm-vs-box--defense' }, el('strong', { className: 'calm-vs-title' }, isAr ? 'كيف تحمي نفسك' : 'How to Defend'), el('ul', { className: 'attack-defense-list' }, info.defenseSide.map((d) => el('li', {}, d))))
+        ),
+        practiceTarget
+          ? el(
+              'div',
+              { className: 'cyber-card__footer', style: { justifyContent: 'flex-end' } },
+              el(
+                'button',
+                { type: 'button', className: 'cyber-btn cyber-btn--secondary cyber-btn--sm', onClick: practiceTarget.onGo },
+                createIcon('zap'),
+                el('span', {}, practiceTarget.label),
+                createIcon(nextArrow)
+              )
+            )
+          : null
       )
     );
   };
@@ -992,15 +1094,39 @@ export function createArsenalView({ lang = 'ar', onNavigate } = {}) {
         { className: 'calm-split' },
         el(
           'aside',
-          { className: mobileNavOpen ? 'cyber-card calm-nav-card calm-nav-card--open' : 'cyber-card calm-nav-card' },
-          renderMobilePicker({ label: isAr ? 'التحدي الحالي (اضغط للتبديل):' : 'Challenge (tap to switch):', value: `0${ctfIdx + 1} · ${ctfInfo.title}`, badgeText: `${filteredCtfs.length}` }),
-          el('div', { className: 'cyber-card__header calm-nav-desktop-head' }, el('strong', { className: 'ret-section-heading' }, isAr ? 'قائمة التحديات' : 'Challenges'), el('span', { className: 'cyber-badge cyber-badge--neutral' }, `${filteredCtfs.length}`)),
-          el('div', { className: 'calm-nav-list', role: 'tablist', 'aria-label': isAr ? 'قائمة تحديات CTF' : 'CTF list' }, filteredCtfs.map((item, idx) => {
-            const itemInfo = item[lang] || item.ar;
-            const done = solvedSet.has(item.id);
-            const active = item.id === ctf.id;
-            return el('button', { type: 'button', role: 'tab', 'aria-selected': active ? 'true' : 'false', className: active ? 'calm-nav-item calm-nav-item--active' : 'calm-nav-item', onClick: () => { activeCtfId = item.id; mobileNavOpen = false; draw(); } }, el('span', { className: 'calm-nav-num text-mono', dir: 'ltr' }, done ? '✓' : `0${idx + 1}`), el('div', { className: 'calm-nav-item__text' }, el('strong', {}, itemInfo.title), el('span', { className: 'ret-note-text' }, `${itemInfo.category} · ${itemInfo.difficulty} • `, el('bdi', { dir: 'ltr', className: 'text-mono' }, `+${item.xp} XP`))));
-          }))
+          { className: 'cyber-card calm-nav-card calm-nav-card--pills' },
+          el(
+            'div',
+            { className: 'cyber-card__header' },
+            el('strong', { className: 'ret-section-heading' }, isAr ? 'قائمة التحديات' : 'Challenges'),
+            el('bdi', { dir: 'ltr', className: 'cyber-badge cyber-badge--neutral text-mono' }, `${filteredCtfs.length}`)
+          ),
+          el(
+            'div',
+            { className: 'calm-nav-list calm-nav-list--pills', role: 'tablist', 'aria-label': isAr ? 'قائمة تحديات CTF' : 'CTF list' },
+            filteredCtfs.map((item, idx) => {
+              const itemInfo = item[lang] || item.ar;
+              const done = solvedSet.has(item.id);
+              const active = item.id === ctf.id;
+              return el(
+                'button',
+                {
+                  type: 'button',
+                  role: 'tab',
+                  'aria-selected': active ? 'true' : 'false',
+                  className: active ? 'calm-nav-item calm-nav-item--active' : 'calm-nav-item',
+                  onClick: () => { activeCtfId = item.id; draw(); }
+                },
+                el('span', { className: 'calm-nav-num text-mono', dir: 'ltr' }, done ? '✓' : `0${idx + 1}`),
+                el(
+                  'div',
+                  { className: 'calm-nav-item__text' },
+                  el('strong', {}, itemInfo.title),
+                  el('span', { className: 'ret-note-text' }, `${itemInfo.category} · ${itemInfo.difficulty}`)
+                )
+              );
+            })
+          )
         ),
         el(
           'article',
