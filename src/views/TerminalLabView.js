@@ -14,30 +14,32 @@ const TERMINAL_TASKS = [
     xp: 50,
     shortAr: 'الملف المخفي',
     shortEn: 'Hidden File',
-    titleAr: 'المهمة 1: العثور على الملف المخفي',
-    titleEn: 'Task 1: Find the Hidden File',
-    descAr: 'في أنظمة Linux تبدأ الملفات المخفية بنقطة (.) ولا تظهر بالأمر العادي. اكتشف الملف المخفي في مجلدك واقرأه.',
-    descEn: 'In Linux, hidden files start with a dot (.) and require ls -la. Find and read the hidden flag file.',
-    hintAr: 'نفّذ ls -la داخل /home/student لرؤية .secret_flag، ثم اكتب cat .secret_flag',
-    hintEn: 'Run ls -la in /home/student to reveal .secret_flag, then run cat .secret_flag',
+    titleAr: '1. العثور على الملف المخفي',
+    titleEn: '1. Find the Hidden File',
+    descAr: 'في Linux تبدأ الملفات المخفية بنقطة (.) ولا تظهر بالأمر العادي. اكشف الملف واقرأ العلم.',
+    descEn: 'Hidden files start with a dot (.) in Linux. Reveal and read the hidden flag file.',
+    hintAr: 'نفّذ ls -la داخل مجلدك (~)، ثم اكتب cat .secret_flag',
+    hintEn: 'Run ls -la in home (~), then run cat .secret_flag',
     flag: 'CYBER{HIDDEN_FILE}',
     steps: [
       {
         cmd: 'ls -la',
-        ar: 'اعرض كل الملفات بما فيها المخفية (ls -la)',
-        en: 'List all files including hidden dot-files (ls -la)',
+        homeOnly: true,
+        ar: 'اعرض كل الملفات والمخفية',
+        en: 'List all files including hidden',
         check: ({ revealedHiddenDirs }) => revealedHiddenDirs.has('/home/student')
       },
       {
         cmd: 'cat .secret_flag',
-        ar: 'اقرأ محتوى الملف المخفي (cat .secret_flag)',
-        en: 'Read the hidden file (cat .secret_flag)',
+        homeOnly: true,
+        ar: 'اقرأ محتوى الملف المخفي',
+        en: 'Read the hidden flag file',
         check: ({ ranCommands }) => ranCommands.some((c) => /\bcat\b/.test(c) && c.includes('.secret_flag'))
       },
       {
         cmd: null,
-        ar: 'اضغط على العلم الظاهر أو اكتبه في خانة التحقق',
-        en: 'Click or submit the extracted flag below',
+        ar: 'اضغط على العلم الظاهر وأرسله بالأسفل',
+        en: 'Tap the flag and submit below',
         check: ({ isSolved }) => isSolved
       }
     ]
@@ -47,31 +49,31 @@ const TERMINAL_TASKS = [
     xp: 60,
     shortAr: 'فحص المنافذ',
     shortEn: 'Port Scan',
-    titleAr: 'المهمة 2: فحص المنافذ والخدمة المخفية',
-    titleEn: 'Task 2: Enumerate Port & Web Banner',
-    descAr: 'افحص الهدف التجريبي lab.internal لاكتشاف المنفذ غير القياسي المفتوح، ثم افحص ترويسات الخدمة لاستخراج العلم.',
-    descEn: 'Scan lab.internal to discover the non-standard open port, then inspect its HTTP headers to extract the flag.',
-    hintAr: 'اكتب: nmap -sV lab.internal ثم اكتب: curl -i http://lab.internal:8080',
-    hintEn: 'Run: nmap -sV lab.internal, then run: curl -i http://lab.internal:8080',
+    titleAr: '2. فحص المنافذ والخدمة',
+    titleEn: '2. Port & Banner Scan',
+    descAr: 'افحص الهدف lab.internal لاكتشاف المنفذ المفتوح، ثم افحص ترويسات الخدمة لاستخراج العلم.',
+    descEn: 'Scan lab.internal to discover the open port, then inspect its HTTP headers.',
+    hintAr: 'نفّذ nmap -sV lab.internal ثم curl -i http://lab.internal:8080',
+    hintEn: 'Run nmap -sV lab.internal then curl -i http://lab.internal:8080',
     flag: 'CYBER{PORT_8080}',
     steps: [
       {
         cmd: 'nmap -sV lab.internal',
-        ar: 'افحص المنافذ المفتوحة على lab.internal',
+        ar: 'افحص منافذ lab.internal',
         en: 'Scan open ports on lab.internal',
         check: ({ ranCommands }) =>
           ranCommands.some((c) => /\bnmap\b/.test(c) && (c.includes('lab.internal') || c.includes('198.51.100.10')))
       },
       {
         cmd: 'curl -i http://lab.internal:8080',
-        ar: 'افحص الخدمة على المنفذ 8080 عبر curl -i',
-        en: 'Inspect service headers on port 8080 with curl -i',
+        ar: 'افحص الخدمة على المنفذ 8080',
+        en: 'Inspect headers on port 8080',
         check: ({ ranCommands }) => ranCommands.some((c) => /\bcurl\b/.test(c) && c.includes('8080'))
       },
       {
         cmd: null,
         ar: 'أرسل العلم من ترويسة X-Lab-Flag',
-        en: 'Submit the flag from X-Lab-Flag header',
+        en: 'Submit flag from X-Lab-Flag',
         check: ({ isSolved }) => isSolved
       }
     ]
@@ -81,32 +83,32 @@ const TERMINAL_TASKS = [
     xp: 70,
     shortAr: 'سجل الأمان',
     shortEn: 'Auth Logs',
-    titleAr: 'المهمة 3: تتبع سجل الأمان والاختراق',
-    titleEn: 'Task 3: Hunt the Security Auth Log',
-    descAr: 'ملفات السجلات في /var/log تكشف محاولات الدخول الفاشلة. ابحث في /var/log/auth.log عن رمز التدقيق AUDIT_TOKEN.',
-    descEn: 'Logs inside /var/log record failed logins. Search /var/log/auth.log to extract AUDIT_TOKEN.',
-    hintAr: 'اكتب: grep "AUDIT" /var/log/auth.log (أو انتقل بـ cd /var/log ثم cat auth.log)',
-    hintEn: 'Run: grep "AUDIT" /var/log/auth.log (or cd /var/log then cat auth.log)',
+    titleAr: '3. تتبّع سجل الأمان',
+    titleEn: '3. Hunt Auth Logs',
+    descAr: 'ابحث داخل ملف السجلات /var/log/auth.log عن رمز التدقيق AUDIT_TOKEN.',
+    descEn: 'Search /var/log/auth.log to extract the AUDIT_TOKEN flag.',
+    hintAr: 'انتقل بـ cd /var/log ثم نفّذ grep "AUDIT" /var/log/auth.log',
+    hintEn: 'Run cd /var/log then grep "AUDIT" /var/log/auth.log',
     flag: 'CYBER{AUTH_LOG_OK}',
     steps: [
       {
         cmd: 'cd /var/log',
-        ar: 'انتقل إلى مجلد السجلات /var/log (أو استهدفه مباشرة)',
-        en: 'Navigate to /var/log (or target auth.log directly)',
+        ar: 'افتح مجلد السجلات /var/log',
+        en: 'Open /var/log directory',
         check: ({ cwd, ranCommands }) =>
           cwd === '/var/log' || ranCommands.some((c) => c.includes('/var/log/auth.log'))
       },
       {
         cmd: 'grep "AUDIT" /var/log/auth.log',
-        ar: 'ابحث عن AUDIT في ملف auth.log أو اقرأه بـ cat',
-        en: 'Search AUDIT inside auth.log or read it with cat',
+        ar: 'ابحث عن AUDIT في auth.log',
+        en: 'Search AUDIT in auth.log',
         check: ({ ranCommands }) =>
           ranCommands.some((c) => (/\bgrep\b/.test(c) || /\bcat\b/.test(c)) && c.includes('auth.log'))
       },
       {
         cmd: null,
         ar: 'أرسل علم AUDIT_TOKEN لإتمام المهمة',
-        en: 'Submit AUDIT_TOKEN flag to complete this mission',
+        en: 'Submit AUDIT_TOKEN flag',
         check: ({ isSolved }) => isSolved
       }
     ]
@@ -116,30 +118,32 @@ const TERMINAL_TASKS = [
     xp: 75,
     shortAr: 'فحص الملف',
     shortEn: 'Malware Triage',
-    titleAr: 'المهمة 4: فحص ملف مشبوه (Malware Triage)',
-    titleEn: 'Task 4: Static Malware Triage',
-    descAr: 'وصل ملف مجهول باسم suspicious.bin في مجلدك الرئيسي. استخرج النصوص المخفية داخله واحسب بصمته الرقمية بأمان دون تشغيله.',
-    descEn: 'An unknown file suspicious.bin appeared in your home folder. Extract readable strings and compute its SHA-256 hash without executing it.',
-    hintAr: 'نفّذ: strings suspicious.bin ثم نفّذ: sha256sum suspicious.bin',
-    hintEn: 'Run: strings suspicious.bin, then run: sha256sum suspicious.bin',
+    titleAr: '4. فحص ملف مشبوه',
+    titleEn: '4. Static File Triage',
+    descAr: 'استخرج النصوص المخفية من suspicious.bin واحسب بصمته SHA-256 بأمان دون تشغيله.',
+    descEn: 'Extract strings from suspicious.bin and compute its SHA-256 digest safely.',
+    hintAr: 'نفّذ strings suspicious.bin ثم sha256sum suspicious.bin',
+    hintEn: 'Run strings suspicious.bin then sha256sum suspicious.bin',
     flag: 'CYBER{C2_STRINGS}',
     steps: [
       {
         cmd: 'strings suspicious.bin',
-        ar: 'استخرج السلاسل النصية والعناوين من suspicious.bin',
-        en: 'Extract ASCII strings from suspicious.bin',
+        homeOnly: true,
+        ar: 'استخرج النصوص من suspicious.bin',
+        en: 'Extract ASCII strings from file',
         check: ({ ranCommands }) => ranCommands.some((c) => /\bstrings\b/.test(c) && c.includes('suspicious.bin'))
       },
       {
         cmd: 'sha256sum suspicious.bin',
-        ar: 'احسب البصمة الرقمية SHA-256 لتوثيق الدليل',
-        en: 'Compute SHA-256 integrity digest of suspicious.bin',
+        homeOnly: true,
+        ar: 'احسب البصمة الرقمية SHA-256',
+        en: 'Compute SHA-256 integrity hash',
         check: ({ ranCommands }) => ranCommands.some((c) => /\bsha256sum\b/.test(c) && c.includes('suspicious.bin'))
       },
       {
         cmd: null,
-        ar: 'أرسل العلم المكتشف داخل الملف الثنائي',
-        en: 'Submit the flag extracted from the binary',
+        ar: 'أرسل العلم المكتشف بالأسفل',
+        en: 'Submit extracted flag below',
         check: ({ isSolved }) => isSolved
       }
     ]
@@ -147,12 +151,12 @@ const TERMINAL_TASKS = [
 ];
 
 const BEGINNER_GUIDE_CARDS = [
-  { cmd: 'ls -la', ar: 'عرض كل الملفات (حتى المخفية)', en: 'List all files (including hidden)' },
-  { cmd: 'cd /var/log', ar: 'الدخول إلى مجلد آخر (و cd ~ للرئيسي)', en: 'Open folder (cd ~ for home)' },
-  { cmd: 'cat notes.txt', ar: 'قراءة محتوى أي ملف نصي', en: 'Read text file content' },
-  { cmd: 'grep "FAILED" /var/log/auth.log', ar: 'البحث عن كلمة داخل سجل', en: 'Search keyword inside logs' },
-  { cmd: 'nmap -sV lab.internal', ar: 'فحص المنافذ والخدمات المفتوحة', en: 'Scan open ports & services' },
-  { cmd: 'strings suspicious.bin', ar: 'استخراج النصوص من ملف مشبوه', en: 'Inspect strings inside binary' }
+  { cmd: 'ls -la', ar: 'عرض كل الملفات والمخفية', en: 'List all & hidden files' },
+  { cmd: 'cd /var/log', ar: 'الدخول لمجلد (و cd ~ للرئيسي)', en: 'Open folder (cd ~ for home)' },
+  { cmd: 'cat notes.txt', ar: 'قراءة محتوى ملف نصي', en: 'Read text file content' },
+  { cmd: 'grep "FAILED" /var/log/auth.log', ar: 'البحث عن كلمة داخل السجل', en: 'Search keyword in logs' },
+  { cmd: 'nmap -sV lab.internal', ar: 'فحص المنافذ المفتوحة', en: 'Scan open ports' },
+  { cmd: 'strings suspicious.bin', ar: 'فحص النصوص داخل ملف مشبوه', en: 'Inspect binary strings' }
 ];
 
 const VIRTUAL_FS = {
@@ -201,10 +205,10 @@ function resolveVirtualPath(cwd, target) {
 function createFolderSvg() {
   return svgEl(
     'svg',
-    { viewBox: '0 0 16 16', className: 'term-pro-vfs-svg', 'aria-hidden': 'true' },
+    { viewBox: '0 0 16 16', className: 'term-lab-vfs-svg', 'aria-hidden': 'true' },
     svgEl('path', {
       d: 'M1.8 3.5 C1.8 2.9 2.3 2.4 2.9 2.4 H6.1 L7.4 3.8 H13.1 C13.7 3.8 14.2 4.3 14.2 4.9 V12.1 C14.2 12.7 13.7 13.2 13.1 13.2 H2.9 C2.3 13.2 1.8 12.7 1.8 12.1 Z',
-      fill: 'rgba(0, 240, 255, 0.16)',
+      fill: 'rgba(34, 211, 238, 0.16)',
       stroke: 'currentColor',
       'stroke-width': '1.35'
     })
@@ -221,10 +225,10 @@ function hasArabicText(str) {
   return /[\u0600-\u06FF]/.test(str || '');
 }
 
-export function createTerminalLabView({ lang = 'ar', onNavigate }) {
+export function createTerminalLabView({ lang = 'ar' } = {}) {
   const isAr = lang === 'ar';
   const nextArrow = isAr ? 'arrow-left' : 'arrow-right';
-  const root = el('div', { className: 'app-workspace p2-workspace term-pro-workspace portal-enter-view', dir: isAr ? 'rtl' : 'ltr' });
+  const root = el('div', { className: 'app-workspace term-lab-workspace portal-enter-view', dir: isAr ? 'rtl' : 'ltr' });
 
   const initialPrefill = pendingTerminalCmd;
   pendingTerminalCmd = '';
@@ -237,11 +241,11 @@ export function createTerminalLabView({ lang = 'ar', onNavigate }) {
       type: 'sys',
       text: initialPrefill
         ? (isAr
-            ? `تم تجهيز الأمر "${initialPrefill}" من ملخصات الأوامر — اضغط Enter أو زر "تنفيذ".`
-            : `Loaded "${initialPrefill}" from Cheat Sheets — press Enter or Run.`)
+            ? `تم تجهيز الأمر "${initialPrefill}" — اضغط تنفيذ للبدء.`
+            : `Loaded "${initialPrefill}" — press Run to start.`)
         : (isAr
-            ? 'بيئة المعمل جاهزة — ابدأ بالخطوة 1 في المهام، أو اضغط أي مجلد/ملف بالأعلى.'
-            : 'Sandbox Ready — start with Step 1 in Missions, or click any file in the explorer bar.')
+            ? 'البيئة جاهزة! اضغط على زر التشغيل (▶) في الخطوة 1 أو اكتب أمرك بالأسفل.'
+            : 'Sandbox Ready! Tap ▶ on Step 1 or type any Linux command below.')
     }
   ];
   const cmdHistory = [];
@@ -255,13 +259,14 @@ export function createTerminalLabView({ lang = 'ar', onNavigate }) {
 
   const headerHost = el('div', {});
   const guideHost = el('div', {});
-  const taskAsideHost = el('aside', { className: 'cyber-card term-pro-tasks' });
-  const explorerHost = el('div', { className: 'term-pro-explorer', dir: 'ltr' });
-  const topbarPathNode = el('span', { className: 'ret-mono' }, `student@cyberlab:${cwd}`);
-  const promptLabelNode = el('span', { className: 'term-pro-prompt-badge ret-mono', dir: 'ltr' });
-  const outputBox = el('div', { className: 'p2-term-screen term-pro-screen', dir: 'ltr', role: 'log', 'aria-live': 'polite' });
-  const quickCmdsHost = el('div', { className: 'term-quick-dock' });
-  const copyOutBtnText = el('span', {}, isAr ? 'نسخ الناتج' : 'Copy Out');
+  const missionBarHost = el('div', { className: 'term-lab-missions-bar', role: 'tablist' });
+  const taskAsideHost = el('aside', { className: 'cyber-card term-lab-mission-card' });
+  const explorerHost = el('div', { className: 'term-lab-explorer', dir: 'ltr' });
+  const topbarPathNode = el('span', { className: 'ret-mono term-lab-topbar-path' }, 'student@cyberlab:~');
+  const promptLabelNode = el('span', { className: 'term-lab-prompt-badge ret-mono', dir: 'ltr' }, '~❯');
+  const outputBox = el('div', { className: 'term-lab-screen', dir: 'ltr', role: 'log', 'aria-live': 'polite' });
+  const copyOutBtnText = el('span', {}, isAr ? 'نسخ' : 'Copy');
+  let activeFlagInputEl = null;
 
   const suggestHintBtn = el('button', {
     type: 'button',
@@ -279,11 +284,17 @@ export function createTerminalLabView({ lang = 'ar', onNavigate }) {
 
   const updateLiveSuggest = (rawVal) => {
     const clean = String(rawVal || '').trim().toLowerCase();
-    if (!clean) { suggestHintBtn.hidden = true; return; }
+    if (!clean) {
+      suggestHintBtn.hidden = true;
+      return;
+    }
     const hit =
       BEGINNER_GUIDE_CARDS.find((g) => g.cmd.toLowerCase().startsWith(clean) && g.cmd.toLowerCase() !== clean)?.cmd ||
       SUPPORTED_CMDS.find((c) => c.startsWith(clean) && c !== clean);
-    if (!hit) { suggestHintBtn.hidden = true; return; }
+    if (!hit) {
+      suggestHintBtn.hidden = true;
+      return;
+    }
     suggestHintBtn.dataset.cmd = hit;
     suggestHintBtn.textContent = `Tab ↹ ${hit}`;
     suggestHintBtn.hidden = false;
@@ -291,11 +302,11 @@ export function createTerminalLabView({ lang = 'ar', onNavigate }) {
 
   const cmdInput = el('input', {
     type: 'text',
-    className: 'p2-term-input term-pro-input',
+    className: 'term-lab-input text-mono',
     dir: 'ltr',
     value: initialPrefill,
     'aria-label': isAr ? 'إدخال أمر الطرفية الوهمية' : 'Virtual terminal command input',
-    placeholder: isAr ? 'اكتب أمرًا هنا (مثل ls -la) ثم اضغط Enter...' : 'Type a command (e.g., ls -la) and press Enter...',
+    placeholder: isAr ? 'اكتب أمرًا (مثل ls -la) ثم Enter...' : 'Type a command (e.g., ls -la)...',
     onInput: (e) => updateLiveSuggest(e.target.value),
     onKeydown: (e) => {
       if (e.key === 'Tab') {
@@ -314,6 +325,7 @@ export function createTerminalLabView({ lang = 'ar', onNavigate }) {
             cmdInput.value = parts.join(' ');
           }
         }
+        updateLiveSuggest(cmdInput.value);
         return;
       }
 
@@ -328,6 +340,7 @@ export function createTerminalLabView({ lang = 'ar', onNavigate }) {
         e.preventDefault();
         const val = cmdInput.value;
         cmdInput.value = '';
+        suggestHintBtn.hidden = true;
         runAndRefresh(val);
       } else if (e.key === 'ArrowUp' && cmdHistory.length > 0) {
         e.preventDefault();
@@ -347,6 +360,7 @@ export function createTerminalLabView({ lang = 'ar', onNavigate }) {
 
   const prefillCommand = (cmdStr) => {
     cmdInput.value = cmdStr;
+    suggestHintBtn.hidden = true;
     cmdInput.focus();
   };
 
@@ -359,11 +373,16 @@ export function createTerminalLabView({ lang = 'ar', onNavigate }) {
       flagFeedback = {
         ok: true,
         msg: isAr
-          ? `تم التقاط العلم (${targetTask.flag}) في خانة المهمة ${matchedIdx + 1} — اضغط "تحقق من العلم" الآن!`
-          : `Flag (${targetTask.flag}) loaded into Task ${matchedIdx + 1} — click Submit Flag now!`
+          ? `تم وضع العلم (${targetTask.flag}) في الخانة — اضغط "تحقق" للاعتماد!`
+          : `Flag (${targetTask.flag}) loaded — click Verify to complete!`
       };
+      renderMissionBar();
       renderTaskPanel();
-      renderQuickCommands();
+      if (window.innerWidth <= 960 && activeFlagInputEl) {
+        window.requestAnimationFrame(() => {
+          activeFlagInputEl?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+      }
     }
   };
 
@@ -371,59 +390,41 @@ export function createTerminalLabView({ lang = 'ar', onNavigate }) {
     const progress = getProgress();
     const solvedCount = (progress.terminalLabsSolved || []).length;
     const pct = Math.round((solvedCount / TERMINAL_TASKS.length) * 100);
-    const totalXp = TERMINAL_TASKS.reduce((acc, t) => acc + t.xp, 0);
 
     clearElement(headerHost);
     headerHost.append(
       el(
         'header',
-        { className: 'cyber-card term-pro-header' },
+        { className: 'cyber-card term-lab-header' },
         el(
           'div',
-          { className: 'term-pro-header__info' },
+          { className: 'term-lab-header__main' },
           el(
             'div',
             { className: 'cluster' },
-            el('span', { className: 'cyber-badge cyber-badge--cyan' }, createIcon('terminal'), el('span', {}, isAr ? 'بيئة Linux معزولة 100%' : '100% Isolated Sandbox')),
-            el('bdi', { dir: 'ltr', className: 'cyber-badge cyber-badge--purple text-mono' }, `${totalXp} XP`)
+            el('span', { className: 'cyber-badge cyber-badge--success' }, createIcon('terminal'), el('span', {}, isAr ? 'بيئة Linux آمنة 100%' : '100% Safe Linux Sandbox')),
+            el('bdi', { dir: 'ltr', className: 'cyber-badge cyber-badge--cyan text-mono' }, `${solvedCount}/${TERMINAL_TASKS.length} · ${pct}%`)
           ),
           el('h2', { className: 'ret-page-title' }, isAr ? 'محاكي الطرفية التفاعلي' : 'Interactive Terminal Lab'),
-          el('p', { className: 'ret-note-text' }, isAr ? 'نفّذ خطوات المهام أو اضغط على الملفات والمجلدات داخل الطرفية للتعلّم العملي.' : 'Follow guided tasks or click explorer items to practice Linux security hands-on.')
+          el('p', { className: 'ret-note-text' }, isAr ? 'اختر مهمة بالأسفل، اتبع خطواتها البسيطة، واستخرج العلم (Flag) لإتمامها.' : 'Pick a mission below, follow the numbered steps, and submit the extracted flag.')
         ),
         el(
           'div',
-          { className: 'term-pro-header__right' },
+          { className: 'term-lab-header__actions' },
           el(
             'div',
-            { className: 'term-pro-meter-pill' },
-            el('div', { className: 'term-pro-meter-top' }, el('span', { className: 'ret-note-text' }, isAr ? 'إنجاز الطرفية:' : 'Lab Mastery:'), el('bdi', { dir: 'ltr', className: 'text-mono', style: { color: 'var(--color-green-500)', fontWeight: 800 } }, `${solvedCount}/${TERMINAL_TASKS.length}`)),
+            { className: 'term-lab-meter-track', 'aria-hidden': 'true' },
             el('div', { className: 'layer-progress-bar' }, el('div', { className: 'layer-progress-bar__fill', style: { width: `${Math.max(8, pct)}%`, background: 'linear-gradient(90deg, #10e88a, #22d3ee)' } }))
           ),
           el(
-            'div',
-            { className: 'cluster' },
-            el(
-              'button',
-              {
-                type: 'button',
-                className: guideOpen ? 'cyber-btn cyber-btn--secondary cyber-btn--sm' : 'cyber-btn cyber-btn--ghost cyber-btn--sm',
-                onClick: () => { guideOpen = !guideOpen; renderHeaderAndGuide(); }
-              },
-              createIcon('book-open'),
-              el('span', {}, guideOpen ? (isAr ? 'إخفاء الدليل' : 'Hide Guide') : (isAr ? 'دليل الأوامر' : 'Command Guide'))
-            ),
-            el(
-              'button',
-              { type: 'button', className: 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => onNavigate('editor') },
-              createIcon('code'),
-              el('span', {}, isAr ? 'محرر الأكواد' : 'Code Editor')
-            ),
-            el(
-              'button',
-              { type: 'button', className: 'cyber-btn ret-btn-outline cyber-btn--sm', onClick: () => onNavigate('network') },
-              createIcon('network'),
-              el('span', {}, isAr ? 'محاكي الشبكة' : 'Network Lab')
-            )
+            'button',
+            {
+              type: 'button',
+              className: guideOpen ? 'cyber-btn cyber-btn--secondary cyber-btn--sm' : 'cyber-btn cyber-btn--ghost cyber-btn--sm',
+              onClick: () => { guideOpen = !guideOpen; renderHeaderAndGuide(); }
+            },
+            createIcon('book-open'),
+            el('span', {}, guideOpen ? (isAr ? 'إخفاء الدليل' : 'Hide Guide') : (isAr ? 'دليل الأوامر' : 'Command Guide'))
           )
         )
       )
@@ -434,22 +435,22 @@ export function createTerminalLabView({ lang = 'ar', onNavigate }) {
       guideHost.append(
         el(
           'section',
-          { className: 'cyber-card term-pro-guide' },
+          { className: 'cyber-card term-lab-guide' },
           el(
             'div',
             { className: 'cyber-card__header' },
-            el('div', { className: 'cluster' }, createIcon('lightbulb'), el('strong', { className: 'ret-section-heading' }, isAr ? 'أهم 6 أوامر للبدء — اضغط على أي بطاقة لتجربتها في الطرفية' : 'Top 6 Starter Commands — Click any card to try it')),
-            el('span', { className: 'ret-note-text' }, isAr ? 'اضغط Tab للإكمال التلقائي و ↑ للتكرار' : 'Press Tab for autocomplete & ↑ for history')
+            el('strong', { className: 'ret-section-heading' }, isAr ? 'أهم 6 أوامر — اضغط أي أمر لكتابته' : 'Top 6 Commands — Tap to insert'),
+            el('button', { type: 'button', className: 'cmd-icon-btn', 'aria-label': isAr ? 'إغلاق' : 'Close', onClick: () => { guideOpen = false; renderHeaderAndGuide(); } }, createIcon('x'))
           ),
           el(
             'div',
-            { className: 'term-pro-guide-grid' },
+            { className: 'term-lab-guide-grid' },
             BEGINNER_GUIDE_CARDS.map((item) =>
               el(
                 'button',
                 {
                   type: 'button',
-                  className: 'term-pro-guide-card',
+                  className: 'term-lab-guide-item',
                   onClick: () => prefillCommand(item.cmd)
                 },
                 el('code', { className: 'term-pro-guide-code text-mono', dir: 'ltr' }, item.cmd),
@@ -463,6 +464,41 @@ export function createTerminalLabView({ lang = 'ar', onNavigate }) {
     refreshIcons();
   };
 
+  const renderMissionBar = () => {
+    clearElement(missionBarHost);
+    const solvedIds = getProgress().terminalLabsSolved || [];
+
+    TERMINAL_TASKS.forEach((t, idx) => {
+      const done = solvedIds.includes(t.id);
+      const active = idx === activeTaskIdx;
+      missionBarHost.append(
+        el(
+          'button',
+          {
+            type: 'button',
+            role: 'tab',
+            'aria-selected': active ? 'true' : 'false',
+            className: active
+              ? 'term-lab-tab term-lab-tab--active'
+              : done
+                ? 'term-lab-tab term-lab-tab--done'
+                : 'term-lab-tab',
+            onClick: () => {
+              activeTaskIdx = idx;
+              flagFeedback = null;
+              showHint = false;
+              renderMissionBar();
+              renderTaskPanel();
+            }
+          },
+          el('span', { className: 'term-lab-tab__num text-mono', dir: 'ltr' }, done ? '✓' : `0${idx + 1}`),
+          el('span', { className: 'term-lab-tab__name' }, isAr ? t.shortAr : t.shortEn),
+          el('bdi', { dir: 'ltr', className: 'term-lab-tab__xp text-mono' }, `+${t.xp}`)
+        )
+      );
+    });
+  };
+
   const renderExplorer = () => {
     clearElement(explorerHost);
     const dirObj = VIRTUAL_FS[cwd] || { entries: [], hidden: [] };
@@ -470,7 +506,7 @@ export function createTerminalLabView({ lang = 'ar', onNavigate }) {
     const visibleEntries = dirObj.entries.filter((name) => showHidden || !dirObj.hidden.includes(name));
 
     const pathParts = cwd.split('/').filter(Boolean);
-    const crumbs = [{ label: 'root', path: '/' }];
+    const crumbs = [{ label: '/', path: '/' }];
     let acc = '';
     for (const seg of pathParts) {
       acc += `/${seg}`;
@@ -480,29 +516,26 @@ export function createTerminalLabView({ lang = 'ar', onNavigate }) {
     explorerHost.append(
       el(
         'div',
-        { className: 'term-pro-breadcrumbs' },
-        el('span', { className: 'term-pro-exp-label text-mono' }, 'PATH:'),
+        { className: 'term-lab-breadcrumbs' },
         crumbs.map((c, idx) => [
           el(
             'button',
             {
               type: 'button',
               className: c.path === cwd ? 'term-pro-crumb term-pro-crumb--cur text-mono' : 'term-pro-crumb text-mono',
-              onClick: () => {
-                if (c.path !== cwd) runAndRefresh(`cd ${c.path}`);
-              }
+              onClick: () => { if (c.path !== cwd) runAndRefresh(`cd ${c.path}`); }
             },
             c.label
           ),
-          idx < crumbs.length - 1 ? el('span', { className: 'term-pro-crumb-sep' }, '›') : null
+          idx < crumbs.length - 1 ? el('span', { className: 'term-pro-crumb-sep' }, '/') : null
         ]),
         cwd !== '/home/student'
-          ? el('button', { type: 'button', className: 'term-pro-home-btn text-mono', onClick: () => runAndRefresh('cd ~') }, '~ home')
+          ? el('button', { type: 'button', className: 'term-pro-home-btn text-mono', onClick: () => runAndRefresh('cd ~') }, '~')
           : null
       ),
       el(
         'div',
-        { className: 'term-pro-vfs-items' },
+        { className: 'term-lab-vfs-row' },
         visibleEntries.map((entry) => {
           const full = resolveVirtualPath(cwd, entry);
           const isDir = Boolean(VIRTUAL_FS[full]);
@@ -522,141 +555,78 @@ export function createTerminalLabView({ lang = 'ar', onNavigate }) {
             isDir ? createFolderSvg() : createIcon(isHidden ? 'lock' : 'file-text'),
             el('span', {}, entry)
           );
-        }),
-        dirObj.hidden.length > 0 && !showHidden
-          ? el(
-              'button',
-              {
-                type: 'button',
-                className: 'term-pro-vfs-hint text-mono',
-                onClick: () => runAndRefresh('ls -la')
-              },
-              isAr ? '+ ملف مخفي (جرّب ls -la)' : '+ hidden item (try ls -la)'
-            )
-          : null
-      )
-    );
-  };
-
-  const renderQuickCommands = () => {
-    clearElement(quickCmdsHost);
-    const task = TERMINAL_TASKS[activeTaskIdx] || TERMINAL_TASKS[0];
-    const missionCmds = Array.from(new Set(task.steps.map((s) => s.cmd).filter(Boolean)));
-
-    quickCmdsHost.className = 'term-quick-dock';
-    quickCmdsHost.dir = isAr ? 'rtl' : 'ltr';
-
-    quickCmdsHost.append(
-      el(
-        'div',
-        { className: 'term-quick-dock__head' },
-        el('span', { className: 'term-pro-quick-label' }, isAr ? 'أوامر المهمة السريعة:' : 'Mission Quick Commands:'),
-        el(
-          'div',
-          { className: 'term-quick-dock__utils', dir: 'ltr' },
-          ['help', 'clear'].map((uCmd) =>
-            el(
-              'button',
-              {
-                type: 'button',
-                className: 'p2-quick-cmd-chip p2-quick-cmd-chip--util ret-mono',
-                onClick: () => {
-                  runAndRefresh(uCmd);
-                  cmdInput.focus();
-                }
-              },
-              uCmd
-            )
-          )
-        )
-      ),
-      el(
-        'div',
-        { className: 'term-quick-dock__grid', dir: 'ltr' },
-        missionCmds.map((qc) =>
-          el(
-            'button',
-            {
-              type: 'button',
-              className: 'p2-quick-cmd-chip ret-mono',
-              onClick: () => {
-                runAndRefresh(qc);
-                cmdInput.focus();
-              }
-            },
-            qc
-          )
-        )
+        })
       )
     );
   };
 
   const renderScreen = () => {
     clearElement(outputBox);
-    topbarPathNode.textContent = `student@cyberlab:${cwd}`;
-    promptLabelNode.textContent = `student@cyberlab:${formatShortCwd(cwd)}❯`;
+    topbarPathNode.textContent = `student@cyberlab:${formatShortCwd(cwd)}`;
+    promptLabelNode.textContent = `${formatShortCwd(cwd)}❯`;
 
     history.forEach((line) => {
       const isRtlLine = (line.type === 'sys' || line.type === 'err') && hasArabicText(line.text);
       const flagMatches = line.type === 'out' ? line.text.match(/CYBER\{[A-Z0-9_]+\}/g) : null;
-      const lineWrap = el(
-        'div',
-        { className: `term-pro-line-wrap term-pro-line-wrap--${line.type}` },
+
+      outputBox.append(
         el(
-          'pre',
-          {
-            className: isRtlLine
-              ? `p2-term-line p2-term-line--${line.type} term-pro-line--rtl`
-              : `p2-term-line p2-term-line--${line.type}`,
-            dir: isRtlLine ? 'rtl' : 'ltr'
-          },
-          line.text
-        ),
-        flagMatches
-          ? el(
-              'div',
-              { className: 'term-pro-flag-bar', dir: isAr ? 'rtl' : 'ltr' },
-              Array.from(new Set(flagMatches)).map((fl) =>
-                el(
+          'div',
+          { className: `term-pro-line-wrap term-pro-line-wrap--${line.type}` },
+          el(
+            'pre',
+            {
+              className: isRtlLine
+                ? `p2-term-line p2-term-line--${line.type} term-pro-line--rtl`
+                : `p2-term-line p2-term-line--${line.type}`,
+              dir: isRtlLine ? 'rtl' : 'ltr'
+            },
+            line.text
+          ),
+          flagMatches
+            ? el(
+                'div',
+                { className: 'term-pro-flag-bar', dir: isAr ? 'rtl' : 'ltr' },
+                Array.from(new Set(flagMatches)).map((fl) =>
+                  el(
+                    'button',
+                    {
+                      type: 'button',
+                      className: 'term-pro-flag-pill',
+                      onClick: () => captureFlagFromTerminal(fl)
+                    },
+                    createIcon('flag'),
+                    el('bdi', { dir: 'ltr', className: 'text-mono' }, fl),
+                    el('span', {}, isAr ? '— اضغط لتعبئة العلم' : '— Tap to Fill')
+                  )
+                )
+              )
+            : line.type === 'err'
+              ? el(
                   'button',
                   {
                     type: 'button',
-                    className: 'term-pro-flag-pill',
-                    onClick: () => captureFlagFromTerminal(fl)
+                    className: 'term-ai-help-btn',
+                    dir: isAr ? 'rtl' : 'ltr',
+                    onClick: () => {
+                      window.dispatchEvent(
+                        new CustomEvent('cyberlab:open-mentor', {
+                          detail: {
+                            prompt: `${isAr ? 'أخذت هذا الخطأ في الطرفية، اشرح لي الصح:' : 'I got this terminal error, help me:'} ${line.text}`
+                          }
+                        })
+                      );
+                    }
                   },
-                  createIcon('flag'),
-                  el('bdi', { dir: 'ltr', className: 'text-mono' }, fl),
-                  el('span', {}, isAr ? '— اضغط لتعبئة العلم' : '— Click to fill Flag')
+                  createIcon('sparkles'),
+                  el('span', {}, isAr ? 'اسأل AI Mentor' : 'Ask AI Mentor')
                 )
-              )
-            )
-          : line.type === 'err'
-            ? el(
-                'button',
-                {
-                  type: 'button',
-                  className: 'term-ai-help-btn',
-                  dir: isAr ? 'rtl' : 'ltr',
-                  onClick: () => {
-                    window.dispatchEvent(
-                      new CustomEvent('cyberlab:open-mentor', {
-                        detail: {
-                          prompt: `${isAr ? 'أخذت هذا الخطأ في الطرفية، اشرح لي الصح:' : 'I got this terminal error, help me:'} ${line.text}`
-                        }
-                      })
-                    );
-                  }
-                },
-                createIcon('sparkles'),
-                el('span', {}, isAr ? 'اسأل AI Mentor عن الحل' : 'Ask AI Mentor')
-              )
-            : null
+              : null
+        )
       );
-      outputBox.append(lineWrap);
     });
 
     renderExplorer();
-    renderQuickCommands();
     outputBox.scrollTop = outputBox.scrollHeight;
     refreshIcons();
   };
@@ -667,12 +637,11 @@ export function createTerminalLabView({ lang = 'ar', onNavigate }) {
     const solvedIds = progress.terminalLabsSolved || [];
     const task = TERMINAL_TASKS[activeTaskIdx] || TERMINAL_TASKS[0];
     const isSolved = solvedIds.includes(task.id);
-    const tasksPct = Math.round((solvedIds.length / TERMINAL_TASKS.length) * 100);
     const nextTaskIdx = TERMINAL_TASKS.findIndex((t) => !solvedIds.includes(t.id));
 
     const flagInput = el('input', {
       type: 'text',
-      className: 'ret-daily-input ret-mono',
+      className: 'ret-daily-input ret-mono term-lab-flag-input',
       dir: 'ltr',
       'aria-label': isAr ? 'إرسال علم مهمة الطرفية' : 'Submit terminal task flag',
       placeholder: 'CYBER{...}',
@@ -680,88 +649,69 @@ export function createTerminalLabView({ lang = 'ar', onNavigate }) {
       value: isSolved ? task.flag : (draftFlags.get(task.id) || ''),
       onInput: (e) => { draftFlags.set(task.id, e.target.value); }
     });
+    activeFlagInputEl = flagInput;
 
     const stepCtx = { cwd, revealedHiddenDirs, ranCommands, isSolved };
+    const stepStatuses = task.steps.map((st) => st.check(stepCtx));
+    const firstOpenStepIdx = stepStatuses.findIndex((ok) => !ok);
 
     taskAsideHost.append(
       el(
         'div',
         { className: 'cyber-card__header' },
-        el('h3', { className: 'ret-section-heading' }, isAr ? 'مهام التدريب الموجّه' : 'Guided Lab Missions'),
-        el('bdi', { dir: 'ltr', className: 'cyber-badge cyber-badge--purple text-mono' }, `${solvedIds.length}/${TERMINAL_TASKS.length}`)
-      ),
-      el('div', { className: 'layer-progress-bar' }, el('div', { className: 'layer-progress-bar__fill', style: { width: `${tasksPct}%`, background: 'var(--color-purple-400)' } })),
-
-      el(
-        'div',
-        { className: 'term-pro-task-pills', role: 'tablist' },
-        TERMINAL_TASKS.map((t, idx) => {
-          const done = solvedIds.includes(t.id);
-          const active = idx === activeTaskIdx;
-          return el(
+        el('strong', { className: 'term-lab-mission-title' }, isAr ? task.titleAr : task.titleEn),
+        el(
+          'div',
+          { className: 'cluster' },
+          el('span', { className: isSolved ? 'cyber-badge cyber-badge--success' : 'cyber-badge cyber-badge--purple' }, isSolved ? (isAr ? 'مكتملة ✓' : 'Solved ✓') : `+${task.xp} XP`),
+          el(
             'button',
             {
               type: 'button',
-              role: 'tab',
-              'aria-selected': active ? 'true' : 'false',
-              className: active
-                ? 'term-pro-task-pill term-pro-task-pill--active'
-                : done
-                  ? 'term-pro-task-pill term-pro-task-pill--done'
-                  : 'term-pro-task-pill',
-              onClick: () => {
-                activeTaskIdx = idx;
-                flagFeedback = null;
-                showHint = false;
-                renderTaskPanel();
-                renderQuickCommands();
-              }
+              className: showHint ? 'cyber-btn cyber-btn--secondary cyber-btn--sm' : 'cyber-btn cyber-btn--ghost cyber-btn--sm',
+              title: isAr ? 'تلميح' : 'Hint',
+              onClick: () => { showHint = !showHint; renderTaskPanel(); }
             },
-            el('span', { className: 'term-pro-task-pill__code text-mono', dir: 'ltr' }, done ? `0${idx + 1} ✓` : `0${idx + 1}`),
-            el('span', { className: 'term-pro-task-pill__name' }, isAr ? t.shortAr : t.shortEn)
-          );
-        })
+            createIcon('lightbulb'),
+            el('span', {}, isAr ? 'تلميح' : 'Hint')
+          )
+        )
       ),
+      el('p', { className: 'ret-note-text' }, isAr ? task.descAr : task.descEn),
+      showHint ? el('p', { className: 'ctf-hint-box' }, isAr ? task.hintAr : task.hintEn) : null,
 
       el(
         'div',
-        { className: 'term-pro-mission-brief' },
-        el(
-          'div',
-          { className: 'cyber-card__header' },
-          el('strong', { className: 'term-pro-mission-title' }, isAr ? task.titleAr : task.titleEn),
-          el('span', { className: isSolved ? 'cyber-badge cyber-badge--success' : 'cyber-badge cyber-badge--cyan' }, isSolved ? (isAr ? 'مكتملة ✓' : 'Solved ✓') : `+${task.xp} XP`)
-        ),
-        el('p', { className: 'ret-note-text' }, isAr ? task.descAr : task.descEn)
-      ),
-
-      el(
-        'div',
-        { className: 'term-pro-steps-list' },
-        el('span', { className: 'ret-note-text', style: { fontWeight: 700 } }, isAr ? 'خطوات الحل خطوة بخطوة:' : 'Step-by-Step Checklist:'),
+        { className: 'term-lab-steps' },
         task.steps.map((st, sIdx) => {
-          const stepDone = st.check(stepCtx);
+          const stepDone = stepStatuses[sIdx];
+          const isCurrent = sIdx === firstOpenStepIdx;
+          const rowCls = stepDone
+            ? 'term-lab-step term-lab-step--done'
+            : isCurrent
+              ? 'term-lab-step term-lab-step--active'
+              : 'term-lab-step';
+
           return el(
             'div',
-            { className: stepDone ? 'term-pro-step term-pro-step--done' : 'term-pro-step' },
+            { className: rowCls },
             el('span', { className: 'term-pro-step__num text-mono', dir: 'ltr' }, stepDone ? '✓' : String(sIdx + 1)),
-            el('span', { className: 'term-pro-step__text' }, isAr ? st.ar : st.en),
-            st.cmd && !stepDone
+            el('span', { className: 'term-lab-step__txt' }, isAr ? st.ar : st.en),
+            st.cmd
               ? el(
                   'button',
                   {
                     type: 'button',
-                    className: 'term-pro-fill-btn',
-                    title: st.cmd,
+                    className: 'term-lab-run-chip text-mono',
+                    dir: 'ltr',
+                    title: isAr ? `تشغيل: ${st.cmd}` : `Run: ${st.cmd}`,
                     onClick: () => {
-                      const needsHome =
-                        cwd !== '/home/student' &&
-                        (st.cmd === 'ls -la' || st.cmd.includes('.secret_flag') || st.cmd.includes('suspicious.bin'));
-                      prefillCommand(needsHome ? `cd ~ && ${st.cmd}` : st.cmd);
+                      const fullCmd = st.homeOnly && cwd !== '/home/student' ? `cd ~ && ${st.cmd}` : st.cmd;
+                      runAndRefresh(fullCmd);
                     }
                   },
-                  createIcon('zap'),
-                  el('span', {}, isAr ? 'تعبئة' : 'Fill')
+                  createIcon('play'),
+                  el('span', {}, st.cmd)
                 )
               : null
           );
@@ -771,7 +721,7 @@ export function createTerminalLabView({ lang = 'ar', onNavigate }) {
       el(
         'form',
         {
-          className: 'ret-daily-form term-pro-flag-form',
+          className: 'term-lab-flag-form',
           onSubmit: (e) => {
             e.preventDefault();
             if (isSolved) return;
@@ -780,68 +730,55 @@ export function createTerminalLabView({ lang = 'ar', onNavigate }) {
               solveTerminalLab(task.id, task.titleAr, task.xp);
               flagFeedback = {
                 ok: true,
-                msg: isAr ? `إجابة صحيحة! أُضيف +${task.xp} XP لحسابك.` : `Great! Task solved and +${task.xp} XP added.`
+                msg: isAr ? `إجابة صحيحة! أُضيف +${task.xp} XP لحسابك.` : `Great! +${task.xp} XP added.`
               };
               renderHeaderAndGuide();
+              renderMissionBar();
             } else {
               flagFeedback = {
                 ok: false,
-                msg: isAr ? 'العلم غير صحيح. تأكد من تنفيذه كما في الخطوات بالأعلى.' : 'Incorrect flag. Check the terminal output from the steps above.'
+                msg: isAr ? 'العلم غير صحيح — نفّذ الخطوات واضغط على العلم الظاهر.' : 'Incorrect flag — run the steps and tap the flag.'
               };
             }
             renderTaskPanel();
           }
         },
-        flagInput,
+        el('label', { className: 'ret-note-text', style: { fontWeight: 700 } }, isAr ? 'العلم المستخرج (Flag):' : 'Extracted Flag:'),
         el(
           'div',
-          { className: 'ret-daily-btns' },
+          { className: 'term-lab-flag-row' },
+          flagInput,
           el(
             'button',
             { type: 'submit', className: 'cyber-btn cyber-btn--primary ret-btn', disabled: isSolved },
             createIcon(isSolved ? 'check' : 'flag'),
-            el('span', {}, isSolved ? (isAr ? 'مكتملة ✓' : 'Solved ✓') : (isAr ? 'تحقق من العلم' : 'Submit Flag'))
-          ),
-          el(
+            el('span', {}, isSolved ? (isAr ? 'تم ✓' : 'Done ✓') : (isAr ? 'تحقق' : 'Verify'))
+          )
+        )
+      ),
+
+      flagFeedback ? el('p', { className: flagFeedback.ok ? 'ctf-feedback ctf-feedback--ok' : 'ctf-feedback ctf-feedback--err', role: 'status' }, flagFeedback.msg) : null,
+
+      isSolved && nextTaskIdx >= 0 && nextTaskIdx !== activeTaskIdx
+        ? el(
             'button',
             {
               type: 'button',
-              className: 'cyber-btn ret-btn-outline',
-              onClick: () => { showHint = !showHint; renderTaskPanel(); }
+              className: 'cyber-btn cyber-btn--secondary cyber-btn--sm',
+              style: { alignSelf: 'flex-end' },
+              onClick: () => {
+                activeTaskIdx = nextTaskIdx;
+                flagFeedback = null;
+                showHint = false;
+                renderMissionBar();
+                renderTaskPanel();
+              }
             },
-            createIcon('lightbulb'),
-            el('span', {}, showHint ? (isAr ? 'إخفاء التلميح' : 'Hide Hint') : (isAr ? 'تلميح' : 'Hint'))
+            el('span', {}, isAr ? `المهمة التالية (${nextTaskIdx + 1})` : `Next Mission (${nextTaskIdx + 1})`),
+            createIcon(nextArrow)
           )
-        )
-      )
+        : null
     );
-    if (showHint) {
-      taskAsideHost.append(el('p', { className: 'ctf-hint-box' }, isAr ? task.hintAr : task.hintEn));
-    }
-    if (flagFeedback) {
-      taskAsideHost.append(el('p', { className: flagFeedback.ok ? 'ctf-feedback ctf-feedback--ok' : 'ctf-feedback ctf-feedback--err', role: 'status' }, flagFeedback.msg));
-    }
-    if (isSolved && nextTaskIdx >= 0 && nextTaskIdx !== activeTaskIdx) {
-      taskAsideHost.append(
-        el(
-          'button',
-          {
-            type: 'button',
-            className: 'cyber-btn cyber-btn--secondary cyber-btn--sm',
-            style: { alignSelf: 'flex-end' },
-            onClick: () => {
-              activeTaskIdx = nextTaskIdx;
-              flagFeedback = null;
-              showHint = false;
-              renderTaskPanel();
-              renderQuickCommands();
-            }
-          },
-          el('span', {}, isAr ? `الانتقال للمهمة ${nextTaskIdx + 1}` : `Go to Task ${nextTaskIdx + 1}`),
-          createIcon(nextArrow)
-        )
-      );
-    }
     refreshIcons();
   };
 
@@ -867,17 +804,17 @@ export function createTerminalLabView({ lang = 'ar', onNavigate }) {
         return {
           type: 'out',
           text: [
-            'Whitelisted Sandbox Commands:',
+            'Sandbox Commands:',
             '  ls / ls -la / cd <dir> / pwd / cat <file>',
-            '  chmod 750 script.sh    - Modify file permissions',
-            '  grep "<text>" <file>   - Search logs (supports | grep pipes)',
-            '  ps aux / ss -tulnp     - Active processes & open ports',
-            '  ping -c 4 / traceroute - Connectivity & hop trace',
+            '  chmod 750 script.sh    - Modify permissions',
+            '  grep "<text>" <file>   - Search logs (supports | grep)',
+            '  ps aux / ss -tulnp     - Processes & open ports',
+            '  ping -c 4 / traceroute - Connectivity & hops',
             '  nslookup / openssl     - DNS & TLS cert check',
-            '  curl -i <url>          - Inspect HTTP headers (try :8080)',
-            '  sha256sum / strings    - Real SHA-256 & ASCII string dump',
-            '  echo "..." | base64 -d - Decode Base64 text',
-            '  nmap -sV lab.internal  - Scan safe mock lab target',
+            '  curl -i <url>          - Inspect HTTP headers',
+            '  sha256sum / strings    - SHA-256 & ASCII dump',
+            '  echo "..." | base64 -d - Decode Base64',
+            '  nmap -sV lab.internal  - Scan safe mock lab',
             '  whoami / id / clear'
           ].join('\n')
         };
@@ -1042,9 +979,7 @@ export function createTerminalLabView({ lang = 'ar', onNavigate }) {
       }
       case 'nmap': {
         const target = positional[0] || '';
-        if (!target) {
-          return { type: 'err', text: 'Usage: nmap -sV lab.internal' };
-        }
+        if (!target) return { type: 'err', text: 'Usage: nmap -sV lab.internal' };
         if (target === 'lab.internal' || target === '198.51.100.10' || target === '192.0.2.10') {
           return {
             type: 'out',
@@ -1053,23 +988,23 @@ export function createTerminalLabView({ lang = 'ar', onNavigate }) {
               'PORT     STATE SERVICE    VERSION',
               '22/tcp   open  ssh        OpenSSH 8.9 (lab)',
               '443/tcp  open  https      nginx 1.24',
-              '8080/tcp open  http-proxy CyberProxy 1.4  (next: curl -i http://lab.internal:8080)'
+              '8080/tcp open  http-proxy CyberProxy 1.4'
             ].join('\n')
           };
         }
         return {
           type: 'err',
           text: isAr
-            ? 'Sandbox Policy: يُسمح بالفحص فقط على الهدف الوهمي lab.internal أو 198.51.100.10 أو 192.0.2.10'
-            : 'Sandbox Policy: Scanning is restricted ONLY to mock targets lab.internal, 198.51.100.10, or 192.0.2.10'
+            ? 'Sandbox Policy: يُسمح بالفحص فقط على lab.internal أو 198.51.100.10 أو 192.0.2.10'
+            : 'Sandbox Policy: Scanning is restricted ONLY to lab.internal, 198.51.100.10, or 192.0.2.10'
         };
       }
       default:
         return {
           type: 'err',
           text: isAr
-            ? `الأمر "${cmd}" غير مدعوم. اكتب help أو جرّب الأوامر في دليل المبتدئين بالأعلى.`
-            : `Command "${cmd}" is not supported. Type "help" or check the Beginner Guide above.`
+            ? `الأمر "${cmd}" غير مدعوم. اكتب help أو اضغط على خطوات المهمة.`
+            : `Command "${cmd}" not supported. Type "help" or click a mission step.`
         };
     }
   };
@@ -1111,7 +1046,7 @@ export function createTerminalLabView({ lang = 'ar', onNavigate }) {
         } else if (seg.startsWith('head')) {
           pipedText = pipedText.split('\n').slice(0, 5).join('\n');
         } else {
-          history.push({ type: 'err', text: `Pipe filter "${seg.split(' ')[0]}" not supported in sandbox` });
+          history.push({ type: 'err', text: `Pipe filter "${seg.split(' ')[0]}" not supported` });
           return false;
         }
       }
@@ -1131,7 +1066,7 @@ export function createTerminalLabView({ lang = 'ar', onNavigate }) {
     cmdHistory.unshift(trimmed);
     ranCommands.push(trimmed);
     histIdx = -1;
-    history.push({ type: 'cmd', text: `student@cyberlab:${formatShortCwd(cwd)}❯ ${trimmed}` });
+    history.push({ type: 'cmd', text: `${formatShortCwd(cwd)}❯ ${trimmed}` });
 
     const chain = trimmed.split(/\s*&&\s*/).filter(Boolean);
     for (const part of chain) {
@@ -1147,22 +1082,24 @@ export function createTerminalLabView({ lang = 'ar', onNavigate }) {
   };
 
   renderHeaderAndGuide();
+  renderMissionBar();
   renderTaskPanel();
   renderScreen();
 
   root.append(
     headerHost,
     guideHost,
+    missionBarHost,
     el(
       'div',
-      { className: 'p2-term-layout term-pro-layout' },
+      { className: 'term-lab-grid' },
       taskAsideHost,
       el(
         'section',
-        { className: 'cyber-card p2-term-shell term-pro-shell' },
+        { className: 'term-lab-window' },
         el(
           'div',
-          { className: 'p2-term-topbar', dir: 'ltr' },
+          { className: 'term-lab-topbar', dir: 'ltr' },
           el(
             'div',
             { className: 'cluster' },
@@ -1172,7 +1109,6 @@ export function createTerminalLabView({ lang = 'ar', onNavigate }) {
           el(
             'div',
             { className: 'cluster' },
-            el('span', { className: 'cyber-badge cyber-badge--success' }, 'SANDBOX'),
             el(
               'button',
               {
@@ -1183,11 +1119,11 @@ export function createTerminalLabView({ lang = 'ar', onNavigate }) {
                   if (!lastOut) return;
                   try { await navigator.clipboard?.writeText(lastOut.text); } catch {}
                   copiedLastOut = true;
-                  copyOutBtnText.textContent = isAr ? 'تم النسخ ✓' : 'Copied ✓';
+                  copyOutBtnText.textContent = isAr ? 'تم ✓' : 'Copied ✓';
                   window.setTimeout(() => {
                     copiedLastOut = false;
-                    copyOutBtnText.textContent = isAr ? 'نسخ الناتج' : 'Copy Out';
-                  }, 1300);
+                    copyOutBtnText.textContent = isAr ? 'نسخ' : 'Copy';
+                  }, 1200);
                 }
               },
               createIcon('copy'),
@@ -1209,17 +1145,18 @@ export function createTerminalLabView({ lang = 'ar', onNavigate }) {
         suggestHintBtn,
         el(
           'div',
-          { className: 'p2-term-prompt-row term-pro-prompt-row', dir: 'ltr' },
+          { className: 'term-lab-prompt-row', dir: 'ltr' },
           promptLabelNode,
           cmdInput,
           el(
             'button',
             {
               type: 'button',
-              className: 'cyber-btn cyber-btn--primary ret-btn',
+              className: 'cyber-btn cyber-btn--primary cyber-btn--sm term-lab-run-btn',
               onClick: () => {
                 const val = cmdInput.value;
                 cmdInput.value = '';
+                suggestHintBtn.hidden = true;
                 runAndRefresh(val);
                 cmdInput.focus();
               }
@@ -1227,7 +1164,21 @@ export function createTerminalLabView({ lang = 'ar', onNavigate }) {
             isAr ? 'تنفيذ' : 'Run'
           )
         ),
-        quickCmdsHost
+        el(
+          'div',
+          { className: 'term-lab-utils', dir: 'ltr' },
+          ['ls -la', 'cd ~', 'help', 'clear'].map((uCmd) =>
+            el(
+              'button',
+              {
+                type: 'button',
+                className: 'term-lab-util-pill text-mono',
+                onClick: () => { runAndRefresh(uCmd); cmdInput.focus(); }
+              },
+              uCmd
+            )
+          )
+        )
       )
     )
   );
