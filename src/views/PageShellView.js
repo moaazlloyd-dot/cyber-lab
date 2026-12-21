@@ -2817,82 +2817,80 @@ function renderProfilePage(lang, onNavigate) {
     ];
 
     root.append(
-      // 1. Sleek Operative Dossier Hero Card
+      // 1. Clean Operative Profile Card (Balanced Desktop & Mobile)
       el(
         'section',
-        { className: 'cyber-card prof-hero-v2' },
+        { className: 'cyber-card prof-hero-v3' },
         el(
           'div',
-          { className: 'prof-cover-v2', 'aria-hidden': 'true' },
-          el('div', { className: 'prof-cover-v2__grid' }),
-          el('bdi', { dir: 'ltr', className: 'prof-cover-v2__tag text-mono' }, 'CYBER LAB // OPERATIVE DOSSIER')
-        ),
-        el(
-          'div',
-          { className: 'prof-hero-v2__body' },
+          { className: 'prof-v3-main' },
           el(
             'div',
-            { className: 'prof-hero-v2__top' },
+            { className: 'prof-v3-identity-col' },
             el(
               'div',
-              { className: 'prof-identity' },
+              { className: 'prof-v3-user-head' },
               el(
                 'div',
                 { className: 'prof-avatar-holder' },
                 el(
                   'div',
-                  { className: 'prof-avatar-ring prof-avatar-ring--v2' },
+                  { className: 'prof-avatar-ring prof-avatar-ring--v3' },
                   meta.avatarDataUrl
                     ? el('img', { src: meta.avatarDataUrl, alt: displayName, className: 'prof-avatar-photo' })
                     : session.isGuest
                       ? createIcon('user', 'prof-avatar-guest-ico')
-                      : el('span', { className: 'prof-avatar-char' }, initialChar),
-                  el('bdi', { dir: 'ltr', className: 'prof-avatar-lvl text-mono' }, `L${lvl.level}`)
+                      : el('span', { className: 'prof-avatar-char' }, initialChar)
                 ),
                 el(
                   'label',
-                  { className: 'prof-avatar-cam-btn', title: isRtl ? 'تغيير صورة البروفايل' : 'Upload Photo' },
+                  { className: 'prof-avatar-cam-btn', title: isRtl ? 'تغيير الصورة' : 'Upload Photo' },
                   createCameraIconSvg(),
                   avatarUploadInput
                 )
               ),
               el(
                 'div',
-                { className: 'prof-identity__text' },
+                { className: 'prof-v3-name-block' },
                 el(
                   'div',
-                  { className: 'prof-name-row' },
-                  el('h2', { className: 'prof-name' }, displayName),
-                  meta.handle ? el('bdi', { dir: 'ltr', className: 'cyber-badge cyber-badge--cyan text-mono' }, `@${meta.handle}`) : null,
+                  { className: 'prof-v3-title-line' },
+                  el('h2', { className: 'prof-v3-name' }, displayName),
                   createStatusBadge({ label: isRtl ? lvl.titleAr : lvl.titleEn, variant: 'amber', icon: 'award' }),
-                  session.isGuest
-                    ? createStatusBadge({ label: isRtl ? 'وضع الضيف' : 'Guest Mode', variant: 'neutral' })
-                    : createStatusBadge({ label: session.role === 'admin' ? 'Admin' : (isRtl ? 'حساب موثّق' : 'Verified'), variant: session.role === 'admin' ? 'danger' : 'success', dot: true })
+                  meta.handle ? el('bdi', { dir: 'ltr', className: 'ret-note-text text-mono' }, `@${meta.handle}`) : null
+                ),
+                el(
+                  'div',
+                  { className: 'prof-v3-meta-line' },
+                  el('span', {}, session.isGuest ? (isRtl ? 'وضع الضيف' : 'Guest Mode') : (session.role === 'admin' ? 'Admin' : (isRtl ? 'حساب موثّق' : 'Verified'))),
+                  el('span', { className: 'prof-v3-dot' }, '·'),
+                  el('span', {}, meta.focusRole || 'SOC Analyst'),
+                  el('span', { className: 'prof-v3-dot' }, '·'),
+                  el('span', {}, isRtl ? `${doneUnitsCount}/15 وحدة` : `${doneUnitsCount}/15 units`),
+                  meta.githubUrl
+                    ? [
+                        el('span', { className: 'prof-v3-dot' }, '·'),
+                        el('a', { href: meta.githubUrl, target: '_blank', rel: 'noopener noreferrer', className: 'text-mono', style: { color: 'var(--color-cyan-400)' }, dir: 'ltr' }, 'GitHub ↗')
+                      ]
+                    : null
                 ),
                 meta.bio
-                  ? el('p', { className: 'prof-bio-text' }, meta.bio)
+                  ? el('p', { className: 'prof-v3-bio' }, meta.bio)
                   : el(
                       'button',
                       {
                         type: 'button',
-                        className: 'prof-bio-placeholder',
-                        onClick: () => { editOpen = true; drawProfile(); }
+                        className: 'prof-v3-bio-add',
+                        onClick: () => { editOpen = !editOpen; drawProfile(); }
                       },
                       createIcon('sparkles'),
-                      el('span', {}, isRtl ? 'أضف نبذة عنك وتخصصك الأمني...' : 'Add a short cybersecurity bio...')
-                    ),
-                el(
-                  'div',
-                  { className: 'prof-sub-row' },
-                  el('span', { className: 'prof-meta-chip' }, createIcon('target'), el('span', {}, meta.focusRole || 'SOC Analyst')),
-                  el('span', { className: 'prof-meta-chip' }, createIcon('layers'), el('span', {}, isRtl ? `${doneUnitsCount}/15 وحدة` : `${doneUnitsCount}/15 units`)),
-                  meta.githubUrl ? el('a', { href: meta.githubUrl, target: '_blank', rel: 'noopener noreferrer', className: 'prof-meta-chip text-mono', dir: 'ltr' }, 'GitHub ↗') : null
-                )
+                      el('span', {}, isRtl ? 'أضف نبذة قصيرة عنك...' : 'Add a short bio...')
+                    )
               )
             ),
             el(
               'div',
-              { className: 'prof-hero-v2__actions' },
+              { className: 'prof-v3-actions' },
               session.isGuest
                 ? el('button', { type: 'button', className: 'cyber-btn cyber-btn--primary cyber-btn--sm', onClick: openAuth }, createIcon('log-in'), el('span', {}, isRtl ? 'حفظ باسمي' : 'Save Account'))
                 : null,
@@ -2904,7 +2902,7 @@ function renderProfilePage(lang, onNavigate) {
                   onClick: () => { editOpen = !editOpen; drawProfile(); }
                 },
                 createIcon(editOpen ? 'x' : 'user'),
-                el('span', {}, editOpen ? (isRtl ? 'إغلاق التعديل' : 'Close Editor') : (isRtl ? 'تعديل البروفايل' : 'Edit Profile'))
+                el('span', {}, editOpen ? (isRtl ? 'إغلاق' : 'Close') : (isRtl ? 'تعديل البروفايل' : 'Edit Profile'))
               ),
               el(
                 'button',
@@ -2917,79 +2915,85 @@ function renderProfilePage(lang, onNavigate) {
                   }
                 },
                 createIcon('award'),
-                el('span', {}, isRtl ? 'بطاقة الهوية PNG' : 'ID Card PNG')
+                el('span', {}, isRtl ? 'بطاقة PNG' : 'ID Card')
               ),
               !session.isGuest
                 ? el('button', { type: 'button', className: 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => { logOut(); drawProfile(); } }, createIcon('log-in'), el('span', {}, isRtl ? 'خروج' : 'Sign Out'))
                 : null
             )
           ),
-          editOpen
-            ? el(
-                'form',
-                {
-                  className: 'prof-edit-drawer',
-                  onSubmit: (e) => {
-                    e.preventDefault();
-                    updateProfileMeta({
-                      displayName: session.isGuest ? undefined : nameDraft.value,
-                      handle: handleDraft.value,
-                      bio: bioDraft.value,
-                      focusRole: roleDraft.value,
-                      githubUrl: gitDraft.value
-                    });
-                    editOpen = false;
-                    drawProfile();
-                  }
-                },
-                el('strong', { className: 'ret-section-heading' }, isRtl ? 'اختر أفاتار سيبراني سريع أو ارفع صورتك من أيقونة الكاميرا:' : 'Pick a Cyber Avatar or Upload Your Photo:'),
-                el(
-                  'div',
-                  { className: 'prof-avatar-presets' },
-                  CYBER_AVATAR_PRESETS.map((uri) =>
-                    el(
-                      'button',
-                      {
-                        type: 'button',
-                        className: meta.avatarDataUrl === uri ? 'prof-preset-btn prof-preset-btn--active' : 'prof-preset-btn',
-                        onClick: () => { updateProfileMeta({ avatarDataUrl: uri }); drawProfile(); }
-                      },
-                      el('img', { src: uri, alt: 'Cyber Avatar' })
-                    )
-                  ),
-                  meta.avatarDataUrl
-                    ? el('button', { type: 'button', className: 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => { updateProfileMeta({ avatarDataUrl: '' }); drawProfile(); } }, isRtl ? 'إزالة الصورة' : 'Clear Photo')
-                    : null
-                ),
-                el(
-                  'div',
-                  { className: 'adm-two-col' },
-                  el('label', { className: 'auth-field' }, el('span', { className: 'auth-label' }, isRtl ? 'الاسم المعروض' : 'Display Name'), nameDraft),
-                  el('label', { className: 'auth-field' }, el('span', { className: 'auth-label' }, isRtl ? 'المعرّف (@Handle)' : 'Handle'), handleDraft),
-                  el('label', { className: 'auth-field' }, el('span', { className: 'auth-label' }, isRtl ? 'التخصص المفضل' : 'Focus Specialty'), roleDraft),
-                  el('label', { className: 'auth-field' }, el('span', { className: 'auth-label' }, 'GitHub / Portfolio URL'), gitDraft)
-                ),
-                el('label', { className: 'auth-field' }, el('span', { className: 'auth-label' }, isRtl ? 'النبذة التعريفية (Bio)' : 'Bio'), bioDraft),
-                el(
-                  'div',
-                  { className: 'cluster' },
-                  el('button', { type: 'submit', className: 'cyber-btn cyber-btn--primary cyber-btn--sm' }, createIcon('check'), el('span', {}, isRtl ? 'حفظ البروفايل' : 'Save Profile')),
-                  el('button', { type: 'button', className: 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => { setLeaderboardVisibility(!isBoardPublic); drawProfile(); } }, createIcon(isBoardPublic ? 'eye' : 'eye-off'), el('span', {}, isBoardPublic ? (isRtl ? 'المتصدرين: ظاهر للعامة' : 'Leaderboard: Public') : (isRtl ? 'المتصدرين: مخفي' : 'Leaderboard: Private')))
-                )
-              )
-            : null,
           el(
             'div',
-            { className: 'prof-xp-bar-box' },
+            { className: 'prof-v3-rank-panel' },
             el(
               'div',
-              { className: 'prof-xp-bar-head' },
-              el('span', {}, levelInfoText(lvl, isRtl)),
-              el('strong', { className: 'text-mono', dir: 'ltr' }, lvl.remainingXp > 0 ? `${jState.xp.toLocaleString()} / ${lvl.nextXp.toLocaleString()} XP (${lvl.pct}%)` : `${jState.xp.toLocaleString()} XP (MAX)`)
+              { className: 'prof-v3-rank-top' },
+              el('bdi', { dir: 'ltr', className: 'cyber-badge cyber-badge--cyan text-mono' }, `LEVEL ${lvl.level}`),
+              el('bdi', { dir: 'ltr', className: 'prof-v3-xp text-mono' }, `${jState.xp.toLocaleString()} XP`)
             ),
-            el('div', { className: 'layer-progress-bar' }, el('div', { className: 'layer-progress-bar__fill', style: { width: `${lvl.pct}%`, background: 'linear-gradient(90deg, #10e88a, #22d3ee)' } }))
+            el('div', { className: 'layer-progress-bar' }, el('div', { className: 'layer-progress-bar__fill', style: { width: `${Math.max(6, lvl.pct)}%`, background: 'linear-gradient(90deg, #10e88a, #22d3ee)' } })),
+            el(
+              'div',
+              { className: 'prof-v3-rank-foot' },
+              el('span', { className: 'ret-note-text' }, lvl.remainingXp > 0 ? (isRtl ? `باقي ${lvl.remainingXp.toLocaleString()} XP للمستوى ${Math.min(7, lvl.level + 1)}` : `${lvl.remainingXp.toLocaleString()} XP to Level ${Math.min(7, lvl.level + 1)}`) : (isRtl ? 'وصلت لأعلى مستوى!' : 'Max Level Reached!')),
+              el('bdi', { dir: 'ltr', className: 'text-mono ret-note-text' }, `${lvl.pct}%`)
+            )
           )
-        )
+        ),
+        editOpen
+          ? el(
+              'form',
+              {
+                className: 'prof-edit-drawer',
+                onSubmit: (e) => {
+                  e.preventDefault();
+                  updateProfileMeta({
+                    displayName: session.isGuest ? undefined : nameDraft.value,
+                    handle: handleDraft.value,
+                    bio: bioDraft.value,
+                    focusRole: roleDraft.value,
+                    githubUrl: gitDraft.value
+                  });
+                  editOpen = false;
+                  drawProfile();
+                }
+              },
+              el('strong', { className: 'ret-section-heading' }, isRtl ? 'اختر أفاتار سيبراني أو ارفع صورتك:' : 'Pick a Cyber Avatar or Upload Photo:'),
+              el(
+                'div',
+                { className: 'prof-avatar-presets' },
+                CYBER_AVATAR_PRESETS.map((uri) =>
+                  el(
+                    'button',
+                    {
+                      type: 'button',
+                      className: meta.avatarDataUrl === uri ? 'prof-preset-btn prof-preset-btn--active' : 'prof-preset-btn',
+                      onClick: () => { updateProfileMeta({ avatarDataUrl: uri }); drawProfile(); }
+                    },
+                    el('img', { src: uri, alt: 'Cyber Avatar' })
+                  )
+                ),
+                meta.avatarDataUrl
+                  ? el('button', { type: 'button', className: 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => { updateProfileMeta({ avatarDataUrl: '' }); drawProfile(); } }, isRtl ? 'إزالة الصورة' : 'Clear Photo')
+                  : null
+              ),
+              el(
+                'div',
+                { className: 'adm-two-col' },
+                el('label', { className: 'auth-field' }, el('span', { className: 'auth-label' }, isRtl ? 'الاسم المعروض' : 'Display Name'), nameDraft),
+                el('label', { className: 'auth-field' }, el('span', { className: 'auth-label' }, isRtl ? 'المعرّف (@Handle)' : 'Handle'), handleDraft),
+                el('label', { className: 'auth-field' }, el('span', { className: 'auth-label' }, isRtl ? 'التخصص المفضل' : 'Focus Specialty'), roleDraft),
+                el('label', { className: 'auth-field' }, el('span', { className: 'auth-label' }, 'GitHub / Portfolio URL'), gitDraft)
+              ),
+              el('label', { className: 'auth-field' }, el('span', { className: 'auth-label' }, isRtl ? 'النبذة التعريفية (Bio)' : 'Bio'), bioDraft),
+              el(
+                'div',
+                { className: 'cluster' },
+                el('button', { type: 'submit', className: 'cyber-btn cyber-btn--primary cyber-btn--sm' }, createIcon('check'), el('span', {}, isRtl ? 'حفظ التعديلات' : 'Save Changes')),
+                el('button', { type: 'button', className: 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => { setLeaderboardVisibility(!isBoardPublic); drawProfile(); } }, createIcon(isBoardPublic ? 'eye' : 'eye-off'), el('span', {}, isBoardPublic ? (isRtl ? 'المتصدرين: ظاهر للعامة' : 'Leaderboard: Public') : (isRtl ? 'المتصدرين: مخفي' : 'Leaderboard: Private')))
+              )
+            )
+          : null
       ),
 
       // 2. Upgraded 4-Card KPI Grid with Icon Badges & Micro Progress Bars
