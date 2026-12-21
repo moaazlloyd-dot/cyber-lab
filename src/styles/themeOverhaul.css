@@ -1948,7 +1948,7 @@
 
 .prof-cover-v2 {
   position: relative;
-  height: 108px;
+  height: 78px;
   width: 100%;
   background:
     radial-gradient(circle at 14% 25%, rgba(34, 211, 238, 0.24), transparent 52%),
@@ -1989,10 +1989,10 @@
 }
 
 .prof-hero-v2__top {
-  margin-top: -2.4rem;
+  margin-top: -2rem;
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   gap: 1rem;
   position: relative;
@@ -2015,7 +2015,12 @@
 }
 
 .prof-hero-v2__top .prof-identity__text {
-  padding-top: 2.55rem;
+  padding-top: 2.1rem;
+}
+
+.prof-hero-v2__actions {
+  margin-top: 1.85rem;
+  flex-shrink: 0;
 }
 
 .prof-bio-text {

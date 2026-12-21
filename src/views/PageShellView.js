@@ -2817,28 +2817,6 @@ function renderProfilePage(lang, onNavigate) {
     ];
 
     root.append(
-      el(
-        'div',
-        { className: 'p2-mode-switch acct-switcher', role: 'tablist' },
-        el(
-          'button',
-          { type: 'button', role: 'tab', 'aria-selected': 'true', className: 'p2-mode-btn p2-mode-btn--active' },
-          createIcon('user'),
-          el('span', {}, isRtl ? 'الملف الشخصي' : 'Profile')
-        ),
-        el(
-          'button',
-          {
-            type: 'button',
-            role: 'tab',
-            'aria-selected': 'false',
-            className: 'p2-mode-btn',
-            onClick: () => onNavigate && onNavigate('settings')
-          },
-          createIcon('settings'),
-          el('span', {}, isRtl ? 'الإعدادات' : 'Settings')
-        )
-      ),
       // 1. Sleek Operative Dossier Hero Card
       el(
         'section',
@@ -3035,180 +3013,94 @@ function renderProfilePage(lang, onNavigate) {
         )
       ),
 
-      // 3. Symmetrical 2-Column Grid (No Empty Void)
+      // 3. Balanced 2-Column Skills & Labs + Full-Width Badges Shelf
       el(
         'div',
         { className: 'prof-main-grid prof-main-grid--balanced' },
-        // Column 1: Domain Skill Matrix + Badges & Certificates
         el(
-          'div',
-          { className: 'prof-col' },
+          'section',
+          { className: 'cyber-card' },
           el(
-            'section',
-            { className: 'cyber-card' },
-            el(
-              'div',
-              { className: 'cyber-card__header' },
-              el('div', { className: 'cyber-card__title-group' }, el('div', { className: 'cyber-card__icon' }, createIcon('activity')), el('h3', { className: 'ret-section-heading' }, isRtl ? 'مصفوفة المهارات التخصصية' : 'Domain Skill Matrix')),
-              el('span', { className: 'cyber-badge cyber-badge--cyan' }, isRtl ? 'مباشر من إنجازاتك' : 'Live Sync')
-            ),
-            el(
-              'div',
-              { className: 'profile-skills-list' },
-              skills.map((s) =>
-                el(
-                  'div',
-                  { className: 'prof-skill-v2', style: { '--sk-c': s.color } },
-                  el(
-                    'div',
-                    { className: 'prof-skill-head' },
-                    el('div', { className: 'cluster' }, el('span', { className: 'prof-skill-ico' }, createIcon(s.icon)), el('strong', {}, s.label)),
-                    el('bdi', { dir: 'ltr', className: 'text-mono', style: { color: s.color, fontWeight: 800 } }, `${s.done}/${s.total} · ${s.pct}%`)
-                  ),
-                  el('div', { className: 'layer-progress-bar' }, el('div', { className: 'layer-progress-bar__fill', style: { width: `${s.pct}%`, background: s.color } }))
-                )
-              )
-            )
+            'div',
+            { className: 'cyber-card__header' },
+            el('div', { className: 'cyber-card__title-group' }, el('div', { className: 'cyber-card__icon' }, createIcon('activity')), el('h3', { className: 'ret-section-heading' }, isRtl ? 'مصفوفة المهارات التخصصية' : 'Domain Skill Matrix')),
+            el('span', { className: 'cyber-badge cyber-badge--cyan' }, isRtl ? 'مباشر من إنجازاتك' : 'Live Sync')
           ),
           el(
-            'section',
-            { className: 'cyber-card' },
-            el(
-              'div',
-              { className: 'cyber-card__header' },
-              el('div', { className: 'cyber-card__title-group' }, el('div', { className: 'cyber-card__icon', style: { color: '#a78bfa', borderColor: 'rgba(167,139,250,0.35)', background: 'rgba(167,139,250,0.12)' } }, createIcon('award')), el('h3', { className: 'ret-section-heading' }, isRtl ? 'الأوسمة والشهادات' : 'Badges & Certificates')),
-              el('bdi', { dir: 'ltr', className: 'cyber-badge cyber-badge--purple text-mono' }, `${unlockedBadgesCount}/${BADGE_DEFINITIONS.length}`)
-            ),
-            el(
-              'div',
-              { className: 'prof-badges-mini' },
-              BADGE_DEFINITIONS.map((b) => {
-                const on = isBadgeUnlocked(b, jState);
-                return el(
+            'div',
+            { className: 'profile-skills-list' },
+            skills.map((s) =>
+              el(
+                'div',
+                { className: 'prof-skill-v2', style: { '--sk-c': s.color } },
+                el(
                   'div',
-                  { className: on ? 'prof-badge-chip prof-badge-chip--on' : 'prof-badge-chip', style: { '--b-c': b.accent } },
-                  el('span', { className: 'prof-badge-chip__ico' }, createIcon(on ? b.icon : 'lock')),
-                  el('span', { className: 'prof-badge-chip__txt' }, isRtl ? b.titleAr : b.titleEn)
-                );
-              })
-            ),
-            el(
-              'div',
-              { className: 'cyber-card__footer' },
-              el('span', { className: 'ret-note-text' }, certs[0] ? (isRtl ? `آخر شهادة: ${certs[0].code}` : `Latest Cert: ${certs[0].code}`) : (isRtl ? 'أنهِ 15 وحدة لإصدار الشهادة الرسمية' : 'Complete 15 units for final certificate')),
-              el('button', { type: 'button', className: 'cyber-btn cyber-btn--secondary cyber-btn--sm', onClick: () => onNavigate('certificate') }, createIcon('award'), el('span', {}, isRtl ? 'الشهادة والتقرير' : 'Certificate'))
+                  { className: 'prof-skill-head' },
+                  el('div', { className: 'cluster' }, el('span', { className: 'prof-skill-ico' }, createIcon(s.icon)), el('strong', {}, s.label)),
+                  el('bdi', { dir: 'ltr', className: 'text-mono', style: { color: s.color, fontWeight: 800 } }, `${s.done}/${s.total} · ${s.pct}%`)
+                ),
+                el('div', { className: 'layer-progress-bar' }, el('div', { className: 'layer-progress-bar__fill', style: { width: `${s.pct}%`, background: s.color } }))
+              )
             )
           )
         ),
-
-        // Column 2: Rich Hands-On Lab Stats (6 Cards) + Sleek Account Vault
         el(
-          'div',
-          { className: 'prof-col' },
+          'section',
+          { className: 'cyber-card' },
           el(
-            'section',
-            { className: 'cyber-card' },
-            el(
-              'div',
-              { className: 'cyber-card__header' },
-              el('div', { className: 'cyber-card__title-group' }, el('div', { className: 'cyber-card__icon', style: { color: '#22d3ee', borderColor: 'rgba(34,211,238,0.35)', background: 'rgba(34,211,238,0.12)' } }, createIcon('terminal')), el('h3', { className: 'ret-section-heading' }, isRtl ? 'إحصائيات الميدان والمختبرات' : 'Hands-On Lab Stats')),
-              el('button', { type: 'button', className: 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => onNavigate('arsenal') }, isRtl ? 'فتح الميدان' : 'Open Labs')
-            ),
-            el(
-              'div',
-              { className: 'prof-lab-stats prof-lab-stats--v2' },
-              labStatsList.map((st) => {
-                const pct = Math.round((st.done / Math.max(1, st.total)) * 100);
-                return el(
-                  'div',
-                  { className: 'prof-lab-stat-v2', style: { '--lab-c': st.color } },
-                  el(
-                    'div',
-                    { className: 'prof-lab-stat-v2__top' },
-                    el('span', { className: 'prof-lab-stat-v2__ico' }, createIcon(st.icon)),
-                    el('bdi', { dir: 'ltr', className: 'prof-lab-stat-v2__num text-mono' }, `${st.done}/${st.total}`)
-                  ),
-                  el('span', { className: 'prof-lab-stat-v2__lbl' }, st.label),
-                  el('div', { className: 'layer-progress-bar' }, el('div', { className: 'layer-progress-bar__fill', style: { width: `${pct}%`, background: st.color } }))
-                );
-              })
-            )
+            'div',
+            { className: 'cyber-card__header' },
+            el('div', { className: 'cyber-card__title-group' }, el('div', { className: 'cyber-card__icon', style: { color: '#22d3ee', borderColor: 'rgba(34,211,238,0.35)', background: 'rgba(34,211,238,0.12)' } }, createIcon('terminal')), el('h3', { className: 'ret-section-heading' }, isRtl ? 'إحصائيات الميدان والمختبرات' : 'Hands-On Lab Stats')),
+            el('button', { type: 'button', className: 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => onNavigate('arsenal') }, isRtl ? 'فتح الميدان' : 'Open Labs')
           ),
           el(
-            'section',
-            { className: 'cyber-card prof-vault-card' },
-            el(
-              'div',
-              { className: 'cyber-card__header' },
-              el('div', { className: 'cyber-card__title-group' }, el('div', { className: 'cyber-card__icon', style: { color: '#fbbf24', borderColor: 'rgba(251,191,36,0.35)', background: 'rgba(251,191,36,0.12)' } }, createIcon('lock')), el('h3', { className: 'ret-section-heading' }, isRtl ? 'النسخ الاحتياطي وإدارة الحساب' : 'Backup & Account Vault'))
-            ),
-            el(
-              'div',
-              { className: 'prof-vault-group' },
-              el(
+            'div',
+            { className: 'prof-lab-stats prof-lab-stats--v2' },
+            labStatsList.map((st) => {
+              const pct = Math.round((st.done / Math.max(1, st.total)) * 100);
+              return el(
                 'div',
-                { className: 'prof-backup-row' },
-                el('button', { type: 'button', className: 'cyber-btn cyber-btn--secondary cyber-btn--sm', onClick: () => { const blob = new Blob([exportLocalBackup()], { type: 'application/json' }); const url = URL.createObjectURL(blob); const a = el('a', { href: url, download: `cyber-lab-backup-${new Date().toISOString().slice(0, 10)}.json` }); document.body.append(a); a.click(); a.remove(); URL.revokeObjectURL(url); } }, createIcon('copy'), el('span', {}, isRtl ? 'تصدير نسخة (.json)' : 'Export Backup')),
-                el('label', { className: 'cyber-btn cyber-btn--ghost cyber-btn--sm', style: { cursor: 'pointer' } }, createIcon('inbox'), el('span', {}, isRtl ? 'استيراد نسخة' : 'Import Backup'), el('input', {
-                  type: 'file',
-                  accept: '.json,application/json',
-                  className: 'backup-file-input',
-                  onChange: async (e) => {
-                    const file = e.target.files?.[0];
-                    if (!file) return;
-                    const text = await file.text();
-                    const res = importLocalBackup(text);
-                    if (res.ok) {
-                      drawProfile();
-                    } else {
-                      openConfirmDialog({
-                        lang,
-                        mode: 'alert',
-                        tone: 'danger',
-                        title: isRtl ? 'ملف غير صالح' : 'Invalid Backup File',
-                        message: isRtl
-                          ? 'تعذّر قراءة ملف النسخة الاحتياطية. تأكد أنه بصيغة JSON صادرة من CYBER LAB.'
-                          : 'Could not parse the backup file. Ensure it is a valid CYBER LAB JSON export.',
-                        confirmLabel: isRtl ? 'حسنًا' : 'OK'
-                      });
-                    }
-                  }
-                }))
-              ),
-              el(
-                'div',
-                { className: 'prof-vault-row' },
-                el('div', { className: 'prof-vault-row__txt' }, el('strong', {}, isRtl ? 'وضع المعاينة الكامل' : 'Full Demo Preview'), el('span', { className: 'ret-note-text' }, isRtl ? 'فتح الـ 15 وحدة والشهادة فورًا للتجربة' : 'Unlock all 15 units & certificates')),
-                el('button', { type: 'button', className: 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => { enableReviewerDemoMode(); drawProfile(); } }, createIcon('sparkles'), el('span', {}, isRtl ? 'تفعيل' : 'Unlock'))
-              ),
-              el(
-                'div',
-                { className: 'prof-danger-zone' },
-                el('div', { className: 'prof-vault-row__txt' }, el('strong', { style: { color: 'var(--color-danger-400)' } }, isRtl ? 'منطقة الخطر' : 'Danger Zone'), el('span', { className: 'ret-note-text' }, isRtl ? 'حذف كل النقاط والبدء من الصفر' : 'Wipe local XP and restart')),
-                el('button', {
-                  type: 'button',
-                  className: 'cyber-btn cyber-btn--danger cyber-btn--sm',
-                  onClick: () => {
-                    openConfirmDialog({
-                      lang,
-                      mode: 'confirm',
-                      tone: 'danger',
-                      title: isRtl ? 'تصفير التقدّم بالكامل؟' : 'Reset All Progress?',
-                      message: isRtl
-                        ? 'سيتم حذف جميع النقاط والوحدات والأوسمة المحفوظة محليًا على هذا الجهاز ولا يمكن التراجع.'
-                        : 'All local XP, completed units, and badges on this device will be permanently cleared.',
-                      confirmLabel: isRtl ? 'نعم، صفّر التقدّم' : 'Yes, Reset All',
-                      cancelLabel: isRtl ? 'تراجع' : 'Cancel',
-                      onConfirm: () => {
-                        resetProgressStore();
-                        drawProfile();
-                      }
-                    });
-                  }
-                }, createIcon('shield-alert'), el('span', {}, isRtl ? 'تصفير التقدّم' : 'Reset All'))
-              )
-            )
+                { className: 'prof-lab-stat-v2', style: { '--lab-c': st.color } },
+                el(
+                  'div',
+                  { className: 'prof-lab-stat-v2__top' },
+                  el('span', { className: 'prof-lab-stat-v2__ico' }, createIcon(st.icon)),
+                  el('bdi', { dir: 'ltr', className: 'prof-lab-stat-v2__num text-mono' }, `${st.done}/${st.total}`)
+                ),
+                el('span', { className: 'prof-lab-stat-v2__lbl' }, st.label),
+                el('div', { className: 'layer-progress-bar' }, el('div', { className: 'layer-progress-bar__fill', style: { width: `${pct}%`, background: st.color } }))
+              );
+            })
           )
+        )
+      ),
+      el(
+        'section',
+        { className: 'cyber-card' },
+        el(
+          'div',
+          { className: 'cyber-card__header' },
+          el('div', { className: 'cyber-card__title-group' }, el('div', { className: 'cyber-card__icon', style: { color: '#a78bfa', borderColor: 'rgba(167,139,250,0.35)', background: 'rgba(167,139,250,0.12)' } }, createIcon('award')), el('h3', { className: 'ret-section-heading' }, isRtl ? 'الأوسمة والشهادات' : 'Badges & Certificates')),
+          el('bdi', { dir: 'ltr', className: 'cyber-badge cyber-badge--purple text-mono' }, `${unlockedBadgesCount}/${BADGE_DEFINITIONS.length}`)
+        ),
+        el(
+          'div',
+          { className: 'prof-badges-mini' },
+          BADGE_DEFINITIONS.map((b) => {
+            const on = isBadgeUnlocked(b, jState);
+            return el(
+              'div',
+              { className: on ? 'prof-badge-chip prof-badge-chip--on' : 'prof-badge-chip', style: { '--b-c': b.accent } },
+              el('span', { className: 'prof-badge-chip__ico' }, createIcon(on ? b.icon : 'lock')),
+              el('span', { className: 'prof-badge-chip__txt' }, isRtl ? b.titleAr : b.titleEn)
+            );
+          })
+        ),
+        el(
+          'div',
+          { className: 'cyber-card__footer' },
+          el('span', { className: 'ret-note-text' }, certs[0] ? (isRtl ? `آخر شهادة: ${certs[0].code}` : `Latest Cert: ${certs[0].code}`) : (isRtl ? 'أنهِ 15 وحدة لإصدار الشهادة الرسمية' : 'Complete 15 units for final certificate')),
+          el('button', { type: 'button', className: 'cyber-btn cyber-btn--secondary cyber-btn--sm', onClick: () => onNavigate('certificate') }, createIcon('award'), el('span', {}, isRtl ? 'الشهادة والتقرير' : 'Certificate'))
         )
       )
     );
