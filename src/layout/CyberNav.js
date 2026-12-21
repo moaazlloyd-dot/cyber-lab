@@ -654,14 +654,20 @@ export function createCyberNav({
         {
           type: 'button',
           role: 'menuitem',
-          className: 'gmenu-row',
+          className: 'gmenu-chip-btn gmenu-chip-btn--green',
           onClick: () => { closeAllPopovers(); promptPwaInstall(lang); }
         },
-        el('span', { className: 'gmenu-row__ico' }, createDownloadSvg()),
-        el('span', { className: 'gmenu-row__lbl' }, isAr ? 'تثبيت كتطبيق (بدون نت)' : 'Install App (Offline)'),
-        createIcon(isAr ? 'chevron-left' : 'chevron-right', 'gmenu-row__chev')
+        createDownloadSvg(),
+        el('span', {}, isAr ? 'تثبيت التطبيق' : 'Install App')
       )
     : null;
+
+  const quickGridItems = [
+    { id: 'profile', icon: 'user', label: copy.nav.profile },
+    { id: 'progress', icon: 'activity', label: copy.nav.progress },
+    { id: 'certificate', icon: 'award', label: copy.nav.certificate },
+    { id: 'settings', icon: 'settings', label: copy.nav.settings }
+  ];
 
   profileMenu = el(
     'div',
@@ -688,39 +694,68 @@ export function createCyberNav({
       el('div', { className: 'gmenu-lvl-box' }, el('div', { className: 'gmenu-lvl-track' }, menuLvlFillNode), menuLvlPctNode),
       el(
         'div',
-        { className: 'gmenu-stats-grid' },
-        el('div', { className: 'gmenu-stat-tile' }, el('span', { className: 'gmenu-stat-lbl' }, isAr ? 'النقاط' : 'Total XP'), el('div', { className: 'gmenu-stat-num gmenu-stat-num--green' }, createIcon('zap'), menuXpNode)),
-        el('div', { className: 'gmenu-stat-tile' }, el('span', { className: 'gmenu-stat-lbl' }, isAr ? 'السلسلة' : 'Streak'), el('div', { className: 'gmenu-stat-num gmenu-stat-num--amber' }, createIcon('flame'), menuStreakNode))
+        { className: 'gmenu-stats-inline' },
+        el('div', { className: 'gmenu-stat-inline gmenu-stat-num--green' }, createIcon('zap'), menuXpNode, el('span', { className: 'gmenu-stat-lbl' }, 'XP')),
+        el('span', { className: 'gmenu-stat-sep', 'aria-hidden': 'true' }),
+        el('div', { className: 'gmenu-stat-inline gmenu-stat-num--amber' }, createIcon('flame'), menuStreakNode, el('span', { className: 'gmenu-stat-lbl' }, isAr ? 'سلسلة' : 'Streak'))
       )
     ),
     el(
       'div',
-      { className: 'gmenu-section' },
-      el('button', { type: 'button', role: 'menuitem', className: effectiveRoute === 'profile' ? 'gmenu-row gmenu-row--active' : 'gmenu-row', onClick: () => { closeAllPopovers(); onNavigate('profile'); } }, el('span', { className: 'gmenu-row__ico' }, createIcon('user')), el('span', { className: 'gmenu-row__lbl' }, copy.nav.profile), createIcon(isAr ? 'chevron-left' : 'chevron-right', 'gmenu-row__chev')),
-      el('button', { type: 'button', role: 'menuitem', className: effectiveRoute === 'progress' ? 'gmenu-row gmenu-row--active' : 'gmenu-row', onClick: () => { closeAllPopovers(); onNavigate('progress'); } }, el('span', { className: 'gmenu-row__ico' }, createIcon('activity')), el('span', { className: 'gmenu-row__lbl' }, copy.nav.progress), createIcon(isAr ? 'chevron-left' : 'chevron-right', 'gmenu-row__chev')),
-      el('button', { type: 'button', role: 'menuitem', className: effectiveRoute === 'certificate' ? 'gmenu-row gmenu-row--active' : 'gmenu-row', onClick: () => { closeAllPopovers(); onNavigate('certificate'); } }, el('span', { className: 'gmenu-row__ico' }, createIcon('award')), el('span', { className: 'gmenu-row__lbl' }, copy.nav.certificate), createIcon(isAr ? 'chevron-left' : 'chevron-right', 'gmenu-row__chev')),
-      el('button', { type: 'button', role: 'menuitem', className: effectiveRoute === 'settings' ? 'gmenu-row gmenu-row--active' : 'gmenu-row', onClick: () => { closeAllPopovers(); onNavigate('settings'); } }, el('span', { className: 'gmenu-row__ico' }, createIcon('settings')), el('span', { className: 'gmenu-row__lbl' }, copy.nav.settings), createIcon(isAr ? 'chevron-left' : 'chevron-right', 'gmenu-row__chev')),
-      el('button', { type: 'button', role: 'menuitem', className: 'gmenu-row', onClick: () => { closeAllPopovers(); onNavigate('landing'); } }, el('span', { className: 'gmenu-row__ico' }, createIcon('globe')), el('span', { className: 'gmenu-row__lbl' }, isAr ? 'خريطة التهديد 3D' : '3D Threat Globe'), createIcon(isAr ? 'chevron-left' : 'chevron-right', 'gmenu-row__chev')),
+      { className: 'gmenu-quick-grid' },
+      quickGridItems.map((it) =>
+        el(
+          'button',
+          {
+            type: 'button',
+            role: 'menuitem',
+            className: effectiveRoute === it.id ? 'gmenu-grid-tile gmenu-grid-tile--active' : 'gmenu-grid-tile',
+            onClick: () => { closeAllPopovers(); onNavigate(it.id); }
+          },
+          createIcon(it.icon),
+          el('span', {}, it.label)
+        )
+      )
+    ),
+    el(
+      'div',
+      { className: 'gmenu-chips-row' },
+      el(
+        'button',
+        {
+          type: 'button',
+          role: 'menuitem',
+          className: 'gmenu-chip-btn',
+          onClick: () => { closeAllPopovers(); onNavigate('landing'); }
+        },
+        createIcon('globe'),
+        el('span', {}, isAr ? 'خريطة 3D' : '3D Globe')
+      ),
       installRowMenuBtn,
       isAdminUser
-        ? el('button', { type: 'button', role: 'menuitem', className: effectiveRoute === 'admin' ? 'gmenu-row gmenu-row--active' : 'gmenu-row', onClick: () => { closeAllPopovers(); onNavigate('admin'); } }, el('span', { className: 'gmenu-row__ico' }, createIcon('shield')), el('span', { className: 'gmenu-row__lbl' }, copy.nav.admin), createIcon(isAr ? 'chevron-left' : 'chevron-right', 'gmenu-row__chev'))
+        ? el(
+            'button',
+            {
+              type: 'button',
+              role: 'menuitem',
+              className: effectiveRoute === 'admin' ? 'gmenu-chip-btn gmenu-chip-btn--active' : 'gmenu-chip-btn',
+              onClick: () => { closeAllPopovers(); onNavigate('admin'); }
+            },
+            createIcon('shield'),
+            el('span', {}, copy.nav.admin)
+          )
         : null
     ),
     el('div', { className: 'gmenu-divider', 'aria-hidden': 'true' }),
     el(
       'div',
-      { className: 'gmenu-prefs' },
-      el('div', { className: 'gmenu-pref-row' }, el('span', { className: 'gmenu-pref-lbl' }, isAr ? 'المظهر' : 'Theme'), el('div', { className: 'gmenu-seg' }, themeDarkBtn, themeLightBtn)),
+      { className: 'gmenu-prefs-bar' },
+      el('div', { className: 'gmenu-seg' }, themeDarkBtn, themeLightBtn),
       el(
         'div',
-        { className: 'gmenu-pref-row' },
-        el('span', { className: 'gmenu-pref-lbl' }, isAr ? 'اللغة' : 'Language'),
-        el(
-          'div',
-          { className: 'gmenu-seg' },
-          el('button', { type: 'button', className: isAr ? 'gmenu-seg__opt gmenu-seg__opt--on' : 'gmenu-seg__opt', onClick: (e) => { e.stopPropagation(); if (!isAr) { closeAllPopovers(); onToggleLang(); } } }, 'العربية'),
-          el('button', { type: 'button', className: !isAr ? 'gmenu-seg__opt gmenu-seg__opt--on' : 'gmenu-seg__opt', onClick: (e) => { e.stopPropagation(); if (isAr) { closeAllPopovers(); onToggleLang(); } } }, 'EN')
-        )
+        { className: 'gmenu-seg' },
+        el('button', { type: 'button', className: isAr ? 'gmenu-seg__opt gmenu-seg__opt--on' : 'gmenu-seg__opt', onClick: (e) => { e.stopPropagation(); if (!isAr) { closeAllPopovers(); onToggleLang(); } } }, 'العربية'),
+        el('button', { type: 'button', className: !isAr ? 'gmenu-seg__opt gmenu-seg__opt--on' : 'gmenu-seg__opt', onClick: (e) => { e.stopPropagation(); if (isAr) { closeAllPopovers(); onToggleLang(); } } }, 'EN')
       )
     ),
     el(
@@ -906,38 +941,15 @@ export function createCyberNav({
     { id: 'editor', icon: 'code', label: copy.nav.editor },
     { id: 'network', icon: 'network', label: copy.nav.network },
     { id: 'glossary', icon: 'book-open', label: copy.nav.glossary },
-    { id: 'quiz', icon: 'target', label: copy.nav.quiz }
-  ];
-
-  const mobileAccountRoutes = [
-    { id: 'progress', icon: 'activity', label: copy.nav.progress },
-    { id: 'certificate', icon: 'award', label: copy.nav.certificate },
+    { id: 'quiz', icon: 'target', label: copy.nav.quiz },
     { id: 'careers', icon: 'layers', label: copy.nav.careers },
-    { id: 'leaderboard', icon: 'trophy', label: copy.nav.leaderboard },
-    { id: 'profile', icon: 'user', label: copy.nav.profile },
-    { id: 'settings', icon: 'settings', label: copy.nav.settings }
+    { id: 'leaderboard', icon: 'trophy', label: copy.nav.leaderboard }
   ];
 
-  const isMoreActive = [...mobileLearnRoutes, ...mobileAccountRoutes].some((r) => r.id === effectiveRoute);
+  const isMoreActive = mobileLearnRoutes.some((r) => r.id === effectiveRoute);
   let moreBtn = null;
 
   const sheetOfflineBadge = el('span', { className: 'cyber-badge cyber-badge--success' });
-  const sheetInstallBtn = !isStandaloneApp()
-    ? el(
-        'button',
-        {
-          type: 'button',
-          className: 'cyber-pwa-sheet-btn',
-          onClick: () => {
-            moreMenu.hidden = true;
-            moreBtn?.setAttribute('aria-expanded', 'false');
-            promptPwaInstall(lang);
-          }
-        },
-        createDownloadSvg(),
-        el('span', {}, isAr ? 'تثبيت التطبيق والعمل بدون نت' : 'Install App (Offline Ready)')
-      )
-    : null;
 
   const syncSheetPwaUi = () => {
     const online = isAppOnline();
@@ -953,7 +965,6 @@ export function createCyberNav({
     } else {
       sheetOfflineBadge.hidden = true;
     }
-    if (sheetInstallBtn) sheetInstallBtn.hidden = isStandaloneApp();
     if (installRowMenuBtn) installRowMenuBtn.hidden = isStandaloneApp();
   };
 
@@ -992,8 +1003,6 @@ export function createCyberNav({
       el('button', { type: 'button', className: 'cmd-icon-btn', 'aria-label': isAr ? 'إغلاق' : 'Close', onClick: () => { moreMenu.hidden = true; moreBtn?.setAttribute('aria-expanded', 'false'); } }, createIcon('x'))
     ),
     renderSheetGroup(isAr ? 'التدريب والمحاكاة' : 'Training & Labs', mobileLearnRoutes),
-    renderSheetGroup(isAr ? 'حسابي وإنجازاتي' : 'Progress & Account', mobileAccountRoutes),
-    sheetInstallBtn
   );
 
   syncSheetPwaUi();
