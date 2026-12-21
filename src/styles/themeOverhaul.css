@@ -4376,3 +4376,202 @@
 [data-theme='light'] .streak-cele-card {
   background: #f8fafc;
 }
+
+/* ==========================================================================
+   28. Aurora Cyber-Glass Design Refresh
+   ========================================================================== */
+.defense-backdrop {
+  background:
+    radial-gradient(circle at 15% 12%, rgba(34, 211, 238, 0.08), transparent 42%),
+    radial-gradient(circle at 85% 22%, rgba(167, 139, 250, 0.08), transparent 40%),
+    radial-gradient(circle at 50% 92%, rgba(16, 232, 138, 0.06), transparent 44%),
+    #050914 !important;
+}
+
+.cyber-card,
+.p2-workspace .cyber-card,
+.ret-workspace .cyber-card,
+.tool-hub-card,
+.soc-case-card,
+.exp-switch-card,
+.p2-career-select-card,
+.p2-glossary-card,
+.ret-badge-tile,
+.mission-lobby-card,
+.landing-step-card,
+.offer-card {
+  background: rgba(13, 20, 38, 0.78) !important;
+  backdrop-filter: blur(18px) saturate(138%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(138%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  border-radius: 20px !important;
+  box-shadow:
+    0 18px 42px -14px rgba(2, 6, 20, 0.72),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07) !important;
+}
+
+.cyber-card:hover,
+.tool-hub-card:hover,
+.mission-lobby-card:hover,
+.p2-glossary-card:hover,
+.ret-badge-tile:hover,
+.soc-case-card:hover,
+.exp-switch-card:hover,
+.p2-career-select-card:hover {
+  border-color: rgba(34, 211, 238, 0.34) !important;
+  box-shadow:
+    0 22px 48px -12px rgba(2, 6, 20, 0.85),
+    0 0 0 1px rgba(34, 211, 238, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+}
+
+.cyber-bar-wrap {
+  background: rgba(5, 9, 20, 0.78) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07) !important;
+}
+
+.cyber-bar__link--active {
+  background: linear-gradient(135deg, rgba(16, 232, 138, 0.14), rgba(34, 211, 238, 0.14)) !important;
+  border-color: rgba(34, 211, 238, 0.36) !important;
+  color: #67e8f9 !important;
+  box-shadow: 0 4px 16px rgba(34, 211, 238, 0.12) !important;
+}
+
+.cyber-btn {
+  border-radius: 12px !important;
+  font-weight: 700 !important;
+}
+
+.cyber-btn--primary {
+  background: linear-gradient(135deg, #10e88a 0%, #14b8a6 52%, #22d3ee 100%) !important;
+  color: #03150e !important;
+  border: none !important;
+  box-shadow:
+    0 8px 22px rgba(16, 232, 138, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.42) !important;
+}
+
+.cyber-btn--primary:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+  box-shadow:
+    0 12px 28px rgba(34, 211, 238, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5) !important;
+}
+
+.cyber-btn--secondary {
+  background: rgba(34, 211, 238, 0.11) !important;
+  border-color: rgba(34, 211, 238, 0.32) !important;
+  color: #67e8f9 !important;
+}
+
+.cyber-btn--secondary:hover:not(:disabled) {
+  background: rgba(34, 211, 238, 0.18) !important;
+  border-color: rgba(34, 211, 238, 0.55) !important;
+}
+
+.cyber-btn--ghost {
+  background: rgba(255, 255, 255, 0.045) !important;
+  border-color: rgba(255, 255, 255, 0.11) !important;
+}
+
+.cyber-btn--ghost:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.09) !important;
+  border-color: rgba(255, 255, 255, 0.22) !important;
+}
+
+.cyber-badge {
+  border-radius: 9999px !important;
+  padding: 0.26rem 0.72rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0 !important;
+}
+
+.ret-daily-input,
+.chef-textarea,
+.ctf-compact-select,
+.sq-option-card,
+.p2-quiz-opt {
+  border-radius: 12px !important;
+  background: rgba(6, 10, 22, 0.76) !important;
+  border-color: rgba(255, 255, 255, 0.11) !important;
+}
+
+.ret-daily-input:focus,
+.chef-textarea:focus {
+  border-color: #22d3ee !important;
+  box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.16) !important;
+}
+
+.p2-term-shell,
+.ce-editor-surface {
+  background: rgba(5, 8, 18, 0.94) !important;
+  border: 1px solid rgba(34, 211, 238, 0.28) !important;
+  border-radius: 18px !important;
+}
+
+.p2-term-topbar {
+  background: rgba(15, 23, 42, 0.78) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-radius: 12px !important;
+}
+
+.term-pro-prompt-row {
+  background: rgba(11, 17, 32, 0.92) !important;
+  border: 1px solid rgba(34, 211, 238, 0.28) !important;
+  border-radius: 13px !important;
+}
+
+.gmenu-popover,
+.cyber-desktop-dd,
+.gsearch-dropdown {
+  background: rgba(10, 15, 28, 0.98) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-radius: 18px !important;
+  box-shadow: 0 26px 64px rgba(0, 0, 0, 0.86) !important;
+}
+
+[data-theme='light'] .defense-backdrop {
+  background: #edf2f8 !important;
+}
+
+[data-theme='light'] .cyber-card,
+[data-theme='light'] .p2-workspace .cyber-card,
+[data-theme='light'] .ret-workspace .cyber-card,
+[data-theme='light'] .tool-hub-card,
+[data-theme='light'] .soc-case-card,
+[data-theme='light'] .exp-switch-card,
+[data-theme='light'] .p2-career-select-card,
+[data-theme='light'] .p2-glossary-card,
+[data-theme='light'] .ret-badge-tile,
+[data-theme='light'] .mission-lobby-card {
+  background: rgba(255, 255, 255, 0.94) !important;
+  border-color: rgba(15, 23, 42, 0.1) !important;
+  box-shadow: 0 12px 30px -10px rgba(15, 23, 42, 0.08) !important;
+}
+
+[data-theme='light'] .ret-daily-input,
+[data-theme='light'] .chef-textarea,
+[data-theme='light'] .ctf-compact-select,
+[data-theme='light'] .sq-option-card,
+[data-theme='light'] .p2-quiz-opt {
+  background: #f8fafc !important;
+  border-color: rgba(15, 23, 42, 0.14) !important;
+}
+
+[data-theme='light'] .cyber-btn--primary {
+  color: #ffffff !important;
+}
+
+[data-theme='light'] .cyber-btn--secondary {
+  background: rgba(2, 132, 199, 0.1) !important;
+  border-color: rgba(2, 132, 199, 0.3) !important;
+  color: #0284c7 !important;
+}
+
+[data-theme='light'] .gmenu-popover,
+[data-theme='light'] .cyber-desktop-dd,
+[data-theme='light'] .gsearch-dropdown {
+  background: #ffffff !important;
+  border-color: rgba(15, 23, 42, 0.12) !important;
+}

@@ -271,9 +271,6 @@ export function createCyberNav({
     menu.style.right = 'auto';
   };
 
-  // =========================================================================
-  // 1. Fixed-Width Search Bar + Live Results Dropdown
-  // =========================================================================
   let firstMatchAction = null;
   const mobileSearchOpen = Boolean(cmdOpen);
   const allCmdRoutes = [
@@ -346,11 +343,12 @@ export function createCyberNav({
     searchDropdown.hidden = false;
     if (anchorEl) {
       const r = anchorEl.getBoundingClientRect();
-      const dropW = Math.min(Math.max(310, Math.round(r.width + 96)), window.innerWidth - 16);
+      const vw = document.documentElement.clientWidth || window.innerWidth;
+      const dropW = Math.min(Math.max(310, Math.round(r.width + 96)), vw - 16);
       searchDropdown.style.width = `${dropW}px`;
       searchDropdown.style.top = `${Math.round(r.bottom + 8)}px`;
       let leftPos = isAr ? r.left : r.right - dropW;
-      leftPos = Math.max(8, Math.min(window.innerWidth - dropW - 8, leftPos));
+      leftPos = Math.max(8, Math.min(vw - dropW - 8, leftPos));
       searchDropdown.style.left = `${Math.round(leftPos)}px`;
       searchDropdown.style.right = 'auto';
     }
@@ -401,10 +399,7 @@ export function createCyberNav({
 
   desktopSearchBox = el(
     'div',
-    {
-      className: 'gsearch-box',
-      onClick: () => desktopSearchInput.focus()
-    },
+    { className: 'gsearch-box', onClick: () => desktopSearchInput.focus() },
     createIcon('search'),
     desktopSearchInput,
     searchClearBtn,
@@ -496,9 +491,6 @@ export function createCyberNav({
   window.addEventListener('keydown', onShortcut);
   window.__cyberCmdShortcutCleanup = () => window.removeEventListener('keydown', onShortcut);
 
-  // =========================================================================
-  // 2. Desktop Tools & Explore Dropdowns
-  // =========================================================================
   const isToolsActive = effectiveRoute === 'tools';
   toolsDdMenu = el(
     'div',
@@ -622,9 +614,6 @@ export function createCyberNav({
     createChevronDownSvg()
   );
 
-  // =========================================================================
-  // 3. Account Button & Popover Menu
-  // =========================================================================
   let isLightTheme = document.documentElement.dataset.theme === 'light';
   let themeDarkBtn = null;
   let themeLightBtn = null;
@@ -696,118 +685,32 @@ export function createCyberNav({
           menuRankTitleNode
         )
       ),
-      el(
-        'div',
-        { className: 'gmenu-lvl-box' },
-        el('div', { className: 'gmenu-lvl-track' }, menuLvlFillNode),
-        menuLvlPctNode
-      ),
+      el('div', { className: 'gmenu-lvl-box' }, el('div', { className: 'gmenu-lvl-track' }, menuLvlFillNode), menuLvlPctNode),
       el(
         'div',
         { className: 'gmenu-stats-grid' },
-        el(
-          'div',
-          { className: 'gmenu-stat-tile' },
-          el('span', { className: 'gmenu-stat-lbl' }, isAr ? 'النقاط' : 'Total XP'),
-          el('div', { className: 'gmenu-stat-num gmenu-stat-num--green' }, createIcon('zap'), menuXpNode)
-        ),
-        el(
-          'div',
-          { className: 'gmenu-stat-tile' },
-          el('span', { className: 'gmenu-stat-lbl' }, isAr ? 'السلسلة' : 'Streak'),
-          el('div', { className: 'gmenu-stat-num gmenu-stat-num--amber' }, createIcon('flame'), menuStreakNode)
-        )
+        el('div', { className: 'gmenu-stat-tile' }, el('span', { className: 'gmenu-stat-lbl' }, isAr ? 'النقاط' : 'Total XP'), el('div', { className: 'gmenu-stat-num gmenu-stat-num--green' }, createIcon('zap'), menuXpNode)),
+        el('div', { className: 'gmenu-stat-tile' }, el('span', { className: 'gmenu-stat-lbl' }, isAr ? 'السلسلة' : 'Streak'), el('div', { className: 'gmenu-stat-num gmenu-stat-num--amber' }, createIcon('flame'), menuStreakNode))
       )
     ),
     el(
       'div',
       { className: 'gmenu-section' },
-      el(
-        'button',
-        {
-          type: 'button',
-          role: 'menuitem',
-          className: effectiveRoute === 'profile' ? 'gmenu-row gmenu-row--active' : 'gmenu-row',
-          onClick: () => { closeAllPopovers(); onNavigate('profile'); }
-        },
-        el('span', { className: 'gmenu-row__ico' }, createIcon('user')),
-        el('span', { className: 'gmenu-row__lbl' }, copy.nav.profile),
-        createIcon(isAr ? 'chevron-left' : 'chevron-right', 'gmenu-row__chev')
-      ),
-      el(
-        'button',
-        {
-          type: 'button',
-          role: 'menuitem',
-          className: effectiveRoute === 'progress' ? 'gmenu-row gmenu-row--active' : 'gmenu-row',
-          onClick: () => { closeAllPopovers(); onNavigate('progress'); }
-        },
-        el('span', { className: 'gmenu-row__ico' }, createIcon('activity')),
-        el('span', { className: 'gmenu-row__lbl' }, copy.nav.progress),
-        createIcon(isAr ? 'chevron-left' : 'chevron-right', 'gmenu-row__chev')
-      ),
-      el(
-        'button',
-        {
-          type: 'button',
-          role: 'menuitem',
-          className: effectiveRoute === 'certificate' ? 'gmenu-row gmenu-row--active' : 'gmenu-row',
-          onClick: () => { closeAllPopovers(); onNavigate('certificate'); }
-        },
-        el('span', { className: 'gmenu-row__ico' }, createIcon('award')),
-        el('span', { className: 'gmenu-row__lbl' }, copy.nav.certificate),
-        createIcon(isAr ? 'chevron-left' : 'chevron-right', 'gmenu-row__chev')
-      ),
-      el(
-        'button',
-        {
-          type: 'button',
-          role: 'menuitem',
-          className: effectiveRoute === 'settings' ? 'gmenu-row gmenu-row--active' : 'gmenu-row',
-          onClick: () => { closeAllPopovers(); onNavigate('settings'); }
-        },
-        el('span', { className: 'gmenu-row__ico' }, createIcon('settings')),
-        el('span', { className: 'gmenu-row__lbl' }, copy.nav.settings),
-        createIcon(isAr ? 'chevron-left' : 'chevron-right', 'gmenu-row__chev')
-      ),
-      el(
-        'button',
-        {
-          type: 'button',
-          role: 'menuitem',
-          className: 'gmenu-row',
-          onClick: () => { closeAllPopovers(); onNavigate('landing'); }
-        },
-        el('span', { className: 'gmenu-row__ico' }, createIcon('globe')),
-        el('span', { className: 'gmenu-row__lbl' }, isAr ? 'خريطة التهديد 3D' : '3D Threat Globe'),
-        createIcon(isAr ? 'chevron-left' : 'chevron-right', 'gmenu-row__chev')
-      ),
+      el('button', { type: 'button', role: 'menuitem', className: effectiveRoute === 'profile' ? 'gmenu-row gmenu-row--active' : 'gmenu-row', onClick: () => { closeAllPopovers(); onNavigate('profile'); } }, el('span', { className: 'gmenu-row__ico' }, createIcon('user')), el('span', { className: 'gmenu-row__lbl' }, copy.nav.profile), createIcon(isAr ? 'chevron-left' : 'chevron-right', 'gmenu-row__chev')),
+      el('button', { type: 'button', role: 'menuitem', className: effectiveRoute === 'progress' ? 'gmenu-row gmenu-row--active' : 'gmenu-row', onClick: () => { closeAllPopovers(); onNavigate('progress'); } }, el('span', { className: 'gmenu-row__ico' }, createIcon('activity')), el('span', { className: 'gmenu-row__lbl' }, copy.nav.progress), createIcon(isAr ? 'chevron-left' : 'chevron-right', 'gmenu-row__chev')),
+      el('button', { type: 'button', role: 'menuitem', className: effectiveRoute === 'certificate' ? 'gmenu-row gmenu-row--active' : 'gmenu-row', onClick: () => { closeAllPopovers(); onNavigate('certificate'); } }, el('span', { className: 'gmenu-row__ico' }, createIcon('award')), el('span', { className: 'gmenu-row__lbl' }, copy.nav.certificate), createIcon(isAr ? 'chevron-left' : 'chevron-right', 'gmenu-row__chev')),
+      el('button', { type: 'button', role: 'menuitem', className: effectiveRoute === 'settings' ? 'gmenu-row gmenu-row--active' : 'gmenu-row', onClick: () => { closeAllPopovers(); onNavigate('settings'); } }, el('span', { className: 'gmenu-row__ico' }, createIcon('settings')), el('span', { className: 'gmenu-row__lbl' }, copy.nav.settings), createIcon(isAr ? 'chevron-left' : 'chevron-right', 'gmenu-row__chev')),
+      el('button', { type: 'button', role: 'menuitem', className: 'gmenu-row', onClick: () => { closeAllPopovers(); onNavigate('landing'); } }, el('span', { className: 'gmenu-row__ico' }, createIcon('globe')), el('span', { className: 'gmenu-row__lbl' }, isAr ? 'خريطة التهديد 3D' : '3D Threat Globe'), createIcon(isAr ? 'chevron-left' : 'chevron-right', 'gmenu-row__chev')),
       installRowMenuBtn,
       isAdminUser
-        ? el(
-            'button',
-            {
-              type: 'button',
-              role: 'menuitem',
-              className: effectiveRoute === 'admin' ? 'gmenu-row gmenu-row--active' : 'gmenu-row',
-              onClick: () => { closeAllPopovers(); onNavigate('admin'); }
-            },
-            el('span', { className: 'gmenu-row__ico' }, createIcon('shield')),
-            el('span', { className: 'gmenu-row__lbl' }, copy.nav.admin),
-            createIcon(isAr ? 'chevron-left' : 'chevron-right', 'gmenu-row__chev')
-          )
+        ? el('button', { type: 'button', role: 'menuitem', className: effectiveRoute === 'admin' ? 'gmenu-row gmenu-row--active' : 'gmenu-row', onClick: () => { closeAllPopovers(); onNavigate('admin'); } }, el('span', { className: 'gmenu-row__ico' }, createIcon('shield')), el('span', { className: 'gmenu-row__lbl' }, copy.nav.admin), createIcon(isAr ? 'chevron-left' : 'chevron-right', 'gmenu-row__chev'))
         : null
     ),
     el('div', { className: 'gmenu-divider', 'aria-hidden': 'true' }),
     el(
       'div',
       { className: 'gmenu-prefs' },
-      el(
-        'div',
-        { className: 'gmenu-pref-row' },
-        el('span', { className: 'gmenu-pref-lbl' }, isAr ? 'المظهر' : 'Theme'),
-        el('div', { className: 'gmenu-seg' }, themeDarkBtn, themeLightBtn)
-      ),
+      el('div', { className: 'gmenu-pref-row' }, el('span', { className: 'gmenu-pref-lbl' }, isAr ? 'المظهر' : 'Theme'), el('div', { className: 'gmenu-seg' }, themeDarkBtn, themeLightBtn)),
       el(
         'div',
         { className: 'gmenu-pref-row' },
@@ -815,24 +718,8 @@ export function createCyberNav({
         el(
           'div',
           { className: 'gmenu-seg' },
-          el(
-            'button',
-            {
-              type: 'button',
-              className: isAr ? 'gmenu-seg__opt gmenu-seg__opt--on' : 'gmenu-seg__opt',
-              onClick: (e) => { e.stopPropagation(); if (!isAr) { closeAllPopovers(); onToggleLang(); } }
-            },
-            'العربية'
-          ),
-          el(
-            'button',
-            {
-              type: 'button',
-              className: !isAr ? 'gmenu-seg__opt gmenu-seg__opt--on' : 'gmenu-seg__opt',
-              onClick: (e) => { e.stopPropagation(); if (isAr) { closeAllPopovers(); onToggleLang(); } }
-            },
-            'EN'
-          )
+          el('button', { type: 'button', className: isAr ? 'gmenu-seg__opt gmenu-seg__opt--on' : 'gmenu-seg__opt', onClick: (e) => { e.stopPropagation(); if (!isAr) { closeAllPopovers(); onToggleLang(); } } }, 'العربية'),
+          el('button', { type: 'button', className: !isAr ? 'gmenu-seg__opt gmenu-seg__opt--on' : 'gmenu-seg__opt', onClick: (e) => { e.stopPropagation(); if (isAr) { closeAllPopovers(); onToggleLang(); } } }, 'EN')
         )
       )
     ),
@@ -885,13 +772,9 @@ export function createCyberNav({
             onClick: () => {
               closeAllPopovers();
               let snap = null;
-              try {
-                snap = window.sessionStorage.getItem(DEMO_SNAP_KEY);
-              } catch {}
+              try { snap = window.sessionStorage.getItem(DEMO_SNAP_KEY); } catch {}
               if (snap) {
-                try {
-                  window.sessionStorage.removeItem(DEMO_SNAP_KEY);
-                } catch {}
+                try { window.sessionStorage.removeItem(DEMO_SNAP_KEY); } catch {}
                 importLocalBackup(snap);
               } else {
                 try {
@@ -983,10 +866,7 @@ export function createCyberNav({
       ),
       el(
         'nav',
-        {
-          className: 'cyber-bar__nav',
-          'aria-label': isAr ? 'التنقل الرئيسي' : 'Main Navigation'
-        },
+        { className: 'cyber-bar__nav', 'aria-label': isAr ? 'التنقل الرئيسي' : 'Main Navigation' },
         renderDesktopNavBtn('paths'),
         toolsDdBtn,
         renderDesktopNavBtn('arsenal'),
@@ -1020,9 +900,6 @@ export function createCyberNav({
     mobileSearchRow
   );
 
-  // =========================================================================
-  // 4. Senior Mobile Floating Pill Dock & Organized Bottom Sheet
-  // =========================================================================
   const mobileLearnRoutes = [
     { id: 'basics', icon: 'play', label: isAr ? 'فهم السيبراني' : 'Basics' },
     { id: 'missions', icon: 'target', label: copy.nav.missions },
@@ -1076,12 +953,8 @@ export function createCyberNav({
     } else {
       sheetOfflineBadge.hidden = true;
     }
-    if (sheetInstallBtn) {
-      sheetInstallBtn.hidden = isStandaloneApp();
-    }
-    if (installRowMenuBtn) {
-      installRowMenuBtn.hidden = isStandaloneApp();
-    }
+    if (sheetInstallBtn) sheetInstallBtn.hidden = isStandaloneApp();
+    if (installRowMenuBtn) installRowMenuBtn.hidden = isStandaloneApp();
   };
 
   const renderSheetGroup = (title, items) =>
@@ -1116,16 +989,7 @@ export function createCyberNav({
       'div',
       { className: 'cyber-mobile-sheet__head' },
       el('div', { className: 'cluster' }, el('strong', {}, isAr ? 'كل الأقسام' : 'All Sections'), sheetOfflineBadge),
-      el(
-        'button',
-        {
-          type: 'button',
-          className: 'cmd-icon-btn',
-          'aria-label': isAr ? 'إغلاق' : 'Close',
-          onClick: () => { moreMenu.hidden = true; moreBtn?.setAttribute('aria-expanded', 'false'); }
-        },
-        createIcon('x')
-      )
+      el('button', { type: 'button', className: 'cmd-icon-btn', 'aria-label': isAr ? 'إغلاق' : 'Close', onClick: () => { moreMenu.hidden = true; moreBtn?.setAttribute('aria-expanded', 'false'); } }, createIcon('x'))
     ),
     renderSheetGroup(isAr ? 'التدريب والمحاكاة' : 'Training & Labs', mobileLearnRoutes),
     renderSheetGroup(isAr ? 'حسابي وإنجازاتي' : 'Progress & Account', mobileAccountRoutes),

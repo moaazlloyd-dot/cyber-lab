@@ -100,33 +100,25 @@ export function initPwaInstall() {
       }
     });
 
-    const registerSw = () => {
-      navigator.serviceWorker
-        .register('/sw.js', { scope: '/' })
-        .then((reg) => {
-          if (reg.active) markOfflineReady();
-          reg.addEventListener('updatefound', () => {
-            const worker = reg.installing;
-            if (!worker) return;
-            worker.addEventListener('statechange', () => {
-              if (worker.state === 'activated') {
-                markOfflineReady();
-              }
-            });
+    navigator.serviceWorker
+      .register('/sw.js', { scope: '/' })
+      .then((reg) => {
+        if (reg.active) markOfflineReady();
+        reg.addEventListener('updatefound', () => {
+          const worker = reg.installing;
+          if (!worker) return;
+          worker.addEventListener('statechange', () => {
+            if (worker.state === 'activated') {
+              markOfflineReady();
+            }
           });
-        })
-        .catch(() => {});
-    };
-
-    if (document.readyState === 'complete') {
-      registerSw();
-    } else {
-      window.addEventListener('load', registerSw, { once: true });
-    }
+        });
+      })
+      .catch(() => {});
   }
 }
 
-export async function promptPwaInstall(lang = 'ar') {
+export function promptPwaInstall(lang = 'ar') {
   const isAr = lang === 'ar';
   if (isStandaloneApp()) {
     showCyberToast({
@@ -134,40 +126,43 @@ export async function promptPwaInstall(lang = 'ar') {
       title: isAr ? 'التطبيق مثبّت ويعمل بالفعل ✓' : 'App is already installed ✓',
       tone: 'success'
     });
-    return { status: 'already-installed' };
+    return Promise.resolve({ status: 'already-installed' });
   }
 
   const promptEvt = deferredPrompt || window.__cyberDeferredPrompt;
-  if (promptEvt) {
-    try {
-      await promptEvt.prompt();
-      const choice = await promptEvt.userChoice;
-      deferredPrompt = null;
-      window.__cyberDeferredPrompt = null;
-      emitPwaState();
-      if (choice?.outcome === 'accepted') {
-        await refreshOfflineCache();
-        showCyberToast({
-          lang,
-          title: isAr ? 'جاري تثبيت CYBER LAB للعمل بدون نت ✓' : 'Installing CYBER LAB for offline use ✓',
-          tone: 'success'
-        });
-      }
-      return { status: choice?.outcome || 'dismissed' };
-    } catch {
-      // Fallback below
-    }
+  if (promptEvt && typeof promptEvt.prompt === 'function') {
+    const promptCall = promptEvt.prompt();
+    return Promise.resolve(promptCall)
+      .then(() => promptEvt.userChoice)
+      .then((choice) => {
+        deferredPrompt = null;
+        window.__cyberDeferredPrompt = null;
+        emitPwaState();
+        if (choice?.outcome === 'accepted') {
+          refreshOfflineCache();
+          showCyberToast({
+            lang,
+            title: isAr ? 'تم تثبيت CYBER LAB على جهازك ويعمل بدون نت ✓' : 'CYBER LAB installed for offline use ✓',
+            tone: 'success'
+          });
+        }
+        return { status: choice?.outcome || 'accepted' };
+      })
+      .catch(() => {
+        refreshOfflineCache();
+        return { status: 'error' };
+      });
   }
 
-  await refreshOfflineCache();
+  refreshOfflineCache();
   showCyberToast({
     lang,
-    kicker: isAr ? 'جاهز بدون إنترنت' : 'Offline Ready',
+    kicker: isAr ? 'العمل بدون إنترنت' : 'Offline Mode',
     title: isIosDevice()
-      ? (isAr ? 'تم حفظ التطبيق بدون نت ✓ (على iOS: مشاركة ← إضافة للشاشة الرئيسية)' : 'Saved offline ✓ (iOS: Share -> Add to Home Screen)')
-      : (isAr ? 'تم حفظ التطبيق للعمل بدون نت ✓ — استخدم زر التثبيت في شريط المتصفح لو لم يظهر تلقائيًا' : 'Cached offline ✓ — Use browser address-bar install icon if prompt was dismissed'),
+      ? (isAr ? 'تم حفظ الموقع بدون نت ✓ — على الآيفون اضغط مشاركة ثم إضافة للشاشة الرئيسية' : 'Saved offline ✓ — On iOS tap Share -> Add to Home Screen')
+      : (isAr ? 'تم حفظ ملفات الموقع بدون نت ✓ (تثبيت Chrome متاح فقط على رابط HTTPS وليس داخل نافذة المعاينة)' : 'Cached offline ✓ (Native install requires HTTPS in Chrome/Edge)'),
     tone: 'cyan',
-    duration: 4500
+    duration: 4200
   });
-  return { status: 'cached-offline' };
+  return Promise.resolve({ status: 'cached-offline' });
 }

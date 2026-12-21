@@ -2091,3 +2091,166 @@
     grid-template-columns: 1fr !important;
   }
 }
+
+/* ==========================================================================
+   7. Popover Opacity Fix, Organized Quick Commands, Attacks & Phishing Mobile UI
+   ========================================================================== */
+.gmenu-popover,
+.cyber-desktop-dd,
+.gsearch-dropdown {
+  background: rgba(9, 14, 28, 0.99) !important;
+  border-color: rgba(56, 189, 248, 0.28) !important;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85) !important;
+}
+
+[data-theme='light'] .gmenu-popover,
+[data-theme='light'] .cyber-desktop-dd,
+[data-theme='light'] .gsearch-dropdown {
+  background: #ffffff !important;
+}
+
+.term-quick-dock {
+  display: flex;
+  flex-direction: column;
+  gap: 0.48rem;
+  padding: 0.65rem 0.78rem;
+  border-radius: 12px;
+  background: rgba(4, 9, 22, 0.78);
+  border: 1px solid rgba(56, 189, 248, 0.2);
+}
+
+.term-quick-dock__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.term-quick-dock__utils {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.term-quick-dock__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 0.42rem;
+}
+
+.term-quick-dock__grid .p2-quick-cmd-chip {
+  width: 100%;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.p2-quick-cmd-chip--util {
+  padding: 0.22rem 0.58rem;
+  font-size: 0.72rem;
+  border-color: rgba(148, 163, 184, 0.28);
+  color: var(--text-secondary);
+}
+
+[data-theme='light'] .term-quick-dock {
+  background: #f1f5f9;
+  border-color: rgba(15, 23, 42, 0.12);
+}
+
+.calm-sim-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem;
+  width: 100%;
+}
+
+.calm-sim-actions .cyber-btn {
+  width: 100%;
+  justify-content: center;
+}
+
+.calm-sim-cmd,
+.lab-url-preview,
+.lab-email-pill,
+.ctf-url-btn {
+  white-space: normal !important;
+  overflow-wrap: anywhere !important;
+  word-break: break-word !important;
+  text-align: left;
+}
+
+.phish-top-bar {
+  gap: 0.6rem;
+}
+
+.phish-nums-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+@media (min-width: 961px) {
+  .phish-nums-strip {
+    display: none;
+  }
+}
+
+@media (max-width: 960px) {
+  .phish-desktop-inbox {
+    display: none !important;
+  }
+
+  .calm-nav-card--pills {
+    padding: 0.78rem !important;
+    gap: 0.55rem !important;
+  }
+
+  .calm-nav-list--pills {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 0.42rem !important;
+    padding-top: 0 !important;
+    border-top: none !important;
+  }
+
+  .calm-nav-list--pills .calm-nav-item {
+    padding: 0.52rem 0.6rem !important;
+    gap: 0.48rem !important;
+    border-radius: 10px !important;
+  }
+
+  .calm-nav-list--pills .calm-nav-item__icon {
+    width: 28px !important;
+    height: 28px !important;
+  }
+
+  .calm-nav-list--pills .calm-nav-item__text strong {
+    font-size: 0.78rem !important;
+    line-height: 1.28 !important;
+  }
+
+  .calm-nav-list--pills .calm-nav-item__text .ret-note-text {
+    font-size: 0.7rem !important;
+    line-height: 1.25 !important;
+  }
+
+  .term-pro-shell,
+  .term-pro-tasks,
+  .p2-term-topbar,
+  .term-pro-explorer {
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+}
+
+@media (max-width: 440px) {
+  .calm-nav-list--pills {
+    grid-template-columns: 1fr !important;
+  }
+
+  .term-quick-dock__grid {
+    grid-template-columns: 1fr !important;
+  }
+}

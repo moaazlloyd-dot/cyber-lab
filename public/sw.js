@@ -64,7 +64,6 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
 
-  // Google Fonts: Cache First with background refresh for instant offline typography
   if (url.origin === 'https://fonts.googleapis.com' || url.origin === 'https://fonts.gstatic.com') {
     event.respondWith(
       caches.match(req).then((cached) => {
@@ -93,7 +92,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // SPA Navigation: Fast network timeout -> instant offline App Shell fallback
   const acceptHeader = req.headers.get('accept') || '';
   if (req.mode === 'navigate' || acceptHeader.includes('text/html')) {
     event.respondWith(
@@ -110,7 +108,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Content-hashed Vite bundles -> Cache First for instant offline launch
   if (url.pathname.startsWith('/assets/')) {
     event.respondWith(
       caches.match(req).then((cached) => {
@@ -127,7 +124,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Icons, manifest, local files -> Cache fallback with fast timeout
   event.respondWith(
     fetchWithTimeout(req, 2500)
       .then((res) => {
