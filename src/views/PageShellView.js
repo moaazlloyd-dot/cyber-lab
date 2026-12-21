@@ -17,7 +17,7 @@ import MODULE_QUIZZES from '../data/moduleQuizzes.json';
 import { GLOSSARY_TERMS } from '../data/glossaryData.js';
 import { UNIT_LESSON_CONTENT, LESSON_CONTENT_BY_ID } from '../data/lessonContent.js';
 import { getAdvancedLessonContent } from '../data/lessonContentAdvanced.js';
-import { createLessonVisualLab, createLessonPredictionBox } from '../components/LessonInteractiveEngine.js';
+import { createLessonVisualLab, createLessonPredictionBox, createLessonInteractiveDrills } from '../components/LessonInteractiveEngine.js';
 import { playClickFx, playSuccessFx } from '../core/soundFx.js';
 import {
   saveModuleQuizResult,
@@ -1756,9 +1756,11 @@ function renderLessonPage(lang, onNavigate) {
   const richLesson = isRtl
     ? (LESSON_CONTENT_BY_ID[activeLesson.id] || getAdvancedLessonContent(activeLesson.id, 'ar'))
     : getAdvancedLessonContent(activeLesson.id, 'en');
-  const unitData = UNIT_LESSON_CONTENT[activeUnit.num] ?? UNIT_LESSON_CONTENT[1];
-  const unitQuestions = MODULE_QUIZZES[String(activeUnit.num)] || MODULE_QUIZZES['1'] || [];
-  const quickQ = unitQuestions[lessonIdx % Math.max(1, unitQuestions.length)];
+  const lessonDrillsNode = createLessonInteractiveDrills({
+    unitNum: activeUnit.num,
+    lessonId: activeLesson.id,
+    lang
+  });
 
   const isRunnableCliCmd = (txt) =>
     !/\n/.test(txt.trim()) &&
@@ -1969,43 +1971,48 @@ function renderLessonPage(lang, onNavigate) {
 
         stageSpecificBody = el(
           'div',
-          { className: 'p2-lesson-stage-card', dir: 'rtl' },
-          el('div', { className: 'cyber-card__header' }, el('strong', {}, 'اختبر فهمك للدرس:'), el('span', { className: 'cyber-badge cyber-badge--cyan' }, `النتيجة: ${rightCount}/${answeredCount || lqs.length}`)),
+          { style: { display: 'flex', flexDirection: 'column', gap: '1rem', width: '100%' } },
+          lessonDrillsNode,
           el(
             'div',
-            { className: 'p2-quiz-scroll' },
-            lqs.map((qObj, qIdx) => {
-              const picked = lessonQuizAnswers.get(qIdx);
-              const hasPicked = picked !== undefined;
-              const isRight = picked === qObj.correct;
+            { className: 'p2-lesson-stage-card', dir: isRtl ? 'rtl' : 'ltr' },
+            el('div', { className: 'cyber-card__header' }, el('strong', {}, isRtl ? 'اختبر فهمك للدرس:' : 'Lesson Check:'), el('span', { className: 'cyber-badge cyber-badge--cyan' }, `${isRtl ? 'النتيجة' : 'Score'}: ${rightCount}/${answeredCount || lqs.length}`)),
+            el(
+              'div',
+              { className: 'p2-quiz-scroll' },
+              lqs.map((qObj, qIdx) => {
+                const picked = lessonQuizAnswers.get(qIdx);
+                const hasPicked = picked !== undefined;
+                const isRight = picked === qObj.correct;
 
-              return el(
-                'div',
-                { className: 'p2-quiz-q-block' },
-                el('strong', { className: 'p2-quiz-q-title' }, `${qIdx + 1}. ${qObj.q}`),
-                el(
+                return el(
                   'div',
-                  { className: 'sq-options-grid' },
-                  qObj.options.map((opt, oIdx) => {
-                    let cls = 'sq-option-card';
-                    let ico = null;
-                    if (hasPicked) {
-                      if (oIdx === qObj.correct) { cls += ' sq-option-card--correct'; ico = createIcon('check'); }
-                      else if (oIdx === picked) { cls += ' sq-option-card--wrong'; ico = createIcon('x'); }
-                      else cls += ' sq-option-card--dim';
-                    }
-                    return el(
-                      'button',
-                      { type: 'button', className: cls, disabled: hasPicked, onClick: () => { lessonQuizAnswers.set(qIdx, oIdx); draw(); } },
-                      el('span', { className: 'sq-opt-letter text-mono', dir: 'ltr' }, String.fromCharCode(65 + oIdx)),
-                      el('span', { className: 'sq-opt-text' }, opt),
-                      el('span', { className: 'sq-opt-indicator', 'aria-hidden': 'true' }, ico)
-                    );
-                  })
-                ),
-                hasPicked ? el('p', { className: isRight ? 'p2-quiz-explain p2-quiz-explain--ok' : 'p2-quiz-explain p2-quiz-explain--err', role: 'status' }, el('strong', {}, isRight ? 'أحسنت! ' : 'انتبه: '), qObj.explain) : null
-              );
-            })
+                  { className: 'p2-quiz-q-block' },
+                  el('strong', { className: 'p2-quiz-q-title' }, `${qIdx + 1}. ${qObj.q}`),
+                  el(
+                    'div',
+                    { className: 'sq-options-grid' },
+                    qObj.options.map((opt, oIdx) => {
+                      let cls = 'sq-option-card';
+                      let ico = null;
+                      if (hasPicked) {
+                        if (oIdx === qObj.correct) { cls += ' sq-option-card--correct'; ico = createIcon('check'); }
+                        else if (oIdx === picked) { cls += ' sq-option-card--wrong'; ico = createIcon('x'); }
+                        else cls += ' sq-option-card--dim';
+                      }
+                      return el(
+                        'button',
+                        { type: 'button', className: cls, disabled: hasPicked, onClick: () => { lessonQuizAnswers.set(qIdx, oIdx); draw(); } },
+                        el('span', { className: 'sq-opt-letter text-mono', dir: 'ltr' }, String.fromCharCode(65 + oIdx)),
+                        el('span', { className: 'sq-opt-text' }, opt),
+                        el('span', { className: 'sq-opt-indicator', 'aria-hidden': 'true' }, ico)
+                      );
+                    })
+                  ),
+                  hasPicked ? el('p', { className: isRight ? 'p2-quiz-explain p2-quiz-explain--ok' : 'p2-quiz-explain p2-quiz-explain--err', role: 'status' }, el('strong', {}, isRight ? (isRtl ? 'أحسنت! ' : 'Correct! ') : (isRtl ? 'انتبه: ' : 'Note: ')), qObj.explain) : null
+                );
+              })
+            )
           )
         );
       } else if (quickQ) {
@@ -2015,31 +2022,38 @@ function renderLessonPage(lang, onNavigate) {
         const explainText = isRtl ? quickQ.explain : (quickQ.explainEn || quickQ.explain);
         stageSpecificBody = el(
           'div',
-          { className: 'p2-lesson-stage-card', dir: isRtl ? 'rtl' : 'ltr' },
-          el('strong', {}, isRtl ? 'سؤال مراجعة سريع:' : 'Quick Check:'),
-          el('p', { className: 'p2-quiz-q-title' }, qText),
+          { style: { display: 'flex', flexDirection: 'column', gap: '1rem', width: '100%' } },
+          lessonDrillsNode,
           el(
             'div',
-            { className: 'sq-options-grid' },
-            opts.map((opt, idx) => {
-              let cls = 'sq-option-card';
-              let ico = null;
-              if (answered) {
-                if (idx === quickQ.correct) { cls += ' sq-option-card--correct'; ico = createIcon('check'); }
-                else if (idx === quickQuizPick) { cls += ' sq-option-card--wrong'; ico = createIcon('x'); }
-                else cls += ' sq-option-card--dim';
-              }
-              return el(
-                'button',
-                { type: 'button', className: cls, disabled: answered, onClick: () => { quickQuizPick = idx; draw(); } },
-                el('span', { className: 'sq-opt-letter text-mono', dir: 'ltr' }, String.fromCharCode(65 + idx)),
-                el('span', { className: 'sq-opt-text' }, opt),
-                el('span', { className: 'sq-opt-indicator', 'aria-hidden': 'true' }, ico)
-              );
-            })
-          ),
-          answered ? el('p', { className: quickQuizPick === quickQ.correct ? 'p2-quiz-explain p2-quiz-explain--ok' : 'p2-quiz-explain p2-quiz-explain--err' }, explainText) : null
+            { className: 'p2-lesson-stage-card', dir: isRtl ? 'rtl' : 'ltr' },
+            el('strong', {}, isRtl ? 'سؤال مراجعة سريع:' : 'Quick Check:'),
+            el('p', { className: 'p2-quiz-q-title' }, qText),
+            el(
+              'div',
+              { className: 'sq-options-grid' },
+              opts.map((opt, idx) => {
+                let cls = 'sq-option-card';
+                let ico = null;
+                if (answered) {
+                  if (idx === quickQ.correct) { cls += ' sq-option-card--correct'; ico = createIcon('check'); }
+                  else if (idx === quickQuizPick) { cls += ' sq-option-card--wrong'; ico = createIcon('x'); }
+                  else cls += ' sq-option-card--dim';
+                }
+                return el(
+                  'button',
+                  { type: 'button', className: cls, disabled: answered, onClick: () => { quickQuizPick = idx; draw(); } },
+                  el('span', { className: 'sq-opt-letter text-mono', dir: 'ltr' }, String.fromCharCode(65 + idx)),
+                  el('span', { className: 'sq-opt-text' }, opt),
+                  el('span', { className: 'sq-opt-indicator', 'aria-hidden': 'true' }, ico)
+                );
+              })
+            ),
+            answered ? el('p', { className: quickQuizPick === quickQ.correct ? 'p2-quiz-explain p2-quiz-explain--ok' : 'p2-quiz-explain p2-quiz-explain--err' }, explainText) : null
+          )
         );
+      } else {
+        stageSpecificBody = lessonDrillsNode;
       }
     } else {
       stageSpecificBody = richLesson?.summary
