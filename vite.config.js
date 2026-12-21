@@ -47,15 +47,14 @@ function distToSegment(px, py, ax, ay, bx, by) {
 
 function generateShieldPng(size) {
   const raw = Buffer.alloc(size * (1 + size * 4));
-  const shieldPts = [
-    [0.5, 0.17],
-    [0.77, 0.28],
-    [0.77, 0.49],
-    [0.69, 0.67],
+  // Centered hexagon inside Android maskable safe zone (0.20..0.80)
+  const hexPts = [
+    [0.5, 0.19],
+    [0.77, 0.34],
+    [0.77, 0.65],
     [0.5, 0.81],
-    [0.31, 0.67],
-    [0.23, 0.49],
-    [0.23, 0.28]
+    [0.23, 0.65],
+    [0.23, 0.34]
   ];
 
   for (let y = 0; y < size; y++) {
@@ -67,41 +66,49 @@ function generateShieldPng(size) {
       const u = x / size;
       const off = rowStart + 1 + x * 4;
 
-      let r = 4;
-      let g = 7;
-      let b = 15;
+      let r = 5;
+      let g = 9;
+      let b = 20;
 
       const distCenter = Math.hypot(u - 0.5, v - 0.5);
-      if (distCenter < 0.44) {
-        const glow = (1 - distCenter / 0.44) * 0.22;
-        r = Math.round(r + 14 * glow);
-        g = Math.round(g + 95 * glow);
-        b = Math.round(b + 140 * glow);
+      if (distCenter < 0.42) {
+        const glow = (1 - distCenter / 0.42) * 0.25;
+        r = Math.round(r + 18 * glow);
+        g = Math.round(g + 110 * glow);
+        b = Math.round(b + 145 * glow);
       }
 
-      let minShieldDist = 1;
-      for (let i = 0; i < shieldPts.length; i++) {
-        const a = shieldPts[i];
-        const next = shieldPts[(i + 1) % shieldPts.length];
-        minShieldDist = Math.min(minShieldDist, distToSegment(u, v, a[0], a[1], next[0], next[1]));
+      let minHexDist = 1;
+      for (let i = 0; i < hexPts.length; i++) {
+        const a = hexPts[i];
+        const next = hexPts[(i + 1) % hexPts.length];
+        minHexDist = Math.min(minHexDist, distToSegment(u, v, a[0], a[1], next[0], next[1]));
       }
 
-      if (minShieldDist < 0.036) {
-        const alpha = Math.min(1, (0.036 - minShieldDist) / 0.012);
-        const mixR = Math.round(34 * (1 - u) + 167 * u);
-        const mixG = Math.round(211 * (1 - u) + 139 * u);
-        const mixB = Math.round(238 * (1 - u) + 250 * u);
+      if (minHexDist < 0.036) {
+        const alpha = Math.min(1, (0.036 - minHexDist) / 0.012);
+        const mixR = u < 0.5 ? Math.round(34 * (1 - u * 2) + 16 * (u * 2)) : Math.round(16 * (1 - (u - 0.5) * 2) + 168 * ((u - 0.5) * 2));
+        const mixG = u < 0.5 ? Math.round(211 * (1 - u * 2) + 232 * (u * 2)) : Math.round(232 * (1 - (u - 0.5) * 2) + 85 * ((u - 0.5) * 2));
+        const mixB = u < 0.5 ? Math.round(238 * (1 - u * 2) + 138 * (u * 2)) : Math.round(138 * (1 - (u - 0.5) * 2) + 247 * ((u - 0.5) * 2));
         r = Math.round(r * (1 - alpha) + mixR * alpha);
         g = Math.round(g * (1 - alpha) + mixG * alpha);
         b = Math.round(b * (1 - alpha) + mixB * alpha);
       }
 
+      const topNodeDist = Math.hypot(u - 0.5, v - 0.285);
+      if (topNodeDist < 0.032) {
+        const alpha = Math.min(1, (0.032 - topNodeDist) / 0.01);
+        r = Math.round(r * (1 - alpha) + 34 * alpha);
+        g = Math.round(g * (1 - alpha) + 211 * alpha);
+        b = Math.round(b * (1 - alpha) + 238 * alpha);
+      }
+
       const chkDist = Math.min(
-        distToSegment(u, v, 0.37, 0.51, 0.46, 0.6),
-        distToSegment(u, v, 0.46, 0.6, 0.64, 0.4)
+        distToSegment(u, v, 0.37, 0.52, 0.46, 0.61),
+        distToSegment(u, v, 0.46, 0.61, 0.64, 0.42)
       );
-      if (chkDist < 0.036) {
-        const alpha = Math.min(1, (0.036 - chkDist) / 0.012);
+      if (chkDist < 0.038) {
+        const alpha = Math.min(1, (0.038 - chkDist) / 0.012);
         r = Math.round(r * (1 - alpha) + 16 * alpha);
         g = Math.round(g * (1 - alpha) + 232 * alpha);
         b = Math.round(b * (1 - alpha) + 138 * alpha);
@@ -132,13 +139,20 @@ const SHIELD_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <defs>
     <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#22d3ee"/>
-      <stop offset="55%" stop-color="#3b82f6"/>
+      <stop offset="52%" stop-color="#10e88a"/>
       <stop offset="100%" stop-color="#a855f7"/>
     </linearGradient>
+    <radialGradient id="c" cx="50%" cy="45%" r="50%">
+      <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.26"/>
+      <stop offset="100%" stop-color="#050914" stop-opacity="0"/>
+    </radialGradient>
   </defs>
-  <rect x="2" y="2" width="60" height="60" rx="15" fill="#070b18" stroke="rgba(56,189,248,0.3)" stroke-width="1.5"/>
-  <path d="M32 11 L50 18.5 V31.5 C50 43 42.2 50.8 32 54.5 C21.8 50.8 14 43 14 31.5 V18.5 Z" fill="rgba(10,18,38,0.92)" stroke="url(#g)" stroke-width="3.4" stroke-linejoin="round"/>
-  <path d="M24.5 32.8 L29.6 37.8 L40.2 26.8" fill="none" stroke="#10e88a" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="#050914" stroke="rgba(34,211,238,0.28)" stroke-width="1.4"/>
+  <circle cx="32" cy="32" r="24" fill="url(#c)"/>
+  <polygon points="32,9 51,19.5 51,42.5 32,54 13,42.5 13,19.5" fill="rgba(9,17,34,0.94)" stroke="url(#g)" stroke-width="3.1" stroke-linejoin="round"/>
+  <polyline points="19,24 32,16.5 45,24" fill="none" stroke="rgba(34,211,238,0.38)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="32" cy="16.5" r="2.3" fill="#22d3ee"/>
+  <path d="M23.5 33.5 L29.4 39.2 L41 26.8" fill="none" stroke="#10e88a" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>`;
 
 function collectFiles(dir, baseDir, out = []) {
@@ -197,6 +211,7 @@ function cyberLabPwaOfflinePlugin() {
           const src = resolveAssetFile('sw.js');
           if (src) {
             res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
+            res.setHeader('Cache-Control', 'no-store');
             res.end(fs.readFileSync(src));
             return;
           }
@@ -212,29 +227,19 @@ function cyberLabPwaOfflinePlugin() {
       for (const name of ['manifest.webmanifest', 'sw.js']) {
         const dst = path.join(distDir, name);
         const src = resolveAssetFile(name);
-        if (!fs.existsSync(dst) && src) {
+        if (src && (name === 'sw.js' || !fs.existsSync(dst))) {
           fs.copyFileSync(src, dst);
         }
       }
 
       const favDst = path.join(distDir, 'favicon.svg');
-      if (!fs.existsSync(favDst)) {
-        const favSrc = resolveAssetFile('favicon.svg');
-        if (favSrc) fs.copyFileSync(favSrc, favDst);
-        else fs.writeFileSync(favDst, SHIELD_SVG, 'utf8');
-      }
+      fs.writeFileSync(favDst, SHIELD_SVG, 'utf8');
 
       const iconsDir = path.join(distDir, 'icons');
       fs.mkdirSync(iconsDir, { recursive: true });
-      if (!fs.existsSync(path.join(iconsDir, 'icon.svg'))) {
-        fs.writeFileSync(path.join(iconsDir, 'icon.svg'), SHIELD_SVG, 'utf8');
-      }
-      if (!fs.existsSync(path.join(iconsDir, 'icon-192.png'))) {
-        fs.writeFileSync(path.join(iconsDir, 'icon-192.png'), generateShieldPng(192));
-      }
-      if (!fs.existsSync(path.join(iconsDir, 'icon-512.png'))) {
-        fs.writeFileSync(path.join(iconsDir, 'icon-512.png'), generateShieldPng(512));
-      }
+      fs.writeFileSync(path.join(iconsDir, 'icon.svg'), SHIELD_SVG, 'utf8');
+      fs.writeFileSync(path.join(iconsDir, 'icon-192.png'), generateShieldPng(192));
+      fs.writeFileSync(path.join(iconsDir, 'icon-512.png'), generateShieldPng(512));
 
       const swPath = path.join(distDir, 'sw.js');
       if (fs.existsSync(swPath)) {

@@ -15,7 +15,8 @@ import {
   isStandaloneApp,
   isOfflineReady,
   isAppOnline,
-  refreshOfflineCache,
+  getCachedAssetsCount,
+  verifyOfflineReadiness,
   promptPwaInstall
 } from '../core/pwaInstall.js';
 
@@ -124,6 +125,7 @@ export function createSettingsView({ lang = 'ar', onNavigate, onToggleLang } = {
   const root = el('div', { className: 'app-workspace set-workspace portal-enter-view', dir: isAr ? 'rtl' : 'ltr' });
   let statusNotice = '';
   let syncingOffline = false;
+  let cachedCount = getCachedAssetsCount();
 
   const readFontIdx = () => {
     try {
@@ -356,13 +358,15 @@ export function createSettingsView({ lang = 'ar', onNavigate, onToggleLang } = {
                 el(
                   'div',
                   { className: 'set-row__info' },
-                  el('strong', {}, isAr ? 'حالة العمل بدون إنترنت' : 'Offline Availability'),
+                el('strong', {}, isAr ? 'حالة العمل بدون إنترنت' : 'Offline Availability'),
                   el(
                     'span',
                     { className: 'ret-note-text' },
                     offlineOk
-                      ? (isAr ? 'جاهز — كل الدروس والمختبرات محفوظة ✓' : 'Ready — Lessons & Labs cached locally ✓')
-                      : (isAr ? 'اضغط تحديث لحفظ التطبيق بالكامل على جهازك' : 'Tap sync to store all labs for offline use')
+                      ? (isAr
+                          ? `جاهز 100% بدون نت (${cachedCount || getCachedAssetsCount() || 'كل'} ملف محفوظ) ✓`
+                          : `Ready 100% Offline (${cachedCount || getCachedAssetsCount() || 'all'} files cached) ✓`)
+                      : (isAr ? 'اضغط تجهيز لحفظ كل الدروس والمختبرات للعرض بدون نت' : 'Tap Sync to cache all lessons & labs for offline demo')
                   )
                 )
               ),
@@ -375,16 +379,17 @@ export function createSettingsView({ lang = 'ar', onNavigate, onToggleLang } = {
                   onClick: async () => {
                     syncingOffline = true;
                     draw();
-                    const ok = await refreshOfflineCache();
+                    const res = await verifyOfflineReadiness();
                     syncingOffline = false;
-                    statusNotice = ok
-                      ? (isAr ? 'تم حفظ وتحديث كافة ملفات العمل بدون إنترنت ✓' : 'Offline cache refreshed ✓')
-                      : (isAr ? 'يعمل التخزين التلقائي عند البناء أو في وضع HTTPS ✓' : 'Offline caching requires HTTPS or localhost');
+                    cachedCount = res.count || getCachedAssetsCount();
+                    statusNotice = res.ok
+                      ? (isAr ? `تم حفظ ${res.count} ملف بنجاح — اقفل النت وجرّب الآن ✓` : `Cached ${res.count} files — safe to go offline ✓`)
+                      : (isAr ? 'للحفظ الكامل بدون نت، افتح النسخة المبنية (npm run build / Vercel HTTPS)' : 'Offline cache requires a built HTTPS / localhost bundle');
                     draw();
                   }
                 },
                 createIcon(offlineOk ? 'check' : 'loader'),
-                el('span', {}, syncingOffline ? (isAr ? 'جارٍ...' : 'Sync...') : (isAr ? 'تحديث الكاش' : 'Sync'))
+                el('span', {}, syncingOffline ? (isAr ? 'جارٍ الحفظ...' : 'Caching...') : (isAr ? 'تجهيز بدون نت' : 'Sync Offline'))
               )
             ),
 

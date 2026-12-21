@@ -1329,6 +1329,7 @@ function renderCoursePage(lang, onNavigate) {
 
   let examModalOpen = false;
   let enteringLessonId = null;
+  let syllabusOpen = typeof window !== 'undefined' ? window.innerWidth > 640 : true;
   let quizAnswers = [];
   let quizSubmitted = false;
   let activeExamModal = null;
@@ -1629,23 +1630,37 @@ function renderCoursePage(lang, onNavigate) {
           )
         )
       ),
-      el(
+     el(
         'section',
-        { className: 'cyber-card unit-syllabus-card', style: { '--unit-accent': unit.accent } },
+        { className: syllabusOpen ? 'cyber-card unit-syllabus-card' : 'cyber-card unit-syllabus-card unit-syllabus-card--collapsed', style: { '--unit-accent': unit.accent } },
         el(
-          'div',
-          { className: 'cyber-card__header' },
+          'button',
+          {
+            type: 'button',
+            className: 'cyber-card__header unit-syllabus-toggle',
+            'aria-expanded': syllabusOpen ? 'true' : 'false',
+            onClick: () => { syllabusOpen = !syllabusOpen; draw(); }
+          },
           el('div', { className: 'cyber-card__title-group' }, el('div', { className: 'cyber-card__icon' }, createIcon('graduation-cap')), el('strong', { className: 'ret-section-heading' }, isRtl ? 'منهج الوحدة ومخرجات التعلّم' : 'Unit Syllabus & Outcomes')),
-          el('bdi', { dir: 'ltr', className: 'cyber-badge cyber-badge--cyan text-mono' }, syl.std)
+          el(
+            'div',
+            { className: 'cluster' },
+            el('bdi', { dir: 'ltr', className: 'cyber-badge cyber-badge--cyan text-mono' }, syl.std),
+            el('span', { className: 'cyber-badge cyber-badge--neutral' }, syllabusOpen ? (isRtl ? 'إخفاء ▴' : 'Hide ▴') : (isRtl ? 'عرض ▾' : 'Show ▾'))
+          )
         ),
-        el(
-          'div',
-          { className: 'unit-syllabus-grid' },
-          el('div', { className: 'unit-syllabus-item' }, el('span', { className: 'text-caption' }, isRtl ? 'المتطلب السابق' : 'Prerequisite'), el('strong', {}, isRtl ? syl.prereqAr : syl.prereqEn)),
-          el('div', { className: 'unit-syllabus-item' }, el('span', { className: 'text-caption' }, isRtl ? 'الوقت التقديري' : 'Est. Time'), el('strong', {}, isRtl ? syl.estAr : syl.estEn)),
-          el('div', { className: 'unit-syllabus-item' }, el('span', { className: 'text-caption' }, isRtl ? 'التقييم' : 'Assessment'), el('strong', {}, isRtl ? `${unit.lessons.length} دروس + امتحان` : `${unit.lessons.length} Lessons + Exam`))
-        ),
-        el('ul', { className: 'unit-syllabus-outcomes' }, outcomes.map((o) => el('li', {}, createIcon('check'), el('span', {}, o))))
+        syllabusOpen
+          ? el(
+              'div',
+              { className: 'unit-syllabus-grid' },
+              el('div', { className: 'unit-syllabus-item' }, el('span', { className: 'text-caption' }, isRtl ? 'المتطلب السابق' : 'Prerequisite'), el('strong', {}, isRtl ? syl.prereqAr : syl.prereqEn)),
+              el('div', { className: 'unit-syllabus-item' }, el('span', { className: 'text-caption' }, isRtl ? 'الوقت التقديري' : 'Est. Time'), el('strong', {}, isRtl ? syl.estAr : syl.estEn)),
+              el('div', { className: 'unit-syllabus-item' }, el('span', { className: 'text-caption' }, isRtl ? 'التقييم' : 'Assessment'), el('strong', {}, isRtl ? `${unit.lessons.length} دروس + امتحان` : `${unit.lessons.length} Lessons + Exam`))
+            )
+          : null,
+        syllabusOpen
+          ? el('ul', { className: 'unit-syllabus-outcomes' }, outcomes.map((o) => el('li', {}, createIcon('check'), el('span', {}, o))))
+          : null
       ),
       el(
         'section',
@@ -1682,6 +1697,7 @@ function renderLessonPage(lang, onNavigate) {
   let simClientStep = 0;
   let snippetCopied = false;
   let focusMode = false;
+  let glossaryOpen = false;
  const FONT_STEPS = [0.92, 1, 1.1, 1.2];
   let fontStepIdx = 1;
   try {
@@ -2384,8 +2400,24 @@ function renderLessonPage(lang, onNavigate) {
       el(
         'div',
         { className: 'p2-lesson-glossary-bar' },
-        el('span', { className: 'ret-note-text' }, isRtl ? 'مصطلحات مرتبطة بالدرس (اضغط للشرح):' : 'Related terms:'),
-        el('div', { className: 'cluster' }, lessonGlossaryTerms.map(renderTooltipChip)),
+        el(
+          'button',
+          {
+            type: 'button',
+            className: 'lesson-glossary-toggle',
+            'aria-expanded': (glossaryOpen || Boolean(activeTerm)) ? 'true' : 'false',
+            onClick: () => {
+              glossaryOpen = !(glossaryOpen || Boolean(activeTerm));
+              if (!glossaryOpen) activeTooltipId = null;
+              draw();
+            }
+          },
+          el('span', { className: 'cluster' }, createIcon('book-open'), el('strong', {}, isRtl ? `مصطلحات الدرس (${lessonGlossaryTerms.length})` : `Lesson Terms (${lessonGlossaryTerms.length})`)),
+          el('span', { className: 'ret-note-text' }, (glossaryOpen || Boolean(activeTerm)) ? (isRtl ? 'إخفاء ▴' : 'Hide ▴') : (isRtl ? 'اضغط للشرح ▾' : 'Tap to expand ▾'))
+        ),
+        (glossaryOpen || Boolean(activeTerm))
+          ? el('div', { className: 'cluster' }, lessonGlossaryTerms.map(renderTooltipChip))
+          : null,
         activeTerm ? el('div', { className: 'p2-tip-panel', role: 'status', dir: isRtl ? 'rtl' : 'ltr' }, el('strong', {}, isRtl ? `${activeTerm.termAr} (${activeTerm.termEn}): ` : `${activeTerm.termEn} (${activeTerm.termAr}): `), el('span', {}, isRtl ? (activeTerm.descAr || activeTerm.shortAr) : (activeTerm.descEn || activeTerm.shortEn))) : null
       ),
       stageSpecificBody
@@ -2402,21 +2434,31 @@ function renderLessonPage(lang, onNavigate) {
 
     const currentStage = LESSON_STAGES[stageIdx];
     const stagePct = Math.round(((stageIdx + 1) / LESSON_STAGES.length) * 100);
+    const setFontStep = (nextIdx) => {
+      fontStepIdx = nextIdx;
+      try { window.localStorage.setItem('cyber_lab_font_scale_v1', String(fontStepIdx)); } catch {}
+      draw();
+    };
+
     root.append(
       el(
         'div',
-        { className: 'cluster', style: { justifyContent: 'space-between' } },
-        el('button', { type: 'button', className: 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => { clearFocusMode(); onNavigate('course'); } }, createIcon(backArrow), el('span', {}, isRtl ? `الوحدة ${activeUnit.num}` : `Unit ${activeUnit.num}`)),
+        { className: 'lesson-topbar' },
         el(
           'div',
-          { className: 'cluster' },
+          { className: 'lesson-topbar__lead' },
+          el('button', { type: 'button', className: 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => { clearFocusMode(); onNavigate('course'); } }, createIcon(backArrow), el('span', {}, isRtl ? `الوحدة ${activeUnit.num}` : `Unit ${activeUnit.num}`)),
+          el('bdi', { dir: 'ltr', className: 'cyber-badge cyber-badge--cyan text-mono' }, `${stageIdx + 1}/${LESSON_STAGES.length} · ${stagePct}%`)
+        ),
+        el(
+          'div',
+          { className: 'lesson-topbar__tools' },
           el('div', { className: 'lesson-font-ctrl', role: 'group', 'aria-label': isRtl ? 'حجم الخط' : 'Font size' },
-            el('button', { type: 'button', className: 'cyber-btn cyber-btn--ghost cyber-btn--sm', disabled: fontStepIdx === 0, onClick: () => { fontStepIdx = Math.max(0, fontStepIdx - 1); draw(); } }, isRtl ? 'أ-' : 'A-'),
-            el('button', { type: 'button', className: 'cyber-btn cyber-btn--ghost cyber-btn--sm', disabled: fontStepIdx === FONT_STEPS.length - 1, onClick: () => { fontStepIdx = Math.min(FONT_STEPS.length - 1, fontStepIdx + 1); draw(); } }, isRtl ? 'أ+' : 'A+')
+            el('button', { type: 'button', className: 'cyber-btn cyber-btn--ghost cyber-btn--sm', disabled: fontStepIdx === 0, onClick: () => setFontStep(Math.max(0, fontStepIdx - 1)) }, isRtl ? 'أ-' : 'A-'),
+            el('button', { type: 'button', className: 'cyber-btn cyber-btn--ghost cyber-btn--sm', disabled: fontStepIdx === FONT_STEPS.length - 1, onClick: () => setFontStep(Math.min(FONT_STEPS.length - 1, fontStepIdx + 1)) }, isRtl ? 'أ+' : 'A+')
           ),
-          el('button', { type: 'button', className: focusMode ? 'cyber-btn cyber-btn--primary cyber-btn--sm' : 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => { focusMode = !focusMode; draw(); } }, createIcon(focusMode ? 'x' : 'eye'), el('span', {}, focusMode ? (isRtl ? 'خروج من التركيز' : 'Exit Focus') : (isRtl ? 'وضع التركيز' : 'Focus Mode'))),
-          el('bdi', { dir: 'ltr', className: 'cyber-badge cyber-badge--cyan text-mono' }, `${stagePct}%`),
-          el('button', { type: 'button', className: 'cyber-btn cyber-btn--secondary cyber-btn--sm', onClick: () => { clearFocusMode(); completeJourneyLesson(activeUnit.num, activeLesson.id, activeLesson.xp); onNavigate('course'); } }, createIcon('check'), el('span', {}, isRtl ? 'إنهاء الدرس' : 'Finish Lesson'))
+          el('button', { type: 'button', className: focusMode ? 'cyber-btn cyber-btn--primary cyber-btn--sm' : 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => { focusMode = !focusMode; draw(); } }, createIcon(focusMode ? 'x' : 'eye'), el('span', {}, focusMode ? (isRtl ? 'خروج' : 'Exit') : (isRtl ? 'تركيز' : 'Focus'))),
+          el('button', { type: 'button', className: 'cyber-btn cyber-btn--secondary cyber-btn--sm', onClick: () => { clearFocusMode(); completeJourneyLesson(activeUnit.num, activeLesson.id, activeLesson.xp); onNavigate('course'); } }, createIcon('check'), el('span', {}, isRtl ? 'إنهاء ✓' : 'Finish ✓'))
         )
       ),
       el('div', { className: 'layer-progress-bar', 'aria-hidden': 'true' }, el('div', { className: 'layer-progress-bar__fill', style: { width: `${stagePct}%`, background: 'linear-gradient(90deg, #10e88a, #00f0ff)' } })),
@@ -2442,6 +2484,9 @@ function renderLessonPage(lang, onNavigate) {
         )
       )
     );
+    window.requestAnimationFrame(() => {
+      root.querySelector('.stage-pill--active')?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+    });
     refreshIcons();
   };
 
