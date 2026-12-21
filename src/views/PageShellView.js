@@ -1678,6 +1678,591 @@ function renderCoursePage(lang, onNavigate) {
   return root;
 }
 
+function renderLessonPage(lang, onNavigate) {
+  const isRtl = lang === 'ar';
+  let stageIdx = 0;
+  let activeTooltipId = null;
+  let quickQuizPick = null;
+  let snippetCopied = false;
+  let focusMode = false;
+  let termsOpen = false;
+  let menuOpen = false;
+  let stageDropOpen = false;
+  let playedCompleteFx = false;
+  const FONT_STEPS = [0.92, 1, 1.1, 1.2];
+  let fontStepIdx = 1;
+  try {
+    const savedFont = Number(window.localStorage.getItem('cyber_lab_font_scale_v1'));
+    if (Number.isInteger(savedFont) && savedFont >= 0 && savedFont < FONT_STEPS.length) {
+      fontStepIdx = savedFont;
+    }
+  } catch {}
+  const lessonQuizAnswers = new Map();
+
+  const prevArrow = isRtl ? 'chevron-right' : 'chevron-left';
+  const nextArrow = isRtl ? 'chevron-left' : 'chevron-right';
+  const backArrow = isRtl ? 'arrow-right' : 'arrow-left';
+  const root = el('div', { className: 'app-workspace portal-enter-view', dir: isRtl ? 'rtl' : 'ltr' });
+
+  const createThreeDotsSvg = () =>
+    svgEl(
+      'svg',
+      { viewBox: '0 0 24 24', className: 'cyber-icon', 'aria-hidden': 'true' },
+      svgEl('circle', { cx: 12, cy: 5, r: 1.8, fill: 'currentColor' }),
+      svgEl('circle', { cx: 12, cy: 12, r: 1.8, fill: 'currentColor' }),
+      svgEl('circle', { cx: 12, cy: 19, r: 1.8, fill: 'currentColor' })
+    );
+
+  const clearFocusMode = () => {
+    focusMode = false;
+    document.body.classList.remove('lesson-focus-active');
+  };
+
+  const onOutsidePopover = (e) => {
+    if (!root.isConnected) {
+      document.removeEventListener('click', onOutsidePopover);
+      return;
+    }
+    if ((menuOpen || stageDropOpen) && !e.target?.closest?.('.lesson-popover, .lesson-kebab-btn, .lesson-mob-stage-btn')) {
+      menuOpen = false;
+      stageDropOpen = false;
+      draw();
+    }
+  };
+  document.addEventListener('click', onOutsidePopover);
+
+  const onLeaveLesson = () => {
+    if (!root.isConnected || window.location.hash !== '#/lesson') {
+      document.body.classList.remove('lesson-focus-active');
+      document.removeEventListener('click', onOutsidePopover);
+      window.removeEventListener('hashchange', onLeaveLesson);
+    }
+  };
+  window.addEventListener('hashchange', onLeaveLesson);
+
+  const jState = loadJourneyState();
+  const activeUnit = JOURNEY_UNITS.find((u) => u.num === jState.activeUnitNum) || JOURNEY_UNITS[0];
+  const lessonIdx = Math.max(0, activeUnit.lessons.findIndex((l) => l.id === jState.activeLessonId));
+  const activeLesson = activeUnit.lessons[lessonIdx] || activeUnit.lessons[0];
+  const nextLessonInUnit = activeUnit.lessons[lessonIdx + 1] || null;
+  const activePillar = getPillarById(activeLesson.pillar);
+  const doneInUnit = jState.completedLessons[activeUnit.num] || [];
+
+  const mappedTermIds = UNIT_GLOSSARY_MAP[activeUnit.num] || [];
+  const mappedTerms = mappedTermIds.map((id) => GLOSSARY_TERMS.find((t) => t.id === id)).filter(Boolean);
+  const lessonGlossaryTerms = mappedTerms.length > 0 ? mappedTerms : GLOSSARY_TERMS.slice(0, 6);
+
+  const richLesson = isRtl
+    ? (LESSON_CONTENT_BY_ID[activeLesson.id] || getAdvancedLessonContent(activeLesson.id, 'ar'))
+    : getAdvancedLessonContent(activeLesson.id, 'en');
+  const unitData = UNIT_LESSON_CONTENT[activeUnit.num] ?? UNIT_LESSON_CONTENT[1];
+  const unitQuestions = MODULE_QUIZZES[String(activeUnit.num)] || MODULE_QUIZZES['1'] || [];
+  const quickQ = unitQuestions[lessonIdx % Math.max(1, unitQuestions.length)];
+
+  const isRunnableCliCmd = (txt) =>
+    !/\n/.test(txt.trim()) &&
+    /^(ls|cat|chmod|grep|ps|ss|ping|nslookup|curl|sha256sum|strings|traceroute|openssl|nmap|whoami)\b/i.test(txt.trim());
+
+  const renderCopyableCode = (codeText) =>
+    el(
+      'div',
+      { className: 'lesson-code-card' },
+      el(
+        'div',
+        { className: 'lesson-code-head', dir: 'ltr' },
+        el('span', { className: 'text-mono ret-note-text' }, 'SHELL / CODE'),
+        el(
+          'div',
+          { className: 'cluster', style: { gap: '0.35rem' } },
+          isRunnableCliCmd(codeText)
+            ? el('button', { type: 'button', className: 'cheat-copy-btn cheat-try-btn', onClick: () => { clearFocusMode(); setPendingTerminalCmd(codeText.trim()); onNavigate('terminal'); } }, createIcon('terminal'), el('span', {}, isRtl ? 'جرّب' : 'Run'))
+            : null,
+          el(
+            'button',
+            {
+              type: 'button',
+              className: snippetCopied ? 'cheat-copy-btn cheat-copy-btn--done' : 'cheat-copy-btn',
+              onClick: async () => {
+                try { await navigator.clipboard?.writeText(codeText); } catch {}
+                snippetCopied = true;
+                draw();
+                window.setTimeout(() => { snippetCopied = false; draw(); }, 1300);
+              }
+            },
+            createIcon(snippetCopied ? 'check' : 'copy'),
+            el('span', {}, snippetCopied ? (isRtl ? 'تم' : 'Copied') : (isRtl ? 'نسخ' : 'Copy'))
+          )
+        )
+      ),
+      el('pre', { className: 'arsenal-code text-mono lesson-code-pre', dir: 'ltr' }, codeText)
+    );
+
+  const renderTooltipChip = (term) => {
+    const isOpen = activeTooltipId === term.id;
+    return el(
+      'button',
+      { type: 'button', className: isOpen ? 'p2-tip-trigger p2-tip-trigger--open' : 'p2-tip-trigger', 'aria-expanded': isOpen ? 'true' : 'false', onClick: () => { activeTooltipId = isOpen ? null : term.id; draw(); } },
+      isRtl ? [term.termAr, ' (', el('bdi', { dir: 'ltr', className: 'ret-mono' }, term.termEn), ')'] : term.termEn
+    );
+  };
+
+  const renderStageShell = (stage) => {
+    if (stage.id === 'complete') {
+      if (!playedCompleteFx) {
+        playedCompleteFx = true;
+        playSuccessFx();
+      }
+      return el(
+        'div',
+        { className: 'lesson-complete-box' },
+        el('div', { className: 'lesson-complete-burst' }, createIcon('shield-check')),
+        el('span', { className: 'cyber-badge cyber-badge--success text-mono', dir: 'ltr' }, `+${activeLesson.xp} XP`),
+        el('h2', { className: 'text-display' }, isRtl ? 'أحسنت! أتممت الدرس' : 'Lesson Complete'),
+        el('p', { className: 'text-body' }, isRtl ? `أنهيت "${activeLesson.ar.title}" بنجاح.` : `You completed "${activeLesson.en.title}".`),
+        nextLessonInUnit
+          ? el('div', { className: 'lesson-next-preview' }, el('strong', {}, isRtl ? `الدرس التالي: ${nextLessonInUnit.ar.title}` : `Next: ${nextLessonInUnit.en.title}`))
+          : null,
+        el(
+          'div',
+          { className: nextLessonInUnit ? 'lesson-action-pair' : 'cluster', style: { justifyContent: 'center' } },
+          nextLessonInUnit
+            ? el(
+                'button',
+                {
+                  type: 'button',
+                  className: 'cyber-btn cyber-btn--primary cyber-btn--md',
+                  onClick: () => {
+                    clearFocusMode();
+                    completeJourneyLesson(activeUnit.num, activeLesson.id, activeLesson.xp);
+                    setActiveJourneyUnit(activeUnit.num, nextLessonInUnit.id);
+                    onNavigate('lesson');
+                  }
+                },
+                el('span', {}, isRtl ? 'الدرس التالي' : 'Next Lesson'),
+                createIcon(isRtl ? 'arrow-left' : 'arrow-right')
+              )
+            : null,
+          el(
+            'button',
+            {
+              type: 'button',
+              className: nextLessonInUnit ? 'cyber-btn cyber-btn--secondary cyber-btn--md' : 'cyber-btn cyber-btn--primary cyber-btn--md',
+              onClick: () => {
+                clearFocusMode();
+                completeJourneyLesson(activeUnit.num, activeLesson.id, activeLesson.xp);
+                onNavigate('course');
+              }
+            },
+            createIcon('check'),
+            el('span', {}, isRtl ? 'العودة للوحدة' : 'Unit Hub')
+          )
+        )
+      );
+    }
+    playedCompleteFx = false;
+
+    const pts = isRtl ? unitData.pointsAr : unitData.pointsEn;
+    const scenario = isRtl ? unitData.scenarioAr : unitData.scenarioEn;
+    let stageSpecificBody = null;
+
+    if (stage.id === 'intro') {
+      if (richLesson?.intro) {
+        stageSpecificBody = el(
+          'div',
+          { className: 'p2-lesson-stage-card' },
+          el('div', { className: 'lesson-hook-box' }, el('strong', {}, richLesson.intro.hook)),
+          el('div', { className: 'lesson-story-box' }, el('div', { className: 'lesson-story-box__title' }, createIcon('book-open'), el('strong', {}, 'موقف من الواقع')), el('p', { className: 'lesson-prose' }, richLesson.intro.story)),
+          el('div', { className: 'lesson-goals-box' }, el('strong', { className: 'lesson-subhead' }, 'ماذا ستتعلّم في هذا الدرس؟'), el('ul', { className: 'attack-defense-list lesson-rich-list' }, richLesson.intro.objectives.map((obj) => el('li', {}, obj)))),
+          el('div', { className: 'p2-lesson-objectives' }, activeUnit.lessons.map((lItem, lIdx) => {
+            const isDoneItem = doneInUnit.includes(lItem.id);
+            const isCurrentItem = lItem.id === activeLesson.id;
+            const cls = isDoneItem ? 'p2-lesson-obj-item p2-lesson-obj-item--done' : isCurrentItem ? 'p2-lesson-obj-item p2-lesson-obj-item--current' : 'p2-lesson-obj-item';
+            return el('div', { className: cls }, createIcon(isDoneItem ? 'check' : isCurrentItem ? 'play' : 'lock'), el('span', {}, `${lIdx + 1}. ${lItem[lang].title}`));
+          }))
+        );
+      } else {
+        stageSpecificBody = el(
+          'div',
+          { className: 'p2-lesson-stage-card' },
+          el('div', { className: 'lesson-story-box' }, el('p', { className: 'lesson-prose' }, scenario))
+        );
+      }
+    } else if (stage.id === 'theory') {
+      if (richLesson?.theory) {
+        const th = richLesson.theory;
+        stageSpecificBody = el(
+          'div',
+          { className: 'p2-lesson-stage-card' },
+          el('div', { className: 'lesson-analogy-card' }, el('div', { className: 'lesson-analogy-card__head' }, createIcon('lightbulb'), el('strong', {}, th.analogyTitle)), el('p', { className: 'lesson-prose' }, th.analogyText)),
+          createLessonPredictionBox({ lessonId: activeLesson.id, richLesson, lang }),
+          el('div', { className: 'lesson-concepts-stack' }, th.concepts.map((c) => el('article', { className: 'lesson-concept-card', style: { '--concept-accent': c.accent || '#00f0ff' } }, el('div', { className: 'lesson-concept-card__head' }, el('strong', { className: 'lesson-concept-card__title' }, c.title), el('bdi', { dir: 'ltr', className: 'ret-mono lesson-concept-card__code' }, c.code)), el('p', { className: 'lesson-prose' }, c.explain), el('div', { className: 'lesson-concept-example' }, el('strong', {}, 'مثال يوضح الفكرة: '), c.example), el('div', { className: 'lesson-concept-defense' }, createIcon('shield-check'), el('span', {}, c.defense))))),
+          th.mistakes?.length ? el('div', { className: 'lesson-mistakes-wrap' }, el('strong', { className: 'lesson-subhead' }, 'أخطاء شائعة انتبه منها:'), th.mistakes.map((m) => el('div', { className: 'lesson-mistake-card' }, el('p', { className: 'lesson-mistake-wrong' }, `✗ الشائع خطأً: ${m.wrong}`), el('p', { className: 'lesson-mistake-right' }, `✓ الفهم الصحيح: ${m.right}`)))) : null,
+          el('strong', { className: 'lesson-subhead' }, th.snippetTitle || 'الخلاصة التقنية:'),
+          renderCopyableCode(th.snippet)
+        );
+      } else {
+        const conceptColors = ['#10e88a', '#00f0ff', '#a855f7'];
+        stageSpecificBody = el(
+          'div',
+          { className: 'p2-lesson-stage-card' },
+          el('div', { className: 'lesson-concepts-stack' }, pts.map((pt, idx) => el('article', { className: 'lesson-concept-card', style: { '--concept-accent': conceptColors[idx % conceptColors.length] } }, el('div', { className: 'lesson-concept-card__head' }, el('strong', { className: 'lesson-concept-card__title' }, isRtl ? `القاعدة 0${idx + 1}` : `Key Concept 0${idx + 1}`)), el('p', { className: 'lesson-prose' }, pt)))),
+          el('strong', { className: 'lesson-subhead' }, isRtl ? 'النموذج العملي:' : 'Technical Snippet:'),
+          renderCopyableCode(unitData.snippet)
+        );
+      }
+    } else if (stage.id === 'visualize') {
+      stageSpecificBody = el(
+        'div',
+        { className: 'p2-lesson-stage-card' },
+        richLesson?.visualizeIntro ? el('p', { className: 'lesson-prose' }, richLesson.visualizeIntro) : null,
+        createLessonVisualLab({ type: richLesson?.interactiveType || unitData.interactiveType, unitNum: activeUnit.num, lang }),
+        el('button', { type: 'button', className: 'cyber-btn cyber-btn--secondary cyber-btn--sm', style: { alignSelf: 'flex-start' }, onClick: () => { clearFocusMode(); onNavigate('network'); } }, createIcon('network'), el('span', {}, isRtl ? 'فتح محاكي الشبكة' : 'Network Simulator'))
+      );
+    } else if (stage.id === 'practice') {
+      if (richLesson?.practice) {
+        const pr = richLesson.practice;
+        stageSpecificBody = el(
+          'div',
+          { className: 'p2-lesson-stage-card' },
+          el('strong', { className: 'lesson-subhead' }, 'خطوات التطبيق العملي:'),
+          el('p', { className: 'lesson-prose' }, pr.intro),
+          el('ol', { className: 'lesson-checklist' }, pr.steps.map((st, i) => el('li', { className: 'lesson-check-step' }, el('span', { className: 'lesson-check-num text-mono' }, `0${i + 1}`), el('span', { className: 'lesson-prose' }, st)))),
+          el('strong', { className: 'lesson-subhead' }, 'جرّب هذا الأمر في محاكي الطرفية:'),
+          renderCopyableCode(pr.cmd),
+          el('p', { className: 'ret-note-text' }, pr.cmdExplain),
+          el(
+            'div',
+            { className: 'lesson-action-pair' },
+            el('button', { type: 'button', className: 'cyber-btn cyber-btn--primary cyber-btn--sm', onClick: () => { clearFocusMode(); onNavigate('terminal'); } }, createIcon('terminal'), el('span', {}, 'الطرفية')),
+            el('button', { type: 'button', className: 'cyber-btn cyber-btn--secondary cyber-btn--sm', onClick: () => { clearFocusMode(); onNavigate('tools'); } }, createIcon('shield-check'), el('span', {}, 'الأدوات'))
+          )
+        );
+      } else {
+        stageSpecificBody = el(
+          'div',
+          { className: 'p2-lesson-stage-card' },
+          el('strong', { className: 'lesson-subhead' }, isRtl ? 'تطبيق عملي في الطرفية:' : 'Terminal Practice:'),
+          el('p', { className: 'lesson-prose' }, isRtl ? 'انسخ الأمر التالي وجرّبه داخل محاكي الطرفية المعزول لتثبيت الفهم عمليًا:' : 'Copy and run this command inside the isolated Terminal Sandbox:'),
+          renderCopyableCode(unitData.practiceCmd),
+          el(
+            'div',
+            { className: 'lesson-action-pair' },
+            el('button', { type: 'button', className: 'cyber-btn cyber-btn--primary cyber-btn--sm', onClick: () => { clearFocusMode(); onNavigate('terminal'); } }, createIcon('terminal'), el('span', {}, isRtl ? 'الطرفية' : 'Terminal')),
+            el('button', { type: 'button', className: 'cyber-btn cyber-btn--secondary cyber-btn--sm', onClick: () => { clearFocusMode(); onNavigate('arsenal'); } }, createIcon('flag'), el('span', {}, isRtl ? 'التطبيق' : 'Practice'))
+          )
+        );
+      }
+    } else if (stage.id === 'quiz') {
+      if (richLesson?.lessonQuiz?.length) {
+        const lqs = richLesson.lessonQuiz;
+        const answeredCount = lqs.filter((_, i) => lessonQuizAnswers.has(i)).length;
+        const rightCount = lqs.filter((q, i) => lessonQuizAnswers.get(i) === q.correct).length;
+
+        stageSpecificBody = el(
+          'div',
+          { className: 'p2-lesson-stage-card', dir: 'rtl' },
+          el('div', { className: 'cyber-card__header' }, el('strong', {}, 'اختبر فهمك للدرس:'), el('span', { className: 'cyber-badge cyber-badge--cyan' }, `النتيجة: ${rightCount}/${answeredCount || lqs.length}`)),
+          el(
+            'div',
+            { className: 'p2-quiz-scroll' },
+            lqs.map((qObj, qIdx) => {
+              const picked = lessonQuizAnswers.get(qIdx);
+              const hasPicked = picked !== undefined;
+              const isRight = picked === qObj.correct;
+
+              return el(
+                'div',
+                { className: 'p2-quiz-q-block' },
+                el('strong', { className: 'p2-quiz-q-title' }, `${qIdx + 1}. ${qObj.q}`),
+                el(
+                  'div',
+                  { className: 'sq-options-grid' },
+                  qObj.options.map((opt, oIdx) => {
+                    let cls = 'sq-option-card';
+                    let ico = null;
+                    if (hasPicked) {
+                      if (oIdx === qObj.correct) { cls += ' sq-option-card--correct'; ico = createIcon('check'); }
+                      else if (oIdx === picked) { cls += ' sq-option-card--wrong'; ico = createIcon('x'); }
+                      else cls += ' sq-option-card--dim';
+                    }
+                    return el(
+                      'button',
+                      { type: 'button', className: cls, disabled: hasPicked, onClick: () => { lessonQuizAnswers.set(qIdx, oIdx); draw(); } },
+                      el('span', { className: 'sq-opt-letter text-mono', dir: 'ltr' }, String.fromCharCode(65 + oIdx)),
+                      el('span', { className: 'sq-opt-text' }, opt),
+                      el('span', { className: 'sq-opt-indicator', 'aria-hidden': 'true' }, ico)
+                    );
+                  })
+                ),
+                hasPicked ? el('p', { className: isRight ? 'p2-quiz-explain p2-quiz-explain--ok' : 'p2-quiz-explain p2-quiz-explain--err', role: 'status' }, el('strong', {}, isRight ? 'أحسنت! ' : 'انتبه: '), qObj.explain) : null
+              );
+            })
+          )
+        );
+      } else if (quickQ) {
+        const answered = quickQuizPick !== null;
+        const qText = isRtl ? quickQ.q : (quickQ.qEn || quickQ.q);
+        const opts = isRtl ? quickQ.options : (quickQ.optionsEn || quickQ.options);
+        const explainText = isRtl ? quickQ.explain : (quickQ.explainEn || quickQ.explain);
+        stageSpecificBody = el(
+          'div',
+          { className: 'p2-lesson-stage-card', dir: isRtl ? 'rtl' : 'ltr' },
+          el('strong', {}, isRtl ? 'سؤال مراجعة سريع:' : 'Quick Check:'),
+          el('p', { className: 'p2-quiz-q-title' }, qText),
+          el(
+            'div',
+            { className: 'sq-options-grid' },
+            opts.map((opt, idx) => {
+              let cls = 'sq-option-card';
+              let ico = null;
+              if (answered) {
+                if (idx === quickQ.correct) { cls += ' sq-option-card--correct'; ico = createIcon('check'); }
+                else if (idx === quickQuizPick) { cls += ' sq-option-card--wrong'; ico = createIcon('x'); }
+                else cls += ' sq-option-card--dim';
+              }
+              return el(
+                'button',
+                { type: 'button', className: cls, disabled: answered, onClick: () => { quickQuizPick = idx; draw(); } },
+                el('span', { className: 'sq-opt-letter text-mono', dir: 'ltr' }, String.fromCharCode(65 + idx)),
+                el('span', { className: 'sq-opt-text' }, opt),
+                el('span', { className: 'sq-opt-indicator', 'aria-hidden': 'true' }, ico)
+              );
+            })
+          ),
+          answered ? el('p', { className: quickQuizPick === quickQ.correct ? 'p2-quiz-explain p2-quiz-explain--ok' : 'p2-quiz-explain p2-quiz-explain--err' }, explainText) : null
+        );
+      }
+    } else {
+      stageSpecificBody = richLesson?.summary
+        ? el(
+            'div',
+            { className: 'p2-lesson-stage-card' },
+            el('strong', { className: 'lesson-subhead' }, 'الخلاصة الذهبية للدرس:'),
+            el('ul', { className: 'attack-defense-list lesson-rich-list' }, richLesson.summary.takeaways.map((tk) => el('li', {}, tk))),
+            el('div', { className: 'lesson-tip-box' }, el('div', { className: 'lesson-analogy-card__head' }, createIcon('target'), el('strong', {}, 'نصيحة للامتحانات وسوق العمل')), el('p', { className: 'lesson-prose' }, richLesson.summary.examTip))
+          )
+        : el(
+            'div',
+            { className: 'p2-lesson-stage-card' },
+            el('strong', { className: 'lesson-subhead' }, isRtl ? 'ملخص الدرس:' : 'Lesson Summary:'),
+            el('ul', { className: 'attack-defense-list lesson-rich-list' }, pts.map((pt) => el('li', {}, pt)))
+          );
+    }
+
+    return el(
+      'div',
+      { className: 'lesson-slot-shell' },
+      createStatusBadge({ label: `${activeUnit[lang].title} · ${stage[lang]}`, variant: 'cyan' }),
+      el('h2', { className: 'text-display' }, activeLesson[lang].title),
+      stageSpecificBody
+    );
+  };
+
+  const draw = () => {
+    clearElement(root);
+    root.className = focusMode
+      ? 'app-workspace portal-enter-view lesson-workspace--focused'
+      : 'app-workspace portal-enter-view';
+    root.style.setProperty('--lesson-font-scale', String(FONT_STEPS[fontStepIdx]));
+    document.body.classList.toggle('lesson-focus-active', focusMode);
+
+    const setFontStep = (nextIdx) => {
+      fontStepIdx = nextIdx;
+      try { window.localStorage.setItem('cyber_lab_font_scale_v1', String(fontStepIdx)); } catch {}
+      draw();
+    };
+
+    const currentStage = LESSON_STAGES[stageIdx];
+    const nextStage = LESSON_STAGES[stageIdx + 1] || null;
+    const stagePct = Math.round(((stageIdx + 1) / LESSON_STAGES.length) * 100);
+    const activeTerm = lessonGlossaryTerms.find((t) => t.id === activeTooltipId) || null;
+    const isLastStage = stageIdx === LESSON_STAGES.length - 1;
+
+    const kebabMenu = menuOpen
+      ? el(
+          'div',
+          { className: 'lesson-popover', role: 'menu' },
+          el(
+            'div',
+            { className: 'lesson-pop-row' },
+            el('span', {}, isRtl ? 'حجم الخط' : 'Font Size'),
+            el(
+              'div',
+              { className: 'lesson-font-seg' },
+              el('button', { type: 'button', className: 'lesson-font-seg__btn', disabled: fontStepIdx === 0, onClick: (e) => { e.stopPropagation(); setFontStep(Math.max(0, fontStepIdx - 1)); } }, isRtl ? 'أ-' : 'A-'),
+              el('button', { type: 'button', className: 'lesson-font-seg__btn', disabled: fontStepIdx === FONT_STEPS.length - 1, onClick: (e) => { e.stopPropagation(); setFontStep(Math.min(FONT_STEPS.length - 1, fontStepIdx + 1)); } }, isRtl ? 'أ+' : 'A+')
+            )
+          ),
+          el(
+            'button',
+            {
+              type: 'button',
+              role: 'menuitem',
+              className: focusMode ? 'lesson-pop-row lesson-pop-row--active' : 'lesson-pop-row',
+              onClick: () => { focusMode = !focusMode; menuOpen = false; draw(); }
+            },
+            el('span', {}, focusMode ? (isRtl ? 'إلغاء وضع التركيز' : 'Exit Focus Mode') : (isRtl ? 'وضع التركيز (ملء الشاشة)' : 'Focus Mode')),
+            createIcon(focusMode ? 'x' : 'eye')
+          ),
+          el(
+            'button',
+            {
+              type: 'button',
+              role: 'menuitem',
+              className: termsOpen ? 'lesson-pop-row lesson-pop-row--active' : 'lesson-pop-row',
+              onClick: () => { termsOpen = !termsOpen; menuOpen = false; draw(); }
+            },
+            el('span', {}, isRtl ? `مصطلحات الدرس (${lessonGlossaryTerms.length})` : `Lesson Terms (${lessonGlossaryTerms.length})`),
+            createIcon('book-open')
+          ),
+          el(
+            'button',
+            {
+              type: 'button',
+              role: 'menuitem',
+              className: 'lesson-pop-row',
+              style: { color: 'var(--color-green-500)' },
+              onClick: () => { menuOpen = false; clearFocusMode(); completeJourneyLesson(activeUnit.num, activeLesson.id, activeLesson.xp); onNavigate('course'); }
+            },
+            el('span', {}, isRtl ? 'إنهاء وحفظ الدرس' : 'Finish & Save'),
+            createIcon('check')
+          )
+        )
+      : null;
+
+    const stageDropMenu = stageDropOpen
+      ? el(
+          'div',
+          { className: 'lesson-popover lesson-popover--center', role: 'menu' },
+          LESSON_STAGES.map((st, idx) =>
+            el(
+              'button',
+              {
+                type: 'button',
+                role: 'menuitem',
+                className: idx === stageIdx ? 'lesson-pop-row lesson-pop-row--active' : 'lesson-pop-row',
+                onClick: () => { playClickFx(); stageIdx = idx; stageDropOpen = false; draw(); }
+              },
+              el('span', {}, `${idx + 1}. ${st[lang]}`),
+              idx < stageIdx ? createIcon('check') : null
+            )
+          )
+        )
+      : null;
+
+    const sidebarEl = el(
+      'aside',
+      { className: 'cyber-card lesson-sidebar' },
+      el(
+        'div',
+        { className: 'lesson-bar-row' },
+        el(
+          'button',
+          {
+            type: 'button',
+            className: 'cyber-btn cyber-btn--ghost cyber-btn--sm',
+            onClick: () => { clearFocusMode(); onNavigate('course'); }
+          },
+          createIcon(backArrow),
+          el('span', {}, isRtl ? `الوحدة ${activeUnit.num}` : `Unit ${activeUnit.num}`)
+        ),
+        el(
+          'button',
+          {
+            type: 'button',
+            className: 'lesson-mob-stage-btn',
+            'aria-expanded': stageDropOpen ? 'true' : 'false',
+            onClick: (e) => { e.stopPropagation(); stageDropOpen = !stageDropOpen; menuOpen = false; draw(); }
+          },
+          el('span', {}, `${stageIdx + 1}/${LESSON_STAGES.length} · ${currentStage[lang]} ▾`)
+        ),
+        el(
+          'button',
+          {
+            type: 'button',
+            className: 'lesson-kebab-btn',
+            'aria-label': isRtl ? 'خيارات الدرس' : 'Lesson Options',
+            'aria-expanded': menuOpen ? 'true' : 'false',
+            onClick: (e) => { e.stopPropagation(); menuOpen = !menuOpen; stageDropOpen = false; draw(); }
+          },
+          createThreeDotsSvg()
+        ),
+        kebabMenu,
+        stageDropMenu
+      ),
+      el(
+        'div',
+        { className: 'lesson-story-segments', 'aria-label': 'Stage Progress' },
+        LESSON_STAGES.map((st, idx) =>
+          el('button', {
+            type: 'button',
+            title: st[lang],
+            'aria-label': st[lang],
+            className: idx < stageIdx ? 'lesson-story-seg lesson-story-seg--done' : idx === stageIdx ? 'lesson-story-seg lesson-story-seg--active' : 'lesson-story-seg',
+            onClick: () => { playClickFx(); stageIdx = idx; draw(); }
+          })
+        )
+      ),
+      el(
+        'div',
+        { className: 'lesson-side-meta' },
+        el('strong', { className: 'lesson-side-title' }, activeLesson[lang].title),
+        el('div', { className: 'layer-progress-bar', 'aria-hidden': 'true' }, el('div', { className: 'layer-progress-bar__fill', style: { width: `${stagePct}%`, background: 'linear-gradient(90deg, #10e88a, #22d3ee)' } }))
+      ),
+      el(
+        'nav',
+        { className: 'lesson-desk-steps', 'aria-label': 'Lesson Stages' },
+        LESSON_STAGES.map((st, idx) => {
+          const cls = idx < stageIdx ? 'lesson-desk-step lesson-desk-step--done' : idx === stageIdx ? 'lesson-desk-step lesson-desk-step--active' : 'lesson-desk-step';
+          return el(
+            'button',
+            { type: 'button', className: cls, onClick: () => { playClickFx(); stageIdx = idx; draw(); } },
+            el('span', { className: 'lesson-desk-dot text-mono', dir: 'ltr' }, idx < stageIdx ? '✓' : `0${idx + 1}`),
+            el('span', {}, st[lang])
+          );
+        })
+      )
+    );
+
+    const termsDrawer = termsOpen
+      ? el(
+          'div',
+          { className: 'lesson-terms-drawer' },
+          el(
+            'div',
+            { className: 'cyber-card__header' },
+            el('strong', {}, isRtl ? 'مصطلحات الدرس' : 'Lesson Terms'),
+            el('button', { type: 'button', className: 'cmd-icon-btn', 'aria-label': isRtl ? 'إغلاق' : 'Close', onClick: () => { termsOpen = false; activeTooltipId = null; draw(); } }, createIcon('x'))
+          ),
+          el('div', { className: 'cluster' }, lessonGlossaryTerms.map(renderTooltipChip)),
+          activeTerm ? el('div', { className: 'p2-tip-panel', role: 'status', dir: isRtl ? 'rtl' : 'ltr' }, el('strong', {}, isRtl ? `${activeTerm.termAr} (${activeTerm.termEn}): ` : `${activeTerm.termEn} (${activeTerm.termAr}): `), el('span', {}, isRtl ? (activeTerm.descAr || activeTerm.shortAr) : (activeTerm.descEn || activeTerm.shortEn))) : null
+        )
+      : null;
+
+    const readingEl = el(
+      'article',
+      { className: 'lesson-reading-card' },
+      termsDrawer,
+      renderStageShell(currentStage),
+      el(
+        'footer',
+        { className: 'lesson-nav-foot' },
+        el('button', { type: 'button', className: 'cyber-btn cyber-btn--ghost cyber-btn--sm', disabled: stageIdx === 0, onClick: () => { if (stageIdx > 0) { playClickFx(); stageIdx--; draw(); window.scrollTo({ top: 0, behavior: 'smooth' }); } } }, createIcon(prevArrow), el('span', {}, isRtl ? 'السابق' : 'Previous')),
+        el('span', { className: 'text-mono text-caption', dir: 'ltr' }, `${stageIdx + 1} / ${LESSON_STAGES.length}`),
+        !isLastStage
+          ? el('button', { type: 'button', className: 'cyber-btn cyber-btn--primary cyber-btn--sm', onClick: () => { playClickFx(); stageIdx++; draw(); window.scrollTo({ top: 0, behavior: 'smooth' }); } }, el('span', {}, nextStage ? (isRtl ? `التالي: ${nextStage.ar}` : `Next: ${nextStage.en}`) : (isRtl ? 'التالي' : 'Next')), createIcon(nextArrow))
+          : el('span', { style: { width: '70px' } })
+      )
+    );
+
+    root.append(el('div', { className: 'lesson-studio-grid' }, sidebarEl, readingEl));
+    refreshIcons();
+  };
+
+  draw();
+  return root;
+}
+
 function renderNetworkLabPage(lang, onNavigate) {
   const isRtl = lang === 'ar';
   let netMode = 'builder';
