@@ -51,6 +51,7 @@ import { openConfirmDialog } from '../components/ConfirmDialog.js';
 import { el, svgEl, clearElement } from '../core/dom.js';
 import { createIcon, refreshIcons } from '../core/icons.js';
 import { createStatusBadge, createComingSoonBadge } from '../components/StatusBadge.js';
+import { createSectionGuideBtn } from '../components/SectionGuideBtn.js';
 import {
   createStartAvatar3D,
   createRoadmap3DNode,
@@ -2434,7 +2435,7 @@ function renderNetworkLabPage(lang, onNavigate) {
           'div',
           {},
           el('span', { className: 'cyber-badge cyber-badge--cyan' }, isRtl ? 'مختبر الشبكة التفاعلي' : 'Interactive Network Lab'),
-          el('h2', { className: 'ret-page-title', style: { marginTop: '0.35rem' } }, isRtl ? 'منشئ الشبكات ومحاكي الحزم' : 'Network Builder & Packet Simulator'),
+          el('div', { className: 'sec-title-with-help', style: { marginTop: '0.35rem' } }, el('h2', { className: 'ret-page-title' }, isAr ? 'منشئ الشبكات ومحاكي الحزم' : 'Network Builder & Packet Simulator'), createSectionGuideBtn({ sectionId: 'network', lang })),
           el('p', { className: 'ret-body-text' }, isRtl ? 'صمّم شبكتك بالسحب والإفلات، قسّم المناطق (DMZ / LAN)، واختبر سياسات الجدار الناري بأمان.' : 'Drag & connect network devices, segment DMZ/LAN zones, and verify firewall traffic.')
         ),
         el('button', { type: 'button', className: 'cyber-btn ret-btn-outline', onClick: () => onNavigate('terminal') }, createIcon('terminal'), el('span', {}, isRtl ? 'فتح محاكي الطرفية' : 'Open Terminal Lab'))

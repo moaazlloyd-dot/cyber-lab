@@ -5,6 +5,7 @@ import { getLabsState, updateLabsState, recordLearningAction, syncSha256Hex } fr
 import { createCyberChefMini } from '../components/CyberChefMini.js';
 import { createSecurityAuditLab } from '../components/SecurityAuditLab.js';
 import { createSecurityHeadersLab } from '../components/SecurityHeadersLab.js';
+import { createSectionGuideBtn } from '../components/SectionGuideBtn.js';
 
 const TOOL_THEME = {
   url: { color: '#00f0ff', badgeAr: 'فحص فوري', badgeEn: 'Instant Scan' },
@@ -489,7 +490,7 @@ export function createToolsView({ lang = 'ar', initialTool = '', onNavigate } = 
         el(
           'div',
           { className: 'calm-top-bar__title' },
-          el('div', { className: 'cluster' }, el('h2', { className: 'ret-page-title' }, isAr ? 'أدوات الفحص والأمان' : 'Security Tools Hub'), el('span', { className: 'cyber-badge cyber-badge--success' }, isAr ? '100% آمن ومحلي بالمتصفح' : '100% Client-Side Safe')),
+          el('div', { className: 'cluster' }, el('div', { className: 'sec-title-with-help' }, el('h2', { className: 'ret-page-title' }, isAr ? 'أدوات الفحص والأمان' : 'Security Tools Hub'), createSectionGuideBtn({ sectionId: 'tools', lang })), el('span', { className: 'cyber-badge cyber-badge--success' }, isAr ? '100% آمن ومحلي بالمتصفح' : '100% Client-Side Safe')),
           el('p', { className: 'ret-body-text' }, isAr ? 'اختر الأداة التي تحتاجها لتفتح لك في مساحة مستقلة ومرتبة بدون أي تشتيت.' : 'Pick any tool below to open it in its own clean, distraction-free workspace.')
         ),
         el('span', { className: 'cyber-badge cyber-badge--cyan' }, isAr ? `${SECURITY_TOOLS_META.length} أدوات مستقلة` : `${SECURITY_TOOLS_META.length} Standalone Tools`)

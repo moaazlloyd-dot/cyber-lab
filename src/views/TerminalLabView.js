@@ -2,6 +2,7 @@ import { el, svgEl, clearElement } from '../core/dom.js';
 import { createIcon, refreshIcons } from '../core/icons.js';
 import { getProgress, solveTerminalLab, syncSha256Hex, recordDailyQuestProgress } from '../core/dataStore.js';
 import { fxClick, fxSuccess, triggerElementShake } from '../core/microFx.js';
+import { createSectionGuideBtn } from '../components/SectionGuideBtn.js';
 
 let pendingTerminalCmd = '';
 
@@ -406,7 +407,7 @@ export function createTerminalLabView({ lang = 'ar' } = {}) {
             el('span', { className: 'cyber-badge cyber-badge--success' }, createIcon('terminal'), el('span', {}, isAr ? 'بيئة Linux آمنة 100%' : '100% Safe Linux Sandbox')),
             el('bdi', { dir: 'ltr', className: 'cyber-badge cyber-badge--cyan text-mono' }, `${solvedCount}/${TERMINAL_TASKS.length} · ${pct}%`)
           ),
-          el('h2', { className: 'ret-page-title' }, isAr ? 'محاكي الطرفية التفاعلي' : 'Interactive Terminal Lab'),
+          el('div', { className: 'sec-title-with-help' }, el('h2', { className: 'ret-page-title' }, isAr ? 'محاكي الطرفية التفاعلي' : 'Interactive Terminal Lab'), createSectionGuideBtn({ sectionId: 'terminal', lang })),
           el('p', { className: 'ret-note-text' }, isAr ? 'اختر مهمة بالأسفل، اتبع خطواتها البسيطة، واستخرج العلم (Flag) لإتمامها.' : 'Pick a mission below, follow the numbered steps, and submit the extracted flag.')
         ),
         el(

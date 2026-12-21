@@ -1,6 +1,7 @@
 import { el, clearElement } from '../core/dom.js';
 import { createIcon, refreshIcons } from '../core/icons.js';
 import { grantUniqueReward } from '../core/dataStore.js';
+import { createSectionGuideBtn } from '../components/SectionGuideBtn.js';
 
 const CODE_TEMPLATES = [
   {
@@ -397,7 +398,7 @@ export function createCodeEditorView({ lang = 'ar' } = {}) {
         el(
           'div',
           { className: 'ce-header__main' },
-          el('h2', { className: 'ret-page-title' }, isAr ? 'محرر الأكواد التفاعلي' : 'Interactive Code Editor'),
+          el('div', { className: 'sec-title-with-help' }, el('h2', { className: 'ret-page-title' }, isAr ? 'محرر الأكواد التفاعلي' : 'Interactive Code Editor'), createSectionGuideBtn({ sectionId: 'editor', lang })),
           el('p', { className: 'ret-note-text' }, isAr ? 'جرّب أكواد JS و HTML و Python مع فاحص ثغرات فوري وبيئة تشغيل معزولة.' : 'Test JS, HTML & Python snippets with live security analysis inside an isolated sandbox.')
         ),
         el(
