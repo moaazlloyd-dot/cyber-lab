@@ -195,7 +195,7 @@ export function createLeaderboardView({ lang = 'ar', onNavigate } = {}) {
           ),
           el(
             'div',
-            { className: 'cluster' },
+            { className: 'lb-league-meta-row' },
             period === 'weekly'
               ? el('span', { className: 'lb-timer-pill' }, createIcon('clock'), el('span', {}, getWeekCountdown(isAr)))
               : null,
@@ -268,18 +268,18 @@ export function createLeaderboardView({ lang = 'ar', onNavigate } = {}) {
           onNavigate
             ? el(
                 'div',
-                { className: 'cluster', style: { justifyContent: 'center', marginTop: '0.35rem' } },
+                { className: 'lb-cta-row' },
                 el(
                   'button',
-                  { type: 'button', className: 'cyber-btn cyber-btn--primary ret-btn', onClick: () => onNavigate('paths') },
+                  { type: 'button', className: 'cyber-btn cyber-btn--primary cyber-btn--sm', onClick: () => onNavigate('paths') },
                   createIcon('zap'),
-                  el('span', {}, isAr ? 'ابدأ درسًا الآن' : 'START A LESSON')
+                  el('span', {}, isAr ? 'ابدأ درسًا الآن' : 'Start Lesson')
                 ),
                 el(
                   'button',
-                  { type: 'button', className: 'cyber-btn cyber-btn--secondary ret-btn', onClick: () => onNavigate('arsenal') },
+                  { type: 'button', className: 'cyber-btn cyber-btn--secondary cyber-btn--sm', onClick: () => onNavigate('arsenal') },
                   createIcon('flag'),
-                  el('span', {}, isAr ? 'تحديات CTF (+XP)' : 'CTF Arena (+XP)')
+                  el('span', {}, isAr ? 'تحديات CTF' : 'CTF Arena')
                 )
               )
             : null

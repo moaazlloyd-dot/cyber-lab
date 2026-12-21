@@ -948,6 +948,22 @@
   }
 }
 
+.lb-league-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.lb-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  margin-top: 0.35rem;
+}
+
 /* ==========================================================================
    3. Mobile Phones (<= 640px) — Side-by-Side Buttons & Clean Spacing
    ========================================================================== */
@@ -4537,36 +4553,82 @@
 }
 
 @media (max-width: 640px) {
-  .lb-leagues-strip {
-    gap: 0.2rem;
-  }
-
-  .lb-league-btn {
-    padding: 0.15rem;
-  }
-
-  .lb-league-svg {
-    width: 31px;
-    height: 35px;
-  }
-
-  .lb-league-svg--cur {
-    width: 50px;
-    height: 56px;
-  }
-
-  .lb-shield-aura {
-    width: 56px;
-    height: 56px;
-  }
-
-  .lb-league-lvl {
-    font-size: 0.6rem;
-    padding: 0.04rem 0.3rem;
+  .lb-league-hero--pro {
+    padding: 0.85rem !important;
+    gap: 0.75rem !important;
   }
 
   .lb-league-topbar {
-    justify-content: center;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 0.45rem !important;
+  }
+
+  .lb-league-meta-row {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    width: 100% !important;
+    gap: 0.4rem !important;
+  }
+
+  .lb-leagues-strip {
+    display: grid !important;
+    grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+    align-items: end !important;
+    gap: 0.22rem !important;
+    padding-block: 0.2rem !important;
+    width: 100% !important;
+  }
+
+  .lb-league-btn {
+    width: 100% !important;
+    min-width: 0 !important;
+    padding: 0.1rem 0 !important;
+  }
+
+  .lb-league-svg {
+    width: 100% !important;
+    max-width: 30px !important;
+    height: auto !important;
+  }
+
+  .lb-league-svg--cur {
+    width: 100% !important;
+    max-width: 44px !important;
+    height: auto !important;
+  }
+
+  .lb-shield-aura {
+    width: 48px !important;
+    height: 48px !important;
+  }
+
+  .lb-league-lvl {
+    font-size: 0.58rem !important;
+    padding: 0.04rem 0.28rem !important;
+  }
+
+  .lb-league-copy .ret-body-text {
+    font-size: 0.86rem !important;
+    line-height: 1.55 !important;
+  }
+
+  .lb-cta-row {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    width: 100% !important;
+    gap: 0.45rem !important;
+    margin-top: 0.25rem !important;
+  }
+
+  .lb-cta-row .cyber-btn {
+    width: 100% !important;
+    min-height: 38px !important;
+    padding: 0.42rem 0.35rem !important;
+    font-size: 0.8rem !important;
+    white-space: nowrap !important;
   }
 
   .lb-duo-row {
