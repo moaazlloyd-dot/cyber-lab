@@ -28,6 +28,7 @@ import {
   setPendingFocusUnit
 } from '../core/mockBlueprint.js';
 import { createAuthModal } from '../components/AuthModal.js';
+import { createDailyQuestsCard } from '../components/DailyQuestsCard.js';
 import { createIcon, refreshIcons } from '../core/icons.js';
 
 const DAY_NAMES = {
@@ -617,7 +618,17 @@ export function createProgressView({ lang = 'ar', onNavigate }) {
                       { type: 'button', className: 'cyber-btn cyber-btn--ghost cyber-btn--sm', onClick: () => { logOut(); draw(); } },
                       createIcon('log-in'),
                       el('span', {}, copy.logOutBtn)
-                    )
+                    ),
+                el(
+                  'button',
+                  {
+                    type: 'button',
+                    className: 'cyber-btn cyber-btn--ghost cyber-btn--sm',
+                    onClick: () => window.dispatchEvent(new CustomEvent('cyberlab:open-onboarding'))
+                  },
+                  createIcon('sparkles'),
+                  el('span', {}, isAr ? 'تخصيص خطتي' : 'Customize Plan')
+                )
               )
             )
           ),
@@ -685,6 +696,8 @@ export function createProgressView({ lang = 'ar', onNavigate }) {
          el('span', { className: 'ret-note-text' }, isAr ? `CTF (${solvedCtfsCount}/8) · الطرفية (${termSolvedCount}/4) · SOC (${socSolvedCount}/2)` : `CTF (${solvedCtfsCount}/8) · Shell (${termSolvedCount}/4) · SOC (${socSolvedCount}/2)`)
         )
       ),
+
+      createDailyQuestsCard({ lang, onUpdate: () => draw() }),
 
       // =====================================================================
       // 3. Stage Breakdown & Certificate Goal  x  Smart Daily & Leaderboard

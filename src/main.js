@@ -16,7 +16,8 @@ import { el, clearElement } from './core/dom.js';
 import { createIcon, refreshIcons } from './core/icons.js';
 import { parseRouteDetails, navigateTo } from './core/router.js';
 import { markWelcomeSeen, UI_COPY } from './core/mockBlueprint.js';
-import { getSession, getProgress } from './core/dataStore.js';
+import { getSession, getProgress, hasCompletedOnboarding } from './core/dataStore.js';
+import { createOnboardingModal } from './components/OnboardingModal.js';
 import { BADGE_DEFINITIONS } from './core/retentionConfig.js';
 import { createAppCyberBackdrop } from './components/AppCyberBackdrop.js';
 import { createCyberCanvasBg } from './components/CyberCanvasBg.js';
@@ -54,6 +55,7 @@ let activeMentorDrawer = null;
 let cachedKey = null;
 let cachedView = null;
 let routeLoadToken = 0;
+let onboardingShownThisBoot = false;
 let initialDetails = parseRouteDetails();
 let prevRoute = initialDetails.routeId;
 let lastSessionId = getSession().id;
@@ -289,6 +291,20 @@ async function renderApp() {
   refreshIcons();
   prevRoute = routeId;
 
+  if (!onboardingShownThisBoot && (routeId === 'paths' || routeId === 'dashboard') && !hasCompletedOnboarding()) {
+    onboardingShownThisBoot = true;
+    const onb = createOnboardingModal({
+      lang,
+      onComplete: () => {
+        cachedKey = null;
+        handleNavigate('course');
+      },
+      onClose: () => {}
+    });
+    document.body.append(onb);
+    refreshIcons();
+  }
+
   if (hasCached) return;
 
   try {
@@ -450,6 +466,19 @@ if (!window.__cyberMouseFxAdded) {
     { passive: true }
   );
 }
+
+window.addEventListener('cyberlab:open-onboarding', () => {
+  const onb = createOnboardingModal({
+    lang: appState.lang,
+    onComplete: () => {
+      cachedKey = null;
+      handleNavigate('course');
+    },
+    onClose: () => {}
+  });
+  document.body.append(onb);
+  refreshIcons();
+});
 
 initPwaInstall();
 renderApp();

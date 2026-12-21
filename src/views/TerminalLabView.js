@@ -1,6 +1,7 @@
 import { el, svgEl, clearElement } from '../core/dom.js';
 import { createIcon, refreshIcons } from '../core/icons.js';
-import { getProgress, solveTerminalLab, syncSha256Hex } from '../core/dataStore.js';
+import { getProgress, solveTerminalLab, syncSha256Hex, recordDailyQuestProgress } from '../core/dataStore.js';
+import { fxClick, fxSuccess, triggerElementShake } from '../core/microFx.js';
 
 let pendingTerminalCmd = '';
 
@@ -728,19 +729,22 @@ export function createTerminalLabView({ lang = 'ar' } = {}) {
             if (flagInput.value.trim().toUpperCase() === task.flag.toUpperCase()) {
               draftFlags.delete(task.id);
               solveTerminalLab(task.id, task.titleAr, task.xp);
+              fxSuccess(flagInput, `+${task.xp} XP`);
               flagFeedback = {
                 ok: true,
                 msg: isAr ? `إجابة صحيحة! أُضيف +${task.xp} XP لحسابك.` : `Great! +${task.xp} XP added.`
               };
               renderHeaderAndGuide();
               renderMissionBar();
+              renderTaskPanel();
             } else {
               flagFeedback = {
                 ok: false,
                 msg: isAr ? 'العلم غير صحيح — نفّذ الخطوات واضغط على العلم الظاهر.' : 'Incorrect flag — run the steps and tap the flag.'
               };
+              renderTaskPanel();
+              window.requestAnimationFrame(() => triggerElementShake(activeFlagInputEl));
             }
-            renderTaskPanel();
           }
         },
         el('label', { className: 'ret-note-text', style: { fontWeight: 700 } }, isAr ? 'العلم المستخرج (Flag):' : 'Extracted Flag:'),
@@ -1063,6 +1067,8 @@ export function createTerminalLabView({ lang = 'ar' } = {}) {
   const runWhitelistCommand = (rawInput) => {
     const trimmed = rawInput.trim();
     if (!trimmed) return;
+    fxClick();
+    recordDailyQuestProgress('cmd');
     cmdHistory.unshift(trimmed);
     ranCommands.push(trimmed);
     histIdx = -1;

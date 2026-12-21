@@ -246,6 +246,15 @@ function createDefaultProgress() {
     streak: { currentStreak: 0, longestStreak: 0, lastActiveDate: null },
     recentActivity: [],
     certificates: [],
+    streakFreezes: 1,
+    dailyQuests: {
+      date: getTodayKey(),
+      lessonsToday: 0,
+      cmdsToday: 0,
+      challengesToday: 0,
+      claimedIds: []
+    },
+    onboarding: null,
     labs: createDefaultLabs(),
     _labsMigrated: true
   };
@@ -358,6 +367,17 @@ function normalizeProgress(raw) {
     },
     recentActivity: Array.isArray(raw.recentActivity) ? raw.recentActivity.slice(0, 12) : [],
     certificates: Array.isArray(raw.certificates) ? raw.certificates : [],
+    streakFreezes: Number.isFinite(raw.streakFreezes) ? Math.max(0, raw.streakFreezes) : 1,
+    dailyQuests: raw.dailyQuests?.date === getTodayKey()
+      ? {
+          date: getTodayKey(),
+          lessonsToday: Number(raw.dailyQuests.lessonsToday || 0),
+          cmdsToday: Number(raw.dailyQuests.cmdsToday || 0),
+          challengesToday: Number(raw.dailyQuests.challengesToday || 0),
+          claimedIds: Array.isArray(raw.dailyQuests.claimedIds) ? raw.dailyQuests.claimedIds : []
+        }
+      : { date: getTodayKey(), lessonsToday: 0, cmdsToday: 0, challengesToday: 0, claimedIds: [] },
+    onboarding: raw.onboarding && typeof raw.onboarding === 'object' ? raw.onboarding : null,
     labs: normalizeLabs(raw.labs),
     _labsMigrated: Boolean(raw._labsMigrated)
   };
@@ -510,23 +530,42 @@ export function getLevelInfo(xp = 0, badgeCount = null) {
   return { ...current, nextXp: next.minXp, pct, remainingXp: Math.max(0, next.minXp - xp) };
 }
 
+function getTwoDaysAgoKey() {
+  const now = new Date();
+  return getTodayKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 2));
+}
+
 export function getEffectiveStreak(progress = getProgress()) {
   const s = progress.streak || { currentStreak: 0, longestStreak: 0, lastActiveDate: null };
   const today = getTodayKey();
   const yesterday = getYesterdayKey();
-  const active = s.lastActiveDate === today || s.lastActiveDate === yesterday ? s.currentStreak : 0;
-  return { current: active, longest: Math.max(s.longestStreak || 0, active), activeToday: s.lastActiveDate === today };
+  const twoDaysAgo = getTwoDaysAgoKey();
+  const canFreezeSave = s.lastActiveDate === twoDaysAgo && (progress.streakFreezes || 0) > 0;
+  const active =
+    s.lastActiveDate === today || s.lastActiveDate === yesterday || canFreezeSave
+      ? s.currentStreak
+      : 0;
+  return {
+    current: active,
+    longest: Math.max(s.longestStreak || 0, active),
+    activeToday: s.lastActiveDate === today,
+    freezes: Number(progress.streakFreezes ?? 1)
+  };
 }
 
 function applyStreakTick(progress) {
   const today = getTodayKey();
   const yesterday = getYesterdayKey();
+  const twoDaysAgo = getTwoDaysAgoKey();
   const s = progress.streak || { currentStreak: 0, longestStreak: 0, lastActiveDate: null };
   const isNewStreakDay = s.lastActiveDate !== today;
 
   if (s.lastActiveDate === today) {
     // Already counted today
   } else if (s.lastActiveDate === yesterday) {
+    s.currentStreak = (s.currentStreak || 0) + 1;
+  } else if (s.lastActiveDate === twoDaysAgo && (progress.streakFreezes || 0) > 0 && (s.currentStreak || 0) > 0) {
+    progress.streakFreezes = Math.max(0, (progress.streakFreezes || 0) - 1);
     s.currentStreak = (s.currentStreak || 0) + 1;
   } else {
     s.currentStreak = 1;
@@ -585,6 +624,13 @@ export function recordLearningAction({ type, titleAr, titleEn, xpGain = 0, showS
     timestamp: `${getTodayKey(now)} ${hh}:${mm}`
   });
   progress.recentActivity = progress.recentActivity.slice(0, 12);
+
+  const today = getTodayKey(now);
+  if (!progress.dailyQuests || progress.dailyQuests.date !== today) {
+    progress.dailyQuests = { date: today, lessonsToday: 0, cmdsToday: 0, challengesToday: 0, claimedIds: [] };
+  }
+  if (type === 'lesson') progress.dailyQuests.lessonsToday += 1;
+  if (type === 'ctf' || type === 'exam' || type === 'daily') progress.dailyQuests.challengesToday += 1;
 
   const saved = saveProgress(progress);
   if (showStreakModal && (saved.streak?.currentStreak || 0) >= 1) {

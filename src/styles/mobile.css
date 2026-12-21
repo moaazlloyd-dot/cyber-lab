@@ -2762,3 +2762,270 @@
     padding: 0.28rem 0.3rem 0.28rem 0.55rem;
   }
 }
+
+/* ==========================================================================
+   Duolingo-Style Onboarding Modal & Daily Quests Card
+   ========================================================================== */
+.onb-modal {
+  width: min(620px, 100%) !important;
+  max-height: 92dvh !important;
+  padding: 1.35rem 1.45rem !important;
+  gap: 1.1rem !important;
+  border: 1px solid rgba(34, 211, 238, 0.34) !important;
+  background: rgba(11, 17, 30, 0.98) !important;
+  animation: authModalPop 220ms cubic-bezier(0.22, 1.22, 0.36, 1);
+}
+
+.onb-backdrop--closing {
+  opacity: 0;
+  transition: opacity 220ms ease;
+}
+
+.onb-topbar {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.onb-logo {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+}
+
+.onb-progress-track {
+  flex: 1;
+  height: 10px;
+  border-radius: 9999px;
+  background: rgba(148, 163, 184, 0.16);
+  overflow: hidden;
+}
+
+.onb-progress-fill {
+  height: 100%;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #10e88a 0%, #22d3ee 100%);
+  transition: width 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.onb-step-pane {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.65rem;
+  animation: termLineReveal 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.onb-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.2rem, 2.4vw, 1.5rem);
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 1.35;
+}
+
+.onb-options-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin-top: 0.25rem;
+}
+
+.onb-options-list {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.58rem;
+  margin-top: 0.25rem;
+}
+
+.onb-opt-card {
+  width: 100%;
+  padding: 0.85rem 0.95rem;
+  border-radius: 14px;
+  background: rgba(6, 10, 22, 0.72);
+  border: 1.5px solid rgba(148, 163, 184, 0.2);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  text-align: start;
+  transition: transform 160ms ease, border-color 160ms ease, background-color 160ms ease;
+}
+
+.onb-opt-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--opt-c, #22d3ee);
+}
+
+.onb-opt-card--active {
+  background: color-mix(in srgb, var(--opt-c, #22d3ee) 13%, rgba(6, 10, 22, 0.9));
+  border-color: var(--opt-c, #22d3ee);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--opt-c, #22d3ee) 20%, transparent);
+}
+
+.onb-opt-ico {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--opt-c, #22d3ee) 14%, transparent);
+  color: var(--opt-c, #22d3ee);
+  flex-shrink: 0;
+}
+
+.onb-opt-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.14rem;
+}
+
+.onb-opt-text strong {
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 1.35;
+}
+
+.onb-opt-check {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--opt-c, #10e88a);
+  flex-shrink: 0;
+}
+
+.onb-summary-pane {
+  align-items: center;
+  text-align: center;
+}
+
+.onb-ready-crest {
+  width: 58px;
+  height: 58px;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  background: rgba(16, 232, 138, 0.14);
+  border: 1.5px solid rgba(16, 232, 138, 0.45);
+  color: #10e88a;
+}
+
+.onb-summary-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.58rem;
+  text-align: start;
+}
+
+.onb-sum-item {
+  padding: 0.72rem 0.85rem;
+  border-radius: 12px;
+  background: rgba(4, 8, 18, 0.7);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+}
+
+.onb-sum-item strong {
+  font-size: 0.86rem;
+  color: var(--text-primary);
+  line-height: 1.4;
+}
+
+.onb-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border-subtle);
+}
+
+/* Daily Quests Card */
+.dq-card {
+  gap: 0.85rem;
+}
+
+.dq-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+.dq-row {
+  padding: 0.82rem 0.92rem;
+  border-radius: 13px;
+  background: rgba(4, 8, 18, 0.58);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.dq-row--ready {
+  border-color: rgba(16, 232, 138, 0.45);
+  background: rgba(16, 232, 138, 0.07);
+}
+
+.dq-row--claimed {
+  opacity: 0.72;
+}
+
+.dq-ico {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  background: rgba(34, 211, 238, 0.12);
+  color: var(--color-cyan-400);
+}
+
+.dq-main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.dq-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.4rem;
+  font-size: 0.86rem;
+}
+
+[data-theme='light'] .onb-modal {
+  background: #ffffff !important;
+}
+
+[data-theme='light'] .onb-opt-card,
+[data-theme='light'] .onb-sum-item,
+[data-theme='light'] .dq-row {
+  background: #f8fafc;
+}
+
+@media (max-width: 760px) {
+  .onb-options-grid,
+  .onb-summary-grid,
+  .dq-list {
+    grid-template-columns: 1fr;
+  }
+
+  .onb-modal {
+    padding: 1rem !important;
+  }
+
+  .onb-footer .cyber-btn {
+    flex: 1;
+    justify-content: center;
+  }
+}

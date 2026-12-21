@@ -3,9 +3,9 @@ let audioCtx = null;
 
 export function isSoundEnabled() {
   try {
-    return window.localStorage.getItem(SOUND_KEY) === '1';
+    return window.localStorage.getItem(SOUND_KEY) !== '0';
   } catch {
-    return false;
+    return true;
   }
 }
 
