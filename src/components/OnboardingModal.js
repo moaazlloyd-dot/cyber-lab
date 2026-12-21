@@ -1,9 +1,8 @@
-import { el, clearElement } from '../core/dom.js';
+import { el, svgEl, clearElement } from '../core/dom.js';
 import { createIcon, refreshIcons } from '../core/icons.js';
 import { playClickFx, playSuccessFx } from '../core/soundFx.js';
 import { saveOnboardingPrefs, updateProfileMeta, getProgress, saveProgress } from '../core/dataStore.js';
 import { JOURNEY_UNITS, setActiveJourneyUnit, setPendingFocusUnit } from '../core/mockBlueprint.js';
-import { createBrandLogoSvg } from './BrandLogo.js';
 
 const GOALS = [
   {
@@ -11,7 +10,7 @@ const GOALS = [
     icon: 'book-open',
     color: '#10e88a',
     role: 'Cyber Foundations',
-    ar: { title: 'أبدأ من الصفر تمامًا', desc: 'أريد فهم أساسيات الحاسوب والإنترنت والأمن خطوة بخطوة' },
+    ar: { title: 'أبدأ من الصفر تمامًا', desc: 'فهم أساسيات الحاسوب والإنترنت والأمن خطوة بخطوة' },
     en: { title: 'Start completely from scratch', desc: 'Learn web, networking, and security step by step' }
   },
   {
@@ -46,24 +45,24 @@ const LEVELS = [
     startUnit: 0,
     icon: 'sparkles',
     color: '#10e88a',
-    ar: { title: 'مبتدئ تمامًا — أول مرة أسمع عن المجال', desc: 'سنبدأ معك من الوحدة 0 (التأسيس الرقمي من الصفر)' },
-    en: { title: 'Total Beginner — Brand new to cyber', desc: 'We will start at Unit 0 (Zero-to-Basics)' }
+    ar: { title: 'مبتدئ تمامًا — أول مرة في المجال', desc: 'نبدأ معك من الوحدة 0 (التأسيس الرقمي من الصفر)' },
+    en: { title: 'Total Beginner — Brand new to cyber', desc: 'Start at Unit 0 (Zero-to-Basics)' }
   },
   {
     id: 'basics',
     startUnit: 1,
     icon: 'layers',
     color: '#22d3ee',
-    ar: { title: 'أعرف أساسيات الإنترنت والكمبيوتر', desc: 'سنبدأ من الوحدة 1 (مثلث الأمان CIA وحماية الحسابات)' },
-    en: { title: 'I know basic computer & web concepts', desc: 'We will start at Unit 1 (CIA Triad & Hygiene)' }
+    ar: { title: 'أعرف أساسيات الإنترنت والكمبيوتر', desc: 'نبدأ من الوحدة 1 (مثلث الأمان CIA وحماية الحسابات)' },
+    en: { title: 'I know basic computer & web concepts', desc: 'Start at Unit 1 (CIA Triad & Hygiene)' }
   },
   {
     id: 'intermediate',
     startUnit: 2,
     icon: 'network',
     color: '#a78bfa',
-    ar: { title: 'لدي خلفية في الشبكات أو Linux', desc: 'سنفتح لك الوحدات الأولى لتبدأ من الوحدة 2 أو 3 مباشرة' },
-    en: { title: 'I know some Networking or Linux', desc: 'We will unlock the starter units up to Unit 2' }
+    ar: { title: 'لدي خلفية في الشبكات أو Linux', desc: 'نفتح لك الوحدات الأولى لتبدأ من الوحدة 2 مباشرة' },
+    en: { title: 'I know some Networking or Linux', desc: 'Unlock starter units and begin at Unit 2' }
   }
 ];
 
@@ -74,8 +73,8 @@ const DAILY_TARGETS = [
     streakGoal: 7,
     icon: 'clock',
     color: '#10e88a',
-    ar: { title: 'هادئ · 5 دقائق يوميًا', desc: 'مناسب مع الدراسة أو الشغل (هدف سلسلة: 7 أيام)' },
-    en: { title: 'Casual · 5 min / day', desc: 'Easy daily habit (7-day streak goal)' }
+    ar: { title: 'هادئ · 5 دقائق يوميًا', desc: 'عادة خفيفة ومستمرة', badge: 'هدف 7 أيام' },
+    en: { title: 'Casual · 5 min / day', desc: 'Easy daily habit', badge: '7-day goal' }
   },
   {
     id: 'regular',
@@ -83,8 +82,8 @@ const DAILY_TARGETS = [
     streakGoal: 14,
     icon: 'flame',
     color: '#22d3ee',
-    ar: { title: 'منتظم · 10 دقائق يوميًا', desc: 'توازن ممتاز وتقدم سريع (هدف سلسلة: 14 يومًا)' },
-    en: { title: 'Regular · 10 min / day', desc: 'Balanced daily pace (14-day streak goal)' }
+    ar: { title: 'منتظم · 10 دقائق يوميًا', desc: 'توازن ممتاز وتقدم سريع', badge: 'هدف 14 يومًا' },
+    en: { title: 'Regular · 10 min / day', desc: 'Balanced daily pace', badge: '14-day goal' }
   },
   {
     id: 'intense',
@@ -92,31 +91,56 @@ const DAILY_TARGETS = [
     streakGoal: 30,
     icon: 'zap',
     color: '#fbbf24',
-    ar: { title: 'جاد · 20 دقيقة يوميًا', desc: 'إنجاز المسار كاملًا بسرعة (هدف سلسلة: 30 يومًا)' },
-    en: { title: 'Serious · 20 min / day', desc: 'Fast-track mastery (30-day streak goal)' }
+    ar: { title: 'جاد · 20 دقيقة يوميًا', desc: 'إنجاز المسار كاملًا بسرعة', badge: 'هدف 30 يومًا' },
+    en: { title: 'Serious · 20 min / day', desc: 'Fast-track mastery', badge: '30-day goal' }
   }
 ];
+
+function createCyberMascotSvg(mood = 'ask') {
+  const visorColor = mood === 'happy' ? '#10e88a' : '#22d3ee';
+  return svgEl(
+    'svg',
+    { viewBox: '0 0 84 84', className: 'onb-mascot-svg', 'aria-hidden': 'true' },
+    svgEl('ellipse', { cx: 42, cy: 76, rx: 22, ry: 4.5, fill: 'rgba(34, 211, 238, 0.22)' }),
+    svgEl('path', {
+      d: 'M42 10 L68 20 V41 C68 57 56 67 42 72 C28 67 16 57 16 41 V20 Z',
+      fill: '#0c162d',
+      stroke: visorColor,
+      'stroke-width': '3',
+      'stroke-linejoin': 'round'
+    }),
+    svgEl('rect', { x: 25, y: 29, width: 34, height: 18, rx: 9, fill: '#030712', stroke: visorColor, 'stroke-width': '1.6' }),
+    mood === 'happy'
+      ? [
+          svgEl('path', { d: 'M31 38 Q34 33 37 38', fill: 'none', stroke: '#10e88a', 'stroke-width': '2.6', 'stroke-linecap': 'round' }),
+          svgEl('path', { d: 'M47 38 Q50 33 53 38', fill: 'none', stroke: '#10e88a', 'stroke-width': '2.6', 'stroke-linecap': 'round' }),
+          svgEl('path', { d: 'M36 55 Q42 61 48 55', fill: 'none', stroke: '#10e88a', 'stroke-width': '2.6', 'stroke-linecap': 'round' })
+        ]
+      : [
+          svgEl('circle', { cx: 34, cy: 38, r: 3.4, fill: '#22d3ee' }),
+          svgEl('circle', { cx: 50, cy: 38, r: 3.4, fill: '#22d3ee' }),
+          svgEl('path', { d: 'M37 56 H47', fill: 'none', stroke: '#22d3ee', 'stroke-width': '2.4', 'stroke-linecap': 'round' })
+        ]
+  );
+}
 
 export function createOnboardingModal({ lang = 'ar', onComplete, onClose }) {
   const isAr = lang === 'ar';
   const nextArrow = isAr ? 'arrow-left' : 'arrow-right';
   const backArrow = isAr ? 'arrow-right' : 'arrow-left';
 
-  let step = 0; // 0: goal, 1: level, 2: daily target, 3: ready summary
-  let pickedGoal = GOALS[0].id;
-  let pickedLevel = LEVELS[0].id;
-  let pickedDaily = DAILY_TARGETS[1].id;
+  let step = 0; // 0: goal, 1: level, 2: daily target, 3: summary
+  let pickedGoal = null;
+  let pickedLevel = null;
+  let pickedDaily = null;
 
-  const backdrop = el('div', {
-    className: 'cyber-modal-backdrop onb-backdrop',
+  const screen = el('div', {
+    className: 'onb-fs-screen',
     role: 'dialog',
     'aria-modal': 'true',
     'aria-label': isAr ? 'إعداد خطة التعلم' : 'Learning Plan Setup',
     dir: isAr ? 'rtl' : 'ltr'
   });
-
-  const modal = el('div', { className: 'cyber-modal onb-modal' });
-  backdrop.append(modal);
 
   const finishAndClose = (skipOnly = false) => {
     window.removeEventListener('keydown', onEsc);
@@ -153,12 +177,12 @@ export function createOnboardingModal({ lang = 'ar', onComplete, onClose }) {
       playSuccessFx();
     }
 
-    backdrop.classList.add('onb-backdrop--closing');
+    screen.classList.add('onb-fs-screen--closing');
     window.setTimeout(() => {
-      backdrop.remove();
+      screen.remove();
       if (skipOnly && onClose) onClose();
       else if (onComplete) onComplete({ startUnit: levelObj.startUnit });
-    }, 220);
+    }, 240);
   };
 
   const onEsc = (e) => {
@@ -169,25 +193,33 @@ export function createOnboardingModal({ lang = 'ar', onComplete, onClose }) {
   window.addEventListener('keydown', onEsc);
 
   const draw = () => {
-    clearElement(modal);
-    const pct = Math.round(((step + 1) / 4) * 100);
+    clearElement(screen);
+    const pct = step === 0 ? 25 : step === 1 ? 50 : step === 2 ? 75 : 100;
     const goalObj = GOALS.find((g) => g.id === pickedGoal) || GOALS[0];
     const levelObj = LEVELS.find((l) => l.id === pickedLevel) || LEVELS[0];
     const dailyObj = DAILY_TARGETS.find((d) => d.id === pickedDaily) || DAILY_TARGETS[1];
     const recUnit = JOURNEY_UNITS.find((u) => u.num === levelObj.startUnit) || JOURNEY_UNITS[0];
 
-    let bodyNode = null;
+    const canAdvance =
+      step === 0 ? Boolean(pickedGoal) :
+      step === 1 ? Boolean(pickedLevel) :
+      step === 2 ? Boolean(pickedDaily) : true;
+
+    let stageContent = null;
 
     if (step === 0) {
-      bodyNode = el(
+      stageContent = el(
         'div',
-        { className: 'onb-step-pane' },
-        el('span', { className: 'cyber-badge cyber-badge--cyan' }, isAr ? 'خطوة 1 من 3' : 'Step 1 of 3'),
-        el('h2', { className: 'onb-title' }, isAr ? 'ليه حابب تتعلّم الأمن السيبراني؟' : 'Why are you learning Cybersecurity?'),
-        el('p', { className: 'ret-note-text' }, isAr ? 'اختر هدفك الرئيسي لنرتّب لك التركيز المناسب.' : 'Pick your main goal so we can tailor your track.'),
+        { className: 'onb-fs-stage' },
         el(
           'div',
-          { className: 'onb-options-grid' },
+          { className: 'onb-mascot-row' },
+          createCyberMascotSvg('ask'),
+          el('div', { className: 'onb-speech-bubble' }, el('h2', { className: 'onb-fs-question' }, isAr ? 'ليه حابب تتعلّم الأمن السيبراني؟' : 'Why are you learning Cybersecurity?'))
+        ),
+        el(
+          'div',
+          { className: 'onb-fs-grid' },
           GOALS.map((g) => {
             const info = g[lang] || g.ar;
             const active = pickedGoal === g.id;
@@ -195,7 +227,7 @@ export function createOnboardingModal({ lang = 'ar', onComplete, onClose }) {
               'button',
               {
                 type: 'button',
-                className: active ? 'onb-opt-card onb-opt-card--active' : 'onb-opt-card',
+                className: active ? 'onb-duo-card onb-duo-card--active' : 'onb-duo-card',
                 style: { '--opt-c': g.color },
                 onClick: () => {
                   pickedGoal = g.id;
@@ -204,22 +236,24 @@ export function createOnboardingModal({ lang = 'ar', onComplete, onClose }) {
                 }
               },
               el('span', { className: 'onb-opt-ico' }, createIcon(g.icon)),
-              el('div', { className: 'onb-opt-text' }, el('strong', {}, info.title), el('span', { className: 'ret-note-text' }, info.desc)),
-              el('span', { className: 'onb-opt-check' }, active ? createIcon('check') : null)
+              el('div', { className: 'onb-opt-text' }, el('strong', {}, info.title), el('span', { className: 'ret-note-text' }, info.desc))
             );
           })
         )
       );
     } else if (step === 1) {
-      bodyNode = el(
+      stageContent = el(
         'div',
-        { className: 'onb-step-pane' },
-        el('span', { className: 'cyber-badge cyber-badge--purple' }, isAr ? 'خطوة 2 من 3' : 'Step 2 of 3'),
-        el('h2', { className: 'onb-title' }, isAr ? 'ما مستواك الحالي في التقنية والأمن؟' : 'What is your current experience level?'),
-        el('p', { className: 'ret-note-text' }, isAr ? 'كن صريحًا — نبدأ معك من حيث تقف تمامًا بدون تعقيد.' : 'Be honest — we start right where you are comfortable.'),
+        { className: 'onb-fs-stage' },
         el(
           'div',
-          { className: 'onb-options-list' },
+          { className: 'onb-mascot-row' },
+          createCyberMascotSvg('ask'),
+          el('div', { className: 'onb-speech-bubble' }, el('h2', { className: 'onb-fs-question' }, isAr ? 'إيه خبرتك الحالية في التقنية والأمن؟' : 'How much cybersecurity do you know?'))
+        ),
+        el(
+          'div',
+          { className: 'onb-fs-list' },
           LEVELS.map((lv) => {
             const info = lv[lang] || lv.ar;
             const active = pickedLevel === lv.id;
@@ -227,7 +261,7 @@ export function createOnboardingModal({ lang = 'ar', onComplete, onClose }) {
               'button',
               {
                 type: 'button',
-                className: active ? 'onb-opt-card onb-opt-card--active' : 'onb-opt-card',
+                className: active ? 'onb-duo-card onb-duo-card--active' : 'onb-duo-card',
                 style: { '--opt-c': lv.color },
                 onClick: () => {
                   pickedLevel = lv.id;
@@ -236,22 +270,24 @@ export function createOnboardingModal({ lang = 'ar', onComplete, onClose }) {
                 }
               },
               el('span', { className: 'onb-opt-ico' }, createIcon(lv.icon)),
-              el('div', { className: 'onb-opt-text' }, el('strong', {}, info.title), el('span', { className: 'ret-note-text' }, info.desc)),
-              el('span', { className: 'onb-opt-check' }, active ? createIcon('check') : null)
+              el('div', { className: 'onb-opt-text' }, el('strong', {}, info.title), el('span', { className: 'ret-note-text' }, info.desc))
             );
           })
         )
       );
     } else if (step === 2) {
-      bodyNode = el(
+      stageContent = el(
         'div',
-        { className: 'onb-step-pane' },
-        el('span', { className: 'cyber-badge cyber-badge--amber' }, isAr ? 'خطوة 3 من 3' : 'Step 3 of 3'),
-        el('h2', { className: 'onb-title' }, isAr ? 'كم دقيقة تقدر تلتزم بها يوميًا؟' : 'What is your daily learning goal?'),
-        el('p', { className: 'ret-note-text' }, isAr ? 'الاستمرارية اليومية البسيطة أهم من الساعات المتقطعة!' : 'Consistent short daily sessions beat long sporadic ones!'),
+        { className: 'onb-fs-stage' },
         el(
           'div',
-          { className: 'onb-options-list' },
+          { className: 'onb-mascot-row' },
+          createCyberMascotSvg('ask'),
+          el('div', { className: 'onb-speech-bubble' }, el('h2', { className: 'onb-fs-question' }, isAr ? 'ما هو هدفك اليومي للتعلّم؟' : 'What is your daily learning goal?'))
+        ),
+        el(
+          'div',
+          { className: 'onb-fs-list' },
           DAILY_TARGETS.map((dt) => {
             const info = dt[lang] || dt.ar;
             const active = pickedDaily === dt.id;
@@ -259,7 +295,7 @@ export function createOnboardingModal({ lang = 'ar', onComplete, onClose }) {
               'button',
               {
                 type: 'button',
-                className: active ? 'onb-opt-card onb-opt-card--active' : 'onb-opt-card',
+                className: active ? 'onb-duo-card onb-duo-card--active' : 'onb-duo-card',
                 style: { '--opt-c': dt.color },
                 onClick: () => {
                   pickedDaily = dt.id;
@@ -269,92 +305,104 @@ export function createOnboardingModal({ lang = 'ar', onComplete, onClose }) {
               },
               el('span', { className: 'onb-opt-ico' }, createIcon(dt.icon)),
               el('div', { className: 'onb-opt-text' }, el('strong', {}, info.title), el('span', { className: 'ret-note-text' }, info.desc)),
-              el('span', { className: 'onb-opt-check' }, active ? createIcon('check') : null)
+              el('span', { className: 'cyber-badge cyber-badge--amber' }, info.badge)
             );
           })
         )
       );
     } else {
-      bodyNode = el(
+      stageContent = el(
         'div',
-        { className: 'onb-step-pane onb-summary-pane' },
-        el('div', { className: 'onb-ready-crest' }, createIcon('shield-check')),
-        el('span', { className: 'cyber-badge cyber-badge--success' }, isAr ? 'خطتك الشخصية جاهزة ✓' : 'Your Plan is Ready ✓'),
-        el('h2', { className: 'onb-title' }, isAr ? 'أنت جاهز للانطلاق في CYBER LAB!' : 'You Are Ready to Start!'),
+        { className: 'onb-fs-stage onb-fs-summary' },
+        createCyberMascotSvg('happy'),
+        el('span', { className: 'cyber-badge cyber-badge--success' }, isAr ? 'تم إعداد مسارك الشخصي ✓' : 'Personal Plan Ready ✓'),
+        el('h2', { className: 'onb-fs-question' }, isAr ? 'خطتك جاهزة! يلا نبدأ أول خطوة' : 'Your Plan is Ready! Let’s Begin'),
         el(
           'div',
           { className: 'onb-summary-grid' },
-          el('div', { className: 'onb-sum-item' }, el('span', { className: 'ret-note-text' }, isAr ? 'الهدف' : 'Goal'), el('strong', {}, (goalObj[lang] || goalObj.ar).title)),
+          el('div', { className: 'onb-sum-item' }, el('span', { className: 'ret-note-text' }, isAr ? 'هدفك' : 'Your Goal'), el('strong', {}, (goalObj[lang] || goalObj.ar).title)),
           el('div', { className: 'onb-sum-item' }, el('span', { className: 'ret-note-text' }, isAr ? 'نقطة البداية' : 'Start Point'), el('strong', { style: { color: recUnit.accent } }, `${isAr ? 'الوحدة' : 'Unit'} ${recUnit.num}: ${recUnit[lang].title}`)),
-          el('div', { className: 'onb-sum-item' }, el('span', { className: 'ret-note-text' }, isAr ? 'الالتزام اليومي' : 'Daily Target'), el('strong', { style: { color: '#fbbf24' } }, isAr ? `${dailyObj.minutes} دقائق · هدف ${dailyObj.streakGoal} أيام` : `${dailyObj.minutes}m / day · ${dailyObj.streakGoal}d goal`))
+          el('div', { className: 'onb-sum-item' }, el('span', { className: 'ret-note-text' }, isAr ? 'الالتزام اليومي' : 'Daily Target'), el('strong', { style: { color: '#fbbf24' } }, isAr ? `${dailyObj.minutes} دقائق · هدف ${dailyObj.streakGoal} أيام` : `${dailyObj.minutes}m / day · ${dailyObj.streakGoal}d`))
         ),
-        el('p', { className: 'ret-note-text' }, isAr ? '🎁 هدية الترحيب: حصلت على درع تجميد سلسلة مجاني (Streak Freeze) لحماية تقدمك!' : '🎁 Welcome Gift: You received 1 free Streak Freeze shield!')
+        el(
+          'div',
+          { className: 'onb-gift-pill' },
+          el('span', {}, isAr ? '🛡️ هدية البداية: معك درع تجميد سلسلة مجاني يحميك لو غبت يومًا!' : '🛡️ Welcome Gift: 1 free Streak Freeze shield added!')
+        )
       );
     }
 
-    modal.append(
+    screen.append(
       el(
-        'div',
-        { className: 'onb-topbar' },
-        el('div', { className: 'cluster' }, createBrandLogoSvg('onb-logo'), el('span', { className: 'text-mono', dir: 'ltr', style: { fontWeight: 800, fontSize: '0.85rem' } }, 'CYBER LAB')),
+        'header',
+        { className: 'onb-fs-header' },
         el(
           'div',
-          { className: 'onb-progress-track', role: 'progressbar', 'aria-valuenow': String(pct), 'aria-valuemin': '0', 'aria-valuemax': '100' },
-          el('div', { className: 'onb-progress-fill', style: { width: `${pct}%` } })
-        ),
-        el(
-          'button',
-          {
-            type: 'button',
-            className: 'cyber-btn cyber-btn--ghost cyber-btn--sm',
-            onClick: () => finishAndClose(true)
-          },
-          isAr ? 'تخطي' : 'Skip'
+          { className: 'onb-fs-header__inner' },
+          step > 0
+            ? el(
+                'button',
+                {
+                  type: 'button',
+                  className: 'cmd-icon-btn',
+                  'aria-label': isAr ? 'السابق' : 'Back',
+                  onClick: () => { step -= 1; playClickFx(); draw(); }
+                },
+                createIcon(backArrow)
+              )
+            : el('span', { className: 'onb-fs-spacer', 'aria-hidden': 'true' }),
+          el(
+            'div',
+            { className: 'onb-fs-progress', role: 'progressbar', 'aria-valuenow': String(pct), 'aria-valuemin': '0', 'aria-valuemax': '100' },
+            el('div', { className: 'onb-fs-progress__fill', style: { width: `${pct}%` } })
+          ),
+          el(
+            'button',
+            {
+              type: 'button',
+              className: 'cyber-btn cyber-btn--ghost cyber-btn--sm',
+              onClick: () => finishAndClose(true)
+            },
+            isAr ? 'تخطي' : 'Skip'
+          )
         )
       ),
-      bodyNode,
+      el('main', { className: 'onb-fs-body' }, stageContent),
       el(
-        'div',
-        { className: 'onb-footer' },
-        step > 0
-          ? el(
-              'button',
-              {
-                type: 'button',
-                className: 'cyber-btn cyber-btn--ghost cyber-btn--md',
-                onClick: () => { step -= 1; playClickFx(); draw(); }
-              },
-              createIcon(backArrow),
-              el('span', {}, isAr ? 'السابق' : 'Back')
-            )
-          : el('span', {}),
-        step < 3
-          ? el(
-              'button',
-              {
-                type: 'button',
-                className: 'cyber-btn cyber-btn--primary cyber-btn--md',
-                onClick: () => {
-                  step += 1;
-                  if (step === 3) playSuccessFx();
-                  else playClickFx();
-                  draw();
-                }
-              },
-              el('span', {}, isAr ? 'التالي' : 'Continue'),
-              createIcon(nextArrow)
-            )
-          : el(
-              'button',
-              {
-                type: 'button',
-                className: 'cyber-btn cyber-btn--primary cyber-btn--md onb-cta-btn',
-                onClick: () => finishAndClose(false)
-              },
-              createIcon('zap'),
-              el('span', {}, isAr ? `ابدأ من الوحدة ${recUnit.num} الآن` : `Start Unit ${recUnit.num} Now`),
-              createIcon(nextArrow)
-            )
+        'footer',
+        { className: 'onb-fs-footer' },
+        el(
+          'div',
+          { className: 'onb-fs-footer__inner' },
+          step < 3
+            ? el(
+                'button',
+                {
+                  type: 'button',
+                  className: 'cyber-btn cyber-btn--primary onb-fs-cta',
+                  disabled: !canAdvance,
+                  onClick: () => {
+                    step += 1;
+                    if (step === 3) playSuccessFx();
+                    else playClickFx();
+                    draw();
+                  }
+                },
+                el('span', {}, isAr ? 'متابعة' : 'Continue'),
+                createIcon(nextArrow)
+              )
+            : el(
+                'button',
+                {
+                  type: 'button',
+                  className: 'cyber-btn cyber-btn--primary onb-fs-cta',
+                  onClick: () => finishAndClose(false)
+                },
+                createIcon('zap'),
+                el('span', {}, isAr ? `ابدأ الوحدة ${recUnit.num} الآن` : `Start Unit ${recUnit.num} Now`),
+                createIcon(nextArrow)
+              )
+        )
       )
     );
 
@@ -362,5 +410,5 @@ export function createOnboardingModal({ lang = 'ar', onComplete, onClose }) {
   };
 
   draw();
-  return backdrop;
+  return screen;
 }
