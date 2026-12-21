@@ -1746,14 +1746,13 @@ function renderLessonPage(lang, onNavigate) {
   const lessonIdx = Math.max(0, activeUnit.lessons.findIndex((l) => l.id === jState.activeLessonId));
   const activeLesson = activeUnit.lessons[lessonIdx] || activeUnit.lessons[0];
   const nextLessonInUnit = activeUnit.lessons[lessonIdx + 1] || null;
-  const activePillar = getPillarById(activeLesson.pillar);
   const doneInUnit = jState.completedLessons[activeUnit.num] || [];
 
   const mappedTermIds = UNIT_GLOSSARY_MAP[activeUnit.num] || [];
   const mappedTerms = mappedTermIds.map((id) => GLOSSARY_TERMS.find((t) => t.id === id)).filter(Boolean);
   const lessonGlossaryTerms = mappedTerms.length > 0 ? mappedTerms : GLOSSARY_TERMS.slice(0, 6);
 
-const richLesson = isRtl
+  const richLesson = isRtl
     ? (LESSON_CONTENT_BY_ID[activeLesson.id] || getAdvancedLessonContent(activeLesson.id, 'ar'))
     : getAdvancedLessonContent(activeLesson.id, 'en');
   const unitData = UNIT_LESSON_CONTENT[activeUnit.num] ?? UNIT_LESSON_CONTENT[1];
@@ -1885,8 +1884,8 @@ const richLesson = isRtl
           'div',
           { className: 'p2-lesson-stage-card' },
           el('div', { className: 'lesson-hook-box' }, el('strong', {}, richLesson.intro.hook)),
-          el('div', { className: 'lesson-story-box' }, el('div', { className: 'lesson-story-box__title' }, createIcon('book-open'), el('strong', {}, 'موقف من الواقع')), el('p', { className: 'lesson-prose' }, richLesson.intro.story)),
-          el('div', { className: 'lesson-goals-box' }, el('strong', { className: 'lesson-subhead' }, 'ماذا ستتعلّم في هذا الدرس؟'), el('ul', { className: 'attack-defense-list lesson-rich-list' }, richLesson.intro.objectives.map((obj) => el('li', {}, obj)))),
+          el('div', { className: 'lesson-story-box' }, el('div', { className: 'lesson-story-box__title' }, createIcon('book-open'), el('strong', {}, isRtl ? 'موقف من الواقع' : 'Real-World Story')), el('p', { className: 'lesson-prose' }, richLesson.intro.story)),
+          el('div', { className: 'lesson-goals-box' }, el('strong', { className: 'lesson-subhead' }, isRtl ? 'ماذا ستتعلّم في هذا الدرس؟' : 'What You Will Learn:'), el('ul', { className: 'attack-defense-list lesson-rich-list' }, richLesson.intro.objectives.map((obj) => el('li', {}, obj)))),
           el('div', { className: 'p2-lesson-objectives' }, activeUnit.lessons.map((lItem, lIdx) => {
             const isDoneItem = doneInUnit.includes(lItem.id);
             const isCurrentItem = lItem.id === activeLesson.id;
@@ -1909,9 +1908,9 @@ const richLesson = isRtl
           { className: 'p2-lesson-stage-card' },
           el('div', { className: 'lesson-analogy-card' }, el('div', { className: 'lesson-analogy-card__head' }, createIcon('lightbulb'), el('strong', {}, th.analogyTitle)), el('p', { className: 'lesson-prose' }, th.analogyText)),
           createLessonPredictionBox({ lessonId: activeLesson.id, richLesson, lang }),
-          el('div', { className: 'lesson-concepts-stack' }, th.concepts.map((c) => el('article', { className: 'lesson-concept-card', style: { '--concept-accent': c.accent || '#00f0ff' } }, el('div', { className: 'lesson-concept-card__head' }, el('strong', { className: 'lesson-concept-card__title' }, c.title), el('bdi', { dir: 'ltr', className: 'ret-mono lesson-concept-card__code' }, c.code)), el('p', { className: 'lesson-prose' }, c.explain), el('div', { className: 'lesson-concept-example' }, el('strong', {}, 'مثال يوضح الفكرة: '), c.example), el('div', { className: 'lesson-concept-defense' }, createIcon('shield-check'), el('span', {}, c.defense))))),
-          th.mistakes?.length ? el('div', { className: 'lesson-mistakes-wrap' }, el('strong', { className: 'lesson-subhead' }, 'أخطاء شائعة انتبه منها:'), th.mistakes.map((m) => el('div', { className: 'lesson-mistake-card' }, el('p', { className: 'lesson-mistake-wrong' }, `✗ الشائع خطأً: ${m.wrong}`), el('p', { className: 'lesson-mistake-right' }, `✓ الفهم الصحيح: ${m.right}`)))) : null,
-          el('strong', { className: 'lesson-subhead' }, th.snippetTitle || 'الخلاصة التقنية:'),
+          el('div', { className: 'lesson-concepts-stack' }, th.concepts.map((c) => el('article', { className: 'lesson-concept-card', style: { '--concept-accent': c.accent || '#00f0ff' } }, el('div', { className: 'lesson-concept-card__head' }, el('strong', { className: 'lesson-concept-card__title' }, c.title), el('bdi', { dir: 'ltr', className: 'ret-mono lesson-concept-card__code' }, c.code)), el('p', { className: 'lesson-prose' }, c.explain), el('div', { className: 'lesson-concept-example' }, el('strong', {}, isRtl ? 'مثال يوضح الفكرة: ' : 'Example: '), c.example), el('div', { className: 'lesson-concept-defense' }, createIcon('shield-check'), el('span', {}, c.defense))))),
+          th.mistakes?.length ? el('div', { className: 'lesson-mistakes-wrap' }, el('strong', { className: 'lesson-subhead' }, isRtl ? 'أخطاء شائعة انتبه منها:' : 'Common Mistakes:'), th.mistakes.map((m) => el('div', { className: 'lesson-mistake-card' }, el('p', { className: 'lesson-mistake-wrong' }, `✗ ${m.wrong}`), el('p', { className: 'lesson-mistake-right' }, `✓ ${m.right}`)))) : null,
+          el('strong', { className: 'lesson-subhead' }, th.snippetTitle || (isRtl ? 'الخلاصة التقنية:' : 'Technical Summary:')),
           renderCopyableCode(th.snippet)
         );
       } else {
@@ -1938,17 +1937,17 @@ const richLesson = isRtl
         stageSpecificBody = el(
           'div',
           { className: 'p2-lesson-stage-card' },
-          el('strong', { className: 'lesson-subhead' }, 'خطوات التطبيق العملي:'),
+          el('strong', { className: 'lesson-subhead' }, isRtl ? 'خطوات التطبيق العملي:' : 'Practice Steps:'),
           el('p', { className: 'lesson-prose' }, pr.intro),
           el('ol', { className: 'lesson-checklist' }, pr.steps.map((st, i) => el('li', { className: 'lesson-check-step' }, el('span', { className: 'lesson-check-num text-mono' }, `0${i + 1}`), el('span', { className: 'lesson-prose' }, st)))),
-          el('strong', { className: 'lesson-subhead' }, 'جرّب هذا الأمر في محاكي الطرفية:'),
+          el('strong', { className: 'lesson-subhead' }, isRtl ? 'جرّب هذا الأمر في محاكي الطرفية:' : 'Try this command in Terminal:'),
           renderCopyableCode(pr.cmd),
           el('p', { className: 'ret-note-text' }, pr.cmdExplain),
           el(
             'div',
             { className: 'lesson-action-pair' },
-            el('button', { type: 'button', className: 'cyber-btn cyber-btn--primary cyber-btn--sm', onClick: () => { clearFocusMode(); onNavigate('terminal'); } }, createIcon('terminal'), el('span', {}, 'الطرفية')),
-            el('button', { type: 'button', className: 'cyber-btn cyber-btn--secondary cyber-btn--sm', onClick: () => { clearFocusMode(); onNavigate('tools'); } }, createIcon('shield-check'), el('span', {}, 'الأدوات'))
+            el('button', { type: 'button', className: 'cyber-btn cyber-btn--primary cyber-btn--sm', onClick: () => { clearFocusMode(); onNavigate('terminal'); } }, createIcon('terminal'), el('span', {}, isRtl ? 'الطرفية' : 'Terminal')),
+            el('button', { type: 'button', className: 'cyber-btn cyber-btn--secondary cyber-btn--sm', onClick: () => { clearFocusMode(); onNavigate('tools'); } }, createIcon('shield-check'), el('span', {}, isRtl ? 'الأدوات' : 'Tools'))
           )
         );
       } else {
@@ -2063,9 +2062,9 @@ const richLesson = isRtl
         ? el(
             'div',
             { className: 'p2-lesson-stage-card' },
-            el('strong', { className: 'lesson-subhead' }, 'الخلاصة الذهبية للدرس:'),
+            el('strong', { className: 'lesson-subhead' }, isRtl ? 'الخلاصة الذهبية للدرس:' : 'Key Takeaways:'),
             el('ul', { className: 'attack-defense-list lesson-rich-list' }, richLesson.summary.takeaways.map((tk) => el('li', {}, tk))),
-            el('div', { className: 'lesson-tip-box' }, el('div', { className: 'lesson-analogy-card__head' }, createIcon('target'), el('strong', {}, 'نصيحة للامتحانات وسوق العمل')), el('p', { className: 'lesson-prose' }, richLesson.summary.examTip))
+            el('div', { className: 'lesson-tip-box' }, el('div', { className: 'lesson-analogy-card__head' }, createIcon('target'), el('strong', {}, isRtl ? 'نصيحة للامتحانات وسوق العمل' : 'Exam & Career Tip')), el('p', { className: 'lesson-prose' }, richLesson.summary.examTip))
           )
         : el(
             'div',
