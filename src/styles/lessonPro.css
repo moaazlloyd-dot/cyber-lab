@@ -6,25 +6,59 @@ html, body, .app-shell, .app-main, .app-workspace {
   overflow-x: clip !important;
 }
 
-.lesson-studio-grid {
-  width: 100%;
-  display: grid;
-  grid-template-columns: 256px minmax(0, 1fr);
-  align-items: start;
-  gap: 1.25rem;
+.lesson-studio-single {
+  width: min(920px, 100%);
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.95rem;
 }
 
-/* Calm Desktop Sidebar (No Heavy Cluttered Boxes) */
-.lesson-sidebar {
-  position: sticky;
-  top: 76px;
-  padding: 0.95rem !important;
-  gap: 0.85rem !important;
+.lesson-top-dock {
+  padding: 0.85rem 1.05rem !important;
+  gap: 0.72rem !important;
   border-top: 2px solid rgba(34, 211, 238, 0.45) !important;
 }
 
-.lesson-workspace--focused .lesson-sidebar {
-  top: 1rem;
+.lesson-workspace--focused .lesson-top-dock {
+  position: sticky;
+  top: 0.75rem;
+  z-index: 30;
+  backdrop-filter: blur(20px);
+}
+
+.lesson-dock-lead {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 0;
+  flex: 1;
+}
+
+.lesson-dock-title {
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lesson-dock-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-shrink: 0;
+}
+
+.lesson-dock-pct {
+  padding: 0.22rem 0.55rem;
+  border-radius: 9999px;
+  background: rgba(16, 232, 138, 0.11);
+  border: 1px solid rgba(16, 232, 138, 0.3);
+  color: var(--color-green-500);
+  font-size: 0.74rem;
+  font-weight: 800;
 }
 
 .lesson-bar-row {
@@ -128,75 +162,58 @@ html, body, .app-shell, .app-main, .app-workspace {
   opacity: 0.35;
 }
 
-/* Desktop Sidebar Vertical Stage List (Clean Borderless Timeline) */
-.lesson-side-meta {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
+/* Horizontal 7-Step Command Bar on Desktop */
+.lesson-top-steps {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.38rem;
 }
 
-.lesson-side-title {
-  font-size: 0.94rem;
-  font-weight: 800;
-  color: var(--text-primary);
-  line-height: 1.4;
-}
-
-.lesson-desk-steps {
-  display: flex;
-  flex-direction: column;
-  gap: 0.22rem;
-}
-
-.lesson-desk-step {
-  width: 100%;
-  padding: 0.46rem 0.65rem;
-  border-radius: 9px;
+.lesson-top-step {
+  min-width: 0;
+  padding: 0.46rem 0.4rem;
+  border-radius: 10px;
+  background: rgba(4, 8, 18, 0.55);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  color: var(--text-secondary);
   display: flex;
   align-items: center;
-  gap: 0.55rem;
-  text-align: start;
-  font-size: 0.84rem;
+  justify-content: center;
+  gap: 0.36rem;
+  font-size: 0.8rem;
   font-weight: 700;
-  color: var(--text-secondary);
-  border-inline-start: 2.5px solid transparent;
-  transition: background-color 140ms ease, color 140ms ease;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
 }
 
-.lesson-desk-step:hover {
-  background: rgba(255, 255, 255, 0.045);
+.lesson-top-step:hover {
+  border-color: rgba(34, 211, 238, 0.4);
   color: var(--text-primary);
 }
 
-.lesson-desk-step--done {
-  color: var(--color-green-500);
-}
-
-.lesson-desk-step--active {
-  background: rgba(34, 211, 238, 0.12);
-  border-inline-start-color: var(--color-cyan-400);
-  color: #ffffff;
-}
-
-.lesson-desk-dot {
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: rgba(148, 163, 184, 0.14);
+.lesson-top-step__num {
   font-size: 0.72rem;
   font-weight: 800;
+  opacity: 0.85;
   flex-shrink: 0;
 }
 
-.lesson-desk-step--done .lesson-desk-dot {
-  background: rgba(16, 232, 138, 0.18);
+.lesson-top-step__lbl {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.lesson-desk-step--active .lesson-desk-dot {
-  background: var(--color-cyan-400);
-  color: #030712;
+.lesson-top-step--done {
+  background: rgba(16, 232, 138, 0.09);
+  border-color: rgba(16, 232, 138, 0.34);
+  color: var(--color-green-500);
+}
+
+.lesson-top-step--active {
+  background: linear-gradient(135deg, rgba(34, 211, 238, 0.18), rgba(16, 232, 138, 0.12));
+  border-color: var(--color-cyan-400);
+  color: #ffffff;
+  box-shadow: 0 0 14px rgba(34, 211, 238, 0.18);
 }
 
 /* Mobile-Only 7-Segment Story Bar (Zero Horizontal Scroll, Zero Button Clutter!) */
@@ -209,7 +226,7 @@ html, body, .app-shell, .app-main, .app-workspace {
 }
 
 /* Main Reading Area + Sleek Terms Drawer + Code Cards + Action Grids */
-.lesson-studio-grid .lesson-reading-card {
+.lesson-studio-single .lesson-reading-card {
   width: 100%;
   max-width: 100%;
   margin: 0;
@@ -315,27 +332,31 @@ html, body, .app-shell, .app-main, .app-workspace {
   border-color: rgba(15, 23, 42, 0.12);
 }
 
-[data-theme='light'] .lesson-desk-step--active {
+[data-theme='light'] .lesson-top-step {
+  background: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.12);
+}
+
+[data-theme='light'] .lesson-top-step--active {
   color: #0284c7;
-  background: rgba(2, 132, 199, 0.1);
+  background: rgba(2, 132, 199, 0.12);
 }
 
 /* Mobile Layout (<= 960px): Ultra-Clean Reader + Slim 7-Segment Track */
 @media (max-width: 960px) {
-  .lesson-studio-grid {
-    grid-template-columns: minmax(0, 1fr);
+  .lesson-studio-single {
     gap: 0.75rem;
   }
 
-  .lesson-sidebar {
-    position: static;
+  .lesson-top-dock {
     padding: 0.65rem 0.85rem !important;
     gap: 0.52rem !important;
     border-radius: 14px !important;
   }
 
-  .lesson-side-meta,
-  .lesson-desk-steps {
+  .lesson-top-steps,
+  .lesson-dock-pct,
+  .lesson-dock-title {
     display: none;
   }
 
@@ -386,7 +407,7 @@ html, body, .app-shell, .app-main, .app-workspace {
 }
 
 @media (max-width: 640px) {
-  .lesson-studio-grid .lesson-reading-card {
+  .lesson-studio-single .lesson-reading-card {
     padding: 0.9rem 0.85rem !important;
   }
 

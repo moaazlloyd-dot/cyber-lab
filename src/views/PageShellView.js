@@ -1794,7 +1794,15 @@ function renderLessonPage(lang, onNavigate) {
           )
         )
       ),
-      el('pre', { className: 'arsenal-code text-mono lesson-code-pre', dir: 'ltr' }, codeText)
+      el(
+        'pre',
+        {
+          className: 'arsenal-code text-mono lesson-code-pre',
+          dir: /[\u0600-\u06FF]/.test(codeText) ? 'rtl' : 'ltr',
+          style: /[\u0600-\u06FF]/.test(codeText) ? { textAlign: 'right', fontFamily: 'var(--font-sans)' } : null
+        },
+        codeText
+      )
     );
 
   const renderTooltipChip = (term) => {
@@ -2150,42 +2158,52 @@ function renderLessonPage(lang, onNavigate) {
         )
       : null;
 
-    const sidebarEl = el(
-      'aside',
-      { className: 'cyber-card lesson-sidebar' },
+    const topDockEl = el(
+      'header',
+      { className: 'cyber-card lesson-top-dock' },
       el(
         'div',
         { className: 'lesson-bar-row' },
         el(
-          'button',
-          {
-            type: 'button',
-            className: 'cyber-btn cyber-btn--ghost cyber-btn--sm',
-            onClick: () => { clearFocusMode(); onNavigate('course'); }
-          },
-          createIcon(backArrow),
-          el('span', {}, isRtl ? `الوحدة ${activeUnit.num}` : `Unit ${activeUnit.num}`)
+          'div',
+          { className: 'lesson-dock-lead' },
+          el(
+            'button',
+            {
+              type: 'button',
+              className: 'cyber-btn cyber-btn--ghost cyber-btn--sm',
+              onClick: () => { clearFocusMode(); onNavigate('course'); }
+            },
+            createIcon(backArrow),
+            el('span', {}, isRtl ? `الوحدة ${activeUnit.num}` : `Unit ${activeUnit.num}`)
+          ),
+          el('strong', { className: 'lesson-dock-title' }, activeLesson[lang].title)
         ),
         el(
-          'button',
-          {
-            type: 'button',
-            className: 'lesson-mob-stage-btn',
-            'aria-expanded': stageDropOpen ? 'true' : 'false',
-            onClick: (e) => { e.stopPropagation(); stageDropOpen = !stageDropOpen; menuOpen = false; draw(); }
-          },
-          el('span', {}, `${stageIdx + 1}/${LESSON_STAGES.length} · ${currentStage[lang]} ▾`)
-        ),
-        el(
-          'button',
-          {
-            type: 'button',
-            className: 'lesson-kebab-btn',
-            'aria-label': isRtl ? 'خيارات الدرس' : 'Lesson Options',
-            'aria-expanded': menuOpen ? 'true' : 'false',
-            onClick: (e) => { e.stopPropagation(); menuOpen = !menuOpen; stageDropOpen = false; draw(); }
-          },
-          createThreeDotsSvg()
+          'div',
+          { className: 'lesson-dock-actions' },
+          el(
+            'button',
+            {
+              type: 'button',
+              className: 'lesson-mob-stage-btn',
+              'aria-expanded': stageDropOpen ? 'true' : 'false',
+              onClick: (e) => { e.stopPropagation(); stageDropOpen = !stageDropOpen; menuOpen = false; draw(); }
+            },
+            el('span', {}, `${stageIdx + 1}/${LESSON_STAGES.length} · ${currentStage[lang]} ▾`)
+          ),
+          el('bdi', { dir: 'ltr', className: 'lesson-dock-pct text-mono' }, `${stagePct}%`),
+          el(
+            'button',
+            {
+              type: 'button',
+              className: 'lesson-kebab-btn',
+              'aria-label': isRtl ? 'خيارات الدرس' : 'Lesson Options',
+              'aria-expanded': menuOpen ? 'true' : 'false',
+              onClick: (e) => { e.stopPropagation(); menuOpen = !menuOpen; stageDropOpen = false; draw(); }
+            },
+            createThreeDotsSvg()
+          )
         ),
         kebabMenu,
         stageDropMenu
@@ -2204,21 +2222,20 @@ function renderLessonPage(lang, onNavigate) {
         )
       ),
       el(
-        'div',
-        { className: 'lesson-side-meta' },
-        el('strong', { className: 'lesson-side-title' }, activeLesson[lang].title),
-        el('div', { className: 'layer-progress-bar', 'aria-hidden': 'true' }, el('div', { className: 'layer-progress-bar__fill', style: { width: `${stagePct}%`, background: 'linear-gradient(90deg, #10e88a, #22d3ee)' } }))
-      ),
-      el(
         'nav',
-        { className: 'lesson-desk-steps', 'aria-label': 'Lesson Stages' },
+        { className: 'lesson-top-steps', 'aria-label': 'Lesson Stages' },
         LESSON_STAGES.map((st, idx) => {
-          const cls = idx < stageIdx ? 'lesson-desk-step lesson-desk-step--done' : idx === stageIdx ? 'lesson-desk-step lesson-desk-step--active' : 'lesson-desk-step';
+          const cls =
+            idx < stageIdx
+              ? 'lesson-top-step lesson-top-step--done'
+              : idx === stageIdx
+                ? 'lesson-top-step lesson-top-step--active'
+                : 'lesson-top-step';
           return el(
             'button',
             { type: 'button', className: cls, onClick: () => { playClickFx(); stageIdx = idx; draw(); } },
-            el('span', { className: 'lesson-desk-dot text-mono', dir: 'ltr' }, idx < stageIdx ? '✓' : `0${idx + 1}`),
-            el('span', {}, st[lang])
+            el('span', { className: 'lesson-top-step__num text-mono', dir: 'ltr' }, idx < stageIdx ? '✓' : `0${idx + 1}`),
+            el('span', { className: 'lesson-top-step__lbl' }, st[lang])
           );
         })
       )
@@ -2255,7 +2272,7 @@ function renderLessonPage(lang, onNavigate) {
       )
     );
 
-    root.append(el('div', { className: 'lesson-studio-grid' }, sidebarEl, readingEl));
+    root.append(el('div', { className: 'lesson-studio-single' }, topDockEl, readingEl));
     refreshIcons();
   };
 
