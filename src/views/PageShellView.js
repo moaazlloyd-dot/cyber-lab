@@ -41,7 +41,9 @@ import {
   getProgress,
   updateLabsState,
   saveProgress,
-  recordLearningAction
+  recordLearningAction,
+  completeUnitLegendary,
+  unlockUnitsUpTo
 } from '../core/dataStore.js';
 import { createNetworkBuilderSim } from '../components/NetworkBuilderSim.js';
 import { setPendingTerminalCmd } from './TerminalLabView.js';
@@ -439,6 +441,197 @@ function renderPathsPage(lang, onNavigate) {
   let activeBossId = null;
   let bossAnswers = [];
   let bossSubmitted = false;
+  let challengeModal = null;
+  let challengeTimer = null;
+  let challengeTimerEl = null;
+
+  const stopChallengeTimer = () => {
+    if (challengeTimer) {
+      window.clearInterval(challengeTimer);
+      challengeTimer = null;
+    }
+  };
+
+  const openUnitChallenge = (mode, unitNum) => {
+    stopChallengeTimer();
+    const prevPool = MODULE_QUIZZES[String(Math.max(0, unitNum - 1))] || [];
+    const curPool = MODULE_QUIZZES[String(unitNum)] || MODULE_QUIZZES['1'] || [];
+    const questions = mode === 'legendary'
+      ? curPool.slice(0, 5)
+      : [...prevPool.slice(0, 2), ...curPool.slice(0, 3)].slice(0, 5);
+
+    challengeModal = {
+      mode,
+      unitNum,
+      questions,
+      answers: [],
+      submitted: false,
+      secondsLeft: mode === 'legendary' ? 90 : 120
+    };
+
+    challengeTimer = window.setInterval(() => {
+      if (!root.isConnected || !challengeModal || challengeModal.submitted) {
+        stopChallengeTimer();
+        return;
+      }
+      challengeModal.secondsLeft -= 1;
+      if (challengeTimerEl) {
+        const m = String(Math.floor(Math.max(0, challengeModal.secondsLeft) / 60)).padStart(2, '0');
+        const s = String(Math.max(0, challengeModal.secondsLeft) % 60).padStart(2, '0');
+        challengeTimerEl.textContent = `${m}:${s}`;
+      }
+      if (challengeModal.secondsLeft <= 0) {
+        submitUnitChallenge();
+      }
+    }, 1000);
+
+    window.removeEventListener('keydown', onModalEsc);
+    window.addEventListener('keydown', onModalEsc);
+    draw();
+  };
+
+  const submitUnitChallenge = () => {
+    if (!challengeModal || challengeModal.submitted) return;
+    stopChallengeTimer();
+    challengeModal.submitted = true;
+    const score = challengeModal.questions.reduce(
+      (acc, q, i) => acc + (challengeModal.answers[i] === q.correct ? 1 : 0),
+      0
+    );
+    const passMark = Math.ceil(challengeModal.questions.length * 0.8);
+    if (score >= passMark) {
+      if (challengeModal.mode === 'legendary') {
+        completeUnitLegendary(challengeModal.unitNum, 100);
+      } else {
+        unlockUnitsUpTo(challengeModal.unitNum, 90);
+      }
+      playSuccessFx();
+    }
+    draw();
+  };
+
+  const renderChallengeModal = () => {
+    if (!challengeModal) return null;
+    const isLeg = challengeModal.mode === 'legendary';
+    const unit = JOURNEY_UNITS.find((u) => u.num === challengeModal.unitNum) || JOURNEY_UNITS[0];
+    const qs = challengeModal.questions;
+    const allAns = challengeModal.answers.length === qs.length && challengeModal.answers.every((v) => v !== undefined);
+    const score = qs.reduce((acc, q, i) => acc + (challengeModal.answers[i] === q.correct ? 1 : 0), 0);
+    const passMark = Math.ceil(qs.length * 0.8);
+    const passed = challengeModal.submitted && score >= passMark;
+
+    const m = String(Math.floor(Math.max(0, challengeModal.secondsLeft) / 60)).padStart(2, '0');
+    const s = String(Math.max(0, challengeModal.secondsLeft) % 60).padStart(2, '0');
+    challengeTimerEl = el('bdi', { dir: 'ltr', className: 'cyber-badge cyber-badge--amber text-mono' }, `${m}:${s}`);
+
+    return el(
+      'div',
+      {
+        className: 'cyber-modal-backdrop',
+        role: 'dialog',
+        'aria-modal': 'true',
+        dir: isRtl ? 'rtl' : 'ltr',
+        onClick: (e) => {
+          if (e.target === e.currentTarget) {
+            stopChallengeTimer();
+            challengeModal = null;
+            draw();
+          }
+        }
+      },
+      el(
+        'div',
+        { className: 'cyber-modal p2-quiz-modal', style: { borderColor: isLeg ? '#fbbf24' : '#22d3ee' } },
+        el(
+          'div',
+          { className: 'cyber-modal__head' },
+          el(
+            'div',
+            { className: 'cyber-card__title-group' },
+            el('div', { className: 'cyber-card__icon', style: { color: isLeg ? '#fbbf24' : '#22d3ee', borderColor: isLeg ? '#fbbf24' : '#22d3ee' } }, createIcon(isLeg ? 'trophy' : 'zap')),
+            el(
+              'div',
+              {},
+              el('h2', { className: 'text-heading-md' }, isLeg
+                ? (isRtl ? `تحدي الأسطورة: الوحدة ${unit.num}` : `Legendary Challenge: Unit ${unit.num}`)
+                : (isRtl ? `اختبار التخطّي: افتح الوحدة ${unit.num}` : `Jump Here Test: Unlock Unit ${unit.num}`)),
+              el('span', { className: 'text-caption' }, isRtl ? `النجاح من ${passMark}/${qs.length} قبل انتهاء الوقت` : `Score ${passMark}/${qs.length} before timer ends`)
+            )
+          ),
+          el(
+            'div',
+            { className: 'cluster' },
+            challengeTimerEl,
+            el('button', { type: 'button', className: 'cmd-icon-btn', 'aria-label': isRtl ? 'إغلاق' : 'Close', onClick: () => { stopChallengeTimer(); challengeModal = null; draw(); } }, createIcon('x'))
+          )
+        ),
+        el(
+          'div',
+          { className: 'p2-quiz-scroll' },
+          qs.map((qObj, qIdx) => {
+            const chosen = challengeModal.answers[qIdx];
+            const qText = isRtl ? qObj.q : (qObj.qEn || qObj.q);
+            const opts = isRtl ? qObj.options : (qObj.optionsEn || qObj.options);
+            const explainText = isRtl ? qObj.explain : (qObj.explainEn || qObj.explain);
+            return el(
+              'div',
+              { className: 'p2-quiz-q-block' },
+              el('strong', { className: 'p2-quiz-q-title' }, `${qIdx + 1}. ${qText}`),
+              el(
+                'div',
+                { className: 'p2-quiz-options' },
+                opts.map((optText, oIdx) => {
+                  let cls = 'sq-option-card';
+                  let ico = null;
+                  if (challengeModal.submitted) {
+                    if (oIdx === qObj.correct) { cls += ' sq-option-card--correct'; ico = createIcon('check'); }
+                    else if (oIdx === chosen) { cls += ' sq-option-card--wrong'; ico = createIcon('x'); }
+                    else cls += ' sq-option-card--dim';
+                  } else if (oIdx === chosen) { cls += ' sq-option-card--selected'; ico = createIcon('check'); }
+                  return el(
+                    'button',
+                    {
+                      type: 'button',
+                      className: cls,
+                      disabled: challengeModal.submitted,
+                      onClick: () => { challengeModal.answers[qIdx] = oIdx; draw(); }
+                    },
+                    el('span', { className: 'sq-opt-letter text-mono', dir: 'ltr' }, String.fromCharCode(65 + oIdx)),
+                    el('span', { className: 'sq-opt-text' }, optText),
+                    el('span', { className: 'sq-opt-indicator', 'aria-hidden': 'true' }, ico)
+                  );
+                })
+              ),
+              challengeModal.submitted
+                ? el('p', { className: chosen === qObj.correct ? 'p2-quiz-explain p2-quiz-explain--ok' : 'p2-quiz-explain p2-quiz-explain--err' }, explainText)
+                : null
+            );
+          })
+        ),
+        challengeModal.submitted
+          ? el(
+              'div',
+              { className: passed ? 'p2-quiz-summary p2-quiz-summary--ok' : 'p2-quiz-summary p2-quiz-summary--err' },
+              el('strong', {}, passed
+                ? (isLeg
+                    ? (isRtl ? `أسطورة! أصبحت الوحدة ${unit.num} ذهبية وحصلت على +100 XP 👑` : `Legendary! Unit ${unit.num} turned Gold (+100 XP) 👑`)
+                    : (isRtl ? `ممتاز! نجحت (${score}/${qs.length}) وتم فتح المسار حتى الوحدة ${unit.num} (+90 XP)` : `Passed (${score}/${qs.length})! Unlocked up to Unit ${unit.num} (+90 XP)`))
+                : (isRtl ? `النتيجة ${score}/${qs.length} — تحتاج إلى ${passMark} إجابات صحيحة.` : `Scored ${score}/${qs.length} — need ${passMark} correct.`))
+            )
+          : null,
+        el(
+          'div',
+          { className: 'cyber-card__footer' },
+          el('span', { className: 'cyber-badge cyber-badge--amber' }, isLeg ? '+100 XP' : '+90 XP'),
+          !challengeModal.submitted
+            ? el('button', { type: 'button', className: 'cyber-btn cyber-btn--primary cyber-btn--sm', disabled: !allAns, onClick: submitUnitChallenge }, createIcon('check'), el('span', {}, isRtl ? 'اعتماد الإجابات' : 'Submit'))
+            : passed
+              ? el('button', { type: 'button', className: 'cyber-btn cyber-btn--primary cyber-btn--sm', onClick: () => { const targetU = challengeModal.unitNum; const wasJump = !isLeg; challengeModal = null; if (wasJump) enterUnitWithAnimation(targetU); else draw(); } }, el('span', {}, isLeg ? (isRtl ? 'عرض الوسام الذهبي' : 'Awesome!') : (isRtl ? `دخول الوحدة ${unit.num}` : `Open Unit ${unit.num}`)))
+              : el('button', { type: 'button', className: 'cyber-btn cyber-btn--secondary cyber-btn--sm', onClick: () => openUnitChallenge(challengeModal.mode, challengeModal.unitNum) }, el('span', {}, isRtl ? 'إعادة المحاولة' : 'Retry'))
+        )
+      )
+    );
+  };
   let activeBodyModal = null;
 
   const unitElMap = new Map();
@@ -465,6 +658,7 @@ function renderPathsPage(lang, onNavigate) {
 
   const onRouteLeave = () => {
     if (!root.isConnected) {
+      stopChallengeTimer();
       clearBodyModal();
       window.removeEventListener('hashchange', onRouteLeave);
       window.removeEventListener('keydown', onModalEsc);
@@ -512,10 +706,12 @@ function renderPathsPage(lang, onNavigate) {
   };
 
   const onModalEsc = (e) => {
-    if (e.key === 'Escape' && (startModalOpen || activeBossId || placementModalOpen)) {
+    if (e.key === 'Escape' && (startModalOpen || activeBossId || placementModalOpen || challengeModal)) {
+      stopChallengeTimer();
       startModalOpen = false;
       activeBossId = null;
       placementModalOpen = false;
+      challengeModal = null;
       window.removeEventListener('keydown', onModalEsc);
       draw();
     }
@@ -833,6 +1029,7 @@ function renderPathsPage(lang, onNavigate) {
     const isInProgress = status === 'in_progress';
     const isActive = status === 'active' || status === 'available' || isInProgress;
     const isLocked = status === 'locked';
+    const isLegendary = (jState.legendaryUnits || []).includes(unit.num);
     const isExpanded = expandedUnitNum === unit.num;
     const isFocused = focusedUnitNum === unit.num;
     const isArrived = unitPulse?.toUnit === unit.num;
@@ -843,7 +1040,8 @@ function renderPathsPage(lang, onNavigate) {
     const nextPendingLesson = unit.lessons.find((l) => !doneIds.includes(l.id)) || unit.lessons[0];
 
     const cardCls = ['roadmap-v-card', 'roadmap-v-card--3d', 'map-node-stagger'];
-    if (isCompleted) cardCls.push('roadmap-v-card--completed');
+    if (isLegendary) cardCls.push('roadmap-v-card--completed', 'roadmap-v-card--legendary');
+    else if (isCompleted) cardCls.push('roadmap-v-card--completed');
     else if (isActive) cardCls.push('roadmap-v-card--active');
     else cardCls.push('roadmap-v-card--locked');
     if (isExpanded) cardCls.push('roadmap-v-card--expanded');
@@ -956,28 +1154,58 @@ function renderPathsPage(lang, onNavigate) {
             'div',
             { className: 'roadmap-v-card__foot' },
             el('span', { className: 'text-mono text-caption', dir: 'ltr' }, `${shownDoneCount}/${totalTasks} · +${unit.xp} XP`),
-            isActive && !isCompleted
+            isCompleted
               ? el(
                   'span',
                   {
-                    className: 'roadmap-direct-cta',
+                    className: isLegendary ? 'roadmap-legendary-pill' : 'roadmap-legendary-btn',
                     role: 'button',
                     tabIndex: 0,
                     onClick: (e) => {
                       e.stopPropagation();
-                      enterUnitWithAnimation(unit.num, nextPendingLesson.id);
-                    },
-                    onKeydown: (e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        enterUnitWithAnimation(unit.num, nextPendingLesson.id);
-                      }
+                      openUnitChallenge('legendary', unit.num);
                     }
                   },
-                  isRtl ? 'ابدأ الدرس ←' : 'Start Lesson →'
+                  isLegendary
+                    ? (isRtl ? '👑 ذهبي (الأسطورة) ✓' : '👑 Legendary Gold ✓')
+                    : (isRtl ? '👑 تحدي الأسطورة (+100 XP)' : '👑 Legendary (+100 XP)')
                 )
-              : el('span', { className: 'roadmap-expand-cue' }, isExpanded ? (isRtl ? 'إخفاء' : 'Hide') : isRtl ? 'معاينة الدروس' : 'Preview')
+              : isLocked && unit.num >= 2
+                ? el(
+                    'span',
+                    {
+                      className: 'roadmap-jump-btn',
+                      role: 'button',
+                      tabIndex: 0,
+                      onClick: (e) => {
+                        e.stopPropagation();
+                        openUnitChallenge('jump', unit.num);
+                      }
+                    },
+                    isRtl ? '⚡ تخطّي بالامتحان' : '⚡ Jump Here'
+                  )
+                : isActive && !isCompleted
+                  ? el(
+                      'span',
+                      {
+                        className: 'roadmap-direct-cta',
+                        role: 'button',
+                        tabIndex: 0,
+                        onClick: (e) => {
+                          e.stopPropagation();
+                          enterUnitWithAnimation(unit.num, nextPendingLesson.id);
+                        },
+                        onKeydown: (e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            enterUnitWithAnimation(unit.num, nextPendingLesson.id);
+                          }
+                        }
+                      },
+                      isRtl ? 'ابدأ الدرس ←' : 'Start Lesson →'
+                    )
+                  : el('span', { className: 'roadmap-expand-cue' }, isExpanded ? (isRtl ? 'إخفاء' : 'Hide') : isRtl ? 'معاينة الدروس' : 'Preview')
           )
         )
       ),
@@ -1306,7 +1534,7 @@ function renderPathsPage(lang, onNavigate) {
       el('section', { className: 'roadmap-unified-board roadmap-v-board--curved' }, unifiedStream)
     );
 
-    syncBodyModal(renderPlacementModal() || renderStartIntroModal(activeUnit) || renderBossModal());
+    syncBodyModal(renderChallengeModal() || renderPlacementModal() || renderStartIntroModal(activeUnit) || renderBossModal());
     refreshIcons();
   };
 

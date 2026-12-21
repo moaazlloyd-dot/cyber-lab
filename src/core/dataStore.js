@@ -223,6 +223,7 @@ function createDefaultProgress() {
     activeUnitNum: 0,
     activeLessonId: 'u0-l1',
     completedUnits: [],
+    legendaryUnits: [],
     unlockedUnits: [0, 1],
     completedLessons: {},
     completedBosses: [],
@@ -340,6 +341,7 @@ function normalizeProgress(raw) {
     activeUnitNum: Number.isFinite(raw.activeUnitNum) ? raw.activeUnitNum : 0,
     activeLessonId: typeof raw.activeLessonId === 'string' ? raw.activeLessonId : 'u0-l1',
     completedUnits: Array.isArray(raw.completedUnits) ? raw.completedUnits : [],
+    legendaryUnits: Array.isArray(raw.legendaryUnits) ? Array.from(new Set(raw.legendaryUnits)) : [],
     unlockedUnits,
     completedLessons: raw.completedLessons && typeof raw.completedLessons === 'object' ? raw.completedLessons : {},
     completedBosses: Array.isArray(raw.completedBosses) ? raw.completedBosses : [],
@@ -844,6 +846,7 @@ export function migrateGuestProgressToAccount() {
     activeUnitNum: Math.max(user.activeUnitNum, guest.activeUnitNum),
     activeLessonId: guest.activeLessonId || user.activeLessonId,
     completedUnits: Array.from(new Set([...user.completedUnits, ...guest.completedUnits])),
+    legendaryUnits: Array.from(new Set([...(user.legendaryUnits || []), ...(guest.legendaryUnits || [])])),
     unlockedUnits: Array.from(new Set([...user.unlockedUnits, ...guest.unlockedUnits])),
     completedLessons: mergedLessons,
     completedBosses: Array.from(new Set([...(user.completedBosses || []), ...(guest.completedBosses || [])])),
@@ -1316,4 +1319,46 @@ export function claimDailyQuest(questId, xpGain) {
     xpGain
   });
   return true;
+}
+
+export function completeUnitLegendary(unitNum, xpGain = 100) {
+  const p = getProgress();
+  if (!Array.isArray(p.legendaryUnits)) p.legendaryUnits = [];
+  if (!p.legendaryUnits.includes(unitNum)) {
+    p.legendaryUnits.push(unitNum);
+    saveProgress(p);
+  }
+  return grantUniqueReward({
+    sourceType: 'legendary',
+    sourceId: `unit-${unitNum}`,
+    actionType: 'exam',
+    titleAr: `إتمام تحدي الأسطورة للوحدة ${unitNum} (الدرع الذهبي)`,
+    titleEn: `Cleared Legendary Challenge (Unit ${unitNum})`,
+    xpGain,
+    showStreakModal: true
+  }).progress;
+}
+
+export function unlockUnitsUpTo(targetUnitNum, xpGain = 90) {
+  const p = getProgress();
+  const safeTarget = Math.max(1, Math.min(15, Number(targetUnitNum) || 1));
+  for (let u = 0; u < safeTarget; u++) {
+    if (!p.unlockedUnits.includes(u)) p.unlockedUnits.push(u);
+    if (!p.completedUnits.includes(u)) p.completedUnits.push(u);
+  }
+  if (!p.unlockedUnits.includes(safeTarget)) p.unlockedUnits.push(safeTarget);
+  p.unlockedUnits.sort((a, b) => a - b);
+  p.completedUnits.sort((a, b) => a - b);
+  p.activeUnitNum = safeTarget;
+  p.activeLessonId = `u${safeTarget}-l1`;
+  saveProgress(p);
+  return grantUniqueReward({
+    sourceType: 'jump',
+    sourceId: `unit-${safeTarget}`,
+    actionType: 'exam',
+    titleAr: `اجتياز اختبار التخطّي والوصول للوحدة ${safeTarget}`,
+    titleEn: `Passed Jump-Here Test to Unit ${safeTarget}`,
+    xpGain,
+    showStreakModal: true
+  }).progress;
 }

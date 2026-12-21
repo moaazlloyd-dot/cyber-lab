@@ -673,3 +673,60 @@ html, body, .app-shell, .app-main, .app-workspace {
     padding: 0.45rem;
   }
 }
+
+/* ==========================================================================
+   Legendary Gold Units & Jump-Here Test-Out Buttons
+   ========================================================================== */
+.roadmap-v-card--legendary {
+  border-color: rgba(251, 191, 36, 0.72) !important;
+  background:
+    radial-gradient(circle at 85% 15%, rgba(251, 191, 36, 0.16), transparent 55%),
+    rgba(18, 22, 34, 0.94) !important;
+  box-shadow: 0 12px 32px rgba(251, 191, 36, 0.16) !important;
+}
+
+.roadmap-legendary-pill {
+  padding: 0.2rem 0.65rem;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.24), rgba(245, 158, 11, 0.16));
+  border: 1px solid rgba(251, 191, 36, 0.65);
+  color: #fbbf24;
+  font-size: 0.73rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.roadmap-legendary-btn {
+  padding: 0.2rem 0.65rem;
+  border-radius: 9999px;
+  background: rgba(251, 191, 36, 0.12);
+  border: 1px dashed rgba(251, 191, 36, 0.55);
+  color: #fbbf24;
+  font-size: 0.73rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background-color 150ms ease, transform 150ms ease;
+}
+
+.roadmap-legendary-btn:hover {
+  background: #fbbf24;
+  color: #030712;
+  transform: translateY(-1px);
+}
+
+.roadmap-jump-btn {
+  padding: 0.2rem 0.68rem;
+  border-radius: 9999px;
+  background: rgba(34, 211, 238, 0.14);
+  border: 1px solid rgba(34, 211, 238, 0.48);
+  color: #22d3ee;
+  font-size: 0.73rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.roadmap-jump-btn:hover {
+  background: #22d3ee;
+  color: #030712;
+}
