@@ -1753,9 +1753,12 @@ function renderLessonPage(lang, onNavigate) {
   const mappedTerms = mappedTermIds.map((id) => GLOSSARY_TERMS.find((t) => t.id === id)).filter(Boolean);
   const lessonGlossaryTerms = mappedTerms.length > 0 ? mappedTerms : GLOSSARY_TERMS.slice(0, 6);
 
-  const richLesson = isRtl
+const richLesson = isRtl
     ? (LESSON_CONTENT_BY_ID[activeLesson.id] || getAdvancedLessonContent(activeLesson.id, 'ar'))
     : getAdvancedLessonContent(activeLesson.id, 'en');
+  const unitData = UNIT_LESSON_CONTENT[activeUnit.num] ?? UNIT_LESSON_CONTENT[1];
+  const unitQuestions = MODULE_QUIZZES[String(activeUnit.num)] || MODULE_QUIZZES['1'] || [];
+  const quickQ = unitQuestions[lessonIdx % Math.max(1, unitQuestions.length)];
   const lessonDrillsNode = createLessonInteractiveDrills({
     unitNum: activeUnit.num,
     lessonId: activeLesson.id,
